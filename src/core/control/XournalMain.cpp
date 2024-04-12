@@ -394,6 +394,7 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
 
         gtk_application_set_menubar(GTK_APPLICATION(application), app_data->win->getMenuModel());
         // Do we want stuff in gtk_application_set_app_menu?
+        gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW(app_data->win->getWindow()), true);
 
         gtk_application_add_window(GTK_APPLICATION(application), GTK_WINDOW(app_data->win->getWindow()));
 
