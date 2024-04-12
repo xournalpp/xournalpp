@@ -43,8 +43,6 @@ private:
     ScrollHandling* scrollHandling;
     Settings* settings;
 
-    gulong signal_id{0};
-    gulong grabNotifySignalId{0};
     std::unique_ptr<StylusInputHandler> stylusHandler;
     std::unique_ptr<MouseInputHandler> mouseHandler;
     std::unique_ptr<TouchDrawingInputHandler> touchDrawingHandler;
@@ -58,6 +56,10 @@ private:
     std::unique_ptr<HandRecognition> handRecognition;
 
     GtkWidget* widget = nullptr;
+    /// Event controllers added to the main widget. Used to remove them on ~InputContext() to stop signals
+    GtkEventController* keyCtrl = nullptr;
+    GtkEventController* legCtrl = nullptr;
+
 
     std::set<std::string> knownDevices;
 
