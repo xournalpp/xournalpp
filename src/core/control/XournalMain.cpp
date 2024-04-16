@@ -336,7 +336,7 @@ auto findResourcePath(const fs::path& searchFile) -> fs::path {
 }
 
 void initResourcePath(GladeSearchpath* gladePath, const gchar* relativePathAndFile, bool failIfNotFound) {
-    auto uiPath = findResourcePath(relativePathAndFile);  // i.e.  relativePathAndFile = "ui/about.glade"
+    auto uiPath = findResourcePath(relativePathAndFile);  // i.e.  relativePathAndFile = "ui/about.ui"
 
     if (!uiPath.empty()) {
         gladePath->addSearchDirectory(uiPath);
@@ -373,7 +373,7 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
         const MigrateResult migrateResult = migrateSettings();
 
         app_data->gladePath = std::make_unique<GladeSearchpath>();
-        initResourcePath(app_data->gladePath.get(), "ui/about.glade");
+        initResourcePath(app_data->gladePath.get(), "ui/about.ui");
         initResourcePath(app_data->gladePath.get(), "ui/xournalpp.css", false);
         initResourcePath(app_data->gladePath.get(), "ui/toolbar.ini", false);
 
