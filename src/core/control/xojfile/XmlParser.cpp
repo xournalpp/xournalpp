@@ -47,7 +47,7 @@ static auto isAllWhitespace(std::string_view string) -> bool {
  *
  * Skips any leading whitespace, and reads a double from a string. When the end
  * of the string is reached before a value was parsed, the function returns
- * false. If a parsing error occured, the function prints an error message and
+ * false. If a parsing error occurred, the function prints an error message and
  * returns false.
  *
  * When available, we use std::from_chars, because it is about 10x faster than
@@ -58,7 +58,7 @@ static auto isAllWhitespace(std::string_view string) -> bool {
  * @param end   Pointer to one character past the end of the string
  * @param value Output parameter for the parsed value
  * @return True if parsing was successful, false if no text is left in string or
- *         an error occured
+ *         an error occurred
  */
 static auto parseDouble(const char*& it, const char* end, double& value) -> bool {
     // Skip any leading whitespace
