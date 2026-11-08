@@ -51,6 +51,7 @@ class Range;
 class TexImage;
 class XojPdfRectangle;
 class XojPdfPage;
+class PdfElemSelection;
 
 namespace xoj::view {
 class OverlayView;
@@ -133,6 +134,7 @@ public:
     bool hasBuffer() const;
 
     TextEditor* getTextEditor();
+    PdfElemSelection* getPdfElemSelection();
 
     /**
      * Returns a reference to the XojPage belonging to
@@ -233,6 +235,7 @@ private:
      * Shows the PDF toolbox at the location of an input event
      */
     void showPdfToolbox(const PositionInputData& pos);
+    void hidePdfToolbox() const;
 
     void deleteView(xoj::view::OverlayView* v);
 
@@ -249,6 +252,9 @@ private:
      * The selected (while selection)
      */
     std::unique_ptr<Selector> selector;
+
+    /// To select text in the PDF background
+    std::unique_ptr<PdfElemSelection> pdfSelector;
 
     /**
      * The text editor
