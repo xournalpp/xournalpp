@@ -51,6 +51,8 @@ public:
     bool cut();
     bool copy();
 
+    void copyTextToClipboard(const std::string_view text);
+
     void setCopyCutEnabled(bool enabled);
 
     void setListener(ClipboardListener* listener);
