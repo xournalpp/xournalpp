@@ -165,35 +165,6 @@ function app.getActionState(action) end
 --- Example 3: app.activateAction("tool-fill")
 function app.activateAction(action, state) end
 
---- THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_changeActionState or
---- applib_activateAction instead.
---- 
---- @deprecated
---- Execute an UI action (usually internally called from Toolbar / Menu)
---- The argument consists of a Lua table with 3 keys: "action", "group" and "enabled"
---- The key "group" is currently only used for debugging purpose and can safely be omitted.
---- The key "enabled" is true by default.
---- 
---- @param opts {action: string, enabled:boolean} options (`enabled` is `true` by default)
---- 
---- Example 1: app.uiAction({["action"] = "ACTION_PASTE"})
---- pastes the clipboard content into the document
---- 
---- Example 2: app.uiAction({["action"] = "ACTION_TOOL_DRAW_ELLIPSE", ["enabled"] = false})
---- turns off the Ellipse drawing type
-function app.uiAction(opts) end
-
---- THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_activateAction instead.
---- 
---- @deprecated
---- Execute action from sidebar menu
---- 
---- @param action string the desired action
---- 
---- Example: app.sidebarAction("MOVE_DOWN")
---- moves down the current page or layer, depending on which sidebar tab is selected
-function app.sidebarAction(action) end
-
 --- THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. No substitute needed.
 --- 
 --- @deprecated
@@ -216,17 +187,6 @@ function app.getSidebarPageNo() end
 --- 
 --- Example: app.setSidebarPageNo(3) -- sets the sidebar-page to preview Layer
 function app.setSidebarPageNo(pageNr) end
-
---- THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_activateAction instead.
---- 
---- @deprecated
---- Execute action from layer controller
---- 
---- @param action string the desired action
---- 
---- Example: app.layerAction("ACTION_DELETE_LAYER")
---- deletes the current layer
-function app.layerAction(action) end
 
 --- Show the floating toolbox at the specified coordinates relative to the main window
 --- 
