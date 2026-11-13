@@ -1897,6 +1897,7 @@ static int applib_getLinks(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
+    auto lock = std::shared_lock(*control->getDocumentControl()->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control->getDocumentControl(), type, ELEMENT_LINK);
     if (err.has_value()) {
         return luaLErrorAfterUnlock(L, lock, err.value());
