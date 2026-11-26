@@ -2636,7 +2636,7 @@ static int applib_getToolInfo(lua_State* L) {
         lua_setfield(L, -2, "color");                                // insert
         // results in {font={name="fontname", size=0}, color=0x0}
     } else if (strcmp(mode, "selection") == 0) {
-        auto sel = control->getWindow()->getXournal()->getSelection();
+        auto sel = control->getDocumentControl()->clipboardGetSelection();
         if (!sel) {
             return luaL_error(L, "There is no selection! ");
         }
