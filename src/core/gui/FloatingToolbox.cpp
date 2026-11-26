@@ -13,6 +13,7 @@
 #include "control/settings/SettingsEnums.h"  // for BUTTON_COUNT
 #include "util/glib_casts.h"
 
+#include "DocumentTab.h"
 #include "MainWindow.h"          // for MainWindow
 #include "ToolbarDefinitions.h"  // for ToolbarEntryDefintion
 #include "XournalView.h"
@@ -139,8 +140,8 @@ auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget,
         allocation->height = natural.height;
     }
 
-    GtkWidget* scrolledWindow =
-            gtk_widget_get_ancestor(self->mainWindow->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
+    GtkWidget* scrolledWindow = gtk_widget_get_ancestor(self->mainWindow->getDocumentTab()->getXournal()->getWidget(),
+                                                        GTK_TYPE_SCROLLED_WINDOW);
 
     switch (self->floatingToolboxState) {
         case recalcSize:

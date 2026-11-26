@@ -805,11 +805,15 @@ void MainControl::unblockUI() {
     this->win->setDynamicallyGeneratedSubmenuDisabled(false);
     actionDB->resetEnableStatus();
     getCursor()->setCursorBusy(false);
-    getDocumentControl()->getSidebar()->setTmpDisabled(false);
 
     this->win->getStatusBar()->setVisible(false);
 
     this->isBlocking = false;
+
+    if (auto* docctrl = this->getDocumentControl(); docctrl) {
+        docctrl->getDocumentTab()->getXournal()->requestFocus();
+        docctrl->getSidebar()->setTmpDisabled(false);
+    }
 }
 
 auto MainControl::getProgressListener() const -> ProgressListener* { return win->getStatusBar(); }

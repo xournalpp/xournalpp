@@ -30,7 +30,8 @@
 #include "util/Assert.h"            // for xoj_assert
 #include "util/gtk4_helper.h"       // for gtk_widget_get_clipboard
 
-#include "MainWindow.h"  // for MainWindow
+#include "DocumentTab.h"
+#include "MainWindow.h"
 
 PdfFloatingToolbox::PdfFloatingToolbox(MainWindow* theMainWindow, GtkOverlay* overlay):
         theMainWindow(theMainWindow), overlay(overlay, xoj::util::ref), position({0, 0}) {
@@ -77,8 +78,8 @@ auto PdfFloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widg
         // By default, we show the toolbox below and to the right of the selected text.
         // If the toolbox will go out of the window, then we'll flip the corresponding directions.
 
-        GtkWidget* scrolledWindow =
-                gtk_widget_get_ancestor(self->theMainWindow->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
+        GtkWidget* scrolledWindow = gtk_widget_get_ancestor(
+                self->theMainWindow->getDocumentTab()->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
 
         bool rightOK = self->position.x + allocation->width + gap <= gtk_widget_get_allocated_width(scrolledWindow);
         bool bottomOK = self->position.y + allocation->height + gap <= gtk_widget_get_allocated_height(scrolledWindow);

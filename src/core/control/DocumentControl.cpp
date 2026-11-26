@@ -785,6 +785,7 @@ void DocumentControl::updateSettingsChanged(const ChangedSettings& changes) {
     this->updateWindowTitle();
     auto* xournal = this->getDocumentTab()->getXournal();
 
+    xournal->onSettingsChanged();
     xournal->getHandRecognition()->reload();
 
     if (changes.borderColorChanged) {
