@@ -1117,7 +1117,6 @@ void SettingsDialog::save() {
     settings->transactionEnd();
 
     this->control->getToolHandler()->loadButtonSettings();
-    this->control->getWindow()->getXournal()->onSettingsChanged();
 }
 
 #ifdef ENABLE_AUDIO

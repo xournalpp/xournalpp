@@ -390,9 +390,8 @@ auto XournalppCursor::getResizeCursor(double deltaAngle) -> GdkCursor* {
     cairo_destroy(cr);
     GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(crCursor, 0, 0, RESIZE_CURSOR_SIZE, RESIZE_CURSOR_SIZE);
     cairo_surface_destroy(crCursor);
-    GdkCursor* cursor =
-            gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getXournal()->getWidget()), pixbuf,
-                                       RESIZE_CURSOR_SIZE / 2, RESIZE_CURSOR_SIZE / 2);
+    GdkCursor* cursor = gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getWindow()), pixbuf,
+                                                   RESIZE_CURSOR_SIZE / 2, RESIZE_CURSOR_SIZE / 2);
     g_object_unref(pixbuf);
     return cursor;
 }
@@ -538,8 +537,8 @@ auto XournalppCursor::createHighlighterOrPenCursor(double alpha) -> GdkCursor* {
     cairo_destroy(cr);
     GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(crCursor, 0, 0, width, height);
     cairo_surface_destroy(crCursor);
-    GdkCursor* gdkCursor = gdk_cursor_new_from_pixbuf(
-            gtk_widget_get_display(control->getWindow()->getXournal()->getWidget()), pixbuf, centerX, centerY);
+    GdkCursor* gdkCursor = gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getWindow()), pixbuf,
+                                                      centerX, centerY);
     g_object_unref(pixbuf);
     return gdkCursor;
 }

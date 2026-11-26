@@ -83,8 +83,6 @@ public:
 
     bool isDarkTheme() const;
 
-    XournalView* getXournal() const;
-
     void setMenubarVisible(bool visible);
     void setToolbarVisible(bool visible);
 
