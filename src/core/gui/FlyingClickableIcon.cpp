@@ -7,7 +7,8 @@
 #include "util/glib_casts.h"
 #include "util/gtk4_helper.h"
 
-#include "MainWindow.h"  // for MainWindow
+#include "DocumentTab.h"
+#include "MainWindow.h"
 #include "XournalView.h"
 
 
@@ -39,7 +40,8 @@ static xoj::util::Point<char> anchorToPoint(FlyingClickableIcon::Anchor a) {
 
 FlyingClickableIcon::FlyingClickableIcon(MainWindow* theMainWindow, const char* icon, Anchor a):
         mainWindow(theMainWindow),
-        overlay(GTK_OVERLAY(gtk_widget_get_ancestor(mainWindow->getXournal()->getWidget(), GTK_TYPE_OVERLAY))),
+        overlay(GTK_OVERLAY(
+                gtk_widget_get_ancestor(mainWindow->getDocumentTab()->getXournal()->getWidget(), GTK_TYPE_OVERLAY))),
         widget(gtk_image_new_from_icon_name(icon), xoj::util::adopt),
         anchor(anchorToPoint(a)) {
     gtk_widget_add_css_class(widget.get(), "flying-icon");
@@ -97,8 +99,8 @@ auto FlyingClickableIcon::getOverlayPosition(GtkOverlay* overlay, GtkWidget* wid
     allocation->y = self->position.y - (self->anchor.y * allocation->height) / 2;
 
     // Then translate into Overlay coordinates
-    GtkWidget* scrolledWindow =
-            gtk_widget_get_ancestor(self->mainWindow->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
+    GtkWidget* scrolledWindow = gtk_widget_get_ancestor(self->mainWindow->getDocumentTab()->getXournal()->getWidget(),
+                                                        GTK_TYPE_SCROLLED_WINDOW);
     gtk_widget_translate_coordinates(scrolledWindow, GTK_WIDGET(overlay), allocation->x, allocation->y, &allocation->x,
                                      &allocation->y);
 

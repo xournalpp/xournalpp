@@ -18,7 +18,6 @@ void BlockingJob::execute() {
 
     Util::execInUiThread([control = this->control]() {
         control->unblockUI();
-        control->getWindow()->getXournal()->requestFocus();
     });
 }
 
