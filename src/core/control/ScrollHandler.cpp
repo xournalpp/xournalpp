@@ -9,7 +9,6 @@
 #include "gui/DocumentTab.h"              // for DocumentTab
 #include "gui/XournalView.h"              // for XournalView
 #include "gui/sidebar/Sidebar.h"          // for Sidebar
-#include "gui/widgets/SpinPageAdapter.h"  // for SpinPageAdapter
 #include "model/Document.h"               // for Document
 #include "model/LinkDestination.h"        // for LinkDestination
 #include "model/XojPage.h"                // for XojPage
@@ -140,11 +139,4 @@ auto ScrollHandler::isPageVisible(size_t page, int* visibleHeight) -> bool {
     }
 
     return this->control->getDocumentTab()->getXournal()->isPageVisible(page, visibleHeight);
-}
-
-void ScrollHandler::pageChanged(size_t page) {
-    if (page == 0) {
-        return;
-    }
-    jumpToPage(page - 1);
 }

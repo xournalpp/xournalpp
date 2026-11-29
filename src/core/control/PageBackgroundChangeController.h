@@ -28,6 +28,7 @@ class DocumentControl;
 class UndoAction;
 class Document;
 class MainControl;
+class PageTypeHandler;
 
 class PageBackgroundChangeController final {
 public:
@@ -37,23 +38,11 @@ public:
 public:
     void changeCurrentPageBackground(const PageType& pageType);
     void changeCurrentPageSize(const PaperSize& pageSize);
-    /**
-     * @brief (Un)set the page type for newly created pages
-     * @param pageType The new page type.
-     *      Passing std::nullopt will unset the page type.
-     *      If the page type is not set, newly created pages will have the same type as the current page.
-     */
-    void setPageTypeForNewPages(const std::optional<PageType>& pageType);
-    /**
-     * @brief (Un)set the paper size for newly created pages
-     * @param paperSize The new paper size.
-     *      Passing std::nullopt will unset the paper size.
-     *      If the page size is not set, newly created pages will have the same format as the current page.
-     */
-    void setPaperSizeForNewPages(const std::optional<PaperSize>& paperSize);
     void applyCurrentPageBackgroundToAll();
     void applyBackgroundToAllPages(const PageType& pt);
     void applyPageSizeToAllPages(const PaperSize& paperSize);
+    void applyCurrentPageSizeToAll();
+    void applyCurrentPageSizeAndBackgroundToAll();
     void insertNewPage(size_t position, bool automatedInsertion = false);
 
     /// @param ctrl is only used to display putative errors
@@ -77,6 +66,5 @@ private:
 
 private:
     DocumentControl* control = nullptr;
-    std::optional<PageType> pageTypeForNewPages;
-    std::optional<PaperSize> paperSizeForNewPages;
+    PageTypeHandler& pageTypes;
 };

@@ -1,7 +1,7 @@
 #include "DocumentTab.h"
 
-#include "control/Control.h"
 #include "control/DeviceListHelper.h"
+#include "control/DocumentControl.h"
 #include "control/settings/Settings.h"
 #include "control/zoom/ZoomControl.h"
 #include "gui/sidebar/Sidebar.h"
@@ -14,7 +14,7 @@
 
 constexpr auto UI_FILE = "tabContent.glade";
 
-DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, Control* control, GtkBox* parent): control(control) {
+DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control, GtkBox* parent): control(control) {
     Builder builder(gladeSearchPath, UI_FILE);
     panedContainerWidget.reset(builder.get("panelMainContents"), xoj::util::ref);
     boxContainerWidget.reset(builder.get("mainContentContainer"), xoj::util::ref);

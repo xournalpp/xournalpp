@@ -88,7 +88,7 @@ MainControl::MainControl(GApplication* gtkApp, GladeSearchpath* gladeSearchPath)
         toolHandler(std::make_unique<ToolHandler>(this, this->settings.get())),
         cursor(std::make_unique<XournalppCursor>(this)),
         scheduler(std::make_unique<XournalScheduler>()),
-        pageTypes(std::make_unique<PageTypeHandler>(gladeSearchPath)),
+        pageTypes(std::make_unique<PageTypeHandler>(gladeSearchPath, *this->settings)),
         pluginController(std::make_unique<PluginController>(this)),
         isBlocking(false) {
     this->settings->load();
@@ -411,6 +411,11 @@ void MainControl::updateLayerActions(size_t currentLayer, size_t maxLayer) {
 
     actionDB->setActionState(Action::LAYER_ACTIVE, currentLayer);
 }
+
+void MainControl::updateZoomValue(double zoomreal) { actionDB->setActionState(Action::ZOOM, zoomreal); }
+
+void MainControl::updateZoomFit(bool fit) { actionDB->setActionState(Action::ZOOM_FIT, fit); }
+
 
 void MainControl::selectTool(ToolType type) {
     auto oldTool = getToolHandler()->getActiveTool();

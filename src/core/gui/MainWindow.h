@@ -28,7 +28,7 @@
 #include "GladeGui.h"            // for GladeGui
 #include "ToolbarDefinitions.h"  // for TOOLBAR_DEFINITIONS_LEN
 
-class Control;
+class MainControl;
 class Layout;
 class SpinPageAdapter;
 class ScrollHandling;
@@ -48,7 +48,7 @@ typedef std::array<xoj::util::WidgetSPtr, TOOLBAR_DEFINITIONS_LEN> ToolbarWidget
 
 class MainWindow: public GladeGui {
 public:
-    MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkApplication* parent);
+    MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, GtkApplication* parent);
     ~MainWindow() override;
 
     void populate(GladeSearchpath* gladeSearchPath);
@@ -86,7 +86,7 @@ public:
     void setMenubarVisible(bool visible);
     void setToolbarVisible(bool visible);
 
-    Control* getControl() const;
+    MainControl* getControl() const;
 
     PdfFloatingToolbox* getPdfToolbox() const;
     FloatingToolbox* getFloatingToolbox() const;
@@ -119,7 +119,7 @@ private:
     /**
      * Window close Button is pressed
      */
-    static bool deleteEventCallback(GtkWidget* widget, GdkEvent* event, Control* control);
+    static bool deleteEventCallback(GtkWidget* widget, GdkEvent* event, MainControl* control);
 
     /**
      * Window is maximized/minimized
@@ -138,7 +138,7 @@ private:
     static void loadMainCSS(GladeSearchpath* gladeSearchPath, const gchar* cssFilename);
 
 private:
-    Control* control;
+    MainControl* control;
 
     std::unique_ptr<PdfFloatingToolbox> pdfFloatingToolBox;
     std::unique_ptr<FloatingToolbox> floatingToolbox;
