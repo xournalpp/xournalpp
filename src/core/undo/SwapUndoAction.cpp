@@ -4,7 +4,7 @@
 
 #include <glib.h>  // for gint
 
-#include "control/Control.h"        // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "model/Document.h"         // for Document
 #include "undo/UndoAction.h"        // for UndoAction

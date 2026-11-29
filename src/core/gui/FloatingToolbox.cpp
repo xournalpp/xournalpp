@@ -6,7 +6,8 @@
 #include <gdk/gdk.h>      // for GdkRectangle, GDK_LEAVE_...
 #include <glib-object.h>  // for G_CALLBACK, g_signal_con...
 
-#include "control/Control.h"                 // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"               // for TOOL_FLOATING_TOOLBOX
 #include "control/settings/ButtonConfig.h"   // for ButtonConfig
 #include "control/settings/Settings.h"       // for Settings
@@ -130,6 +131,11 @@ auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget,
     if (widget != self->floatingToolbox) {
         return false;
     }
+    auto* xournal = self->mainWindow->getControl()->activeDocDoes<&DocumentControl::getXournalView>();
+    if (!xournal) {
+        g_warning("Floating toolbox asked for position but no active document");
+        return false;
+    }
 
     gtk_widget_get_allocation(widget, allocation);
 
@@ -140,8 +146,7 @@ auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget,
         allocation->height = natural.height;
     }
 
-    GtkWidget* scrolledWindow = gtk_widget_get_ancestor(self->mainWindow->getDocumentTab()->getXournal()->getWidget(),
-                                                        GTK_TYPE_SCROLLED_WINDOW);
+    GtkWidget* scrolledWindow = gtk_widget_get_ancestor(xournal->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
 
     switch (self->floatingToolboxState) {
         case recalcSize:

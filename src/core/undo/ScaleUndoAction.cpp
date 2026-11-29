@@ -3,7 +3,7 @@
 #include <cmath>   // for isfinite
 #include <memory>  // for allocator, __shared_ptr_access, __share...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"    // for Element
 #include "model/PageRef.h"    // for PageRef

@@ -5,7 +5,7 @@
 #include <map>
 #include <string_view>
 
-#include "control/Control.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"
 #include "control/actions/ActionDatabase.h"
 #include "control/settings/Settings.h"

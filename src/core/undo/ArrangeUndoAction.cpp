@@ -3,7 +3,7 @@
 #include <memory>  // for allocator, __shared_ptr_access, __share...
 #include <unordered_map>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"
 #include "model/Layer.h"      // for Layer

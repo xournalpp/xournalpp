@@ -3,7 +3,7 @@
 #include <algorithm>  // for max, min
 #include <memory>     // for __shared_ptr_access, __shared_ptr_acces...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/PageRef.h"    // for PageRef
 #include "model/Stroke.h"     // for Stroke

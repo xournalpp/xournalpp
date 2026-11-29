@@ -9,7 +9,8 @@
 
 #include <glib.h>  // for g_message
 
-#include "control/Control.h"  // for DocumentControl
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "model/Document.h"   // for Document
 #include "undo/UndoAction.h"  // for UndoActionPtr, UndoAction
 #include "util/Assert.h"      // for xoj_assert

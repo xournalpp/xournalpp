@@ -4,7 +4,7 @@
 #include <memory>     // for allocator, __shared_ptr_access, __share...
 #include <utility>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"    // for Element
 #include "model/Layer.h"      // for Layer

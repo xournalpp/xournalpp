@@ -1,6 +1,6 @@
 #include "InsertDeletePageUndoAction.h"
 
-#include "control/Control.h"        // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "gui/XournalppCursor.h"    // for XournalppCursor
 #include "model/Document.h"         // for Document

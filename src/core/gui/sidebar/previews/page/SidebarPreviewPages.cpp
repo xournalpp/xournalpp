@@ -7,7 +7,7 @@
 
 #include <glib-object.h>  // for g_obj...
 
-#include "control/Control.h"                                    // for Control
+#include "control/DocumentControl.h"
 #include "gui/sidebar/previews/base/SidebarPreviewBaseEntry.h"  // for Sideb...
 #include "model/Document.h"                                     // for Document
 #include "model/PageRef.h"                                      // for PageRef

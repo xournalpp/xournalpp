@@ -5,7 +5,6 @@
 
 #include <glib-object.h>  // for g_object_ref, g_obj...
 
-#include "control/Control.h"                      // for Control
 #include "control/actions/ActionDatabase.h"       // for ActionDatabase
 #include "gui/toolbarMenubar/AbstractToolItem.h"  // for AbstractToolItem
 #include "model/Font.h"                           // for Font
