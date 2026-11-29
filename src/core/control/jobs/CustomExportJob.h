@@ -17,12 +17,12 @@
 #include "BaseExportJob.h"  // for BaseExportJob
 #include "filesystem.h"     // for path
 
-class Control;
+class DocumentControl;
 struct ExportParameters;
 
 class CustomExportJob: public BaseExportJob {
 public:
-    CustomExportJob(Control* control, fs::path output, std::unique_ptr<ExportParameters> params);
+    CustomExportJob(DocumentControl* caller, fs::path output, std::unique_ptr<ExportParameters> params);
 
 protected:
     ~CustomExportJob() override;

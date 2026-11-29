@@ -23,6 +23,7 @@
 #include <glib.h>  // for GThread, GTimeVal, gpointer
 
 class Job;
+class DocumentControl;
 
 /**
  * @file Scheduler.h
@@ -144,4 +145,9 @@ protected:
     std::atomic<guint> jobRenderThreadTimerId = 0;
 
     std::string name;
+
+    struct {
+        DocumentControl* caller;
+        void* source;
+    } lastJobPoppedInfo;  ///< Info of the last job we started (may still be ongoing). Protected by jobQueueMutex
 };
