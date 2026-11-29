@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 14:59+0000\n"
-"PO-Revision-Date: 2026-11-22 04:22\n"
+"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Czech\n"
 "Language: cs_CZ\n"
@@ -872,18 +872,18 @@ msgstr ""
 msgid "Unable to play audio recording {1}"
 msgstr "Nebylo možno přehrát zvukovou nahrávku {1}"
 
-#: ../src/core/gui/PageView.cpp:991
+#: ../src/core/gui/PageView.cpp:993
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "Načítání..."
 
-#: ../src/core/gui/PageView.cpp:1048
+#: ../src/core/gui/PageView.cpp:1050
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "Přejít na stránku {1}"
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1052
 msgid "Add missing page"
 msgstr "Přidat chybějící stránku"
 
@@ -1571,12 +1571,12 @@ msgid "Print"
 msgstr "Tisk"
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
-#: ../src/core/undo/UndoRedoHandler.cpp:179
+#: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr "Zpět"
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
-#: ../src/core/undo/UndoRedoHandler.cpp:191
+#: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr "Znovu"
 
@@ -1997,7 +1997,7 @@ msgstr ""
 msgid "Failed to close image stream"
 msgstr ""
 
-#: ../src/core/model/XojPage.cpp:173
+#: ../src/core/model/XojPage.cpp:176
 msgid "Background"
 msgstr "Pozadí"
 
@@ -2174,25 +2174,25 @@ msgstr "Přesunout stránku dolů"
 msgid "Edit text"
 msgstr "Upravit text"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:114
+#: ../src/core/undo/UndoRedoHandler.cpp:117
 #, c++-format
 msgid "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "Nelze vrátit zpět „{1}“\n"
 "Něco je špatně… Napište prosím hlášení o chybě…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:140
+#: ../src/core/undo/UndoRedoHandler.cpp:141
 #, c++-format
 msgid "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "Nelze znovuprovést „{1}“\n"
 "Něco je špatně… Napište prosím hlášení o chybě…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:174
+#: ../src/core/undo/UndoRedoHandler.cpp:191
 msgid "Undo: "
 msgstr "Zpět: "
 
-#: ../src/core/undo/UndoRedoHandler.cpp:186
+#: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr "Znovu: "
 

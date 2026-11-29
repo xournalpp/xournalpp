@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 14:59+0000\n"
-"PO-Revision-Date: 2026-11-22 04:22\n"
+"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
@@ -894,18 +894,18 @@ msgstr "按兩下編輯，Ctrl + 點選開啟。"
 msgid "Unable to play audio recording {1}"
 msgstr "無法播放錄音{1}"
 
-#: ../src/core/gui/PageView.cpp:991
+#: ../src/core/gui/PageView.cpp:993
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "加載中..."
 
-#: ../src/core/gui/PageView.cpp:1048
+#: ../src/core/gui/PageView.cpp:1050
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "捲動至第 {1} 頁"
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1052
 msgid "Add missing page"
 msgstr "新增遺失的頁面"
 
@@ -1595,12 +1595,12 @@ msgid "Print"
 msgstr "列印"
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
-#: ../src/core/undo/UndoRedoHandler.cpp:179
+#: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr "撤銷"
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
-#: ../src/core/undo/UndoRedoHandler.cpp:191
+#: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr "重複"
 
@@ -2021,7 +2021,7 @@ msgstr "無法復原的錯誤"
 msgid "Failed to close image stream"
 msgstr "無法關閉影像串流"
 
-#: ../src/core/model/XojPage.cpp:173
+#: ../src/core/model/XojPage.cpp:176
 msgid "Background"
 msgstr "背景"
 
@@ -2198,25 +2198,25 @@ msgstr "向後移動頁面"
 msgid "Edit text"
 msgstr "編輯文本"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:114
+#: ../src/core/undo/UndoRedoHandler.cpp:117
 #, c++-format
 msgid "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "未能撤銷操作\"{1}\"\n"
 "有錯誤發生***請提交一個錯誤報告***"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:140
+#: ../src/core/undo/UndoRedoHandler.cpp:141
 #, c++-format
 msgid "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "未能重複操作\"{1}\"\n"
 "有錯誤發生***請提交一個錯誤報告***"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:174
+#: ../src/core/undo/UndoRedoHandler.cpp:191
 msgid "Undo: "
 msgstr "撤銷："
 
-#: ../src/core/undo/UndoRedoHandler.cpp:186
+#: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr "重複："
 

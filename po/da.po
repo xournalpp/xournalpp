@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 14:59+0000\n"
-"PO-Revision-Date: 2026-11-22 04:22\n"
+"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Danish\n"
 "Language: da_DK\n"
@@ -865,18 +865,18 @@ msgstr ""
 msgid "Unable to play audio recording {1}"
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:991
+#: ../src/core/gui/PageView.cpp:993
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:1048
+#: ../src/core/gui/PageView.cpp:1050
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1052
 msgid "Add missing page"
 msgstr ""
 
@@ -1564,12 +1564,12 @@ msgid "Print"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
-#: ../src/core/undo/UndoRedoHandler.cpp:179
+#: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
-#: ../src/core/undo/UndoRedoHandler.cpp:191
+#: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr ""
 
@@ -1990,7 +1990,7 @@ msgstr ""
 msgid "Failed to close image stream"
 msgstr ""
 
-#: ../src/core/model/XojPage.cpp:173
+#: ../src/core/model/XojPage.cpp:176
 msgid "Background"
 msgstr "Baggrund"
 
@@ -2167,25 +2167,25 @@ msgstr ""
 msgid "Edit text"
 msgstr "Redigér tekst"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:114
+#: ../src/core/undo/UndoRedoHandler.cpp:117
 #, c++-format
 msgid "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "Kunne ikke fortryde \"{1}\"\n"
 "Noget gik galt… Skriv venligst en fejlrapport…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:140
+#: ../src/core/undo/UndoRedoHandler.cpp:141
 #, c++-format
 msgid "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "Kunne ikke gengøre\"{1}\"\n"
 "Noget gik galt… Skriv venligst en fejlrapport…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:174
+#: ../src/core/undo/UndoRedoHandler.cpp:191
 msgid "Undo: "
 msgstr ""
 
-#: ../src/core/undo/UndoRedoHandler.cpp:186
+#: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr ""
 
