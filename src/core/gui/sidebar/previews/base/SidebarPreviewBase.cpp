@@ -5,7 +5,8 @@
 #include <glib-object.h>  // for g_object_ref, G_CALLBACK, g_sig...
 #include <glib.h>         // for g_idle_add
 
-#include "control/Control.h"   // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/PdfCache.h"  // for PdfCache
 #include "gui/Builder.h"       // for Builder
 #include "gui/DocumentTab.h"   // for DocumentTab

@@ -11,6 +11,8 @@
 
 #include <glib.h>  // for g_error_free, g_error_ma...
 
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/Tool.h"                    // for Tool
 #include "control/ToolEnums.h"               // for TOOL_TEXT
 #include "control/ToolHandler.h"             // for ToolHandler
@@ -44,8 +46,6 @@
 #include "util/XojMsgBox.h"                  // for XojMsgBox
 #include "util/i18n.h"                       // for FS, _, _F, N_
 #include "util/safe_casts.h"                 // for round_cast
-
-#include "Control.h"  // for Control
 
 using std::string;
 

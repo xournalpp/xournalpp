@@ -341,6 +341,5 @@ void ToolPageLayer::updateLayerName(std::string_view name) {
 void ToolPageLayer::removeInstance(Instance* instance) { std::erase(this->instances, instance); }
 
 LayerController* ToolPageLayer::getCurrentLayerController() const {
-    auto* docCtrl = ctrl->getDocumentControl();
-    return docCtrl ? docCtrl->getLayerController() : nullptr;
+    return ctrl->activeDocDoes<&DocumentControl::getLayerController>();
 }

@@ -1,6 +1,6 @@
 #include "LayerRenameUndoAction.h"
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "control/layer/LayerController.h"  // for LayerController
 #include "model/Document.h"
 #include "model/Layer.h"                    // for Layer

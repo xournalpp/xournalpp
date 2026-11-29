@@ -23,8 +23,9 @@
 #include <pango/pangocairo.h>
 #include <stdint.h>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "control/ExportHelper.h"
+#include "control/MainControl.h"
 #include "control/PageBackgroundChangeController.h"
 #include "control/ScrollHandler.h"
 #include "control/Tool.h"

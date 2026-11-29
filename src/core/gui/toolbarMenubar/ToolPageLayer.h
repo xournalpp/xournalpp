@@ -42,7 +42,7 @@ public:
 private:
     class Instance;
     void removeInstance(Instance* instance);
-    LayerController* getCurrentLayerController() const;
+    LayerController* getCurrentLayerController() const;  ///< may return nullptr
 
     MainControl* ctrl = nullptr;
     std::string iconName;

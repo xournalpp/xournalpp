@@ -11,7 +11,8 @@
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 #include <gtk/gtk.h>
 
-#include "control/Control.h"      // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"    // for ToolType, TOOL_SELECT_PDF_TEXT_LI...
 #include "control/ToolHandler.h"  // for ToolHandler
 #include "control/tools/PdfElemSelection.h"
@@ -66,6 +67,12 @@ void PdfFloatingToolbox::hide() {
 auto PdfFloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation,
                                             PdfFloatingToolbox* self) -> gboolean {
     if (widget == self->floatingToolbox) {
+
+        auto* xournal = self->theMainWindow->getControl()->activeDocDoes<&DocumentControl::getXournalView>();
+        if (!xournal) {
+            g_warning("PDF floating toolbox asked for position but no active document");
+            return false;
+        }
         // Get existing width and height
         GtkRequisition natural;
         gtk_widget_get_preferred_size(widget, nullptr, &natural);
@@ -78,8 +85,7 @@ auto PdfFloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widg
         // By default, we show the toolbox below and to the right of the selected text.
         // If the toolbox will go out of the window, then we'll flip the corresponding directions.
 
-        GtkWidget* scrolledWindow = gtk_widget_get_ancestor(
-                self->theMainWindow->getDocumentTab()->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
+        GtkWidget* scrolledWindow = gtk_widget_get_ancestor(xournal->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
 
         bool rightOK = self->position.x + allocation->width + gap <= gtk_widget_get_allocated_width(scrolledWindow);
         bool bottomOK = self->position.y + allocation->height + gap <= gtk_widget_get_allocated_height(scrolledWindow);

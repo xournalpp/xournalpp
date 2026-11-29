@@ -9,7 +9,8 @@
 #include <control/tools/TextEditor.h>
 
 #include "control/AudioController.h"
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/NavigationHistory.h"
 #include "control/ScrollHandler.h"
 #include "control/ToolEnums.h"

@@ -2,7 +2,7 @@
 
 #include <memory>  // for __shared_ptr_access, allocator
 
-#include "control/Control.h"  // for Control
+#include "control/DocumentControl.h"
 #include "model/Document.h"   // for Document
 #include "model/XojPage.h"    // for XojPage
 #include "undo/UndoAction.h"  // for UndoAction

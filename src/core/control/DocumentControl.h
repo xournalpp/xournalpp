@@ -48,6 +48,7 @@ class NavigationHistory;
 class DocumentTab;
 class MainControl;
 class ToolHandler;
+class XournalView;
 
 class DocumentControl: public DocumentHandler, public UndoRedoListener, public ClipboardListener {
 public:
@@ -71,6 +72,7 @@ public:
     Settings* getSettings() const;
     ToolHandler* getToolHandler() const;
     DocumentTab* getDocumentTab() const;
+    XournalView* getXournalView() const;
 
     void setDocumentTab(DocumentTab* tab);
 

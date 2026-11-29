@@ -2,7 +2,8 @@
 
 #include <math.h>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/settings/Settings.h"
 #include "gui/MainWindow.h"
 #include "util/raii/CairoWrappers.h"

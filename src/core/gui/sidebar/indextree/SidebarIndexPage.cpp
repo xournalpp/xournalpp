@@ -5,7 +5,7 @@
 #include <glib-object.h>  // for g_object_unref
 #include <pango/pango.h>  // for PangoLogAttr
 
-#include "control/Control.h"        // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "model/Document.h"         // for Document
 #include "model/LinkDestination.h"  // for XojLinkDest

@@ -6,7 +6,7 @@
 
 #include <cairo.h>  // for cairo_create, cairo_destroy, cairo_...
 
-#include "control/Control.h"            // for Control
+#include "control/DocumentControl.h"
 #include "control/ToolEnums.h"          // for TOOL_PLAY_OBJECT
 #include "control/ToolHandler.h"        // for ToolHandler
 #include "control/jobs/Job.h"           // for JOB_TYPE_RENDER, JobType
@@ -108,11 +108,10 @@ void RenderJob::repaintPageArea(double x1, double y1, double x2, double y2) cons
 
 void RenderJob::renderToBuffer(cairo_t* cr) const {
     DocumentView localView;
-    localView.setMarkAudioStroke(this->view->getXournal()->getControl()->getToolHandler()->getToolType() ==
-                                 TOOL_PLAY_OBJECT);
+    localView.setMarkAudioStroke(this->caller->getToolHandler()->getToolType() == TOOL_PLAY_OBJECT);
     localView.setPdfCache(this->view->xournal->getCache());
 
-    std::shared_lock<Document> lock(*this->view->xournal->getDocument());
+    std::shared_lock<Document> lock(*this->caller->getDocument());
     localView.drawPage(this->view->page, cr, false);
 }
 
