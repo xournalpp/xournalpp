@@ -111,7 +111,7 @@ public:
     void updateUndoRedoActions(bool canUndo, bool canRedo, const std::string& undoDescription,
                                const std::string& redoDescription);
     void updateNavigationHistoryActions(bool canForward, bool canBackward);
-    void updateLayerActions(size_t currentLayer, size_t maxLayer);
+    void updateLayerActions(size_t currentLayer, size_t maxLayer, std::string_view layername);
     void updateZoomValue(double zoomreal);  ///< Update the zoom value in the UI
     void updateZoomFit(bool fit);           ///< Update the status of the Zoom Fit buttons
 

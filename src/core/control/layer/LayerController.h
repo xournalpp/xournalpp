@@ -55,8 +55,6 @@ protected:
     void fireLayerVisibilityChanged();
     void fireSelectedLayerChanged();
 
-    void updateActions();
-
 public:
     /**
      * Show all layer on the current page
