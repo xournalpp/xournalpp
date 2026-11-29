@@ -173,7 +173,7 @@ TextEditor::TextEditor(DocumentControl* control, const PageRef& page, GtkWidget*
     }
 
     this->moveIcon = [&]() {
-        auto icon = std::make_unique<FlyingClickableIcon>(control->getMainControl()->getWindow(), MOVE_ICON_NAME,
+        auto icon = std::make_unique<FlyingClickableIcon>(control->getDocumentTab(), MOVE_ICON_NAME,
                                                           FlyingClickableIcon::Anchor::SOUTH_EAST);
 
         GtkWidget* w = icon->getWidget();
@@ -215,7 +215,7 @@ TextEditor::TextEditor(DocumentControl* control, const PageRef& page, GtkWidget*
         return icon;
     }();
     this->extendIcon = [&]() {
-        auto icon = std::make_unique<FlyingClickableIcon>(control->getMainControl()->getWindow(), EXTEND_ICON_NAME,
+        auto icon = std::make_unique<FlyingClickableIcon>(control->getDocumentTab(), EXTEND_ICON_NAME,
                                                           FlyingClickableIcon::Anchor::SOUTH_WEST);
 
         GtkWidget* w = icon->getWidget();

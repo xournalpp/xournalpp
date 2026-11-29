@@ -119,8 +119,6 @@ void MainControl::saveState() {
 
 void MainControl::initWindow(MainWindow* win, bool disableAudio) {
     this->win = win;
-    // TODO move to DocumentControl
-    this->getDocumentControl()->setDocumentTab(win->getDocumentTab());
 
 #ifdef ENABLE_AUDIO
     if (!(disableAudio || this->settings->isAudioDisabled())) {
@@ -143,7 +141,8 @@ void MainControl::initWindow(MainWindow* win, bool disableAudio) {
 
     updatePageNumbers(0, 0, npos);
 
-    // TODO Move to DocumentControl
+    // TODO move to DocumentControl
+    this->getDocumentControl()->setDocumentTab(win->getDocumentTab());
     this->getDocumentControl()->getDocumentTab()->getXournal()->layoutPages();
 
     toolLineStyleChanged();
@@ -300,7 +299,9 @@ void MainControl::setFullscreen(bool enabled) {
 }
 
 void MainControl::setShowSidebar(bool enabled) {
-    win->getDocumentTab()->setSidebarVisible(enabled);
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl) {
+        docCtrl->getDocumentTab()->setSidebarVisible(enabled);
+    }
     actionDB->setActionState(Action::SHOW_SIDEBAR, enabled);
 
     if (settings->isSidebarVisible() != enabled &&
@@ -951,7 +952,9 @@ auto MainControl::loadViewMode(ViewModeId mode) -> bool {
     }
     this->win->setMenubarVisible(settings->isMenubarVisible());
     this->win->setToolbarVisible(settings->isToolbarVisible());
-    this->win->getDocumentTab()->setSidebarVisible(settings->isSidebarVisible());
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl) {
+        docCtrl->getDocumentTab()->setSidebarVisible(settings->isSidebarVisible());
+    }
     setFullscreen(settings->isFullscreen());
     return false;
 }

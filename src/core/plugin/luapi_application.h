@@ -2843,8 +2843,11 @@ static int applib_scrollToPage(lua_State* L) {
  **/
 static int applib_scrollToPos(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    MainControl* control = plugin->getControl();
-    Layout* layout = control->getWindow()->getDocumentTab()->getLayout();
+    auto* tab = plugin->getControl()->activeDocDoes<&DocumentControl::getDocumentTab>();
+    if (!tab) {
+        return luaL_error(L, "No active document!");
+    }
+    Layout* layout = tab->getLayout();
 
     double dx = luaL_checknumber(L, 1);
     double dy = luaL_checknumber(L, 2);
@@ -2880,8 +2883,11 @@ static int applib_scrollToPos(lua_State* L) {
  **/
 static int applib_getScrollPos(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    MainControl* control = plugin->getControl();
-    auto rect = control->getWindow()->getDocumentTab()->getLayout()->getVisibleRect();
+    auto* tab = plugin->getControl()->activeDocDoes<&DocumentControl::getDocumentTab>();
+    if (!tab) {
+        return luaL_error(L, "No active document!");
+    }
+    auto rect = tab->getLayout()->getVisibleRect();
 
     // create table for current image
     lua_newtable(L);
