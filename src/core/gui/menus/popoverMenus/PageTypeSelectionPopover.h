@@ -16,7 +16,6 @@
 
 #include <gtk/gtk.h>  // for GtkWidget
 
-#include "control/Control.h"
 #include "control/settings/PageTemplateSettings.h"
 #include "gui/PaperFormatUtils.h"
 #include "gui/PopoverFactory.h"
@@ -24,14 +23,14 @@
 #include "model/PaperSize.h"
 #include "util/raii/GObjectSPtr.h"
 
-class PageBackgroundChangeController;
 class PageTypeHandler;
 class PageTypeInfo;
 class Settings;
+class MainControl;
 
 class PageTypeSelectionPopover final: public PageTypeSelectionMenuBase, public PopoverFactory {
 public:
-    PageTypeSelectionPopover(Control* control, Settings* settings, GtkApplicationWindow* win);
+    PageTypeSelectionPopover(MainControl* control, Settings* settings, GtkApplicationWindow* win);
     ~PageTypeSelectionPopover() override = default;
 
 public:
@@ -54,8 +53,7 @@ private:
     [[nodiscard]] unsigned int getComboBoxIndexForPaperSize(const std::optional<PaperSize>& paperSize) const;
 
 private:
-    Control* control;
-    PageBackgroundChangeController* controller;
+    MainControl* control;
     Settings* settings;
 
     std::optional<PaperSize> selectedPageSize;

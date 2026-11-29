@@ -20,12 +20,11 @@
 
 class PageTypeHandler;
 class Settings;
-class PageBackgroundChangeController;
+class MainControl;
 
 class PageTypeSubmenu final: public Submenu, public PageTypeSelectionMenuBase {
 public:
-    PageTypeSubmenu(PageTypeHandler* typesHandler, PageBackgroundChangeController* controller, const Settings* settings,
-                    GtkApplicationWindow* win);
+    PageTypeSubmenu(MainControl* ctrl, GtkApplicationWindow* win);
     ~PageTypeSubmenu() = default;
 
     void setDisabled(bool disabled) override;
@@ -34,7 +33,7 @@ public:
 private:
     void entrySelected(const PageTypeInfo*) override;
 
-    PageBackgroundChangeController* controller;
+    MainControl* control;
 
     xoj::util::GObjectSPtr<GMenu> generatedPageTypesSection;
     xoj::util::GObjectSPtr<GMenu> specialPageTypesSection;

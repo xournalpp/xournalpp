@@ -24,7 +24,7 @@
 enum ZoomDirection : bool { ZOOM_OUT = false, ZOOM_IN = true };
 
 class XournalView;
-class Control;
+class DocumentControl;
 class ZoomListener;
 struct ZoomBounds;
 
@@ -103,7 +103,7 @@ public:
     void addZoomListener(ZoomListener* listener);
     void removeZoomListener(ZoomListener* listener);
 
-    void initZoomHandler(GtkWidget* widget, XournalView* v, Control* c);
+    void initZoomHandler(GtkWidget* widget, XournalView* v, DocumentControl* c);
 
     /**
      * Call this before any zoom is done, it saves the current page and position
@@ -181,7 +181,7 @@ private:
 
 private:
     XournalView* view = nullptr;
-    Control* control = nullptr;
+    DocumentControl* control = nullptr;
     std::vector<ZoomListener*> listener;
     const ZoomBounds& zoomBounds;
 

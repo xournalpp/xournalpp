@@ -4,6 +4,7 @@
 #include <string_view>
 #include <utility>
 
+#include "control/settings/Settings.h"
 #include "gui/GladeSearchpath.h"
 #include "util/PathUtil.h"
 #include "util/StringUtils.h"
@@ -20,7 +21,8 @@ static void addPageTypeInfo(const std::string& name, PageTypeFormat format, cons
     types.emplace_back(std::move(pt));
 }
 
-PageTypeHandler::PageTypeHandler(GladeSearchpath* gladeSearchPath) {
+PageTypeHandler::PageTypeHandler(GladeSearchpath* gladeSearchPath, const Settings& settings):
+        pageTypeForNewPages(settings.getPageTemplateSettings().getPageInsertType()) {
     auto file = gladeSearchPath->findFile("", "pagetemplates.ini");
 
     if (!parseIni(file) || this->types.size() < 5) {
@@ -89,8 +91,8 @@ void PageTypeHandler::loadFormat(GKeyFile* config, const char* group) {
     addPageTypeInfo(strName, getPageTypeFormatForString(strFormat), strConfig, types);
 }
 
-auto PageTypeHandler::getPageTypes() -> const std::vector<std::unique_ptr<PageTypeInfo>>& { return this->types; }
-auto PageTypeHandler::getSpecialPageTypes() -> const std::vector<std::unique_ptr<PageTypeInfo>>& {
+auto PageTypeHandler::getPageTypes() const -> const std::vector<std::unique_ptr<PageTypeInfo>>& { return this->types; }
+auto PageTypeHandler::getSpecialPageTypes() const -> const std::vector<std::unique_ptr<PageTypeInfo>>& {
     return this->specialTypes;
 }
 
@@ -164,4 +166,15 @@ auto PageTypeHandler::getStringForPageTypeFormat(const PageTypeFormat& format) -
               "PageTypeFormat::Ruled",
               static_cast<int>(format));
     return "ruled";
+}
+
+void PageTypeHandler::setPageTypeForNewPages(const std::optional<PageType>& pageType) {
+    pageTypeForNewPages = std::move(pageType);
+}
+auto PageTypeHandler::getPageTypeForNewPages() const -> const std::optional<PageType>& { return pageTypeForNewPages; }
+void PageTypeHandler::setPaperSizeForNewPages(const std::optional<PaperSize>& paperSize) {
+    paperSizeForNewPages = std::move(paperSize);
+}
+auto PageTypeHandler::getPaperSizeForNewPages() const -> const std::optional<PaperSize>& {
+    return paperSizeForNewPages;
 }

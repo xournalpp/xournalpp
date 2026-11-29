@@ -13,17 +13,16 @@
 
 #include <cstddef>  // for size_t
 
-#include "gui/widgets/SpinPageAdapter.h"  // for SpinPageListener
 #include "model/PageRef.h"                // for PageRef
 #include "pdf/base/XojPdfPage.h"          // for XojPdfRectangle
 
 class DocumentControl;
 class LinkDestination;
 
-class ScrollHandler: public SpinPageListener {
+class ScrollHandler final {
 public:
     ScrollHandler(DocumentControl* control);
-    ~ScrollHandler() override;
+    ~ScrollHandler();
 
 public:
     void goToPreviousPage();
@@ -56,9 +55,6 @@ public:
     void scrollToLinkDest(const LinkDestination& dest);
 
     bool isPageVisible(size_t page, int* visibleHeight = nullptr);
-
-public:
-    void pageChanged(size_t page) override;
 
 private:
     DocumentControl* control = nullptr;

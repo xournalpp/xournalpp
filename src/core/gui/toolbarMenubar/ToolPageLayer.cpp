@@ -6,6 +6,8 @@
 #include <glib.h>         // for g_warning
 #include <pango/pango.h>  // for pango_attr_list_insert
 
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/layer/LayerController.h"        // for LayerController
 #include "enums/Action.enum.h"                    // for Action
 #include "gui/IconNameHelper.h"                   // for IconNameHelper
@@ -290,9 +292,9 @@ private:
 };
 
 
-ToolPageLayer::ToolPageLayer(std::string id, LayerController* lc, IconNameHelper iconNameHelper):
+ToolPageLayer::ToolPageLayer(std::string id, MainControl* ctrl, IconNameHelper iconNameHelper):
         AbstractToolItem(std::move(id), Category::NAVIGATION),
-        lc(lc),
+        ctrl(ctrl),
         iconName(iconNameHelper.iconName("combo-layer")) {}
 
 ToolPageLayer::~ToolPageLayer() = default;
@@ -304,7 +306,8 @@ auto ToolPageLayer::getNewToolIcon() const -> GtkWidget* {
 }
 
 auto ToolPageLayer::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
-    auto data = std::make_unique<InstanceData>(lc);
+    // TODO Make the instances follow the active document
+    auto data = std::make_unique<InstanceData>(ctrl->getDocumentControl()->getLayerController());
     auto item = data->makeWidget(horizontal);
 
     // Destroy *data if the widget is destroyed
