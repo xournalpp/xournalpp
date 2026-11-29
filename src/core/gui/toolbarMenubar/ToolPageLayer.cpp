@@ -189,15 +189,20 @@ static GtkPopover* makePopover(GtkBox* content) {
     return popover;
 }
 
-class InstanceData: public LayerCtrlListener {
+class ToolPageLayer::Instance: public LayerCtrlListener {
 public:
-    InstanceData(LayerController* lc):
-            lc(lc),
+    Instance(ToolPageLayer* handler):
+            handler(handler),
+            controllerOfCurrentPopover(nullptr),
             label(makeLabel()),
             popoverBox(makePopoverContent()),
             popover(makePopover(popoverBox)),
             grid(nullptr) {}
-    ~InstanceData() = default;
+    ~Instance() {
+        if (handler) {
+            handler->removeInstance(this);
+        }
+    }
 
     xoj::util::WidgetSPtr makeWidget(bool horizontal) {
         xoj::util::WidgetSPtr item(gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1), xoj::util::adopt);
@@ -219,39 +224,44 @@ public:
         gtk_menu_button_set_direction(GTK_MENU_BUTTON(menuButton), horizontal ? GTK_ARROW_DOWN : GTK_ARROW_RIGHT);
         gtk_menu_button_set_popover(GTK_MENU_BUTTON(menuButton), GTK_WIDGET(this->popover));
 
-        LayerCtrlListener::registerListener(lc);
-
         // *this is destroyed once the widget (hence *popover) has been destroyed. No need to disconnect those signals
         g_signal_connect(popover, "show", xoj::util::wrap_for_g_callback_v<popoverShown>, this);
         g_signal_connect(popover, "hide", xoj::util::wrap_for_g_callback_v<popoverHidden>, this);
 
-        updateSelectedLayer();
-
         return item;
     }
 
-    static void popoverShown(GtkWidget*, InstanceData* data) {
+    static void popoverShown(GtkWidget*, Instance* data) {
         xoj_assert(!data->grid && data->showLayerItems.empty());
-        data->setupLayersGrid();
+        if (auto* lc = data->handler->getCurrentLayerController(); lc) {
+            data->registerListener(lc);
+            data->controllerOfCurrentPopover = lc;
+            data->setupLayersGrid();
+        }
     }
-    static void popoverHidden(GtkWidget*, InstanceData* data) {
+    static void popoverHidden(GtkWidget*, Instance* data) {
         if (data->grid) {
             data->showLayerItems.clear();
             gtk_box_remove(data->popoverBox, data->grid);
             data->grid = nullptr;
+            data->controllerOfCurrentPopover = nullptr;
+            data->unregisterListener();
         }
     }
 
+    void updateSelectedLayerName(std::string_view name) { gtk_label_set_text(label, name.data()); }
+
+    void disconnect() { handler = nullptr; }
+
 private:
     void setupLayersGrid() {
-        auto [grid, entries, radioButtons] = createGrid(lc, popover);
+        auto [grid, entries, radioButtons] = createGrid(controllerOfCurrentPopover, popover);
         this->grid = grid;
         gtk_box_append(this->popoverBox, grid);
         this->showLayerItems = std::move(entries);
         for (auto [btn, sig]: radioButtons) {
             g_signal_handler_unblock(btn, sig);
         }
-
         layerVisibilityChanged();
     }
 
@@ -264,11 +274,10 @@ private:
 
             setupLayersGrid();
         }
-        updateSelectedLayer();
     }
 
     void layerVisibilityChanged() override {
-        PageRef page = lc->getCurrentPage();
+        PageRef page = controllerOfCurrentPopover->getCurrentPage();
         if (page) {
             Layer::Index n = 0;
             for (auto& e: showLayerItems) {
@@ -279,10 +288,12 @@ private:
         }
     }
 
-    void updateSelectedLayer() override { gtk_label_set_text(label, lc->getCurrentLayerName().c_str()); }
+    void updateSelectedLayer() override {}
+
 
 private:
-    LayerController* lc;
+    ToolPageLayer* handler;
+    LayerController* controllerOfCurrentPopover;
     GtkLabel* label;
     GtkBox* popoverBox;
     GtkPopover* popover;
@@ -307,12 +318,29 @@ auto ToolPageLayer::getNewToolIcon() const -> GtkWidget* {
 
 auto ToolPageLayer::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
     // TODO Make the instances follow the active document
-    auto data = std::make_unique<InstanceData>(ctrl->getDocumentControl()->getLayerController());
+    auto data = std::make_unique<Instance>(this);
     auto item = data->makeWidget(horizontal);
+    if (auto* docCtrl = ctrl->getDocumentControl(); docCtrl) {
+        data->updateSelectedLayerName(docCtrl->getLayerController()->getCurrentLayerName());
+    }
+
+    this->instances.emplace_back(data.get());
 
     // Destroy *data if the widget is destroyed
     g_object_weak_ref(
-            G_OBJECT(item.get()), +[](gpointer d, GObject*) { delete static_cast<InstanceData*>(d); }, data.release());
+            G_OBJECT(item.get()), +[](gpointer d, GObject*) { delete static_cast<Instance*>(d); }, data.release());
 
     return item;
+}
+
+void ToolPageLayer::updateLayerName(std::string_view name) {
+    for (Instance* instance: instances) {
+        instance->updateSelectedLayerName(name);
+    }
+}
+void ToolPageLayer::removeInstance(Instance* instance) { std::erase(this->instances, instance); }
+
+LayerController* ToolPageLayer::getCurrentLayerController() const {
+    auto* docCtrl = ctrl->getDocumentControl();
+    return docCtrl ? docCtrl->getLayerController() : nullptr;
 }

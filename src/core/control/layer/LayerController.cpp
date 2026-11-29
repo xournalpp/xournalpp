@@ -108,18 +108,13 @@ void LayerController::moveElementsFromLayerToFreeLayer(PageRef page, Layer* laye
     control->getDocumentTab()->getXournal()->layerChanged(id);  // Rerender the page
 }
 
-
 void LayerController::addListener(LayerCtrlListener* listener) { this->listener.push_back(listener); }
 
 void LayerController::removeListener(LayerCtrlListener* listener) { this->listener.remove(listener); }
 
-void LayerController::updateActions() {
-    control->getMainControl()->updateLayerActions(getCurrentLayerId(), getLayerCount());
-}
-
 void LayerController::fireRebuildLayerMenu() {
     for (LayerCtrlListener* l: this->listener) { l->rebuildLayerMenu(); }
-    updateActions();
+    control->getMainControl()->updateLayerActions(getCurrentLayerId(), getLayerCount(), getCurrentLayerName());
 }
 
 void LayerController::fireLayerVisibilityChanged() {
@@ -133,7 +128,7 @@ void LayerController::fireSelectedLayerChanged() {
     for (LayerCtrlListener* l: this->listener) {
         l->updateSelectedLayer();
     }
-    updateActions();
+    control->getMainControl()->updateLayerActions(getCurrentLayerId(), getLayerCount(), getCurrentLayerName());
 }
 
 /**
