@@ -25,7 +25,7 @@
 class PdfCache;
 class SidebarLayout;
 class SidebarPreviewBaseEntry;
-class Control;
+class DocumentControl;
 
 class SidebarPreviewBase: public AbstractSidebarPage {
 public:

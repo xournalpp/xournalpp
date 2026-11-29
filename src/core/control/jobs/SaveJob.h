@@ -16,12 +16,13 @@
 
 #include "BlockingJob.h"  // for BlockingJob
 
-class Control;
+class DocumentControl;
+class Document;
 
 
 class SaveJob: public BlockingJob {
 public:
-    SaveJob(Control* control, std::function<void(bool)> = [](bool) {});
+    SaveJob(DocumentControl* caller, std::function<void(bool)> = [](bool) {});
 
 protected:
     ~SaveJob() override;
@@ -31,7 +32,7 @@ public:
 
     bool save();
 
-    static void updatePreview(Control* control);
+    static void updatePreview(Document* doc);
 
 protected:
     void afterRun() override;

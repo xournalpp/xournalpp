@@ -15,11 +15,11 @@
 
 #include "Job.h"  // for Job, JobType
 
-class Control;
+class DocumentControl;
 
 class AutosaveJob: public Job {
 public:
-    AutosaveJob(Control* control);
+    AutosaveJob(DocumentControl* caller);
 
 protected:
     ~AutosaveJob() override;
@@ -31,6 +31,5 @@ public:
     JobType getType() override;
 
 private:
-    Control* control = nullptr;
     std::string error;
 };

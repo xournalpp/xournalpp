@@ -31,7 +31,7 @@
 
 using xoj::util::Rectangle;
 
-RenderJob::RenderJob(XojPageView* view): view(view) {}
+RenderJob::RenderJob(DocumentControl* caller, XojPageView* view): Job(caller), view(view) {}
 
 auto RenderJob::getSource() -> void* { return this->view; }
 
