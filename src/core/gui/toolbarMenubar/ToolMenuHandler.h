@@ -87,8 +87,6 @@ public:
     void addPluginItem(ToolbarButtonEntry* t);
     void addPluginPlaceholderItem(ToolbarPlaceholderEntry* entry);
 
-    void setPageInfo(size_t currentPage, size_t pageCount, size_t pdfpage);
-
     [[maybe_unused]] void removeColorToolItem(AbstractToolItem* it);
     void addColorToolItem(std::unique_ptr<ColorToolItem> it);
 
@@ -106,6 +104,10 @@ public:
     void setDefaultNewPageType(const std::optional<PageType>& pt);
     void setDefaultNewPaperSize(const std::optional<PaperSize>& paperSize);
 
+    void setPageInfo(size_t currentPage, size_t pageCount, size_t pdfpage);
+
+    void setCurrentLayerName(std::string_view name);  ///< Set the displayed name in the layer toolitems
+
 private:
     template <class tool_item, class... Args>
     tool_item& emplaceItem(Args&&... args);
@@ -120,6 +122,7 @@ private:
     std::vector<std::unique_ptr<AbstractToolItem>> toolItems;
 
     ToolPageSpinner* toolPageSpinner = nullptr;
+    ToolPageLayer* toolPageLayer = nullptr;
 
     MainControl* control = nullptr;
     GladeGui* gui = nullptr;

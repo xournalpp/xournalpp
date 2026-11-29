@@ -482,7 +482,7 @@ void ToolMenuHandler::initToolItems() {
 
     emplaceItem<ToolZoomSlider>("ZOOM_SLIDER", iconNameHelper, *control->getActionDatabase());
 
-    emplaceItem<ToolPageLayer>("LAYER", control, iconNameHelper);
+    toolPageLayer = &emplaceItem<ToolPageLayer>("LAYER", control, iconNameHelper);
 
     /*
      * Non-menu items
@@ -527,6 +527,12 @@ void ToolMenuHandler::initToolItems() {
 void ToolMenuHandler::setPageInfo(size_t currentPage, size_t pageCount, size_t pdfpage) {
     if (this->toolPageSpinner) {
         this->toolPageSpinner->setPageInfo(currentPage, pageCount, pdfpage);
+    }
+}
+
+void ToolMenuHandler::setCurrentLayerName(std::string_view name) {
+    if (this->toolPageLayer) {
+        this->toolPageLayer->updateLayerName(name);
     }
 }
 

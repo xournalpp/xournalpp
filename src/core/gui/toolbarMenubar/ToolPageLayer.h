@@ -24,6 +24,7 @@
 
 class MainControl;
 class IconNameHelper;
+class LayerController;
 
 class ToolPageLayer: public AbstractToolItem {
 public:
@@ -36,7 +37,15 @@ public:
 
     GtkWidget* getNewToolIcon() const override;
 
+    void updateLayerName(std::string_view name);  ///< Dispatches the name of the current layer to the instances
+
 private:
+    class Instance;
+    void removeInstance(Instance* instance);
+    LayerController* getCurrentLayerController() const;
+
     MainControl* ctrl = nullptr;
     std::string iconName;
+
+    std::vector<Instance*> instances;
 };

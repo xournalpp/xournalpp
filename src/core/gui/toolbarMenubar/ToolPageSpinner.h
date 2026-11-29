@@ -43,10 +43,12 @@ public:
 protected:
     GtkWidget* getNewToolIcon() const override;
 
+    class Instance;
+    void removeInstance(Instance* instance);
+
 private:
     IconNameHelper iconNameHelper;
     MainControl* ctrl;
 
-    class Instance;
     std::vector<Instance*> instances;
 };
