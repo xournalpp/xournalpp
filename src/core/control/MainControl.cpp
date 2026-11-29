@@ -865,11 +865,7 @@ void MainControl::updateWindowTitle(const std::u8string& title) {
     gtk_window_set_title(getGtkWindow(), char_cast(title.c_str()));
 }
 
-void MainControl::removeJobsFor(const DocumentControl* docCtrl) {
-    // TODO Stop the jobs for this specific document
-    this->scheduler->removeAllJobs();
-    this->scheduler->finishTask();
-}
+void MainControl::removeJobsFor(const DocumentControl* docCtrl) { this->scheduler->removeJobsFor(docCtrl); }
 
 void MainControl::quit(bool allowCancel) {
     g_message("Quitting");

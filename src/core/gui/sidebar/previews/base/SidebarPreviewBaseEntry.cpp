@@ -66,7 +66,7 @@ void SidebarPreviewBaseEntry::setSelected(bool selected) {
 }
 
 void SidebarPreviewBaseEntry::repaint() {
-    sidebar->getControl()->getMainControl()->getScheduler()->addRepaintSidebar(this);
+    sidebar->getControl()->getMainControl()->getScheduler()->addRepaintSidebar(sidebar->getControl(), this);
 }
 
 void SidebarPreviewBaseEntry::drawLoadingPage() {

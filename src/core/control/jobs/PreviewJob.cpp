@@ -23,7 +23,8 @@
 #include "view/View.h"                                            // for Con...
 #include "view/background/BackgroundFlags.h"                      // for BAC...
 
-PreviewJob::PreviewJob(SidebarPreviewBaseEntry* sidebar): sidebarPreview(sidebar) {}
+PreviewJob::PreviewJob(DocumentControl* caller, SidebarPreviewBaseEntry* sidebar):
+        Job(caller), sidebarPreview(sidebar) {}
 
 PreviewJob::~PreviewJob() { this->sidebarPreview = nullptr; }
 

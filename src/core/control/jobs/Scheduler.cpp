@@ -174,6 +174,7 @@ auto Scheduler::jobThreadCallback(Scheduler* scheduler) -> gpointer {
             job = scheduler->getNextJobUnlocked(onlyNonRenderJobs, &hasOnlyRenderJobs);
             if (job != nullptr) {
                 hasOnlyRenderJobs = false;
+                scheduler->lastJobPoppedInfo = {job->getCaller(), job->getSource()};
             }
 
             SDEBUG("get job: %" PRId64, (uint64_t)job);

@@ -6,7 +6,7 @@
 #include "util/glib_casts.h"  // for wrap_for_once_v
 
 
-Job::Job(): refCount(1) {}
+Job::Job(DocumentControl* caller): refCount(1), caller(caller) {}
 
 Job::~Job() = default;
 
@@ -34,6 +34,8 @@ void Job::onDelete() {}
 void Job::execute() { this->run(); }
 
 auto Job::getSource() -> void* { return nullptr; }
+
+auto Job::getCaller() const -> DocumentControl* { return caller; }
 
 auto Job::callAfterCallback(Job* job) -> bool {
     job->afterRun();
