@@ -7,6 +7,7 @@
 #include <utility>  // for move
 #include <vector>
 
+#include "control/MainControl.h"
 #include "control/settings/Settings.h"
 #include "control/xojfile/LoadHandler.h"
 #include "gui/XournalppCursor.h"
@@ -16,7 +17,6 @@
 #include "util/XojMsgBox.h"
 #include "util/i18n.h"
 
-#include "Control.h"
 #include "PageBackgroundChangeController.h"
 #include "config.h"
 #include "filesystem.h"

@@ -1,11 +1,10 @@
 #include "LaserPointerHandler.h"
 
-#include <control/Control.h>
-#include <control/settings/Settings.h>
-#include <gui/MainWindow.h>
-#include <gui/PageView.h>
-#include <gui/XournalView.h>
-
+#include "control/DocumentControl.h"
+#include "control/settings/Settings.h"
+#include "gui/MainWindow.h"
+#include "gui/PageView.h"
+#include "gui/XournalView.h"
 #include "gui/inputdevices/PositionInputData.h"  // for PositionInputData
 #include "model/Stroke.h"
 #include "util/DispatchPool.h"

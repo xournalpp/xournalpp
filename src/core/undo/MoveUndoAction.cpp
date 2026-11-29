@@ -3,7 +3,7 @@
 #include <memory>  // for allocator, operator!=, __shared_ptr_access
 #include <utility>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"    // for Element
 #include "model/Layer.h"      // for Layer

@@ -3,7 +3,7 @@
 #include <algorithm>  // for max, min
 #include <memory>     // for __shared_ptr_access, __shared_ptr_acces...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Font.h"       // for XojFont
 #include "model/Text.h"       // for Text

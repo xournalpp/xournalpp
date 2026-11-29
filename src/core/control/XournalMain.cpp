@@ -42,8 +42,8 @@
 #include "util/XojMsgBox.h"                  // for XojMsgBox
 #include "util/i18n.h"                       // for _, FS, _F
 
-#include "Control.h"       // for Control
 #include "ExportHelper.h"  // for exportImg, exportPdf
+#include "MainControl.h"   // for MainControl
 #include "config-dev.h"    // for ERRORLOG_DIR
 #include "config-git.h"    // for GIT_BRANCH, GIT_ORIGIN_O...
 #include "config.h"        // for GETTEXT_PACKAGE, ENABLE_NLS
@@ -258,7 +258,7 @@ struct XournalMainPrivate {
     gboolean attachMode = false;
     gchar* exportPdfBackend{};
     std::unique_ptr<GladeSearchpath> gladePath;
-    std::unique_ptr<Control> control;
+    std::unique_ptr<MainControl> control;
     std::unique_ptr<MainWindow> win;
 };
 using XMPtr = XournalMainPrivate*;
@@ -349,7 +349,7 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
         initResourcePath(app_data->gladePath.get(), "ui/xournalpp.css", false);
         initResourcePath(app_data->gladePath.get(), "ui/toolbar.ini", false);
 
-        app_data->control = std::make_unique<Control>(application, app_data->gladePath.get());
+        app_data->control = std::make_unique<MainControl>(application, app_data->gladePath.get());
 
         auto& globalLatexTemplatePath = app_data->control->getSettings()->latexSettings.globalTemplatePath;
         if (globalLatexTemplatePath.empty()) {

@@ -2,7 +2,8 @@
 
 #include <memory>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/ToolHandler.h"
 #include "control/layer/LayerController.h"
 #include "gui/XournalView.h"
 #include "gui/XournalppCursor.h"

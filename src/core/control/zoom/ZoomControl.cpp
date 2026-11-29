@@ -6,8 +6,8 @@
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 #include <glib.h>         // for g_warning, guint
 
-#include "control/Control.h"  // for Control
-#include "control/actions/ActionDatabase.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/settings/Settings.h"  // for Settings
 #include "control/zoom/ZoomListener.h"  // for ZoomListener
 #include "gui/Layout.h"                 // for Layout

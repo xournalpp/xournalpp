@@ -9,8 +9,8 @@
 
 #include <glib-object.h>  // for g_signal_hand...
 
-#include "control/Control.h"                            // for Control
 #include "control/DeviceListHelper.h"                   // for InputDevice
+#include "control/DocumentControl.h"                    // for DocumentControl
 #include "control/settings/Settings.h"                  // for Settings
 #include "gui/XournalView.h"                            // for XournalView
 #include "gui/dialog/DeviceTestingArea.h"               // for DeviceTestingArea

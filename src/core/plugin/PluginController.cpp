@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "control/Control.h"
+#include "control/MainControl.h"
 #include "gui/MainWindow.h"
 #include "util/Assert.h"
 

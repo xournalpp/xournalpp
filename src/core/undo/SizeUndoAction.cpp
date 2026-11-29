@@ -3,7 +3,7 @@
 #include <memory>   // for allocator, __shared_ptr_access, __share...
 #include <utility>  // for move
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Point.h"      // for Point
 #include "model/Stroke.h"     // for Stroke

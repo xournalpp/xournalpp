@@ -17,9 +17,10 @@
 #include <glib.h>            // for gint, g_free, g_g...
 #include <gtk/gtk.h>         // for GtkWidget, gtk_co...
 
-#include "control/AudioController.h"                // for AudioController
-#include "control/Control.h"                        // for Control
-#include "control/LatexController.h"                // for LatexController
+#include "control/AudioController.h"
+#include "control/DocumentControl.h"
+#include "control/LatexController.h"
+#include "control/MainControl.h"
 #include "control/ScrollHandler.h"                  // for ScrollHandler
 #include "control/SearchControl.h"                  // for SearchControl
 #include "control/Tool.h"                           // for Tool

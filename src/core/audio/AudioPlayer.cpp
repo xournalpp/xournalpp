@@ -4,7 +4,7 @@
 #include "audio/DeviceInfo.h"                // for DeviceInfo
 #include "audio/PortAudioConsumer.h"         // for PortAudioConsumer
 #include "audio/VorbisProducer.h"            // for VorbisProducer
-#include "control/Control.h"                 // for Control
+#include "control/MainControl.h"             // for MainControl
 #include "control/actions/ActionDatabase.h"  // for ActionDatabase
 #include "gui/MainWindow.h"                  // for MainWindow
 

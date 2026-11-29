@@ -2,7 +2,7 @@
 
 #include <memory>  // for allocator, __shared_ptr_access, __share...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Stroke.h"     // for Stroke
 #include "model/XojPage.h"    // for XojPage

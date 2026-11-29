@@ -14,7 +14,7 @@
 #include "model/XojPage.h"                // for XojPage
 #include "util/Util.h"                    // for npos
 
-#include "Control.h"  // for DocumentControl
+#include "DocumentControl.h"
 
 ScrollHandler::ScrollHandler(DocumentControl* control): control(control) {}
 

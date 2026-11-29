@@ -1,6 +1,7 @@
 #include <memory>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/tools/TextEditor.h"
 #include "gui/DocumentTab.h"
 #include "gui/GladeSearchpath.h"
@@ -20,7 +21,8 @@ class OverlappingTextEditorTest: public GtkTest {
         GladeSearchpath gladeSearchPath;
         gladeSearchPath.addSearchDirectory(GET_UI_FOLDER);
         gladeSearchPath.addSearchDirectory(Util::getExePath().parent_path() / "resources-templates");
-        Control control(G_APPLICATION(app), &gladeSearchPath);
+        MainControl control(G_APPLICATION(app), &gladeSearchPath);
+        DocumentControl docctrl(&control);
         MainWindow window(&gladeSearchPath, &control, app);
         control.initWindow(&window, true);
         window.populate(&gladeSearchPath);
@@ -37,7 +39,7 @@ class OverlappingTextEditorTest: public GtkTest {
         addText(20, "Front");
         addText(200, "Unrelated");
 
-        TextEditor editor(&control, page, window.getDocumentTab()->getXournal()->getWidget(), 22, 22);
+        TextEditor editor(&docctrl, page, window.getDocumentTab()->getXournal()->getWidget(), 22, 22);
         EXPECT_EQ(editor.getTextElement()->getText(), "Front");
     }
 };

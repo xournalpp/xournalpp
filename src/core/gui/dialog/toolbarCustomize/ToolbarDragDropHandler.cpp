@@ -4,7 +4,7 @@
 
 #include <gtk/gtk.h>  // for GtkWidget, GTK_TO...
 
-#include "control/Control.h"                        // for Control
+#include "control/MainControl.h"
 #include "gui/FloatingToolbox.h"                    // for FloatingToolbox
 #include "gui/MainWindow.h"                         // for MainWindow
 #include "gui/toolbarMenubar/model/ToolbarModel.h"  // for ToolbarModel

@@ -206,11 +206,39 @@ public:
     void quit(bool allowCancel = true);
     void initWindow(MainWindow* win, bool disableAudio);
 
-    /// Runs a member function of the active document, if there is an active document
-    template <auto fun, typename... Args>
-    void activeDocDoes(Args&&... args) {
+
+    template <typename T, typename Enable = void>
+    struct ActiveDocDoesReturnType {
+        using type = std::optional<T>;
+        static constexpr auto defaultValue = std::nullopt;
+    };
+
+    template <typename T>
+    struct ActiveDocDoesReturnType<T, std::enable_if_t<std::is_pointer_v<T>>> {
+        using type = T;
+        static constexpr auto defaultValue = nullptr;
+    };
+
+    template <typename T>
+    struct ActiveDocDoesReturnType<std::optional<T>, void> {
+        using type = std::optional<T>;
+        static constexpr auto defaultValue = std::nullopt;
+    };
+
+    /**
+     * Runs a member function of the active document, if there is an active document
+     *
+     * @return if the return type of `fun` is void, nothing
+     * @return if the return type of `fun` is a pointer, returns std::nullptr if there was no active document
+     * @return otherwise, returns an std::optional object. Return std::nullopt if there was no active document
+     */
+    template <auto fun, typename Enable = void, typename... Args>
+    auto activeDocDoes(Args&&... args)
+            -> ActiveDocDoesReturnType<std::invoke_result_t<decltype(fun), DocumentControl, Args...>>::type {
         if (this->getDocumentControl()) {
-            (this->getDocumentControl()->*fun)(std::forward<Args>(args)...);
+            return (this->getDocumentControl()->*fun)(std::forward<Args>(args)...);
+        } else if constexpr (!std::is_same_v<std::invoke_result_t<decltype(fun), DocumentControl, Args...>, void>) {
+            return ActiveDocDoesReturnType<std::invoke_result_t<decltype(fun), DocumentControl, Args...>>::defaultValue;
         }
     }
 
@@ -233,9 +261,14 @@ protected:
 
     MainWindow* win = nullptr;
 
-    DocumentControl* documentControl = nullptr;
+    std::unique_ptr<DocumentControl> documentControl;
 
     bool isBlocking;  ///< true when a blocking job is running, freezing the UI
 
     std::unique_ptr<FileOpener> fileOpener;
+};
+
+template <>
+struct MainControl::ActiveDocDoesReturnType<void, void> {
+    using type = void;
 };

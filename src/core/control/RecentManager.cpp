@@ -5,12 +5,11 @@
 #include <functional>  // for greater, less
 #include <string>      // for string, allocator, operator+
 
-#include "util/GListView.h"          // for GListView, GListView<>::GListVie...
-#include "util/PathUtil.h"           // for fromUri, toUri, hasPdfFileExt
-#include "util/TinyVector.h"         // for TinyVector
-#include "util/safe_casts.h"         // for as_signed
-
-#include "Control.h"
+#include "control/MainControl.h"
+#include "util/GListView.h"   // for GListView, GListView<>::GListVie...
+#include "util/PathUtil.h"    // for fromUri, toUri, hasPdfFileExt
+#include "util/TinyVector.h"  // for TinyVector
+#include "util/safe_casts.h"  // for as_signed
 
 template <template <class> class Comp>
 inline auto compareGtkRecentInfo(GtkRecentInfo const& a, GtkRecentInfo const& b) -> bool {

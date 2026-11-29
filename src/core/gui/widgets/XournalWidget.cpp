@@ -8,7 +8,7 @@
 #include <cairo.h>    // for cairo_restore, cairo_save
 #include <gdk/gdk.h>  // for GdkRectangle, GdkWindowAttr
 
-#include "control/Control.h"                // for Control
+#include "control/DocumentControl.h"
 #include "control/settings/Settings.h"      // for Settings
 #include "control/tools/EditSelection.h"    // for EditSelection
 #include "gui/Layout.h"                     // for Layout
