@@ -8,8 +8,9 @@
 #include <gtk/gtkcssprovider.h>     // for gtk_css_provider_...
 
 #include "control/AudioController.h"                    // for AudioController
-#include "control/Control.h"                            // for Control
 #include "control/DeviceListHelper.h"                   // for getSourceMapping
+#include "control/DocumentControl.h"                    // for DocumentControl
+#include "control/MainControl.h"                        // for MainControl
 #include "control/ScrollHandler.h"                      // for ScrollHandler
 #include "control/actions/ActionDatabase.h"             // for ActionDatabase
 #include "control/jobs/XournalScheduler.h"              // for XournalScheduler
@@ -62,13 +63,14 @@ using std::string;
 
 static void themeCallback(GObject*, GParamSpec*, gpointer data) { static_cast<MainWindow*>(data)->updateColorscheme(); }
 
-MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkApplication* parent):
+MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, GtkApplication* parent):
         GladeGui(gladeSearchPath, "main.glade", "mainWindow"),
         control(control),
         toolbar(std::make_unique<ToolMenuHandler>(control, this)),
         menubar(std::make_unique<Menubar>()),
         statusbar(std::make_unique<StatusBar>(*this)),
-        documentTab(std::make_unique<DocumentTab>(gladeSearchPath, control, GTK_BOX(get("mainContentContainer")))) {
+        documentTab(std::make_unique<DocumentTab>(gladeSearchPath, control->getDocumentControl(),
+                                                  GTK_BOX(get("mainContentContainer")))) {
     gtk_window_set_application(GTK_WINDOW(getWindow()), parent);
 
     loadMainCSS(gladeSearchPath, "xournalpp.css");
@@ -317,7 +319,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
 
     guchar* text = gtk_selection_data_get_text(data);
     if (text) {
-        win->control->clipboardPasteText(reinterpret_cast<const char*>(text));
+        win->control->activeDocDoes<&DocumentControl::clipboardPasteText>(reinterpret_cast<const char*>(text));
 
         g_free(text);
         gtk_drag_finish(dragContext, true, false, time);
@@ -326,7 +328,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
 
     xoj::util::GObjectSPtr<GdkPixbuf> image(gtk_selection_data_get_pixbuf(data), xoj::util::adopt);
     if (image) {
-        win->control->clipboardPasteImage(image.get());
+        win->control->activeDocDoes<&DocumentControl::clipboardPasteImage>(image.get());
 
         gtk_drag_finish(dragContext, true, false, time);
         return;
@@ -359,7 +361,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
                 }
 
                 if (pixbuf) {
-                    win->control->clipboardPasteImage(pixbuf.get());
+                    win->control->activeDocDoes<&DocumentControl::clipboardPasteImage>(pixbuf.get());
                 }
             } else {
                 g_error_free(err);
@@ -379,9 +381,9 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
     gtk_drag_finish(dragContext, false, false, time);
 }
 
-auto MainWindow::getControl() const -> Control* { return control; }
+auto MainWindow::getControl() const -> MainControl* { return control; }
 
-auto MainWindow::deleteEventCallback(GtkWidget* widget, GdkEvent* event, Control* control) -> bool {
+auto MainWindow::deleteEventCallback(GtkWidget* widget, GdkEvent* event, MainControl* control) -> bool {
     control->quit();
 
     return true;

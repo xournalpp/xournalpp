@@ -22,12 +22,12 @@
 
 #include "AbstractToolItem.h"  // for AbstractToolItem
 
-class LayerController;
+class MainControl;
 class IconNameHelper;
 
 class ToolPageLayer: public AbstractToolItem {
 public:
-    ToolPageLayer(std::string id, LayerController* lc, IconNameHelper iconNameHelper);
+    ToolPageLayer(std::string id, MainControl* ctrl, IconNameHelper iconNameHelper);
     ~ToolPageLayer() override;
 
 public:
@@ -37,6 +37,6 @@ public:
     GtkWidget* getNewToolIcon() const override;
 
 private:
-    LayerController* lc = nullptr;
+    MainControl* ctrl = nullptr;
     std::string iconName;
 };

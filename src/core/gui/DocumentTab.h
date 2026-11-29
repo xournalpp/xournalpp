@@ -18,7 +18,7 @@
 
 #include "util/raii/GObjectSPtr.h"
 
-class Control;
+class DocumentControl;
 class Layout;
 class ScrollHandling;
 class XournalView;
@@ -28,7 +28,7 @@ class Sidebar;
 
 class DocumentTab final {
 public:
-    DocumentTab(GladeSearchpath* gladeSearchPath, Control* control, GtkBox* parent);
+    DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control, GtkBox* parent);
     ~DocumentTab();
 
 public:
@@ -60,7 +60,7 @@ private:
     void updatePanedPosition(int contentWidth);
 
 private:
-    Control* control;
+    DocumentControl* control;
 
     std::unique_ptr<XournalView> xournal;
     std::unique_ptr<ScrollHandling> scrollHandling;

@@ -112,6 +112,8 @@ public:
                                const std::string& redoDescription);
     void updateNavigationHistoryActions(bool canForward, bool canBackward);
     void updateLayerActions(size_t currentLayer, size_t maxLayer);
+    void updateZoomValue(double zoomreal);  ///< Update the zoom value in the UI
+    void updateZoomFit(bool fit);           ///< Update the status of the Zoom Fit buttons
 
 public:
     // ClipboardActionStatusListener interface

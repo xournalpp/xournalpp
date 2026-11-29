@@ -3,12 +3,13 @@
 #include <algorithm>  // for max
 #include <sstream>    // for istringstream
 
-#include "control/Control.h"                         // for Control
-#include "control/PageBackgroundChangeController.h"  // for PageBackgroundChangeController
-#include "control/ScrollHandler.h"                   // for ScrollHandler
-#include "control/actions/ActionDatabase.h"          // for ActionDatabase
-#include "control/settings/Settings.h"               // for Settings
-#include "gui/GladeGui.h"                            // for GladeGui
+#include "control/DocumentControl.h"           // for DocumentControl
+#include "control/MainControl.h"               // for MainControl
+#include "control/ScrollHandler.h"             // for ScrollHandler
+#include "control/actions/ActionDatabase.h"    // for ActionDatabase
+#include "control/pagetype/PageTypeHandler.h"  // for PageTypeHandler
+#include "control/settings/Settings.h"         // for Settings
+#include "gui/GladeGui.h"                      // for GladeGui
 #include "gui/GladeSearchpath.h"
 #include "gui/ToolitemDragDrop.h"  // for ToolitemDragDrop
 #include "gui/menus/popoverMenus/PageTypeSelectionPopover.h"
@@ -51,13 +52,12 @@
 
 using std::string;
 
-ToolMenuHandler::ToolMenuHandler(Control* control, GladeGui* gui):
+ToolMenuHandler::ToolMenuHandler(MainControl* control, GladeGui* gui):
         parent(GTK_WINDOW(gui->getWindow())),
         control(control),
         gui(gui),
         toolHandler(control->getToolHandler()),
         tbModel(std::make_unique<ToolbarModel>()),
-        pageBackgroundChangeController(control->getPageBackgroundChangeController()),
         iconNameHelper(control->getSettings()),
         pageTypeSelectionPopup(std::make_unique<PageTypeSelectionPopover>(control, control->getSettings(),
                                                                           GTK_APPLICATION_WINDOW(parent))) {}
@@ -288,12 +288,22 @@ void ToolMenuHandler::initToolItems() {
      */
 
     // Undo / Redo Texts are updated
-    emplaceItem<TooltipToolButton>(
-            "UNDO", Cat::MISC, Action::UNDO, iconName("edit-undo"), _("Undo"),
-            [undoredo = control->getUndoRedoHandler()]() { return undoredo->undoDescription(); });
-    emplaceItem<TooltipToolButton>(
-            "REDO", Cat::MISC, Action::REDO, iconName("edit-redo"), _("Redo"),
-            [undoredo = control->getUndoRedoHandler()]() { return undoredo->redoDescription(); });
+    emplaceItem<TooltipToolButton>("UNDO", Cat::MISC, Action::UNDO, iconName("edit-undo"), _("Undo"),
+                                   [ctrl = this->control]() {
+                                       if (auto* docctrl = ctrl->getDocumentControl(); docctrl) {
+                                           return docctrl->getUndoRedoHandler()->undoDescription();
+                                       } else {
+                                           return std::string(_("Undo"));
+                                       }
+                                   });
+    emplaceItem<TooltipToolButton>("REDO", Cat::MISC, Action::REDO, iconName("edit-redo"), _("Redo"),
+                                   [ctrl = this->control]() {
+                                       if (auto* docctrl = ctrl->getDocumentControl(); docctrl) {
+                                           return docctrl->getUndoRedoHandler()->redoDescription();
+                                       } else {
+                                           return std::string(_("Redo"));
+                                       }
+                                   });
 
     emplaceCustomItem("CUT", Cat::MISC, Action::CUT, "edit-cut", _("Cut"));
     emplaceCustomItem("COPY", Cat::MISC, Action::COPY, "edit-copy", _("Copy"));
@@ -468,11 +478,11 @@ void ToolMenuHandler::initToolItems() {
      * Footer tools
      * ------------------------------------------------------------------------
      */
-    toolPageSpinner = &emplaceItem<ToolPageSpinner>("PAGE_SPIN", iconNameHelper, control->getScrollHandler());
+    toolPageSpinner = &emplaceItem<ToolPageSpinner>("PAGE_SPIN", iconNameHelper, control);
 
     emplaceItem<ToolZoomSlider>("ZOOM_SLIDER", iconNameHelper, *control->getActionDatabase());
 
-    emplaceItem<ToolPageLayer>("LAYER", control->getLayerController(), iconNameHelper);
+    emplaceItem<ToolPageLayer>("LAYER", control, iconNameHelper);
 
     /*
      * Non-menu items
@@ -522,7 +532,7 @@ void ToolMenuHandler::setPageInfo(size_t currentPage, size_t pageCount, size_t p
 
 auto ToolMenuHandler::getModel() -> ToolbarModel* { return this->tbModel.get(); }
 
-auto ToolMenuHandler::getControl() -> Control* { return this->control; }
+auto ToolMenuHandler::getControl() -> MainControl* { return this->control; }
 
 auto ToolMenuHandler::getToolItems() const -> const std::vector<std::unique_ptr<AbstractToolItem>>& {
     return this->toolItems;
@@ -548,7 +558,7 @@ void ToolMenuHandler::updateColorToolItemsRecoloring(const std::optional<Recolor
 
 void ToolMenuHandler::setDefaultNewPageType(const std::optional<PageType>& pt) {
     this->pageTypeSelectionPopup->setSelectedPT(pt);
-    this->control->getPageBackgroundChangeController()->setPageTypeForNewPages(pt);
+    this->control->getPageTypes()->setPageTypeForNewPages(pt);
 }
 void ToolMenuHandler::setDefaultNewPaperSize(const std::optional<PaperSize>& paperSize) {
     this->pageTypeSelectionPopup->setSelectedPaperSize(paperSize);
