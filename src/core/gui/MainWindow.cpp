@@ -670,6 +670,12 @@ void MainWindow::loadToolbar(ToolbarData* d) {
     this->selectedToolbar = d;
 
     for (size_t i = 0; i < TOOLBAR_DEFINITIONS_LEN; i++) {
+        auto* style = gtk_widget_get_style_context(GTK_WIDGET(this->toolbarWidgets[i].get()));
+        if (d->getId() == "Teaching") {
+            gtk_style_context_add_class(style, "teaching");
+        } else {
+            gtk_style_context_remove_class(style, "teaching");
+        }
         this->toolbar->load(d, this->toolbarWidgets[i].get(), TOOLBAR_DEFINITIONS[i].propName,
                             TOOLBAR_DEFINITIONS[i].horizontal);
     }
