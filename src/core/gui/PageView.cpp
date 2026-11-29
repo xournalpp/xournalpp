@@ -851,7 +851,7 @@ auto XojPageView::onKeyReleaseEvent(const KeyEvent& event) -> bool {
 void XojPageView::rerenderPage(bool sizeChanged) {
     this->rerenderComplete = true;
     this->sizeChanged = sizeChanged;
-    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this);
+    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this->xournal->getControl(), this);
 }
 
 void XojPageView::repaintPage() const { xournal->getRepaintHandler()->repaintPage(this); }
@@ -940,7 +940,7 @@ void XojPageView::rerenderRect(double x, double y, double width, double height) 
     this->rerenderRects.push_back(rect);
     this->repaintRectMutex.unlock();
 
-    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this);
+    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this->xournal->getControl(), this);
 }
 
 void XojPageView::setSelected(bool selected) {
