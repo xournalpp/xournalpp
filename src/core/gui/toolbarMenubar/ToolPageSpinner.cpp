@@ -18,6 +18,11 @@
 class ToolPageSpinner::Instance final {
 public:
     Instance(ToolPageSpinner* handler, GtkOrientation orientation): handler(handler), orientation(orientation) {}
+    ~Instance() {
+        if (handler) {
+            handler->removeInstance(this);
+        }
+    }
 
     xoj::util::WidgetSPtr makeWidget() {
         GtkWidget* spinner = gtk_spin_button_new_with_range(0, 1, 1);
@@ -146,3 +151,5 @@ void ToolPageSpinner::pageChanged(size_t n) {
         docctrl->getScrollHandler()->jumpToPage(n - 1);
     }
 }
+
+void ToolPageSpinner::removeInstance(Instance* instance) { std::erase(this->instances, instance); }

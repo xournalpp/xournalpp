@@ -398,7 +398,7 @@ void MainControl::updateNavigationHistoryActions(bool canForward, bool canBackwa
     actionDB->enableAction(Action::NAVIGATE_FORWARD, canForward);
 }
 
-void MainControl::updateLayerActions(size_t currentLayer, size_t maxLayer) {
+void MainControl::updateLayerActions(size_t currentLayer, size_t maxLayer, std::string_view layername) {
     actionDB->enableAction(Action::LAYER_DELETE, currentLayer > 0);
     actionDB->enableAction(Action::LAYER_MERGE_DOWN, currentLayer > 1);
     actionDB->enableAction(Action::LAYER_MOVE_UP, currentLayer < maxLayer);
@@ -410,12 +410,12 @@ void MainControl::updateLayerActions(size_t currentLayer, size_t maxLayer) {
     actionDB->enableAction(Action::LAYER_GOTO_TOP, currentLayer < maxLayer);
 
     actionDB->setActionState(Action::LAYER_ACTIVE, currentLayer);
+    win->getToolMenuHandler()->setCurrentLayerName(layername);
 }
 
 void MainControl::updateZoomValue(double zoomreal) { actionDB->setActionState(Action::ZOOM, zoomreal); }
 
 void MainControl::updateZoomFit(bool fit) { actionDB->setActionState(Action::ZOOM_FIT, fit); }
-
 
 void MainControl::selectTool(ToolType type) {
     auto oldTool = getToolHandler()->getActiveTool();
