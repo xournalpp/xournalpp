@@ -7,7 +7,7 @@
 #include <glib-object.h>     // for G_CALLBACK, g_signal_connect
 #include <glib.h>            // for g_free, g_strdup_printf
 
-#include "control/Control.h"            // for Control
+#include "control/DocumentControl.h"
 #include "control/NavigationHistory.h"  // for NavigationHistory
 #include "control/ScrollHandler.h"      // for ScrollHandler
 #include "control/zoom/ZoomControl.h"  // for ZoomControl

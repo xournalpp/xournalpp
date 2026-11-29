@@ -4,7 +4,8 @@
 #include <glib-object.h>  // for G_CALLBACK, g_object_ref
 #include <gtk/gtk.h>      //
 
-#include "control/Control.h"                // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/jobs/XournalScheduler.h"  // for XournalScheduler
 #include "control/settings/Settings.h"      // for Settings
 #include "gui/Shadow.h"                     // for Shadow

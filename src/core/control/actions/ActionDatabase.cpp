@@ -5,7 +5,6 @@
 
 #include <gobject/gsignal.h>
 
-#include "control/Control.h"
 #include "gui/MainWindow.h"
 #include "util/GVariantTemplate.h"
 #include "util/safe_casts.h"  // for to_underlying Todo(cpp20) remove

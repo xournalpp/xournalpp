@@ -12,7 +12,8 @@
 #include <glib.h>     // for gdouble, gint, g_message
 #include <gtk/gtk.h>  // for gtk_adjustment_get_value
 
-#include "control/Control.h"                    // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"                  // for TOOL_HAND, TOOL_IMAGE
 #include "control/ToolHandler.h"                // for ToolHandler
 #include "control/settings/Settings.h"          // for Settings

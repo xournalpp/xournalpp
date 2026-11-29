@@ -5,7 +5,8 @@
 #include <utility>  // for move
 #include <vector>   // for vector
 
-#include "control/Control.h"                 // for DocumentControl, MainControl
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "gui/DocumentTab.h"                 // for DocumentTab
 #include "gui/XournalView.h"                 // for XournalView
 #include "model/Document.h"                  // for Document

@@ -10,7 +10,7 @@
 #include "audio/AudioPlayer.h"                   // for AudioPlayer
 #include "audio/AudioRecorder.h"                 // for AudioRecorder
 #include "audio/DeviceInfo.h"                    // for DeviceInfo
-#include "control/Control.h"                     // for Control
+#include "control/MainControl.h"                 // for MainControl
 #include "control/actions/ActionDatabase.h"      // for ActionDatabase
 #include "control/settings/Settings.h"           // for Settings
 #include "gui/MainWindow.h"                      // for MainWindow

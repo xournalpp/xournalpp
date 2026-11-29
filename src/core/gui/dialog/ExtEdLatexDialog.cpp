@@ -8,8 +8,9 @@
 #include <glib.h>
 #include <gtk/gtk.h>  // for gtk_widget_set_sensitive
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "control/LatexController.h"
+#include "control/ToolHandler.h"
 #include "control/settings/LatexSettings.h"
 #include "gui/Builder.h"
 #include "gui/GladeSearchpath.h"

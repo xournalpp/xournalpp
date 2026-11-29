@@ -4,7 +4,7 @@
 
 #include <glib-object.h>  // for G_CALLBACK
 
-#include "control/Control.h"                           // for Control
+#include "control/MainControl.h"
 #include "control/settings/Settings.h"                 // for Settings
 #include "gui/MainWindow.h"                            // for MainWindow
 #include "gui/ToolitemDragDrop.h"                      // for ToolItemDragDr...

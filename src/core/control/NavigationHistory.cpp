@@ -4,7 +4,8 @@
 #include <cstddef>  // for ptrdiff_t
 #include <memory>   // for unique_ptr
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ScrollHandler.h"
 #include "gui/DocumentTab.h"
 #include "gui/XournalView.h"

@@ -3,7 +3,7 @@
 #include <memory>  // for __shared_ptr_access, __shar...
 #include <vector>  // for vector
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Layer.h"                  // for Layer
 #include "model/Stroke.h"                 // for Stroke

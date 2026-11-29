@@ -6,7 +6,7 @@
 
 #include <cmath>  // for abs
 
-#include "control/Control.h"                        // for Control
+#include "control/DocumentControl.h"
 #include "control/settings/Settings.h"              // for Settings
 #include "control/zoom/ZoomControl.h"               // for ZoomControl
 #include "gui/Layout.h"                             // for Layout

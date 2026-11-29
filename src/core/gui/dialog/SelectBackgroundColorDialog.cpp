@@ -5,7 +5,6 @@
 
 #include <glib.h>  // for g_free, g_strdup_printf
 
-#include "control/Control.h"            // for Control
 #include "control/settings/Settings.h"  // for SElement, Settings
 #include "util/Color.h"
 #include "util/i18n.h"                  // for _

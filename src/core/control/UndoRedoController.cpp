@@ -5,17 +5,16 @@
 #include <iterator>   // for back_insert_iterator, back_...
 #include <mutex>      // for unique_lock
 
+#include "control/DocumentControl.h"
 #include "control/tools/EditSelection.h"  // for EditSelection
 #include "gui/DocumentTab.h"              // for DocumentTab
 #include "gui/XournalView.h"              // for XournalView
 #include "model/Document.h"               // for Document
 #include "model/ElementInsertionPosition.h"
-#include "model/Layer.h"                  // for Layer
-#include "model/PageRef.h"                // for PageRef
-#include "model/XojPage.h"                // for XojPage
-#include "undo/UndoRedoHandler.h"         // for UndoRedoHandler
-
-#include "Control.h"  // for Control
+#include "model/Layer.h"           // for Layer
+#include "model/PageRef.h"         // for PageRef
+#include "model/XojPage.h"         // for XojPage
+#include "undo/UndoRedoHandler.h"  // for UndoRedoHandler
 
 class XojPageView;
 

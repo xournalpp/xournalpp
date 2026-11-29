@@ -1,6 +1,6 @@
 #include "MissingPdfUndoAction.h"
 
-#include "control/Control.h"                         // for Control
+#include "control/DocumentControl.h"
 #include "control/PageBackgroundChangeController.h"  // for PageBackGroundChangeController
 #include "gui/DocumentTab.h"                         // for DocumentTab
 #include "gui/XournalView.h"                         // for XournalView

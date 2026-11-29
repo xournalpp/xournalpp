@@ -5,7 +5,7 @@
 
 #include <glib.h>  // for g_warning
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"
 #include "model/Layer.h"      // for Layer

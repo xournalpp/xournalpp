@@ -67,7 +67,6 @@
 #include "util/glib_casts.h"                                     // for wrap_v
 #include "util/i18n.h"                                           // for _, FS
 
-#include "Control.h"  // TODO remove
 #include "CrashHandler.h"
 #include "DocumentControl.h"
 #include "FileOpener.h"
@@ -90,6 +89,7 @@ MainControl::MainControl(GApplication* gtkApp, GladeSearchpath* gladeSearchPath)
         scheduler(std::make_unique<XournalScheduler>()),
         pageTypes(std::make_unique<PageTypeHandler>(gladeSearchPath, *this->settings)),
         pluginController(std::make_unique<PluginController>(this)),
+        documentControl(std::make_unique<DocumentControl>(this)),
         isBlocking(false) {
     this->settings->load();
     this->loadPaletteFromSettings();
@@ -112,11 +112,14 @@ void MainControl::saveState() {
     }
     this->settings->setMainWndMaximized(this->win->isMaximized());
 
-    this->documentControl->getSidebar()->saveSize();
+    if (this->documentControl) {
+        this->documentControl->getSidebar()->saveSize();
+    }
 }
 
 void MainControl::initWindow(MainWindow* win, bool disableAudio) {
     this->win = win;
+    // TODO move to DocumentControl
     this->getDocumentControl()->setDocumentTab(win->getDocumentTab());
 
 #ifdef ENABLE_AUDIO
@@ -140,6 +143,7 @@ void MainControl::initWindow(MainWindow* win, bool disableAudio) {
 
     updatePageNumbers(0, 0, npos);
 
+    // TODO Move to DocumentControl
     this->getDocumentControl()->getDocumentTab()->getXournal()->layoutPages();
 
     toolLineStyleChanged();
@@ -283,7 +287,7 @@ void MainControl::customizeToolbars() {
 
 void MainControl::setToolDrawingType(DrawingType type) {
     if (this->toolHandler->getDrawingType() != type) {
-        if (this->toolHandler->getDrawingType() == DRAWING_TYPE_SPLINE) {
+        if (documentControl && this->toolHandler->getDrawingType() == DRAWING_TYPE_SPLINE) {
             documentControl->onToolNoLongerSpline();
         }
         this->toolHandler->setDrawingType(type);
@@ -368,7 +372,7 @@ void MainControl::setViewPresentationMode(bool enabled) {
     } else {
         this->loadViewMode(VIEW_MODE_DEFAULT);
     }
-    this->documentControl->switchPresentationMode(enabled);
+    this->activeDocDoes<&DocumentControl::switchPresentationMode>(enabled);
 
     // Disable Zoom
     this->actionDB->enableAction(Action::ZOOM_IN, !enabled);
@@ -544,7 +548,7 @@ void MainControl::toolFillChanged() {
 }
 
 void MainControl::toolLineStyleChanged() {
-    std::optional<LineStyle> style = this->documentControl->getLineStyleOfSelection();
+    std::optional<LineStyle> style = documentControl ? this->documentControl->getLineStyleOfSelection() : std::nullopt;
     if (!style) {
         if (auto* tool = toolHandler->getActiveTool(); tool->getToolType() == TOOL_PEN) {
             style = tool->getLineStyle();
@@ -672,6 +676,7 @@ void MainControl::showSettings() {
 
                 ctrl->getWindow()->setDPI();
 
+                // TODO All the opened DocumentControl should update
                 ctrl->getDocumentControl()->updateSettingsChanged(changes);
 
                 ctrl->getWindow()->updateColorscheme();
@@ -789,7 +794,9 @@ void MainControl::blockUI(const std::string& name) {
     win->setDynamicallyGeneratedSubmenuDisabled(true);
     actionDB->disableAll();
     getCursor()->setCursorBusy(true);
-    getDocumentControl()->getSidebar()->setTmpDisabled(true);
+    if (auto* docctrl = this->getDocumentControl(); docctrl) {
+        docctrl->getSidebar()->setTmpDisabled(true);
+    }
 
     auto* bar = win->getStatusBar();
     bar->setStateLabel(name);
@@ -963,14 +970,14 @@ void MainControl::registerPluginToolButtons(ToolMenuHandler* toolMenuHandler) {
 void MainControl::setCopyCutEnabled(bool enabled) { this->clipboardHandler->setCopyCutEnabled(enabled); }
 
 void MainControl::setFill(bool fill) {
-    documentControl->setFillToSelection(fill ? toolHandler->getPenFill() : -1,
-                                        fill ? toolHandler->getHighlighterFill() : -1);
+    this->activeDocDoes<&DocumentControl::setFillToSelection>(fill ? toolHandler->getPenFill() : -1,
+                                                              fill ? toolHandler->getHighlighterFill() : -1);
     toolHandler->setFillEnabled(fill);
 }
 
 void MainControl::setLineStyle(const std::string& style) {
     LineStyle stl = StrokeStyle::parseStyle(style);
-    if (!documentControl->setLineStyleOfSelection(stl) &&
+    if (!(documentControl && documentControl->setLineStyleOfSelection(stl)) &&
         this->toolHandler->getActiveTool()->getToolType() != TOOL_PEN) {
         this->selectTool(TOOL_PEN);
     }
@@ -987,9 +994,9 @@ void MainControl::setEraserType(EraserType type) {
 }
 
 void MainControl::setToolSize(ToolSize size) {
-    this->documentControl->setThicknessToSelection(toolHandler->getToolThickness(TOOL_PEN)[size],
-                                                   toolHandler->getToolThickness(TOOL_HIGHLIGHTER)[size],
-                                                   toolHandler->getToolThickness(TOOL_ERASER)[size]);
+    this->activeDocDoes<&DocumentControl::setThicknessToSelection>(
+            toolHandler->getToolThickness(TOOL_PEN)[size], toolHandler->getToolThickness(TOOL_HIGHLIGHTER)[size],
+            toolHandler->getToolThickness(TOOL_ERASER)[size]);
     this->toolHandler->setSize(size);
 }
 
@@ -1003,7 +1010,9 @@ void MainControl::setColor(Color color, bool applyToSelection) {
         color.alpha = toolHandler->getActiveTool()->getColor().alpha;
         toolHandler->setColor(color);
 
-        this->activeDocDoes<&DocumentControl::setColorOfSelection>(toolHandler->getColor());
+        if (applyToSelection) {
+            this->activeDocDoes<&DocumentControl::setColorOfSelection>(toolHandler->getColor());
+        }
     }
 }
 
@@ -1012,7 +1021,7 @@ auto MainControl::getToolHandler() const -> ToolHandler* { return this->toolHand
 auto MainControl::getScheduler() const -> XournalScheduler* { return this->scheduler.get(); }
 auto MainControl::getWindow() const -> MainWindow* { return this->win; }
 auto MainControl::getGtkWindow() const -> GtkWindow* { return GTK_WINDOW(this->win->getWindow()); }
-auto MainControl::getDocumentControl() const -> DocumentControl* { return documentControl; }
+auto MainControl::getDocumentControl() const -> DocumentControl* { return documentControl.get(); }
 
 void MainControl::setRotationSnapping(bool enable) {
     settings->setSnapRotation(enable);

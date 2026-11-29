@@ -183,7 +183,7 @@ auto DocumentControl::checkChangedDocument(DocumentControl* control) -> bool {
 
 auto DocumentControl::autosaveCallback(DocumentControl* control) -> bool {
     if (control->undoRedo->isChangedAutosave()) {
-        control->getMainControl()->schedule<AutosaveJob, JOB_PRIORITY_NONE>();
+        control->getMainControl()->schedule<AutosaveJob, JOB_PRIORITY_NONE>(control);
     }
     return true;
 }
@@ -911,7 +911,7 @@ void DocumentControl::exportAsPdf() {
 
     auto callback = [ctrl = this](std::optional<fs::path> out) {
         if (out) {
-            ctrl->getMainControl()->schedule<PdfExportJob, JOB_PRIORITY_NONE>(std::move(*out));
+            ctrl->getMainControl()->schedule<PdfExportJob, JOB_PRIORITY_NONE>(ctrl, std::move(*out));
         }
     };
 
@@ -950,7 +950,7 @@ void DocumentControl::exportAs() {
                         [ctrl, params = std::move(params)](std::optional<fs::path> p) mutable {
                             if (p) {
                                 ctrl->getMainControl()->schedule<CustomExportJob, JOB_PRIORITY_NONE>(
-                                        std::move(p.value()), std::move(params));
+                                        ctrl, std::move(p.value()), std::move(params));
                             }
                         });
             });
@@ -977,7 +977,7 @@ void DocumentControl::saveImpl(bool saveAs, std::function<void(bool)> callback) 
         // clear selection before saving
         ctrl->clearSelectionEndText();
 
-        ctrl->getMainControl()->schedule<SaveJob, JOB_PRIORITY_URGENT>(std::move(cb));
+        ctrl->getMainControl()->schedule<SaveJob, JOB_PRIORITY_URGENT>(ctrl, std::move(cb));
     };
 
     if (saveAs || filepath.empty()) {
@@ -1335,7 +1335,7 @@ void DocumentControl::setDocumentTab(DocumentTab* tab) { this->tab = tab; }
 auto DocumentControl::getMainControl() const -> MainControl* { return mainControl; }
 auto DocumentControl::getSettings() const -> Settings* { return mainControl->getSettings(); }
 auto DocumentControl::getToolHandler() const -> ToolHandler* { return mainControl->getToolHandler(); }
-
+auto DocumentControl::getXournalView() const -> XournalView* { return this->tab->getXournal(); }
 
 auto DocumentControl::getTextEditor() -> TextEditor* {
     if (this->tab) {
