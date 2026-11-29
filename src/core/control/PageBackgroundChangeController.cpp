@@ -8,6 +8,7 @@
 #include <gio/gio.h>                // for GFile
 #include <glib.h>                   // for g_error_free
 
+#include "control/pagetype/PageTypeHandler.h"
 #include "control/settings/PageTemplateSettings.h"       // for PageTemplate...
 #include "control/settings/Settings.h"                   // for Settings
 #include "gui/DocumentTab.h"                             // for DocumentTab
@@ -33,12 +34,13 @@
 #include "util/XojMsgBox.h"  // for XojMsgBox
 #include "util/i18n.h"       // for FS, _, _F
 
-#include "Control.h"     // for DocumentControl
+#include "DocumentControl.h"
+#include "MainControl.h"
 #include "filesystem.h"  // for path
 
 
 PageBackgroundChangeController::PageBackgroundChangeController(DocumentControl* control):
-        control(control), pageTypeForNewPages(control->getSettings()->getPageTemplateSettings().getPageInsertType()) {}
+        control(control), pageTypes(*control->getMainControl()->getPageTypes()) {}
 
 
 /// Nothing, a BackgroundImage or the number of a pdf page
@@ -77,7 +79,7 @@ void PageBackgroundChangeController::applyBackgroundToAllPages(const PageType& p
         control->getUndoRedoHandler()->addUndoAction(commitBackgroundToAllPages(doc, pt, param));
 
         // Special background types may alter the page sizes as well
-        auto fire = pt.isSpecial() ? &Control::firePageSizeChanged : &Control::firePageChanged;
+        auto fire = pt.isSpecial() ? &DocumentControl::firePageSizeChanged : &DocumentControl::firePageChanged;
         for (size_t n = 0; n < doc->getPageCount(); n++) {
             (control->*fire)(n);
         }
@@ -113,6 +115,20 @@ void PageBackgroundChangeController::applyPageSizeToAllPages(const PaperSize& pa
 void PageBackgroundChangeController::applyCurrentPageBackgroundToAll() {
     PageType pt = control->getCurrentPage()->getBackgroundType();
     applyBackgroundToAllPages(pt);
+}
+
+void PageBackgroundChangeController::applyCurrentPageSizeToAll() {
+    const auto& page = control->getCurrentPage();
+    PaperSize ps(page->getWidth(), page->getHeight());
+    applyPageSizeToAllPages(ps);
+}
+
+void PageBackgroundChangeController::applyCurrentPageSizeAndBackgroundToAll() {
+    PageType pt = control->getCurrentPage()->getBackgroundType();
+    applyBackgroundToAllPages(pt);
+    if (!pt.isSpecial()) {  // Special backgrounds already come with their size
+        applyCurrentPageSizeToAll();
+    }
 }
 
 std::unique_ptr<UndoAction> PageBackgroundChangeController::changeDocumentPdfBackground(Document* doc,
@@ -174,13 +190,6 @@ void PageBackgroundChangeController::changeCurrentPageSize(const PaperSize& page
     if (undoAction) {
         control->getUndoRedoHandler()->addUndoAction(std::move(undoAction));
     }
-}
-
-void PageBackgroundChangeController::setPageTypeForNewPages(const std::optional<PageType>& pt) {
-    this->pageTypeForNewPages = pt;
-}
-void PageBackgroundChangeController::setPaperSizeForNewPages(const std::optional<PaperSize>& ps) {
-    this->paperSizeForNewPages = ps;
 }
 
 static void setPageImageBackground(const PageRef& page, BackgroundImage img) {
@@ -314,6 +323,9 @@ void copyBackgroundFromOtherPage(PageRef target, PageRef source) {
 }
 
 void PageBackgroundChangeController::insertNewPage(size_t position, bool automatedInsertion) {
+    auto pageTypeForNewPages = pageTypes.getPageTypeForNewPages();
+    auto paperSizeForNewPages = pageTypes.getPaperSizeForNewPages();
+
     if (automatedInsertion) {
         if (pageTypeForNewPages && (pageTypeForNewPages->isImagePage() || pageTypeForNewPages->isPdfPage())) {
             // Do not insert image or pdf pages automatically

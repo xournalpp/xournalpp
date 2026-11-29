@@ -4,7 +4,7 @@
 
 #include <gio/gio.h>  // for GMenu
 
-#include "control/Control.h"
+#include "control/MainControl.h"
 #include "control/RecentManager.h"
 #include "gui/menus/StaticAssertActionNamespace.h"
 #include "util/Assert.h"
@@ -121,7 +121,7 @@ auto createClearListSection() {
 }
 }  // namespace
 
-RecentDocumentsSubmenu::RecentDocumentsSubmenu(Control* control, GtkApplicationWindow* win): control(control) {
+RecentDocumentsSubmenu::RecentDocumentsSubmenu(MainControl* control, GtkApplicationWindow* win): control(control) {
     GtkRecentManager* recentManager = gtk_recent_manager_get_default();
     this->recentHandlerId = g_signal_connect(recentManager, "changed", G_CALLBACK(recentManagerChangedCallback), this);
 

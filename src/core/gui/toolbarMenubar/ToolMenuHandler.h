@@ -37,9 +37,7 @@ class ToolPageLayer;
 class ToolPageSpinner;
 class PageTypeMenu;
 class SpinPageAdapter;
-class ZoomControl;
-class Control;
-class PageBackgroundChangeController;
+class MainControl;
 class ColorToolItem;
 struct ToolbarButtonEntry;
 struct ToolbarPlaceholderEntry;
@@ -49,10 +47,10 @@ struct Palette;
 class StylePopoverFactory;
 class Recolor;
 
-class ToolMenuHandler {
+class ToolMenuHandler final {
 public:
-    ToolMenuHandler(Control* control, GladeGui* gui);
-    virtual ~ToolMenuHandler();
+    ToolMenuHandler(MainControl* control, GladeGui* gui);
+    ~ToolMenuHandler();
 
     void populate(const GladeSearchpath* gladeSearchPath);
 
@@ -99,7 +97,7 @@ public:
     const std::vector<std::unique_ptr<AbstractToolItem>>& getToolItems() const;
     const std::vector<std::unique_ptr<ColorToolItem>>& getColorToolItems() const;
 
-    Control* getControl();
+    MainControl* getControl();
 
     void hideAudioMenuItems();
 
@@ -123,14 +121,13 @@ private:
 
     ToolPageSpinner* toolPageSpinner = nullptr;
 
-    Control* control = nullptr;
+    MainControl* control = nullptr;
     GladeGui* gui = nullptr;
     ToolHandler* toolHandler = nullptr;
 
     std::unique_ptr<ToolbarModel> tbModel;
 
     PageTypeMenu* newPageType = nullptr;
-    PageBackgroundChangeController* pageBackgroundChangeController = nullptr;
     IconNameHelper iconNameHelper;
 
     std::unique_ptr<PageTypeSelectionPopover> pageTypeSelectionPopup;

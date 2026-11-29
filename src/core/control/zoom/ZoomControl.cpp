@@ -214,7 +214,7 @@ void ZoomControl::removeZoomListener(ZoomListener* l) {
     }
 }
 
-void ZoomControl::initZoomHandler(GtkWidget* widget, XournalView* v, Control* c) {
+void ZoomControl::initZoomHandler(GtkWidget* widget, XournalView* v, DocumentControl* c) {
     this->control = c;
     this->view = v;
     gtk_widget_add_events(widget, GDK_TOUCHPAD_GESTURE_MASK);
@@ -251,7 +251,7 @@ void ZoomControl::setZoom(double zoomI) {
         return;
     }
     this->zoom = zoomI;
-    this->control->getActionDatabase()->setActionState(Action::ZOOM, getZoomReal());
+    this->control->getMainControl()->updateZoomValue(getZoomReal());
     fireZoomChanged();
 }
 
@@ -337,7 +337,7 @@ void ZoomControl::zoomPresentation() {
 void ZoomControl::setZoomFitMode(bool isZoomFitMode) {
     if (this->zoomFitMode != isZoomFitMode) {
         this->zoomFitMode = isZoomFitMode;
-        this->control->getActionDatabase()->setActionState(Action::ZOOM_FIT, this->zoomFitMode);
+        this->control->getMainControl()->updateZoomFit(this->zoomFitMode);
     }
 
     if (this->isZoomFitMode()) {
