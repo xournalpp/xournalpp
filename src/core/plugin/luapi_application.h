@@ -90,6 +90,8 @@ extern "C" {
  * - an (optional) string to check if an error occurred
  * - a list of tuples containing for each element the element itself, and optionally (when type == all) its page and
  * optionally (when type == all or type == page) its layer number, indexed from 1 for interoperability with the lua API.
+ *
+ * The caller must hold a shared lock on the document while using the returned elements.
  */
 static std::tuple<std::optional<std::string>,       // Error
                   std::vector<std::tuple<           // For each element
@@ -171,6 +173,12 @@ static std::tuple<std::optional<std::string>,       // Error
         return std::make_tuple(std::make_optional(err_msg.str()), elements);
     }
     return std::make_tuple(std::nullopt, elements);
+}
+
+static int luaLErrorAfterUnlock(lua_State* L, std::shared_lock<Document>& lock, const std::string& message) {
+    // luaL_error may jump out of the caller without running destructors
+    lock.unlock();
+    return luaL_error(L, "%s", message.c_str());
 }
 
 
@@ -1701,8 +1709,7 @@ static int applib_getTexts(lua_State* L) {
     auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_TEXT);
     if (err.has_value()) {
-        lock.unlock();
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -2022,8 +2029,7 @@ static int applib_getLinks(lua_State* L) {
     auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
     if (err.has_value()) {
-        lock.unlock();
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -2167,8 +2173,7 @@ static int applib_getStrokes(lua_State* L) {
     auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_STROKE);
     if (err.has_value()) {
-        lock.unlock();
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -3729,8 +3734,7 @@ static int applib_getImages(lua_State* L) {
     auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_IMAGE);
     if (err.has_value()) {
-        lock.unlock();
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of all images
