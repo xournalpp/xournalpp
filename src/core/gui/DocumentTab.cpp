@@ -14,7 +14,7 @@
 
 constexpr auto UI_FILE = "tabContent.glade";
 
-DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control, GtkBox* parent): control(control) {
+DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control): control(control) {
     Builder builder(gladeSearchPath, UI_FILE);
     panedContainerWidget.reset(builder.get("panelMainContents"), xoj::util::ref);
     boxContainerWidget.reset(builder.get("mainContentContainer"), xoj::util::ref);
@@ -23,8 +23,6 @@ DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* cont
     mainWidget.reset(builder.get("tab"), xoj::util::ref);
 
     winXournal.reset(gtk_scrolled_window_new(), xoj::util::adopt);
-
-    gtk_box_append(parent, mainWidget.get());
 
     setGtkTouchscreenScrollingForDeviceMapping();
 

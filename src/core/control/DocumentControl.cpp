@@ -105,16 +105,17 @@
 #include "config.h"                          // for PROJ...
 
 
-DocumentControl::DocumentControl(MainControl* mainCtrl):
+DocumentControl::DocumentControl(MainControl* mainCtrl, std::unique_ptr<Document> doc, int scrollToPage):
         mainControl(mainCtrl),
-        doc(std::make_unique<Document>()),
+        doc(std::move(doc)),
         undoRedo(std::make_unique<UndoRedoHandler>(this)),
         metadata(std::make_unique<MetadataManager>()),
         zoom(std::make_unique<ZoomControl>(mainCtrl->getZoomBounds())),
         scrollHandler(std::make_unique<ScrollHandler>(this)),
         pageBackgroundChangeController(std::make_unique<PageBackgroundChangeController>(this)),
         layerController(std::make_unique<LayerController>(this)),
-        navHistory(std::make_unique<NavigationHistory>(this)) {
+        navHistory(std::make_unique<NavigationHistory>(this)),
+        tab(std::make_unique<DocumentTab>(mainCtrl->getGladeSearchPath(), this)) {
     this->undoRedo->addUndoRedoListener(this);
     this->layerController->registerListener(this);
 
@@ -124,6 +125,8 @@ DocumentControl::DocumentControl(MainControl* mainCtrl):
     this->enableAutosave(getSettings()->isAutosaveEnabled());
 
     setEmergencyDocument(this->doc.get());  // for crash handling
+
+    fileLoaded(scrollToPage);
 }
 
 DocumentControl::~DocumentControl() {
@@ -1330,8 +1333,7 @@ void DocumentControl::setFontToTextAndSelection(const XojFont& font) {
 auto DocumentControl::getUndoRedoHandler() const -> UndoRedoHandler* { return this->undoRedo.get(); }
 auto DocumentControl::getZoomControl() const -> ZoomControl* { return this->zoom.get(); }
 auto DocumentControl::getDocument() const -> Document* { return this->doc.get(); }
-auto DocumentControl::getDocumentTab() const -> DocumentTab* { return this->tab; }
-void DocumentControl::setDocumentTab(DocumentTab* tab) { this->tab = tab; }
+auto DocumentControl::getDocumentTab() const -> DocumentTab* { return this->tab.get(); }
 auto DocumentControl::getMainControl() const -> MainControl* { return mainControl; }
 auto DocumentControl::getSettings() const -> Settings* { return mainControl->getSettings(); }
 auto DocumentControl::getToolHandler() const -> ToolHandler* { return mainControl->getToolHandler(); }

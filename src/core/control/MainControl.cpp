@@ -89,7 +89,6 @@ MainControl::MainControl(GApplication* gtkApp, GladeSearchpath* gladeSearchPath)
         scheduler(std::make_unique<XournalScheduler>()),
         pageTypes(std::make_unique<PageTypeHandler>(gladeSearchPath, *this->settings)),
         pluginController(std::make_unique<PluginController>(this)),
-        documentControl(std::make_unique<DocumentControl>(this)),
         isBlocking(false) {
     this->settings->load();
     this->loadPaletteFromSettings();
@@ -141,14 +140,9 @@ void MainControl::initWindow(MainWindow* win, bool disableAudio) {
 
     updatePageNumbers(0, 0, npos);
 
-    // TODO move to DocumentControl
-    this->getDocumentControl()->setDocumentTab(win->getDocumentTab());
-    this->getDocumentControl()->getDocumentTab()->getXournal()->layoutPages();
-
     toolLineStyleChanged();
 
     this->clipboardHandler = std::make_unique<ClipboardHandler>(this, win->getWindow());
-    this->clipboardHandler->setListener(this->getDocumentControl());
 }
 
 void MainControl::updatePageNumbers(size_t page, size_t pageCount, size_t pdfPage) {
@@ -692,8 +686,9 @@ void MainControl::newFile(fs::path filepath) {
     this->getDocumentControl()->close(
             [ctrl = this, filepath = std::move(filepath)](bool closed) {
                 if (closed) {
-                    ctrl->getDocumentControl()->replaceDocument(
-                            FileOpener::createNewDocument(ctrl->getSettings(), std::move(filepath), std::nullopt), -1);
+                    ctrl->finishedOpeningFileCallback(
+                            FileOpener::createNewDocument(ctrl->getSettings(), std::move(filepath), std::nullopt), -1,
+                            nullptr);
                 }
             },
             true);
@@ -735,16 +730,25 @@ void MainControl::askToOpenFile() {
 
 void MainControl::finishedOpeningFileCallback(std::unique_ptr<Document> doc, int scrollToPage,
                                               UndoActionPtr recoveryAction) {
-    xoj_assert(this->fileOpener);
     this->fileOpener.reset();
     if (!doc) {
         // Something went wrong. Errors have already been show to the user
         return;
     }
-    this->getDocumentControl()->replaceDocument(std::move(doc), scrollToPage);
+
+    auto docCtrl = std::make_unique<DocumentControl>(this, std::move(doc), scrollToPage);
     if (recoveryAction) {
-        this->getDocumentControl()->getUndoRedoHandler()->addUndoAction(std::move(recoveryAction));
+        docCtrl->getUndoRedoHandler()->addUndoAction(std::move(recoveryAction));
     }
+
+    if (auto* old = this->getDocumentControl(); old) {
+        this->clipboardHandler->setListener(nullptr);
+        this->removeJobsFor(old);
+        this->win->removeTab(old->getDocumentTab());
+    }
+    this->documentControl = std::move(docCtrl);
+    this->win->attachTab(this->documentControl->getDocumentTab());
+    this->clipboardHandler->setListener(this->getDocumentControl());
 }
 
 void MainControl::openFile(fs::path filepath, int scrollToPage, bool forceOpen) {

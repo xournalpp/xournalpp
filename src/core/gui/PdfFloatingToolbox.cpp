@@ -38,6 +38,8 @@ PdfFloatingToolbox::PdfFloatingToolbox(MainWindow* theMainWindow, GtkOverlay* ov
         theMainWindow(theMainWindow), overlay(overlay, xoj::util::ref), position({0, 0}) {
     this->floatingToolbox = theMainWindow->get("pdfFloatingToolbox");
 
+    this->hide();
+
     gtk_overlay_add_overlay(overlay, this->floatingToolbox);
     gtk_overlay_set_overlay_pass_through(overlay, this->floatingToolbox, true);
 
@@ -47,8 +49,6 @@ PdfFloatingToolbox::PdfFloatingToolbox(MainWindow* theMainWindow, GtkOverlay* ov
     g_signal_connect(theMainWindow->get("pdfTbCopyText"), "clicked", G_CALLBACK(this->copyTextCb), this);
     g_signal_connect(theMainWindow->get("pdfTbUnderline"), "clicked", G_CALLBACK(this->underlineCb), this);
     g_signal_connect(theMainWindow->get("pdfTbStrikethrough"), "clicked", G_CALLBACK(this->strikethroughCb), this);
-
-    this->hide();
 }
 
 PdfFloatingToolbox::~PdfFloatingToolbox() = default;
@@ -66,7 +66,7 @@ void PdfFloatingToolbox::hide() {
 
 auto PdfFloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation,
                                             PdfFloatingToolbox* self) -> gboolean {
-    if (widget == self->floatingToolbox) {
+    if (widget == self->floatingToolbox && gtk_widget_get_visible(widget)) {
 
         auto* xournal = self->theMainWindow->getControl()->activeDocDoes<&DocumentControl::getXournalView>();
         if (!xournal) {

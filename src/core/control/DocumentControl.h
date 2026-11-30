@@ -52,7 +52,7 @@ class XournalView;
 
 class DocumentControl: public DocumentHandler, public UndoRedoListener, public ClipboardListener {
 public:
-    DocumentControl(MainControl* mainCtrl);
+    DocumentControl(MainControl* mainCtrl, std::unique_ptr<Document> doc, int scrollToPage);
     ~DocumentControl() override;
 
     // Getters
@@ -73,8 +73,6 @@ public:
     ToolHandler* getToolHandler() const;
     DocumentTab* getDocumentTab() const;
     XournalView* getXournalView() const;
-
-    void setDocumentTab(DocumentTab* tab);
 
 
     void addChangedDocumentListener(DocumentListener* dl);
@@ -257,7 +255,6 @@ public:
 
 protected:
     MainControl* mainControl = nullptr;
-    DocumentTab* tab = nullptr;
 
     /// autosave timer
     guint autosaveTimeout = 0;
@@ -281,4 +278,5 @@ protected:
     std::unique_ptr<GeometryToolController> geometryToolController;
 
     std::unique_ptr<NavigationHistory> navHistory;
+    std::unique_ptr<DocumentTab> tab;  ///< UI tab displaying the document
 };

@@ -28,6 +28,7 @@
 #include "model/DocumentListener.h"        // for DocumentListener
 #include "pdf/base/XojPdfPage.h"           // for XojPdfRectangle
 #include "util/Util.h"                     // for npos
+#include "util/raii/GObjectSPtr.h"
 
 class DocumentControl;
 class XournalppCursor;
@@ -175,7 +176,7 @@ private:
      */
     ScrollHandling* scrollHandling = nullptr;
 
-    GtkWidget* widget = nullptr;
+    xoj::util::WidgetSPtr widget;
 
     std::vector<std::unique_ptr<XojPageView>> viewPages;
 
