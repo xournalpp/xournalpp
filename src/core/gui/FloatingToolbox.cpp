@@ -26,6 +26,7 @@ FloatingToolbox::FloatingToolbox(MainWindow* theMainWindow, GtkOverlay* overlay)
     this->floatingToolboxX = 200;
     this->floatingToolboxY = 200;
     this->floatingToolboxState = recalcSize;
+    this->hide();
 
     gtk_overlay_add_overlay(overlay, this->floatingToolbox);
     gtk_overlay_set_overlay_pass_through(overlay, this->floatingToolbox, true);
@@ -128,7 +129,7 @@ void FloatingToolbox::flagRecalculateSizeRequired() { this->floatingToolboxState
  */
 auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation,
                                          FloatingToolbox* self) -> bool {
-    if (widget != self->floatingToolbox) {
+    if (widget != self->floatingToolbox || !gtk_widget_get_visible(widget)) {
         return false;
     }
     auto* xournal = self->mainWindow->getControl()->activeDocDoes<&DocumentControl::getXournalView>();
