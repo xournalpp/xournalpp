@@ -28,7 +28,7 @@ class Sidebar;
 
 class DocumentTab final {
 public:
-    DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control, GtkBox* parent);
+    DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control);
     ~DocumentTab();
 
 public:

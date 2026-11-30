@@ -41,7 +41,6 @@ class FloatingToolbox;
 class GladeSearchpath;
 class StatusBar;
 class DocumentTab;
-
 class Menubar;
 
 typedef std::array<xoj::util::WidgetSPtr, TOOLBAR_DEFINITIONS_LEN> ToolbarWidgetArray;
@@ -111,7 +110,9 @@ public:
     void setDPI() const;
 
     inline StatusBar* getStatusBar() const { return statusbar.get(); }
-    inline DocumentTab* getDocumentTab() const { return documentTab.get(); }
+
+    void attachTab(DocumentTab* tab);  ///< Add the given tab. Assume the tab is not attached yet
+    void removeTab(DocumentTab* tab);
 
 private:
     void createToolbar();
@@ -159,5 +160,4 @@ private:
     GdkMonitor* lastMonitor = nullptr;
 
     std::unique_ptr<StatusBar> statusbar;
-    std::unique_ptr<DocumentTab> documentTab;
 };
