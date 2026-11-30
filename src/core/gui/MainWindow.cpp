@@ -68,9 +68,7 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, G
         control(control),
         toolbar(std::make_unique<ToolMenuHandler>(control, this)),
         menubar(std::make_unique<Menubar>()),
-        statusbar(std::make_unique<StatusBar>(*this)),
-        documentTab(std::make_unique<DocumentTab>(gladeSearchPath, control->getDocumentControl(),
-                                                  GTK_BOX(get("mainContentContainer")))) {
+        statusbar(std::make_unique<StatusBar>(*this)) {
     gtk_window_set_application(GTK_WINDOW(getWindow()), parent);
 
     loadMainCSS(gladeSearchPath, "xournalpp.css");
@@ -529,4 +527,14 @@ void MainWindow::setDPI() const {
     } else {
         this->getControl()->setDPIratio(dpi / Util::DPI_NORMALIZATION_FACTOR);
     }
+}
+
+void MainWindow::attachTab(DocumentTab* tab) {
+    xoj_assert(tab);
+    gtk_box_append(GTK_BOX(get("mainContentContainer")), tab->getWidget());
+}
+
+void MainWindow::removeTab(DocumentTab* tab) {
+    xoj_assert(tab);
+    gtk_box_remove(GTK_BOX(get("mainContentContainer")), tab->getWidget());
 }

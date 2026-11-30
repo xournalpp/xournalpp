@@ -72,6 +72,12 @@ XournalView::XournalView(GtkScrolledWindow* parent, DocumentControl* control, Sc
     if (doc->getPdfPageCount() != 0) {
         this->cache = std::make_unique<PdfCache>(doc->getPdfDocument(), control->getSettings());
     }
+
+    size_t pagecount = doc->getPageCount();
+    viewPages.reserve(pagecount);
+    for (size_t i = 0; i < pagecount; i++) {
+        viewPages.emplace_back(std::make_unique<XojPageView>(this, doc->getPage(i)));
+    }
     doc->unlock_shared();
 
     registerListener(control);
@@ -82,6 +88,7 @@ XournalView::XournalView(GtkScrolledWindow* parent, DocumentControl* control, Sc
             xoj::util::adopt);
 
     gtk_scrolled_window_set_child(parent, this->widget.get());
+    gtk_widget_show(this->widget.get());
 
 
     g_signal_connect(getWidget(), "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
@@ -101,6 +108,8 @@ XournalView::XournalView(GtkScrolledWindow* parent, DocumentControl* control, Sc
     gtk_widget_grab_focus(this->widget.get());
 
     this->cleanupTimeout = g_timeout_add_seconds(5, xoj::util::wrap_v<clearMemoryTimer>, this);
+
+    layoutPages();
 }
 
 XournalView::~XournalView() = default;
@@ -747,10 +756,6 @@ void XournalView::documentChanged(DocumentChangeType type) {
         return;
     }
 
-    XournalScheduler* scheduler = this->control->getMainControl()->getScheduler();
-    scheduler->lock();
-    scheduler->removeAllJobs();
-
     clearSelection();
 
     recreatePdfCache();
@@ -769,8 +774,6 @@ void XournalView::documentChanged(DocumentChangeType type) {
 
     layoutPages();
     scrollTo(0);
-
-    scheduler->unlock();
 }
 
 auto XournalView::cut() -> bool {
