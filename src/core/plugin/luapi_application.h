@@ -176,7 +176,10 @@ static std::tuple<std::optional<std::string>,       // Error
 }
 
 static int luaLErrorAfterUnlock(lua_State* L, std::shared_lock<Document>& lock, const std::string& message) {
-    // luaL_error may jump out of the caller without running destructors
+    // Lua errors may use longjmp and bypass destructors unless Lua is compiled as C++:
+    // https://www.lua.org/manual/5.4/manual.html#4.4
+    // https://www.lua.org/pil/24.3.2.html
+    // http://lua-users.org/wiki/ErrorHandlingBetweenLuaAndCplusplus
     lock.unlock();
     return luaL_error(L, "%s", message.c_str());
 }
