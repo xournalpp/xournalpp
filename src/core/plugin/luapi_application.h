@@ -14,6 +14,7 @@
 #include <exception>  // for exception
 #include <limits>     // for numeric_limits
 #include <memory>
+#include <shared_mutex>
 #include <sstream>
 #include <unordered_set>
 
@@ -40,6 +41,7 @@
 #include "enums/Action.enum.h"
 #include "gui/Layout.h"
 #include "gui/MainWindow.h"
+#include "gui/PageView.h"
 #include "gui/XournalView.h"
 #include "gui/dialog/FileChooserFiltersHelper.h"
 #include "gui/dialog/XojOpenDlg.h"  // for XojO...
@@ -57,6 +59,7 @@
 #include "model/StrokeStyle.h"
 #include "model/Text.h"
 #include "model/XojPage.h"  // IWYU pragma: keep for XojPage
+#include "plugin/LayerElementsWithSelection.h"
 #include "plugin/Plugin.h"
 #include "undo/InsertUndoAction.h"
 #include "util/GVariantTemplate.h"    // for makeGVariant
@@ -94,56 +97,63 @@ static std::tuple<std::optional<std::string>,       // Error
                           std::optional<size_t>,    // its page when type == all
                           std::optional<size_t>>>>  // its layer when type == all
         getElementsFromHelper(Control* control, const std::string& type, ElementType elType) {
+    auto lock = std::shared_lock(*control->getDocument());
     std::vector<std::tuple<const Element*, std::optional<size_t>, std::optional<size_t>>> elements = {};
-    if (type == "all") {
-        auto sel = control->getWindow()->getXournal()->getSelection();
-        if (sel) {
-            control->clearSelection();  // otherwise texts in the selection won't be recognized
+
+    const auto collectLayerElements = [&](const Layer* layer, const InsertionOrder* selectionInsertionOrder,
+                                          std::optional<size_t> pageNumber, std::optional<size_t> layerNumber) {
+        const auto collectElements = [&](const auto& view) {
+            for (const Element* e: view) {
+                if (e->getType() == elType) {
+                    elements.push_back(std::make_tuple(e, pageNumber, layerNumber));
+                }
+            }
+        };
+        if (selectionInsertionOrder != nullptr) {
+            collectElements(xoj::plugin::layerElementsWithSelection(layer, *selectionInsertionOrder));
+        } else {
+            collectElements(layer->getElementsView());
         }
+    };
+
+    const auto selectionInsertionOrderForLayer = [](const EditSelection* selection, const PageRef& page,
+                                                    const Layer* layer) -> const InsertionOrder* {
+        if (selection != nullptr && selection->getView() != nullptr && selection->getView()->getPage() == page &&
+            page->getSelectedLayer() == layer) {
+            return &selection->getInsertionOrder();
+        }
+        return nullptr;
+    };
+
+    if (type == "all") {
+        auto* selection = control->getWindow()->getXournal()->getSelection();
         auto* doc = control->getDocument();
         for (size_t i = 0; i < doc->getPageCount(); i++) {
             PageRef p = doc->getPage(i);
             size_t layerID = 1;  // Layer 0 is for background and is not listed here
             for (const Layer* l: p->getLayersView()) {
-                auto v = l->getElementsView();
-                for (auto e = v.begin(); e != v.end(); ++e) {
-                    if ((*e)->getType() == elType) {
-                        // Non-background layers and pages start at index 1
-                        elements.push_back(std::make_tuple(*e, std::make_optional(i + 1), std::make_optional(layerID)));
-                    }
-                }
+                // Non-background layers and pages start at index 1
+                collectLayerElements(l, selectionInsertionOrderForLayer(selection, p, l), std::make_optional(i + 1),
+                                     std::make_optional(layerID));
                 layerID++;
             }
         }
     } else if (type == "page") {
-        auto sel = control->getWindow()->getXournal()->getSelection();
-        if (sel) {
-            control->clearSelection();  // otherwise texts in the selection won't be recognized
-        }
+        auto* selection = control->getWindow()->getXournal()->getSelection();
         PageRef p = control->getCurrentPage();
         size_t layerID = 1;  // Layer 0 is for background and is not listed here
         for (const Layer* l: p->getLayersView()) {
-            auto v = l->getElementsView();
-            for (auto e = v.begin(); e != v.end(); ++e) {
-                if ((*e)->getType() == elType) {
-                    // We index pages from 1 since this is what the Lua API assumes,
-                    // and non-background layers also start at index 1
-                    elements.push_back(std::make_tuple(*e, std::nullopt, std::make_optional(layerID)));
-                }
-            }
+            // We index pages from 1 since this is what the Lua API assumes,
+            // and non-background layers also start at index 1
+            collectLayerElements(l, selectionInsertionOrderForLayer(selection, p, l), std::nullopt,
+                                 std::make_optional(layerID));
             layerID++;
         }
     } else if (type == "layer") {
-        auto sel = control->getWindow()->getXournal()->getSelection();
-        if (sel) {
-            control->clearSelection();  // otherwise texts in the selection won't be recognized
-        }
-        auto v = control->getCurrentPage()->getSelectedLayer()->getElementsView();
-        for (auto e = v.begin(); e != v.end(); ++e) {
-            if ((*e)->getType() == elType) {
-                elements.push_back(std::make_tuple(*e, std::nullopt, std::nullopt));
-            }
-        }
+        auto* selection = control->getWindow()->getXournal()->getSelection();
+        PageRef p = control->getCurrentPage();
+        Layer* layer = p->getSelectedLayer();
+        collectLayerElements(layer, selectionInsertionOrderForLayer(selection, p, layer), std::nullopt, std::nullopt);
     } else if (type == "selection") {
         auto sel = control->getWindow()->getXournal()->getSelection();
         if (sel) {
@@ -2008,7 +2018,6 @@ static int applib_getLinks(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
     if (err.has_value()) {
         return luaL_error(L, err.value().c_str());
