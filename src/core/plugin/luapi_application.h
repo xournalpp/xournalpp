@@ -97,7 +97,6 @@ static std::tuple<std::optional<std::string>,       // Error
                           std::optional<size_t>,    // its page when type == all
                           std::optional<size_t>>>>  // its layer when type == all
         getElementsFromHelper(Control* control, const std::string& type, ElementType elType) {
-    auto lock = std::shared_lock(*control->getDocument());
     std::vector<std::tuple<const Element*, std::optional<size_t>, std::optional<size_t>>> elements = {};
 
     const auto collectLayerElements = [&](const Layer* layer, const InsertionOrder* selectionInsertionOrder,
@@ -1699,8 +1698,10 @@ static int applib_getTexts(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
+    auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_TEXT);
     if (err.has_value()) {
+        lock.unlock();
         return luaL_error(L, err.value().c_str());
     }
 
@@ -2018,8 +2019,10 @@ static int applib_getLinks(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
+    auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
     if (err.has_value()) {
+        lock.unlock();
         return luaL_error(L, err.value().c_str());
     }
 
@@ -2161,8 +2164,10 @@ static int applib_getStrokes(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
+    auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_STROKE);
     if (err.has_value()) {
+        lock.unlock();
         return luaL_error(L, err.value().c_str());
     }
 
@@ -3721,8 +3726,10 @@ static int applib_getImages(lua_State* L) {
     // Discard any extra arguments passed in
     lua_settop(L, 1);
 
+    auto lock = std::shared_lock(*control->getDocument());
     const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_IMAGE);
     if (err.has_value()) {
+        lock.unlock();
         return luaL_error(L, err.value().c_str());
     }
 
