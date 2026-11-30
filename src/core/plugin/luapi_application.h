@@ -175,6 +175,12 @@ static std::tuple<std::optional<std::string>,       // Error
     return std::make_tuple(std::nullopt, elements);
 }
 
+static int luaLErrorAfterUnlock(lua_State* L, std::shared_lock<Document>& lock, const std::string& message) {
+    // luaL_error may jump out of the caller without running destructors
+    lock.unlock();
+    return luaL_error(L, "%s", message.c_str());
+}
+
 
 /*
  * Code conventions:
@@ -1700,12 +1706,10 @@ static int applib_getTexts(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    const auto [err, elements] = [&] {
-        auto lock = std::shared_lock(*control->getDocument());
-        return getElementsFromHelper(control, type, ELEMENT_TEXT);
-    }();
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_TEXT);
     if (err.has_value()) {
-        return luaL_error(L, "%s", err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -2022,12 +2026,10 @@ static int applib_getLinks(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    const auto [err, elements] = [&] {
-        auto lock = std::shared_lock(*control->getDocument());
-        return getElementsFromHelper(control, type, ELEMENT_LINK);
-    }();
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
     if (err.has_value()) {
-        return luaL_error(L, "%s", err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -2168,12 +2170,10 @@ static int applib_getStrokes(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    const auto [err, elements] = [&] {
-        auto lock = std::shared_lock(*control->getDocument());
-        return getElementsFromHelper(control, type, ELEMENT_STROKE);
-    }();
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_STROKE);
     if (err.has_value()) {
-        return luaL_error(L, "%s", err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -2238,7 +2238,7 @@ static int applib_getStrokes(lua_State* L) {
         } else if (tool == StrokeTool::HIGHLIGHTER) {
             lua_pushstring(L, "highlighter");
         } else {
-            return luaL_error(L, "Unknown StrokeTool::Value.");
+            return luaLErrorAfterUnlock(L, lock, "Unknown StrokeTool::Value.");
         }
         lua_setfield(L, -2, "tool");  // add tool to stroke
 
@@ -3731,12 +3731,10 @@ static int applib_getImages(lua_State* L) {
     // Discard any extra arguments passed in
     lua_settop(L, 1);
 
-    const auto [err, elements] = [&] {
-        auto lock = std::shared_lock(*control->getDocument());
-        return getElementsFromHelper(control, type, ELEMENT_IMAGE);
-    }();
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_IMAGE);
     if (err.has_value()) {
-        return luaL_error(L, "%s", err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of all images
