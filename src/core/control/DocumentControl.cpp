@@ -738,7 +738,7 @@ void DocumentControl::onToolNoLongerLink() { getDocumentTab()->getXournal()->end
 
 void DocumentControl::onToolNoLongerText() { getDocumentTab()->getXournal()->endTextAllPages(); }
 
-auto DocumentControl::getLineStyleOfSelection() -> std::optional<LineStyle> const {
+auto DocumentControl::getLineStyleOfSelection() const -> std::optional<LineStyle> {
     const EditSelection* sel = tab->getXournal()->getSelection();
     if (!sel) {
         return std::nullopt;
@@ -809,28 +809,6 @@ void DocumentControl::updateSettingsChanged(const ChangedSettings& changes) {
             }
         }
     }
-}
-
-void DocumentControl::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage) {
-    this->closeDocument();
-
-    fs::path filepath = doc->getFilepath();
-
-    this->doc->lock();
-    *this->doc = *doc;
-    this->doc->unlock();
-
-    this->fireDocumentChanged(DOCUMENT_CHANGE_COMPLETE);
-
-    setEmergencyDocument(this->doc.get());
-
-    // Set folder as last save path, so the next save will be at the current document location
-    // This is important because of the new .xopp format, where Xournal .xoj handled as import, not as file to load
-    if (!filepath.empty()) {
-        getSettings()->setLastSavePath(filepath.parent_path());
-    }
-
-    fileLoaded(scrollToPage);
 }
 
 void DocumentControl::fileLoaded(int scrollToPage) {
@@ -1016,8 +994,7 @@ void DocumentControl::resetSavedStatus() {
     this->updateWindowTitle();
 }
 
-void DocumentControl::close(std::function<void(bool)> callback, const bool allowDestroy, const bool allowCancel,
-                            const bool forceClose) {
+void DocumentControl::close(const bool allowCancel, const bool forceClose) {
     clearSelectionEndText();
 
     doc->lock_shared();
@@ -1042,12 +1019,22 @@ void DocumentControl::close(std::function<void(bool)> callback, const bool allow
             buttons.emplace_back(_("Cancel"), CANCEL);
         }
         XojMsgBox::askQuestion(getMainControl()->getGtkWindow(), message, std::string(), std::move(buttons),
-                               [ctrl = this, saveAs, allowDestroy, callback = std::move(callback)](int response) {
-                                   auto execAfter = [allowDestroy, ctrl, cb = std::move(callback)](bool saved) {
-                                       if (saved && allowDestroy) {
+                               [ctrl = this, saveAs, allowCancel](int response) {
+                                   auto execAfter = [ctrl, allowCancel](bool saved) {
+                                       if (saved) {
                                            ctrl->closeDocument();
+                                       } else {
+                                           g_message("Closing document failed or cancelled");
+                                           if (!allowCancel) {
+                                               // Cancel is not allowed, and the user close or did not save
+                                               // This is probably called from macOS, where the Application
+                                               // now will be killed - therefore do an emergency save.
+                                               emergencySave();
+                                               ctrl->closeDocument();
+                                           } else {
+                                               ctrl->getMainControl()->cancelQuitting();
+                                           }
                                        }
-                                       cb(saved);
                                    };
                                    if (response == SAVE) {
                                        ctrl->saveImpl(saveAs, std::move(execAfter));
@@ -1057,29 +1044,12 @@ void DocumentControl::close(std::function<void(bool)> callback, const bool allow
                                    execAfter(safeToClose);
                                });
     } else {
-        if (allowDestroy) {
-            this->closeDocument();
-        }
-        callback(true);
+        this->closeDocument();
     }
 }
 
 void DocumentControl::closeDocument() {
-    this->undoRedo->clearContents();
-
-    this->getMainControl()->removeJobsFor(this);
-
-    this->doc->lock();
-    this->doc->clearDocument();
-    this->doc->unlock();
-
-    this->fireDocumentChanged(DOCUMENT_CHANGE_CLEARED);
-
-    if (navHistory) {
-        navHistory->reset();
-    }
-
-    this->undoRedoChanged();
+    this->getMainControl()->removeDocumentController(this);
 }
 
 void DocumentControl::clipboardPasteText(std::string text) {

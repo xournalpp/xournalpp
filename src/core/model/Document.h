@@ -81,6 +81,8 @@ public:
     fs::path createSaveFilename(DocumentType type, std::u8string_view defaultSaveName,
                                 std::u8string_view defaultPfdName = u8"") const;
 
+    std::u8string getDisplayName() const;  ///< Get the name of the document, for display purposes
+
     fs::path getEvMetadataFilename() const;
 
     GtkTreeModel* getContentsModel() const;
