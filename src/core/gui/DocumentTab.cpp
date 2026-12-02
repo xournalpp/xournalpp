@@ -5,6 +5,7 @@
 #include "control/settings/Settings.h"
 #include "control/zoom/ZoomControl.h"
 #include "gui/sidebar/Sidebar.h"
+#include "model/Document.h"
 #include "scroll/ScrollHandling.h"
 #include "util/gtk4_helper.h"
 
@@ -14,7 +15,8 @@
 
 constexpr auto UI_FILE = "tabContent.glade";
 
-DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control): control(control) {
+DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* control):
+        control(control), tabWidget(gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0), xoj::util::adopt) {
     Builder builder(gladeSearchPath, UI_FILE);
     panedContainerWidget.reset(builder.get("panelMainContents"), xoj::util::ref);
     boxContainerWidget.reset(builder.get("mainContentContainer"), xoj::util::ref);
@@ -38,6 +40,17 @@ DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* cont
 
     setSidebarVisible(control->getSettings()->isSidebarVisible());
     updateScrollbarSidebarPosition();
+
+    gtk_box_append(GTK_BOX(tabWidget.get()),
+                   gtk_label_new(char_cast(this->getXournal()->getDocument()->getDisplayName().c_str())));
+    auto* btn = gtk_button_new_from_icon_name("window-close");
+    gtk_widget_add_css_class(btn, "tab-close-btn");
+    g_signal_connect(btn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer ctrl) {
+                         static_cast<DocumentControl*>(ctrl)->close(true, false);
+                     }),
+                     control);
+    gtk_box_append(GTK_BOX(tabWidget.get()), btn);
+    gtk_widget_show_all(getTabWidget());
 }
 
 DocumentTab::~DocumentTab() = default;
@@ -239,4 +252,5 @@ Layout* DocumentTab::getLayout() const { return this->xournal->getLayout(); }
 Sidebar* DocumentTab::getSidebar() const { return this->sidebar.get(); }
 SearchBar* DocumentTab::getSearchBar() const { return this->searchbar.get(); }
 XournalView* DocumentTab::getXournal() const { return xournal.get(); }
-GtkWidget* DocumentTab::getWidget() const { return mainWidget.get(); }
+GtkWidget* DocumentTab::getPageWidget() const { return mainWidget.get(); }
+GtkWidget* DocumentTab::getTabWidget() const { return tabWidget.get(); }

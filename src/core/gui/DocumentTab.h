@@ -41,7 +41,8 @@ public:
     Sidebar* getSidebar() const;
     SearchBar* getSearchBar() const;
     XournalView* getXournal() const;
-    GtkWidget* getWidget() const;
+    GtkWidget* getPageWidget() const;  ///< The content
+    GtkWidget* getTabWidget() const;   ///< The tab, with name and close button
 
 
     /**
@@ -76,4 +77,6 @@ private:
     xoj::util::WidgetSPtr sidebarWidget;
     xoj::util::WidgetSPtr mainWidget;
     xoj::util::WidgetSPtr winXournal;
+
+    xoj::util::WidgetSPtr tabWidget;  ///< Title + close button
 };

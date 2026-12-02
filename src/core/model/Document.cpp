@@ -182,6 +182,16 @@ auto Document::createSaveFilename(DocumentType type, std::u8string_view defaultS
     return p;
 }
 
+auto Document::getDisplayName() const -> std::u8string {
+    if (!filepath.empty()) {
+        return filepath.filename().u8string();
+    }
+    if (!pdfFilepath.empty()) {
+        return pdfFilepath.filename().u8string();
+    }
+    return xoj::util::utf8(_("Unsaved file")).str();
+}
+
 auto Document::getPreview() const -> xoj::util::CairoSurfaceSPtr { return this->preview; }
 
 void Document::setPreview(xoj::util::CairoSurfaceSPtr preview) { this->preview = std::move(preview); }

@@ -111,8 +111,9 @@ public:
 
     inline StatusBar* getStatusBar() const { return statusbar.get(); }
 
-    void attachTab(DocumentTab* tab);  ///< Add the given tab. Assume the tab is not attached yet
-    void removeTab(DocumentTab* tab);
+    void attachTab(DocumentTab& tab);     ///< Add the given tab. Assume the tab is not attached yet
+    void removeTab(DocumentTab& tab);     ///< Assumes the tab has already been attached
+    void setTabActive(DocumentTab& tab);  ///< Assumes the tab has already been attached
 
 private:
     void createToolbar();

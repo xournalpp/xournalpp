@@ -48,7 +48,7 @@
 #include "gui/toolbarMenubar/ToolMenuHandler.h"                  // for Tool...
 #include "gui/toolbarMenubar/model/ToolbarData.h"                // for Tool...
 #include "gui/toolbarMenubar/model/ToolbarModel.h"               // for Tool...
-#include "model/Document.h"                                      // for Docu...
+#include "model/Document.h"                                      // for Document
 #include "model/Font.h"                                          // for XojFont
 #include "model/LineStyle.h"                                     // for Line...
 #include "model/PageType.h"                                      // for Page...
@@ -89,7 +89,8 @@ MainControl::MainControl(GApplication* gtkApp, GladeSearchpath* gladeSearchPath)
         scheduler(std::make_unique<XournalScheduler>()),
         pageTypes(std::make_unique<PageTypeHandler>(gladeSearchPath, *this->settings)),
         pluginController(std::make_unique<PluginController>(this)),
-        isBlocking(false) {
+        isBlocking(false),
+        isQuitting(false) {
     this->settings->load();
     this->loadPaletteFromSettings();
     this->pluginController->registerToolbar();
@@ -111,8 +112,8 @@ void MainControl::saveState() {
     }
     this->settings->setMainWndMaximized(this->win->isMaximized());
 
-    if (this->documentControl) {
-        this->documentControl->getSidebar()->saveSize();
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl) {
+        docCtrl->getSidebar()->saveSize();
     }
 }
 
@@ -164,21 +165,21 @@ void MainControl::showFloatingToolbox(int x, int y) {
 }
 
 auto MainControl::copy() -> bool {
-    if (this->documentControl && this->documentControl->getDocumentTab()->getXournal()->copy()) {
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl && docCtrl->getDocumentTab()->getXournal()->copy()) {
         return true;
     }
     return this->clipboardHandler->copy();
 }
 
 auto MainControl::cut() -> bool {
-    if (this->documentControl && this->documentControl->getDocumentTab()->getXournal()->cut()) {
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl && docCtrl->getDocumentTab()->getXournal()->cut()) {
         return true;
     }
     return this->clipboardHandler->cut();
 }
 
 auto MainControl::paste() -> bool {
-    if (this->documentControl && this->documentControl->getDocumentTab()->getXournal()->paste()) {
+    if (auto* docCtrl = this->getDocumentControl(); docCtrl && docCtrl->getDocumentTab()->getXournal()->paste()) {
         return true;
     }
     return this->clipboardHandler->paste();
@@ -280,8 +281,9 @@ void MainControl::customizeToolbars() {
 
 void MainControl::setToolDrawingType(DrawingType type) {
     if (this->toolHandler->getDrawingType() != type) {
-        if (documentControl && this->toolHandler->getDrawingType() == DRAWING_TYPE_SPLINE) {
-            documentControl->onToolNoLongerSpline();
+        if (auto* docCtrl = this->getDocumentControl();
+            docCtrl && this->toolHandler->getDrawingType() == DRAWING_TYPE_SPLINE) {
+            docCtrl->onToolNoLongerSpline();
         }
         this->toolHandler->setDrawingType(type);
     }
@@ -543,7 +545,7 @@ void MainControl::toolFillChanged() {
 }
 
 void MainControl::toolLineStyleChanged() {
-    std::optional<LineStyle> style = documentControl ? this->documentControl->getLineStyleOfSelection() : std::nullopt;
+    std::optional<LineStyle> style = this->activeDocDoes<&DocumentControl::getLineStyleOfSelection>();
     if (!style) {
         if (auto* tool = toolHandler->getActiveTool(); tool->getToolType() == TOOL_PEN) {
             style = tool->getLineStyle();
@@ -683,15 +685,8 @@ void MainControl::showSettings() {
 }
 
 void MainControl::newFile(fs::path filepath) {
-    this->getDocumentControl()->close(
-            [ctrl = this, filepath = std::move(filepath)](bool closed) {
-                if (closed) {
-                    ctrl->finishedOpeningFileCallback(
-                            FileOpener::createNewDocument(ctrl->getSettings(), std::move(filepath), std::nullopt), -1,
-                            nullptr);
-                }
-            },
-            true);
+    this->finishedOpeningFileCallback(
+            FileOpener::createNewDocument(this->getSettings(), std::move(filepath), std::nullopt), -1, nullptr);
 }
 
 /**
@@ -711,21 +706,10 @@ static auto shouldFileOpen(fs::path const& filepath, GtkWindow* win) -> bool {
 }
 
 void MainControl::askToOpenFile() {
-    /**
-     * Question: in case the current file has not been saved yet, do we want:
-     *      1. First ask to save it, save it or discard it and then show the FileChooserDialog to open a new file
-     *      2. First show the FileChooserDialog, and if a valid file has been selected and successfully opened, ask to
-     *         save or discard the current file
-     * For now, this implements option 1.
-     */
-    this->getDocumentControl()->close([ctrl = this](bool closed) {
-        if (closed) {
-            xoj::OpenDlg::showOpenFileDialog(ctrl->getGtkWindow(), ctrl->settings.get(), [ctrl](fs::path path) {
-                if (!path.empty()) {
-                    g_message("%s", (_F("file: {1}") % path.string()).c_str());
-                    ctrl->openFileWithoutSavingTheCurrentDocument(std::move(path), false, -1);
-                }
-            });
+    xoj::OpenDlg::showOpenFileDialog(this->getGtkWindow(), this->settings.get(), [ctrl = this](fs::path path) {
+        if (!path.empty()) {
+            g_message("%s", (_F("file: {1}") % path.string()).c_str());
+            ctrl->openFileWithoutSavingTheCurrentDocument(std::move(path), false, -1);
         }
     });
 }
@@ -743,43 +727,28 @@ void MainControl::finishedOpeningFileCallback(std::unique_ptr<Document> doc, int
         docCtrl->getUndoRedoHandler()->addUndoAction(std::move(recoveryAction));
     }
 
-    if (auto* old = this->getDocumentControl(); old) {
-        this->clipboardHandler->setListener(nullptr);
-        this->removeJobsFor(old);
-        this->win->removeTab(old->getDocumentTab());
-    }
-    this->documentControl = std::move(docCtrl);
-    this->win->attachTab(this->documentControl->getDocumentTab());
-    this->clipboardHandler->setListener(this->getDocumentControl());
+    this->win->attachTab(*docCtrl->getDocumentTab());
+    auto& dc = this->documentControls.emplace_back(std::move(docCtrl));
+
+    this->setActiveDocumentControl(dc.get());
 }
 
 void MainControl::openFile(fs::path filepath, int scrollToPage, bool forceOpen) {
     if (filepath.empty() || (!forceOpen && !shouldFileOpen(filepath, getGtkWindow()))) {
         return;
     }
-
-    this->getDocumentControl()->close(
-            [ctrl = this, filepath = std::move(filepath), scrollToPage](bool closed) mutable {
-                if (closed) {
-                    ctrl->fileOpener = std::make_unique<FileOpener>(ctrl);
-                    ctrl->fileOpener->openFile(std::move(filepath), false, scrollToPage);
-                }
-            },
-            false, true, forceOpen);
+    this->fileOpener = std::make_unique<FileOpener>(this);
+    this->fileOpener->openFile(std::move(filepath), false, scrollToPage);
 }
 
 void MainControl::askToAnnotatePdf() {
-    this->getDocumentControl()->close([ctrl = this](bool closed) {
-        if (closed) {
-            xoj::OpenDlg::showAnnotatePdfDialog(ctrl->getGtkWindow(), ctrl->settings.get(),
-                                                [ctrl](fs::path path, bool attachPdf) {
-                                                    if (!path.empty()) {
-                                                        ctrl->fileOpener = std::make_unique<FileOpener>(ctrl);
-                                                        ctrl->fileOpener->openPdfFile(std::move(path), attachPdf, -1);
-                                                    }
-                                                });
-        }
-    });
+    xoj::OpenDlg::showAnnotatePdfDialog(this->getGtkWindow(), this->getSettings(),
+                                        [ctrl = this](fs::path path, bool attachPdf) {
+                                            if (!path.empty()) {
+                                                ctrl->fileOpener = std::make_unique<FileOpener>(ctrl);
+                                                ctrl->fileOpener->openPdfFile(std::move(path), attachPdf, -1);
+                                            }
+                                        });
 }
 
 void MainControl::openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage) {
@@ -881,31 +850,74 @@ void MainControl::updateWindowTitle(const std::u8string& title) {
 
 void MainControl::removeJobsFor(const DocumentControl* docCtrl) { this->scheduler->removeJobsFor(docCtrl); }
 
-void MainControl::quit(bool allowCancel) {
-    g_message("Quitting");
-    auto afterClosed = [this, allowCancel](bool closed) {
-        if (!closed) {
-            g_message("Closing document failed or cancelled");
-            if (!allowCancel) {
-                // Cancel is not allowed, and the user close or did not save
-                // This is probably called from macOS, where the Application
-                // now will be killed - therefore do an emergency save.
-                emergencySave();
+void MainControl::removeDocumentController(DocumentControl* docCtrl) {
+    xoj_assert(docCtrl);
+    auto it = std::find_if(documentControls.begin(), documentControls.end(),
+                           [docCtrl](auto&& d) { return d.get() == docCtrl; });
+    xoj_assert(it != documentControls.end());
+
+    if (activeDocumentControl == docCtrl) {
+        DocumentControl* newActiveDoc = nullptr;
+        if (std::next(it) == documentControls.end()) {
+            if (it != documentControls.begin()) {
+                newActiveDoc = std::prev(it)->get();
             }
         } else {
-#ifdef ENABLE_AUDIO
-            if (audioController) {
-                audioController->stopRecording();
-            }
-#endif
-            this->getDocumentControl()->closeDocument();
-            this->scheduler->stop();
-            settings->save();
-            g_application_quit(G_APPLICATION(gtkApp));
+            newActiveDoc = std::next(it)->get();
         }
-    };
+        setActiveDocumentControl(newActiveDoc);
+    }
+    this->removeJobsFor(docCtrl);
+    this->win->removeTab(*docCtrl->getDocumentTab());
+    documentControls.erase(it);  // WARNING: destroys *docCtrl
 
-    this->getDocumentControl()->close(std::move(afterClosed), true, allowCancel);
+    if (this->isQuitting && documentControls.empty()) {
+        finishQuitting();
+    }
+}
+
+void MainControl::setActiveDocumentControl(DocumentControl* docCtrl) {
+    if (this->activeDocumentControl != docCtrl) {
+        this->activeDocumentControl = docCtrl;
+        this->clipboardHandler->setListener(docCtrl);
+        if (docCtrl == nullptr) {
+            // TODO Show startpage
+        } else {
+            this->win->setTabActive(*docCtrl->getDocumentTab());
+        }
+    }
+}
+
+void MainControl::quit(bool allowCancel) {
+    g_message("Quitting");
+#ifdef ENABLE_AUDIO
+    if (audioController) {
+        audioController->stopRecording();
+    }
+#endif
+
+    if (this->documentControls.empty()) {
+        finishQuitting();
+    } else {
+        // Quitting will only occur once all files are safely closed. See MainControl::removeDocumentController()
+        this->isQuitting = true;
+
+        std::vector<DocumentControl*> docs;  // clone to avoid iterator invalidation
+        std::transform(documentControls.begin(), documentControls.end(), std::back_inserter(docs),
+                       [](const auto& p) { return p.get(); });
+
+        for (const auto& doc: docs) {
+            doc->close(allowCancel, false);
+        }
+    }
+}
+
+void MainControl::cancelQuitting() { this->isQuitting = false; }
+
+void MainControl::finishQuitting() {
+    scheduler->stop();
+    settings->save();
+    g_application_quit(G_APPLICATION(gtkApp));
 }
 
 void MainControl::showAbout() {
@@ -986,8 +998,8 @@ void MainControl::setFill(bool fill) {
 
 void MainControl::setLineStyle(const std::string& style) {
     LineStyle stl = StrokeStyle::parseStyle(style);
-    if (!(documentControl && documentControl->setLineStyleOfSelection(stl)) &&
-        this->toolHandler->getActiveTool()->getToolType() != TOOL_PEN) {
+    if (auto* docCtrl = getDocumentControl(); !(docCtrl && docCtrl->setLineStyleOfSelection(stl)) &&
+                                              this->toolHandler->getActiveTool()->getToolType() != TOOL_PEN) {
         this->selectTool(TOOL_PEN);
     }
     this->toolHandler->setLineStyle(stl);
@@ -1030,7 +1042,7 @@ auto MainControl::getToolHandler() const -> ToolHandler* { return this->toolHand
 auto MainControl::getScheduler() const -> XournalScheduler* { return this->scheduler.get(); }
 auto MainControl::getWindow() const -> MainWindow* { return this->win; }
 auto MainControl::getGtkWindow() const -> GtkWindow* { return GTK_WINDOW(this->win->getWindow()); }
-auto MainControl::getDocumentControl() const -> DocumentControl* { return documentControl.get(); }
+auto MainControl::getDocumentControl() const -> DocumentControl* { return activeDocumentControl; }
 
 void MainControl::setRotationSnapping(bool enable) {
     settings->setSnapRotation(enable);

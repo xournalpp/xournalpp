@@ -132,6 +132,10 @@ public:
 
     /// Remove all jobs referring the document. May block, waiting for ongoing jobs to complete.
     void removeJobsFor(const DocumentControl* docCtrl);
+    void removeDocumentController(DocumentControl* docCtrl);
+
+    /// Assumes the DocumentControl is already owned by *this (or the pointer is nullptr)
+    void setActiveDocumentControl(DocumentControl* docCtrl);
 
     void saveState();  ///< Save current state (selected tool etc.)
     void registerPluginToolButtons(ToolMenuHandler* toolMenuHandler);
@@ -203,7 +207,14 @@ public:
     //  TODO remove
     void openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage);
 
+    /**
+     * Start the quitting sequence:
+     *  * (Potentially asynchronously) closes all open documents, asking to save them if needed.
+     *  * Once all documents are safely closed, terminate the app
+     */
     void quit(bool allowCancel = true);
+    void cancelQuitting();  ///< Cancel the quitting process started by a call to quit()
+    void finishQuitting();  ///< Concludes the quitting process, effectively terminating the app
     void initWindow(MainWindow* win, bool disableAudio);
 
 
@@ -261,9 +272,11 @@ protected:
 
     MainWindow* win = nullptr;
 
-    std::unique_ptr<DocumentControl> documentControl;
+    std::vector<std::unique_ptr<DocumentControl>> documentControls;
+    DocumentControl* activeDocumentControl = nullptr;
 
     bool isBlocking;  ///< true when a blocking job is running, freezing the UI
+    bool isQuitting;  ///< true when the user ask to close the app and files are being saved
 
     std::unique_ptr<FileOpener> fileOpener;
 };
