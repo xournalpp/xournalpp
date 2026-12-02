@@ -33,6 +33,7 @@
 #include "gui/toolbarMenubar/model/ToolbarModel.h"      // for ToolbarModel
 #include "gui/widgets/SpinPageAdapter.h"                // for SpinPageAdapter
 #include "gui/widgets/XournalWidget.h"                  // for gtk_xournal_get_l...
+#include "model/Document.h"                             // for Document
 #include "util/GListView.h"                             // for GListView, GListV...
 #include "util/GtkUtil.h"                               // for getWidgetDPI
 #include "util/PathUtil.h"                              // for getConfigFile
@@ -142,6 +143,29 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, G
                      G_CALLBACK(themeCallback), this);
 
     updateColorscheme();
+
+    auto* notebook = get("notebook");
+    g_signal_connect(notebook, "select-page", G_CALLBACK(+[](GtkNotebook*, gboolean, gpointer) {
+                         printf("select-page\n");
+                         return FALSE;
+                     }),
+                     nullptr);
+    g_signal_connect(notebook, "change-current-page", G_CALLBACK(+[](GtkNotebook*, gint p, gpointer) {
+                         printf("change-current-page: %d\n", p);
+                         return FALSE;
+                     }),
+                     nullptr);
+    g_signal_connect(notebook, "focus-tab", G_CALLBACK(+[](GtkNotebook*, GtkNotebookTab* t, gpointer) {
+                         printf("focus-tab: %p\n", t);
+                         return FALSE;
+                     }),
+                     nullptr);
+
+    // When a different tab is clicked on
+    g_signal_connect(notebook, "switch-page", G_CALLBACK(+[](GtkNotebook*, GtkWidget* p, guint n, gpointer) {
+                         printf("switch-page: %p   %d\n", p, n);
+                     }),
+                     nullptr);
 }
 
 void MainWindow::populate(GladeSearchpath* gladeSearchPath) {
@@ -529,12 +553,16 @@ void MainWindow::setDPI() const {
     }
 }
 
-void MainWindow::attachTab(DocumentTab* tab) {
-    xoj_assert(tab);
-    gtk_box_append(GTK_BOX(get("mainContentContainer")), tab->getWidget());
+void MainWindow::attachTab(DocumentTab& tab) {
+    gtk_notebook_append_page(GTK_NOTEBOOK(get("notebook")), tab.getPageWidget(), tab.getTabWidget());
 }
 
-void MainWindow::removeTab(DocumentTab* tab) {
-    xoj_assert(tab);
-    gtk_box_remove(GTK_BOX(get("mainContentContainer")), tab->getWidget());
+void MainWindow::removeTab(DocumentTab& tab) {
+    auto* nb = GTK_NOTEBOOK(get("notebook"));
+    gtk_notebook_remove_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
+}
+
+void MainWindow::setTabActive(DocumentTab& tab) {
+    auto* nb = GTK_NOTEBOOK(get("notebook"));
+    gtk_notebook_set_current_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
 }

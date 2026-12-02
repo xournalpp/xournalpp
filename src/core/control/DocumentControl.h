@@ -102,7 +102,7 @@ public:
      * @return style to select, empty if no style should be selected (active
      * selection with differing line styles)
      */
-    auto getLineStyleOfSelection() -> std::optional<LineStyle> const;
+    auto getLineStyleOfSelection() const -> std::optional<LineStyle>;
     void setColorOfSelection(Color color);                 ///< Change the color of the currently selected  elements
     bool setLineStyleOfSelection(const LineStyle& style);  ///< returns true if there was a selection
     void setFillToSelection(int penfill, int highlighterfill);
@@ -204,20 +204,10 @@ public:
     /**
      * Close the current document, prompting to save unsaved changes.
      *
-     * @param callback Called after trying to close the document, with param true in case of success, false otherwise.
-     * @param allowDestroy Whether clicking "Discard" should destroy the current document.
      * @param allowCancel Whether the user should be able to cancel closing the document.
      * @param forceClose Whether to skip the save dialog and unconditionally discard unsaved changes.
-     * @return true if the user closed the document, otherwise false.
      */
-    void close(std::function<void(bool)> callback, bool allowDestroy = false, bool allowCancel = true,
-               bool forceClose = false);
-
-    /**
-     * Forcibly replaces the opened document.
-     * WARNING: Be sure the active document has been saved (or discarded) before calling replaceDocument()
-     */
-    void replaceDocument(std::unique_ptr<Document> doc, int scrollToPage);
+    void close(bool allowCancel = true, bool forceClose = false);
 
     void closeDocument();  ///< Closes the active document
 
