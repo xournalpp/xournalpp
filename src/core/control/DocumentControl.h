@@ -206,6 +206,8 @@ public:
 
     void closeDocument();  ///< Closes the active document
 
+    void becomesActiveDocument();  ///< Called when this document becomes active (its tab is shown)
+
 protected:
     void updateWindowTitle();  ///< Changes the window title, depending on the document's status
 
