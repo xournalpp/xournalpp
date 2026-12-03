@@ -1334,3 +1334,23 @@ void DocumentControl::redo() {
     this->clearSelectionEndText();
     UndoRedoController::redo(this);
 }
+
+void DocumentControl::becomesActiveDocument() {
+    std::shared_lock lock(*getDocument());
+    auto bg = getCurrentPage()->getBackgroundType();
+    auto layerId = layerController->getCurrentLayerId();
+    auto layerCount = layerController->getLayerCount();
+    auto layerName = layerController->getCurrentLayerName();
+    lock.unlock();
+
+    this->getMainControl()->updateBackgroundActions(bg);
+    this->getMainControl()->updateLayerActions(layerId, layerCount, layerName);
+    this->navHistory->updateActions();
+    this->getMainControl()->updatePageActions(getCurrentPageNo(), this->doc->getPageCount());
+    this->getMainControl()->updateUndoRedoActions(undoRedo->canUndo(), undoRedo->canRedo(), undoRedo->undoDescription(),
+                                                  undoRedo->redoDescription());
+    this->updateWindowTitle();
+    this->getMainControl()->updateZoomFit(this->getZoomControl()->isZoomFitMode());
+    this->getMainControl()->updateZoomValue(this->getZoomControl()->getZoomReal());
+    this->getMainControl()->updateSidebarAction(this->getDocumentTab()->getSidebarVisible());
+}

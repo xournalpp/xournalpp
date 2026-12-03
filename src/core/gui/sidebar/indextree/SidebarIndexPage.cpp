@@ -59,6 +59,8 @@ SidebarIndexPage::SidebarIndexPage(DocumentControl* control):
     gtk_widget_show(this->treeViewBookmarks);
 
     registerListener(control);
+
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
 }
 
 SidebarIndexPage::~SidebarIndexPage() {

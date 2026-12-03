@@ -418,6 +418,10 @@ void MainControl::updateZoomValue(double zoomreal) { actionDB->setActionState(Ac
 
 void MainControl::updateZoomFit(bool fit) { actionDB->setActionState(Action::ZOOM_FIT, fit); }
 
+void MainControl::updateSidebarAction(bool sidebarVisible) {
+    actionDB->setActionState(Action::SHOW_SIDEBAR, sidebarVisible);
+}
+
 void MainControl::selectTool(ToolType type) {
     auto oldTool = getToolHandler()->getActiveTool();
     if (oldTool && oldTool->getToolType() == type) {
@@ -673,8 +677,9 @@ void MainControl::showSettings() {
 
                 ctrl->getWindow()->setDPI();
 
-                // TODO All the opened DocumentControl should update
-                ctrl->getDocumentControl()->updateSettingsChanged(changes);
+                for (const auto& doc: ctrl->documentControls) {
+                    doc->updateSettingsChanged(changes);
+                }
 
                 ctrl->getWindow()->updateColorscheme();
 
@@ -725,10 +730,10 @@ void MainControl::finishedOpeningFileCallback(std::unique_ptr<Document> doc, int
         docCtrl->getUndoRedoHandler()->addUndoAction(std::move(recoveryAction));
     }
 
-    this->win->attachTab(*docCtrl->getDocumentTab());
     auto& dc = this->documentControls.emplace_back(std::move(docCtrl));
+    this->win->attachTab(*dc->getDocumentTab());
 
-    this->setActiveDocumentControl(dc.get());
+    // this->setActiveDocumentControl(dc.get());
 }
 
 void MainControl::openFile(fs::path filepath, int scrollToPage, bool forceOpen) {
@@ -877,12 +882,30 @@ void MainControl::removeDocumentController(DocumentControl* docCtrl) {
 void MainControl::setActiveDocumentControl(DocumentControl* docCtrl) {
     if (this->activeDocumentControl != docCtrl) {
         this->activeDocumentControl = docCtrl;
-        this->clipboardHandler->setListener(docCtrl);
         if (docCtrl == nullptr) {
             // TODO Show startpage
         } else {
             this->win->setTabActive(*docCtrl->getDocumentTab());
         }
+        updateUItoActiveDocument();
+    }
+}
+
+void MainControl::setActiveDocumentControlFromTabWidget(GtkWidget* w) {
+    auto it = std::find_if(documentControls.begin(), documentControls.end(),
+                           [w](const auto& d) { return d->getDocumentTab()->getPageWidget() == w; });
+    xoj_assert(it != documentControls.end());
+    this->activeDocumentControl = it->get();
+    updateUItoActiveDocument();
+}
+
+void MainControl::updateUItoActiveDocument() {
+    if (this->activeDocumentControl) {
+        this->clipboardHandler->setListener(this->activeDocumentControl);
+        this->activeDocumentControl->becomesActiveDocument();
+    } else {
+        this->clipboardHandler->setListener(nullptr);
+        // TODO disable most of the UI but not all (so not blockUI())
     }
 }
 

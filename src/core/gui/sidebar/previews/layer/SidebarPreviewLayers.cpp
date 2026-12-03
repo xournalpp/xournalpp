@@ -25,6 +25,7 @@ SidebarPreviewLayers::SidebarPreviewLayers(DocumentControl* control, bool stacke
         stacked(stacked),
         iconNameHelper(control->getSettings()) {
     LayerCtrlListener::registerListener(lc);
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
 }
 
 SidebarPreviewLayers::~SidebarPreviewLayers() = default;

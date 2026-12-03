@@ -114,6 +114,8 @@ public:
     void updateLayerActions(size_t currentLayer, size_t maxLayer, std::string_view layername);
     void updateZoomValue(double zoomreal);  ///< Update the zoom value in the UI
     void updateZoomFit(bool fit);           ///< Update the status of the Zoom Fit buttons
+    void updateSidebarAction(bool sidebarVisible);
+    void updateUItoActiveDocument();  ///< Update various UI things after a change of active document
 
 public:
     // ClipboardActionStatusListener interface
@@ -136,6 +138,7 @@ public:
 
     /// Assumes the DocumentControl is already owned by *this (or the pointer is nullptr)
     void setActiveDocumentControl(DocumentControl* docCtrl);
+    void setActiveDocumentControlFromTabWidget(GtkWidget* w);
 
     void saveState();  ///< Save current state (selected tool etc.)
     void registerPluginToolButtons(ToolMenuHandler* toolMenuHandler);
