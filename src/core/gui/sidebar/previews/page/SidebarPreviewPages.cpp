@@ -23,7 +23,9 @@ constexpr auto MENU_ID = "PreviewPagesContextMenu";
 constexpr auto TOOLBAR_ID = "PreviewPagesToolbar";
 
 SidebarPreviewPages::SidebarPreviewPages(DocumentControl* control):
-        SidebarPreviewBase(control, MENU_ID, TOOLBAR_ID), iconNameHelper(control->getSettings()) {}
+        SidebarPreviewBase(control, MENU_ID, TOOLBAR_ID), iconNameHelper(control->getSettings()) {
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
+}
 
 SidebarPreviewPages::~SidebarPreviewPages() = default;
 

@@ -162,10 +162,11 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, G
                      nullptr);
 
     // When a different tab is clicked on
-    g_signal_connect(notebook, "switch-page", G_CALLBACK(+[](GtkNotebook*, GtkWidget* p, guint n, gpointer) {
-                         printf("switch-page: %p   %d\n", p, n);
+    g_signal_connect(notebook, "switch-page", G_CALLBACK(+[](GtkNotebook*, GtkWidget* w, guint n, gpointer p) {
+                         auto* self = static_cast<MainWindow*>(p);
+                         self->control->setActiveDocumentControlFromTabWidget(w);
                      }),
-                     nullptr);
+                     this);
 }
 
 void MainWindow::populate(GladeSearchpath* gladeSearchPath) {
