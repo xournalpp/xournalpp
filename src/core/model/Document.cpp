@@ -1,15 +1,13 @@
 #include "Document.h"
 
-#include <codecvt>  // for codecvt_utf8_utf16
 #include <cstddef>
 #include <ctime>  // for size_t, localtime, strf...
-#include <iomanip>
-#include <locale>
 #include <memory>
 #include <sstream>
 #include <string>  // for string
 #include <string_view>
 #include <utility>  // for move, pair
+#include <vector>
 
 #include <glib-object.h>  // for g_object_unref, G_TYPE_...
 
@@ -147,7 +145,7 @@ static std::u8string preprocessFormatString(std::u8string formatStr) {
 
 auto Document::createSaveFilename(DocumentType type, std::u8string_view defaultSaveName,
                                   std::u8string_view defaultPdfName) const -> fs::path {
-    constexpr static std::wstring_view forbiddenChars = {L"\\/:*?\"<>|"};
+    constexpr static std::string_view forbiddenChars = {"\\/:*?\"<>|"};
     std::u8string wildcardString;
     if (type != Document::PDF) {
         if (!filepath.empty()) {
@@ -171,23 +169,46 @@ auto Document::createSaveFilename(DocumentType type, std::u8string_view defaultS
 
     auto format_str = preprocessFormatString(wildcardString.empty() ? defaultSaveName.data() : wildcardString);
 
-    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-    auto format = converter.from_bytes(char_cast(format_str).data());
+    // Format the date with the C library on a narrow (UTF-8) string rather than with std::put_time on a wide stream.
+    // The latter goes through std::time_put<wchar_t> which, with libc++ on Windows, throws
+    // std::runtime_error("locale not supported") (uncaught -> crash) when the system locale
+    // can not be converted to wide characters (e.g. mixed system/regional locales).
+    // Non-ASCII bytes of the UTF-8 format string are copied verbatim by strftime.
+    const std::string formatUtf8(reinterpret_cast<const char*>(format_str.data()), format_str.size());
+    std::string filename;
+    if (!formatUtf8.empty()) {
+        const time_t curtime = time(nullptr);
+        std::tm tmBuf{};
+#ifdef _WIN32
+        const bool haveTime = localtime_s(&tmBuf, &curtime) == 0;
+#else
+        const bool haveTime = localtime_r(&curtime, &tmBuf) != nullptr;
+#endif
+        if (haveTime) {
+            // strftime returns 0 if the buffer is too small (or the result is empty): retry with a larger buffer
+            for (size_t size = 256; size <= 16384; size *= 4) {
+                std::vector<char> buffer(size);
+                const size_t len = std::strftime(buffer.data(), buffer.size(), formatUtf8.c_str(), &tmBuf);
+                if (len != 0) {
+                    filename.assign(buffer.data(), len);
+                    break;
+                }
+            }
+        }
+        if (filename.empty()) {
+            filename = formatUtf8;  // fall back to the unexpanded format string
+        }
+    }
 
-    // Todo (cpp20): use <format>
-    std::wostringstream ss;
-    time_t curtime = time(nullptr);
-    ss << std::put_time(localtime(&curtime), format.c_str());
-    auto filename = ss.str();
-    // Todo (cpp20): use <ranges>
+    // Forbidden characters are all ASCII, which never appear inside a multi-byte UTF-8 sequence
     for (auto& c: filename) {
-        if ((c < 32 && c > 0) || c == 127 || forbiddenChars.find(c) != std::string::npos) {
+        const auto uc = static_cast<unsigned char>(c);
+        if (uc < 32 || uc == 127 || forbiddenChars.find(c) != std::string_view::npos) {
             c = '_';
         }
     }
 
-    auto fn2 = converter.to_bytes(filename);
-    auto p = fs::path(xoj::util::utf8(fn2));
+    auto p = fs::path(xoj::util::utf8(filename));
 
     Util::clearExtensions(p);
     return p;
