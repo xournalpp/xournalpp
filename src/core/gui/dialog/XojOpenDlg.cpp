@@ -103,6 +103,8 @@ FileDlg::FileDlg(Type type, const char* title, std::function<void(fs::path, bool
                     }
 
                     self->callback(std::move(path), attach);
+                } else {
+                    self->callback(fs::path(), false);
                 }
                 delete self;  // Dropping the ref will destroy it all
             }),
