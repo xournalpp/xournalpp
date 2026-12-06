@@ -415,8 +415,10 @@ static int applib_fileDialogOpen(lua_State* L) {
 
     xoj::OpenDlg::showMultiFormatDialog(ctrl->getGtkWindow(), formats,
                                         [plugin, callback = std::string(callback)](fs::path path) {
-                                            g_message("%s", (_F("file: {1}") % path.string()).c_str());
-                                            plugin->callFunction(callback, path.string().c_str());
+                                            if (!path.empty()) {
+                                                g_message("%s", (_F("file: {1}") % path.string()).c_str());
+                                                plugin->callFunction(callback, path.string().c_str());
+                                            }
                                         });
     return 0;
 }
