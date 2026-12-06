@@ -63,11 +63,6 @@ private:
 private:
     DocumentControl* control;
 
-    std::unique_ptr<XournalView> xournal;
-    std::unique_ptr<ScrollHandling> scrollHandling;
-    std::unique_ptr<SearchBar> searchbar;
-    std::unique_ptr<Sidebar> sidebar;
-
     bool sidebarVisible = true;
     std::atomic_bool gtkTouchscreenScrollingEnabled{true};
 
@@ -79,4 +74,9 @@ private:
     xoj::util::WidgetSPtr winXournal;
 
     xoj::util::WidgetSPtr tabWidget;  ///< Title + close button
+
+    std::unique_ptr<XournalView> xournal;
+    std::unique_ptr<ScrollHandling> scrollHandling;
+    std::unique_ptr<SearchBar> searchbar;
+    std::unique_ptr<Sidebar> sidebar;
 };
