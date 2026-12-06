@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-11-30 08:28+0000\n"
+"PO-Revision-Date: 2026-12-06 04:21\n"
 "Last-Translator: \n"
 "Language-Team: Basque\n"
 "Language: eu_ES\n"
@@ -822,12 +822,12 @@ msgstr "Dokumentua hondatuta dago (fitxategian ez da orririk aurkitu)"
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "Eskatutako behin-behineko fitxategia ez da aurkitu eranskinean {1}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "Ezin izan da atzeko planoa idatzi \"{1}\", {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "Ezin izan da \"{1}\" atzeko planoa idatzi. Jarraitu hala ere."

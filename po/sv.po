@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-11-30 08:28+0000\n"
+"PO-Revision-Date: 2026-12-06 04:21\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Language: sv_SE\n"
@@ -811,12 +811,12 @@ msgstr "Dokumentet är skadat (inga sidor finns i filen)"
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr ""
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "Kunde inte skriva bakgrund \"{1}\", {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "Kunde inte skriva bakgrund \"{1}\". Fortsätter ändå."
