@@ -1520,8 +1520,10 @@ void Control::askToOpenFile() {
     this->close([ctrl = this](bool closed) {
         if (closed) {
             xoj::OpenDlg::showOpenFileDialog(ctrl->getGtkWindow(), ctrl->settings, [ctrl](fs::path path) {
-                g_message("%s", (_F("file: {1}") % path.string()).c_str());
-                ctrl->openFileWithoutSavingTheCurrentDocument(std::move(path), false, -1);
+                if (!path.empty()) {
+                    g_message("%s", (_F("file: {1}") % path.string()).c_str());
+                    ctrl->openFileWithoutSavingTheCurrentDocument(std::move(path), false, -1);
+                }
             });
         }
     });

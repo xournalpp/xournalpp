@@ -380,7 +380,7 @@ void FileOpener::missingPdfDialogResponseHandler(fs::path proposedPdfFilepath, i
                                 this->recoveryAction = PageBackgroundChangeController::changeDocumentPdfBackground(
                                         this->doc.get(), path, attachPdf, this->ctrl);
                             }
-                            finished();  // TODO fix: callback is not called if user cancels
+                            finished();
                         });
             });
             return;  // Do not call finished() yet: wait for the dialog to be closed
