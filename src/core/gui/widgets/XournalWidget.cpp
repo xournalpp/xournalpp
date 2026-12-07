@@ -356,10 +356,14 @@ static void gtk_xournal_dispose(GObject* object) {
     g_return_if_fail(GTK_IS_XOURNAL(object));
     GtkXournal* xournal = GTK_XOURNAL(object);
 
-    g_object_unref(xournal->vadjustment);
-    xournal->vadjustment = nullptr;
-    g_object_unref(xournal->hadjustment);
-    xournal->hadjustment = nullptr;
+    if (xournal->vadjustment) {
+        g_object_unref(xournal->vadjustment);
+        xournal->vadjustment = nullptr;
+    }
+    if (xournal->hadjustment) {
+        g_object_unref(xournal->hadjustment);
+        xournal->hadjustment = nullptr;
+    }
 
     delete xournal->selection;
     xournal->selection = nullptr;

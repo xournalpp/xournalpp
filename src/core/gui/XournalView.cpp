@@ -64,7 +64,7 @@ std::pair<size_t, size_t> XournalView::preloadPageBounds(size_t page, size_t max
     return {lower, upper};
 }
 
-XournalView::XournalView(GtkWidget* parent, Control* control, ScrollHandling* scrollHandling):
+XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHandling* scrollHandling):
         scrollHandling(scrollHandling), control(control) {
     Document* doc = control->getDocument();
     doc->lock_shared();
@@ -76,11 +76,11 @@ XournalView::XournalView(GtkWidget* parent, Control* control, ScrollHandling* sc
     registerListener(control);
 
     InputContext* inputContext = new InputContext(this, scrollHandling);
-    this->widget = gtk_xournal_new(this, inputContext, scrollHandling->getVertical(), scrollHandling->getHorizontal());
-    g_object_ref_sink(this->widget);  // take ownership without increasing the ref count
+    this->widget.reset(
+            gtk_xournal_new(this, inputContext, scrollHandling->getVertical(), scrollHandling->getHorizontal()),
+            xoj::util::adopt);
 
-    gtk_container_add(GTK_CONTAINER(parent), this->widget);
-    gtk_widget_show(this->widget);
+    gtk_scrolled_window_set_child(parent, this->widget.get());
 
 
     g_signal_connect(getWidget(), "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
@@ -97,21 +97,12 @@ XournalView::XournalView(GtkWidget* parent, Control* control, ScrollHandling* sc
 
     control->getZoomControl()->addZoomListener(this);
 
-    gtk_widget_set_can_default(this->widget, true);
-    gtk_widget_grab_default(this->widget);
-
-    gtk_widget_grab_focus(this->widget);
+    gtk_widget_grab_focus(this->widget.get());
 
     this->cleanupTimeout = g_timeout_add_seconds(5, xoj::util::wrap_v<clearMemoryTimer>, this);
 }
 
-XournalView::~XournalView() {
-    g_source_remove(this->cleanupTimeout);
-
-    gtk_widget_destroy(this->widget);
-    this->widget = nullptr;
-}
-
+XournalView::~XournalView() = default;
 
 auto XournalView::clearMemoryTimer(XournalView* widget) -> gboolean {
     widget->cleanupBufferCache();
@@ -199,7 +190,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         }
     }
 
-    if (auto* geom = GTK_XOURNAL(widget)->input->getGeometryToolInputHandler(); geom && geom->keyPressed(event)) {
+    if (auto* geom = GTK_XOURNAL(widget.get())->input->getGeometryToolInputHandler(); geom && geom->keyPressed(event)) {
         return true;
     }
 
@@ -218,7 +209,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
 
     if (keyval == GDK_KEY_space) {
         GtkAllocation alloc = {0};
-        gtk_widget_get_allocation(gtk_widget_get_parent(this->widget), &alloc);
+        gtk_widget_get_allocation(gtk_widget_get_parent(this->widget.get()), &alloc);
         int windowHeight = alloc.height - scrollKeySize;
 
         if (!state) {
@@ -360,7 +351,7 @@ void XournalView::onSettingsChanged() {
 }
 
 // send the focus back to the appropriate widget
-void XournalView::requestFocus() { gtk_widget_grab_focus(this->widget); }
+void XournalView::requestFocus() { gtk_widget_grab_focus(this->widget.get()); }
 
 auto XournalView::searchTextOnPage(const std::string& text, size_t pageNumber, size_t index, size_t* occurrences,
                                    XojPdfRectangle* matchRect) -> bool {
@@ -522,7 +513,7 @@ auto XournalView::getVisibleRect(size_t page) const -> Rectangle<double>* {
 }
 
 auto XournalView::getVisibleRect(const XojPageView* redrawable) const -> Rectangle<double>* {
-    return gtk_xournal_get_visible_area(this->widget, redrawable);
+    return gtk_xournal_get_visible_area(this->widget.get(), redrawable);
 }
 
 void XournalView::recreatePdfCache() {
@@ -540,7 +531,7 @@ void XournalView::recreatePdfCache() {
  * @return Helper class for Touch specific fixes
  */
 auto XournalView::getHandRecognition() const -> HandRecognition* {
-    return GTK_XOURNAL(widget)->input->getHandRecognition();
+    return GTK_XOURNAL(widget.get())->input->getHandRecognition();
 }
 
 /**
@@ -548,7 +539,7 @@ auto XournalView::getHandRecognition() const -> HandRecognition* {
  */
 auto XournalView::getScrollHandling() const -> ScrollHandling* { return scrollHandling; }
 
-auto XournalView::getWidget() const -> GtkWidget* { return widget; }
+auto XournalView::getWidget() const -> GtkWidget* { return widget.get(); }
 
 void XournalView::ensureRectIsVisible(int x, int y, int width, int height) {
     Layout* layout = this->getLayout();
@@ -634,11 +625,11 @@ void XournalView::pageInserted(size_t page) {
 
 auto XournalView::getZoom() const -> double { return control->getZoomControl()->getZoom(); }
 
-auto XournalView::getDpiScaleFactor() const -> int { return gtk_widget_get_scale_factor(widget); }
+auto XournalView::getDpiScaleFactor() const -> int { return gtk_widget_get_scale_factor(widget.get()); }
 
 void XournalView::clearSelection() {
-    EditSelection* sel = GTK_XOURNAL(widget)->selection;
-    GTK_XOURNAL(widget)->selection = nullptr;
+    EditSelection* sel = GTK_XOURNAL(widget.get())->selection;
+    GTK_XOURNAL(widget.get())->selection = nullptr;
     delete sel;
 
     control->setClipboardHandlerSelection(getSelection());
@@ -665,8 +656,11 @@ void XournalView::deleteSelection(EditSelection* sel) {
 
 void XournalView::setSelection(EditSelection* selection) {
     clearSelection();
-    GTK_XOURNAL(this->widget)->selection = selection;
+    if (!selection) {
+        return;
+    }
 
+    GTK_XOURNAL(this->widget.get())->selection = selection;
     control->setClipboardHandlerSelection(getSelection());
 
     bool canChangeSize = false;
@@ -711,7 +705,7 @@ void XournalView::setSelection(EditSelection* selection) {
 
 void XournalView::repaintSelection(bool evenWithoutSelection) {
     if (evenWithoutSelection) {
-        gtk_widget_queue_draw(this->widget);
+        gtk_widget_queue_draw(this->widget.get());
         return;
     }
 
@@ -721,20 +715,20 @@ void XournalView::repaintSelection(bool evenWithoutSelection) {
     }
 
     // repaint always the whole widget
-    gtk_widget_queue_draw(this->widget);
+    gtk_widget_queue_draw(this->widget.get());
 }
 
 void XournalView::layoutPages() { this->getLayout()->recalculate(); }
 
 auto XournalView::getDisplayHeight() const -> int {
     GtkAllocation allocation = {0};
-    gtk_widget_get_allocation(this->widget, &allocation);
+    gtk_widget_get_allocation(this->widget.get(), &allocation);
     return allocation.height;
 }
 
 auto XournalView::getDisplayWidth() const -> int {
     GtkAllocation allocation = {0};
-    gtk_widget_get_allocation(this->widget, &allocation);
+    gtk_widget_get_allocation(this->widget.get(), &allocation);
     return allocation.width;
 }
 
@@ -833,10 +827,10 @@ auto XournalView::getViewPages() const -> std::vector<std::unique_ptr<XojPageVie
 auto XournalView::getCursor() const -> XournalppCursor* { return control->getCursor(); }
 
 auto XournalView::getSelection() const -> EditSelection* {
-    g_return_val_if_fail(this->widget != nullptr, nullptr);
-    g_return_val_if_fail(GTK_IS_XOURNAL(this->widget), nullptr);
+    g_return_val_if_fail(this->widget.get() != nullptr, nullptr);
+    g_return_val_if_fail(GTK_IS_XOURNAL(this->widget.get()), nullptr);
 
-    return GTK_XOURNAL(this->widget)->selection;
+    return GTK_XOURNAL(this->widget.get())->selection;
 }
 
 auto XournalView::getLayout() const -> Layout* { return gtk_xournal_get_layout(getWidget()); }
