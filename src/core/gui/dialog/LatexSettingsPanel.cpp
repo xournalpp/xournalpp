@@ -130,7 +130,9 @@ void LatexSettingsPanel::save(LatexSettings& settings) {
 #ifdef ENABLE_GTK_SOURCEVIEW
     GtkSourceStyleScheme* theme = gtk_source_style_scheme_chooser_get_style_scheme(
             GTK_SOURCE_STYLE_SCHEME_CHOOSER(this->sourceViewThemeSelector));
-    settings.sourceViewThemeId = gtk_source_style_scheme_get_id(theme);
+    if (theme) {
+        settings.sourceViewThemeId = gtk_source_style_scheme_get_id(theme);
+    }
 #endif
 
     settings.sourceViewShowLineNumbers =
