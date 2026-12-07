@@ -41,8 +41,8 @@ DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* cont
     setSidebarVisible(control->getSettings()->isSidebarVisible());
     updateScrollbarSidebarPosition();
 
-    gtk_box_append(GTK_BOX(tabWidget.get()),
-                   gtk_label_new(char_cast(this->getXournal()->getDocument()->getDisplayName().c_str())));
+    tabLabel = GTK_LABEL(gtk_label_new(char_cast(this->getXournal()->getDocument()->getDisplayName().c_str())));
+    gtk_box_append(GTK_BOX(tabWidget.get()), GTK_WIDGET(tabLabel));
     auto* btn = gtk_button_new_from_icon_name("window-close");
     gtk_widget_add_css_class(btn, "tab-close-btn");
     g_signal_connect(btn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer ctrl) {
@@ -54,6 +54,8 @@ DocumentTab::DocumentTab(GladeSearchpath* gladeSearchPath, DocumentControl* cont
 }
 
 DocumentTab::~DocumentTab() = default;
+
+void DocumentTab::updateTabTitle(std::u8string_view title) { gtk_label_set_text(tabLabel, char_cast(title.data())); }
 
 void DocumentTab::setSidebarVisible(bool visible) {
     if (!visible && (this->getSidebar() != nullptr)) {

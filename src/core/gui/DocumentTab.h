@@ -13,6 +13,7 @@
 
 #include <atomic>
 #include <memory>  // for unique_ptr
+#include <string_view>
 
 #include <gtk/gtk.h>  // for GtkWidget, GtkCheckMenu...
 
@@ -44,6 +45,8 @@ public:
     GtkWidget* getPageWidget() const;  ///< The content
     GtkWidget* getTabWidget() const;   ///< The tab, with name and close button
 
+    void updateTabTitle(std::u8string_view title);
+
 
     /**
      * Disable kinetic scrolling if there is a touchscreen device that was manually mapped to another enabled input
@@ -63,6 +66,11 @@ private:
 private:
     DocumentControl* control;
 
+    std::unique_ptr<XournalView> xournal;
+    std::unique_ptr<ScrollHandling> scrollHandling;
+    std::unique_ptr<SearchBar> searchbar;
+    std::unique_ptr<Sidebar> sidebar;
+
     bool sidebarVisible = true;
     std::atomic_bool gtkTouchscreenScrollingEnabled{true};
 
@@ -74,9 +82,5 @@ private:
     xoj::util::WidgetSPtr winXournal;
 
     xoj::util::WidgetSPtr tabWidget;  ///< Title + close button
-
-    std::unique_ptr<XournalView> xournal;
-    std::unique_ptr<ScrollHandling> scrollHandling;
-    std::unique_ptr<SearchBar> searchbar;
-    std::unique_ptr<Sidebar> sidebar;
+    GtkLabel* tabLabel;               ///< Displays the doc's title. Owned by tabWidget
 };
