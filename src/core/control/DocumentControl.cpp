@@ -975,7 +975,9 @@ void DocumentControl::saveImpl(bool saveAs, std::function<void(bool)> callback) 
                                                           ctrl->getSettings()->setLastSavePath(p->parent_path());
                                                           ctrl->doc->lock();
                                                           ctrl->doc->setFilepath(std::move(p.value()));
+                                                          auto name = ctrl->doc->getDisplayName();
                                                           ctrl->doc->unlock();
+                                                          ctrl->getDocumentTab()->updateTabTitle(name);
                                                           doSave();
                                                       }
                                                   });
