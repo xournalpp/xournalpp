@@ -159,6 +159,14 @@ jobs:
         run: |
           CI=true ./test/test-units
         working-directory: ${{github.workspace}}/build
+      - name: 'Set Japanese Culture'
+        shell: pwsh
+        run: Set-Culture -CultureInfo jp-JP
+      - name: 'Run tests in JP'
+        shell: msys2 {0}
+        run: |
+          CI=true ./test/test-units
+        working-directory: ${{github.workspace}}/build
   MacOS:
     needs: ['prepare']
     strategy:
