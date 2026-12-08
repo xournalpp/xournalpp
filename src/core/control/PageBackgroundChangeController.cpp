@@ -8,9 +8,10 @@
 #include <gio/gio.h>                // for GFile
 #include <glib.h>                   // for g_error_free
 
+#include "control/pagetype/PageTypeHandler.h"
 #include "control/settings/PageTemplateSettings.h"       // for PageTemplate...
 #include "control/settings/Settings.h"                   // for Settings
-#include "gui/MainWindow.h"                              // for MainWindow
+#include "gui/DocumentTab.h"                             // for DocumentTab
 #include "gui/XournalView.h"                             // for XournalView
 #include "gui/dialog/backgroundSelect/ImagesDialog.h"    // for ImagesDialog
 #include "gui/dialog/backgroundSelect/PdfPagesDialog.h"  // for PdfPagesDialog
@@ -33,41 +34,56 @@
 #include "util/XojMsgBox.h"  // for XojMsgBox
 #include "util/i18n.h"       // for FS, _, _F
 
-#include "Control.h"     // for Control
+#include "DocumentControl.h"
+#include "MainControl.h"
 #include "filesystem.h"  // for path
 
 
-PageBackgroundChangeController::PageBackgroundChangeController(Control* control):
-        control(control), pageTypeForNewPages(control->getSettings()->getPageTemplateSettings().getPageInsertType()) {
-    registerListener(control);
+PageBackgroundChangeController::PageBackgroundChangeController(DocumentControl* control):
+        control(control), pageTypes(*control->getMainControl()->getPageTypes()) {}
+
+
+/// Nothing, a BackgroundImage or the number of a pdf page
+using CommitParameter = std::variant<std::nullopt_t, BackgroundImage, size_t>;
+
+/**
+ * Applies pageType to page number pageNum.
+ *      If pageType.isImage(), a BackgroundImage must be provided
+ *      If pageType.isPdf(), a pdf page number must be provided in the std::variant
+ */
+auto commitPageTypeChange(Document* doc, size_t pageNum, const PageType& pageType, CommitParameter param = std::nullopt)
+        -> std::unique_ptr<UndoAction>;
+
+static std::unique_ptr<UndoAction> commitBackgroundToAllPages(Document* doc, const PageType& pt,
+                                                              CommitParameter param) {
+    auto groupUndoAction = std::make_unique<GroupUndoAction>();
+
+    doc->lock();
+    auto nbPages = doc->getPageCount();
+    for (size_t p = 0; p < nbPages; p++) {
+        auto undoAction = commitPageTypeChange(doc, p, pt, param);
+        if (undoAction) {
+            groupUndoAction->addAction(std::move(undoAction));
+        }
+    }
+    doc->unlock();
+
+    return groupUndoAction;
 }
 
 void PageBackgroundChangeController::applyBackgroundToAllPages(const PageType& pt) {
     control->clearSelectionEndText();
 
     auto apply = [pt, this](CommitParameter param = std::nullopt) {
-        auto groupUndoAction = std::make_unique<GroupUndoAction>();
-
         Document* doc = control->getDocument();
-        doc->lock();
-        auto nbPages = doc->getPageCount();
-        for (size_t p = 0; p < nbPages; p++) {
-            auto undoAction = commitPageTypeChange(p, pt, param);
-            if (undoAction) {
-                groupUndoAction->addAction(std::move(undoAction));
-            }
-        }
-        doc->unlock();
-
-        control->getUndoRedoHandler()->addUndoAction(std::move(groupUndoAction));
+        control->getUndoRedoHandler()->addUndoAction(commitBackgroundToAllPages(doc, pt, param));
 
         // Special background types may alter the page sizes as well
-        auto fire = pt.isSpecial() ? &Control::firePageSizeChanged : &Control::firePageChanged;
-        for (size_t n = 0; n < nbPages; n++) {
+        auto fire = pt.isSpecial() ? &DocumentControl::firePageSizeChanged : &DocumentControl::firePageChanged;
+        for (size_t n = 0; n < doc->getPageCount(); n++) {
             (control->*fire)(n);
         }
-        control->updateBackgroundSizeButton();
-        control->getWindow()->getMenubar()->getPageTypeSubmenu().setSelectedPT(std::move(pt));
+        control->getMainControl()->updateBackgroundActions(pt);
     };
 
     if (pt.isImagePage()) {
@@ -101,23 +117,37 @@ void PageBackgroundChangeController::applyCurrentPageBackgroundToAll() {
     applyBackgroundToAllPages(pt);
 }
 
-void PageBackgroundChangeController::changePdfPagesBackground(const fs::path& filepath, bool attachPdf) {
-    Document* doc = this->control->getDocument();
+void PageBackgroundChangeController::applyCurrentPageSizeToAll() {
+    const auto& page = control->getCurrentPage();
+    PaperSize ps(page->getWidth(), page->getHeight());
+    applyPageSizeToAllPages(ps);
+}
 
-    const fs::path oldFilepath = doc->getPdfFilepath();
-    const bool oldAttachPdf = doc->isAttachPdf();
-
-    if (!doc->readPdf(filepath, false, attachPdf)) {
-        std::string msg = FS(_F("Error reading PDF: {1}") % doc->getLastErrorMsg());
-        XojMsgBox::showErrorToUser(this->control->getGtkWindow(), msg);
-        return;
+void PageBackgroundChangeController::applyCurrentPageSizeAndBackgroundToAll() {
+    PageType pt = control->getCurrentPage()->getBackgroundType();
+    applyBackgroundToAllPages(pt);
+    if (!pt.isSpecial()) {  // Special backgrounds already come with their size
+        applyCurrentPageSizeToAll();
     }
-    this->control->getWindow()->getXournal()->recreatePdfCache();
+}
 
-    this->control->fireDocumentChanged(DOCUMENT_CHANGE_COMPLETE);
-
-    auto undoAction = std::make_unique<MissingPdfUndoAction>(oldFilepath, oldAttachPdf);
-    this->control->getUndoRedoHandler()->addUndoAction(std::move(undoAction));
+std::unique_ptr<UndoAction> PageBackgroundChangeController::changeDocumentPdfBackground(Document* doc,
+                                                                                        const fs::path& filepath,
+                                                                                        bool attachPdf,
+                                                                                        MainControl* ctrl) {
+    if (!filepath.empty()) {
+        const fs::path oldFilepath = doc->getPdfFilepath();
+        const bool oldAttachPdf = doc->isAttachPdf();
+        if (!doc->readPdf(filepath, false, attachPdf)) {
+            std::string msg = FS(_F("Error reading PDF: {1}") % doc->getLastErrorMsg());
+            XojMsgBox::showErrorToUser(ctrl->getGtkWindow(), msg);
+            return nullptr;
+        }
+        return std::make_unique<MissingPdfUndoAction>(oldFilepath, oldAttachPdf);
+    } else {
+        // No file mean we clear the PDF pages backgrounds
+        return commitBackgroundToAllPages(doc, PageType(PageTypeFormat::Plain), std::nullopt);
+    }
 }
 
 void PageBackgroundChangeController::changeCurrentPageBackground(const PageType& pt) {
@@ -129,7 +159,7 @@ void PageBackgroundChangeController::changeCurrentPageBackground(const PageType&
     auto apply = [this, pt, pageNr](CommitParameter param = std::nullopt) {
         Document* doc = control->getDocument();
         doc->lock();
-        auto undoAction = commitPageTypeChange(pageNr, pt, std::move(param));
+        auto undoAction = commitPageTypeChange(doc, pageNr, pt, std::move(param));
         doc->unlock();
         if (undoAction) {
             control->getUndoRedoHandler()->addUndoAction(std::move(undoAction));
@@ -141,8 +171,7 @@ void PageBackgroundChangeController::changeCurrentPageBackground(const PageType&
         } else {
             control->firePageChanged(pageNr);
         }
-        control->updateBackgroundSizeButton();
-        control->getWindow()->getMenubar()->getPageTypeSubmenu().setSelectedPT(std::move(pt));
+        control->getMainControl()->updateBackgroundActions(pt);
     };
 
     if (pt.isImagePage()) {
@@ -161,13 +190,6 @@ void PageBackgroundChangeController::changeCurrentPageSize(const PaperSize& page
     if (undoAction) {
         control->getUndoRedoHandler()->addUndoAction(std::move(undoAction));
     }
-}
-
-void PageBackgroundChangeController::setPageTypeForNewPages(const std::optional<PageType>& pt) {
-    this->pageTypeForNewPages = pt;
-}
-void PageBackgroundChangeController::setPaperSizeForNewPages(const std::optional<PaperSize>& ps) {
-    this->paperSizeForNewPages = ps;
 }
 
 static void setPageImageBackground(const PageRef& page, BackgroundImage img) {
@@ -196,18 +218,16 @@ static void setPagePdfBackground(const PageRef& page, size_t pdfPageNr, Document
     }
 }
 
-auto PageBackgroundChangeController::commitPageTypeChange(size_t pageNum, const PageType& pageType,
-                                                          CommitParameter param) -> std::unique_ptr<UndoAction> {
+auto commitPageTypeChange(Document* doc, size_t pageNum, const PageType& pageType, CommitParameter param)
+        -> std::unique_ptr<UndoAction> {
     xoj_assert(pageType.isImagePage() == std::holds_alternative<BackgroundImage>(param));
     xoj_assert(pageType.isPdfPage() == std::holds_alternative<size_t>(param));
 
-    PageRef page = control->getDocument()->getPage(pageNum);
+    PageRef page = doc->getPage(pageNum);
     if (!page) {
         g_warning("PageBackgroundChangeController::commitPageTypeChange() could not fetch page %zu", pageNum);
         return {};
     }
-
-    Document* doc = control->getDocument();
 
     // Get values for Undo / Redo
     const double origW = page->getWidth();
@@ -260,9 +280,9 @@ auto PageBackgroundChangeController::commitPageSizeChange(const size_t pageNum, 
 void PageBackgroundChangeController::askForImageBackground(std::function<void(BackgroundImage)> callback) {
     Document* doc = control->getDocument();
 
-    auto dlg = xoj::popup::PopupWindowWrapper<ImagesDialog>(control->getGladeSearchPath(), doc, control->getSettings(),
-                                                            std::move(callback));
-    dlg.show(control->getGtkWindow());
+    auto dlg = xoj::popup::PopupWindowWrapper<ImagesDialog>(control->getMainControl()->getGladeSearchPath(), doc,
+                                                            control->getSettings(), std::move(callback));
+    dlg.show(control->getMainControl()->getGtkWindow());
 }
 
 void PageBackgroundChangeController::askForPdfBackground(std::function<void(size_t)> callback) {
@@ -271,19 +291,19 @@ void PageBackgroundChangeController::askForPdfBackground(std::function<void(size
     if (doc->getPdfPageCount() == 0) {
         std::string msg = _("You don't have any PDF pages to select from. Cancel operation.\n"
                             "Please select another background type: Menu \"Journal\" → \"Configure Page Template\".");
-        XojMsgBox::showErrorToUser(control->getGtkWindow(), msg);
+        XojMsgBox::showErrorToUser(control->getMainControl()->getGtkWindow(), msg);
         return;
     }
 
-    auto dlg = xoj::popup::PopupWindowWrapper<PdfPagesDialog>(control->getGladeSearchPath(), doc,
+    auto dlg = xoj::popup::PopupWindowWrapper<PdfPagesDialog>(control->getMainControl()->getGladeSearchPath(), doc,
                                                               control->getSettings(), std::move(callback));
-    dlg.show(control->getGtkWindow());
+    dlg.show(control->getMainControl()->getGtkWindow());
 }
 
 /**
  * Copy the background from source to target
  */
-void PageBackgroundChangeController::copyBackgroundFromOtherPage(PageRef target, PageRef source) {
+void copyBackgroundFromOtherPage(PageRef target, PageRef source) {
     // Copy page background type
     PageType bg = source->getBackgroundType();
     target->setBackgroundType(bg);
@@ -303,6 +323,9 @@ void PageBackgroundChangeController::copyBackgroundFromOtherPage(PageRef target,
 }
 
 void PageBackgroundChangeController::insertNewPage(size_t position, bool automatedInsertion) {
+    auto pageTypeForNewPages = pageTypes.getPageTypeForNewPages();
+    auto paperSizeForNewPages = pageTypes.getPaperSizeForNewPages();
+
     if (automatedInsertion) {
         if (pageTypeForNewPages && (pageTypeForNewPages->isImagePage() || pageTypeForNewPages->isPdfPage())) {
             // Do not insert image or pdf pages automatically
@@ -357,23 +380,4 @@ void PageBackgroundChangeController::insertNewPage(size_t position, bool automat
 
         afterConfigured(std::move(page));
     }
-}
-
-void PageBackgroundChangeController::documentChanged(DocumentChangeType type) {}
-
-void PageBackgroundChangeController::pageSizeChanged(size_t page) {}
-
-void PageBackgroundChangeController::pageChanged(size_t page) {}
-
-void PageBackgroundChangeController::pageInserted(size_t page) {}
-
-void PageBackgroundChangeController::pageDeleted(size_t page) {}
-
-void PageBackgroundChangeController::pageSelected(size_t page) {
-    auto const& current = control->getCurrentPage();
-    if (!current) {
-        return;
-    }
-
-    control->getWindow()->getMenubar()->getPageTypeSubmenu().setSelectedPT(current->getBackgroundType());
 }

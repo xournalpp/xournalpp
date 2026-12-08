@@ -2,7 +2,8 @@
 
 #include <glib.h>  // for g_message, g_warning
 
-#include "control/Control.h"              // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/jobs/Job.h"             // for JOB_TYPE_AUTOSAVE, JobType
 #include "control/xojfile/SaveHandler.h"  // for SaveHandler
 #include "model/Document.h"               // for Document
@@ -13,21 +14,21 @@
 
 #include "filesystem.h"  // for path
 
-AutosaveJob::AutosaveJob(Control* control): control(control) {}
+AutosaveJob::AutosaveJob(DocumentControl* caller): Job(caller) {}
 
 AutosaveJob::~AutosaveJob() = default;
 
 void AutosaveJob::afterRun() {
     std::string msg = FS(_F("Error while autosaving: {1}") % this->error);
-    XojMsgBox::showErrorToUser(control->getGtkWindow(), msg);
+    XojMsgBox::showErrorToUser(caller->getMainControl()->getGtkWindow(), msg);
 }
 
 void AutosaveJob::run() {
     SaveHandler handler;
 
-    control->getUndoRedoHandler()->documentAutosaved();
+    caller->getUndoRedoHandler()->documentAutosaved();
 
-    Document* doc = control->getDocument();
+    Document* doc = caller->getDocument();
 
     doc->lock_shared();
     auto filepath = doc->getFilepath();
@@ -68,7 +69,7 @@ void AutosaveJob::run() {
             } else {
                 Util::safeRenameFile(tempfile, filepath);
             }
-            control->setLastAutosaveFile(filepath);
+            caller->setLastAutosaveFile(filepath);
         } catch (const fs::filesystem_error& e) {
             auto fmtstr = _F("Could not rename autosave file from \"{1}\" to \"{2}\": {3}");
             this->error = FS(fmtstr % tempfile.u8string() % filepath.u8string() % e.what());

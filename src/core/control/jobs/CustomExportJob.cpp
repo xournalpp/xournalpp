@@ -3,7 +3,8 @@
 #include <memory>   // for unique_ptr
 #include <utility>  // for move
 
-#include "control/Control.h"                   // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/jobs/BaseExportJob.h"        // for BaseExportJob::ExportType
 #include "control/jobs/ExportParameters.h"     // for ExportParameters
 #include "control/xojfile/XojExportHandler.h"  // for XojExportHandler
@@ -17,8 +18,8 @@
 #include "SaveJob.h"      // for SaveJob
 
 
-CustomExportJob::CustomExportJob(Control* control, fs::path output, std::unique_ptr<ExportParameters> params):
-        BaseExportJob(control, _("Custom Export")), parameters(std::move(params)) {
+CustomExportJob::CustomExportJob(DocumentControl* caller, fs::path output, std::unique_ptr<ExportParameters> params):
+        BaseExportJob(caller, _("Custom Export")), parameters(std::move(params)) {
     this->filepath = std::move(output);
 }
 
@@ -28,25 +29,27 @@ CustomExportJob::~CustomExportJob() = default;
  * Create one Graphics file per page
  */
 void CustomExportJob::exportGraphics() {
-    ImageExport imgExport(control->getDocument(), filepath, parameters->format, parameters->backgroundType,
+    ImageExport imgExport(caller->getDocument(), filepath, parameters->format, parameters->backgroundType,
                           parameters->pageRanges);
     if (parameters->format == EXPORT_GRAPHICS_PNG) {
         imgExport.setQualityParameter(parameters->qualityParameter);
     }
-    imgExport.exportGraphics(control);
+    imgExport.exportGraphics(
+            caller->getMainControl()->getProgressListener());  // Will lock the doc's mutex for each page
     errorMsg = imgExport.getLastErrorMsg();
 }
 
 void CustomExportJob::run() {
     if (parameters->format == EXPORT_XOJ) {
-        SaveJob::updatePreview(control);
-        Document* doc = this->control->getDocument();
+        Document* doc = this->caller->getDocument();
+        SaveJob::updatePreview(doc);
 
         XojExportHandler h;
         doc->lock_shared();
         h.prepareSave(doc, filepath);
-        h.saveTo(filepath, this->control);
         doc->unlock_shared();
+
+        h.saveTo(filepath, this->caller->getMainControl()->getProgressListener());
 
         if (!h.getErrorMessage().empty()) {
             this->lastError = FS(_F("Save file error: {1}") % h.getErrorMessage());
@@ -54,12 +57,11 @@ void CustomExportJob::run() {
             callAfterRun();
         }
     } else if (parameters->format == EXPORT_GRAPHICS_PDF) {
-        // don't lock the page here for the whole flow, else we get a dead lock...
-        // the ui is blocked, so there should be no changes...
-        Document* doc = control->getDocument();
+        Document* doc = caller->getDocument();
 
-        std::unique_ptr<XojPdfExport> pdfe =
-                XojPdfExportFactory::createExport(doc, control, parameters->pdfExportBackend);
+        std::shared_lock lock(*doc);
+        std::unique_ptr<XojPdfExport> pdfe = XojPdfExportFactory::createExport(
+                doc, caller->getMainControl()->getProgressListener(), parameters->pdfExportBackend);
 
         pdfe->setExportBackground(parameters->backgroundType);
 
@@ -74,6 +76,6 @@ void CustomExportJob::run() {
 
 void CustomExportJob::afterRun() {
     if (!this->lastError.empty()) {
-        XojMsgBox::showErrorToUser(control->getGtkWindow(), this->lastError);
+        XojMsgBox::showErrorToUser(caller->getMainControl()->getGtkWindow(), this->lastError);
     }
 }

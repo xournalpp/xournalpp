@@ -18,16 +18,17 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>  // for GdkPixbuf
 #include <gtk/gtk.h>                // for GtkWidget, GtkToolItem, GTK_ORIEN...
 
-#include "gui/IconNameHelper.h"     // for IconNameHelper
+#include "gui/IconNameHelper.h"
+#include "gui/widgets/SpinPageAdapter.h"
 #include "util/raii/GObjectSPtr.h"  // for WidgetSPtr
 
 #include "AbstractToolItem.h"  // for AbstractToolItem
 
-class SpinPageListener;
+class MainControl;
 
-class ToolPageSpinner: public AbstractToolItem {
+class ToolPageSpinner: public AbstractToolItem, public SpinPageListener {
 public:
-    ToolPageSpinner(std::string id, IconNameHelper iconNameHelper, SpinPageListener* listener);
+    ToolPageSpinner(std::string id, IconNameHelper iconNameHelper, MainControl* ctrl);
     ~ToolPageSpinner() override;
 
 public:
@@ -36,15 +37,18 @@ public:
     std::string getToolDisplayName() const override;
     xoj::util::WidgetSPtr createItem(bool horizontal) override;
 
-    inline SpinPageListener* getListener() const { return listener; }
+    /// Callback from the UI: asks the active document control to change the active page. WARNING Indices start at 1.
+    void pageChanged(size_t n) override;
 
 protected:
     GtkWidget* getNewToolIcon() const override;
 
+    class Instance;
+    void removeInstance(Instance* instance);
+
 private:
     IconNameHelper iconNameHelper;
-    SpinPageListener* listener;
+    MainControl* ctrl;
 
-    class Instance;
     std::vector<Instance*> instances;
 };

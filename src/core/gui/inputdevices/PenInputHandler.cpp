@@ -12,7 +12,8 @@
 #include <glib.h>     // for gdouble, gint, g_message
 #include <gtk/gtk.h>  // for gtk_adjustment_get_value
 
-#include "control/Control.h"                    // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"                  // for TOOL_HAND, TOOL_IMAGE
 #include "control/ToolHandler.h"                // for ToolHandler
 #include "control/settings/Settings.h"          // for Settings
@@ -256,7 +257,7 @@ bool PenInputHandler::isCurrentTapSelection(InputEvent const& event) const {
 
     settings->getStrokeFilter(&tapMaxDuration, &tapMaxDistance, &filterRepetitionTime);
 
-    const double dpmm = inputContext->getView()->getControl()->getZoomControl()->getZoom100Value() *
+    const double dpmm = inputContext->getView()->getControl()->getMainControl()->getZoomBounds().value100percent *
                         Util::DPI_NORMALIZATION_FACTOR / 25.4;
     const double dist = this->sequenceStartPosition.distance(event.absolute);
 

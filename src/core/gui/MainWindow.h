@@ -28,7 +28,7 @@
 #include "GladeGui.h"            // for GladeGui
 #include "ToolbarDefinitions.h"  // for TOOLBAR_DEFINITIONS_LEN
 
-class Control;
+class MainControl;
 class Layout;
 class SpinPageAdapter;
 class ScrollHandling;
@@ -39,14 +39,15 @@ class XournalView;
 class PdfFloatingToolbox;
 class FloatingToolbox;
 class GladeSearchpath;
-
+class StatusBar;
+class DocumentTab;
 class Menubar;
 
 typedef std::array<xoj::util::WidgetSPtr, TOOLBAR_DEFINITIONS_LEN> ToolbarWidgetArray;
 
 class MainWindow: public GladeGui {
 public:
-    MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkApplication* parent);
+    MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, GtkApplication* parent);
     ~MainWindow() override;
 
     void populate(GladeSearchpath* gladeSearchPath);
@@ -81,18 +82,13 @@ public:
 
     bool isDarkTheme() const;
 
-    XournalView* getXournal() const;
-
     void setMenubarVisible(bool visible);
-    void setSidebarVisible(bool visible);
     void setToolbarVisible(bool visible);
 
-    Control* getControl() const;
+    MainControl* getControl() const;
 
     PdfFloatingToolbox* getPdfToolbox() const;
     FloatingToolbox* getFloatingToolbox() const;
-
-    void updateScrollbarSidebarPosition();
 
     void setUndoDescription(const std::string& description);
     void setRedoDescription(const std::string& description);
@@ -108,36 +104,24 @@ public:
     const ToolbarWidgetArray& getToolbarWidgets() const;
     const char* getToolbarName(GtkToolbar* toolbar) const;
 
-    Layout* getLayout() const;
-
     [[maybe_unused]] Menubar* getMenubar() const;
-
-    /**
-     * Disable kinetic scrolling if there is a touchscreen device that was manually mapped to another enabled input
-     * device class. This is required so the GtkScrolledWindow does not swallow all the events.
-     */
-    void setGtkTouchscreenScrollingForDeviceMapping();
-    void setGtkTouchscreenScrollingEnabled(bool enabled);
 
     /// Infer the window's DPI from available monitor info and use it to set the default zoom value.
     void setDPI() const;
 
+    inline StatusBar* getStatusBar() const { return statusbar.get(); }
+
+    void attachTab(DocumentTab& tab);     ///< Add the given tab. Assume the tab is not attached yet
+    void removeTab(DocumentTab& tab);     ///< Assumes the tab has already been attached
+    void setTabActive(DocumentTab& tab);  ///< Assumes the tab has already been attached
+
 private:
-    void initXournalWidget();
-
     void createToolbar();
-
-    /**
-     * Update the position of the separator in the paned container, adjusting it to the saved sidebar width.
-     * @param contentWidth should be the width of the paned container. The caller should retrieve the width
-     * of the container before any modifications to it, as that will reset its allocation.
-     */
-    void updatePanedPosition(int contentWidth);
 
     /**
      * Window close Button is pressed
      */
-    static bool deleteEventCallback(GtkWidget* widget, GdkEvent* event, Control* control);
+    static bool deleteEventCallback(GtkWidget* widget, GdkEvent* event, MainControl* control);
 
     /**
      * Window is maximized/minimized
@@ -156,13 +140,7 @@ private:
     static void loadMainCSS(GladeSearchpath* gladeSearchPath, const gchar* cssFilename);
 
 private:
-    Control* control;
-
-    std::unique_ptr<XournalView> xournal;
-    GtkWidget* winXournal = nullptr;
-    std::unique_ptr<ScrollHandling> scrollHandling;
-
-    std::atomic_bool gtkTouchscreenScrollingEnabled{true};
+    MainControl* control;
 
     std::unique_ptr<PdfFloatingToolbox> pdfFloatingToolBox;
     std::unique_ptr<FloatingToolbox> floatingToolbox;
@@ -179,13 +157,8 @@ private:
 
     ToolbarWidgetArray toolbarWidgets;
 
-    bool sidebarVisible = true;
-
     /// The last monitor the window has been moved to -- used for setting dpi
     GdkMonitor* lastMonitor = nullptr;
 
-    xoj::util::WidgetSPtr boxContainerWidget;
-    xoj::util::WidgetSPtr panedContainerWidget;
-    xoj::util::WidgetSPtr mainContentWidget;
-    xoj::util::WidgetSPtr sidebarWidget;
+    std::unique_ptr<StatusBar> statusbar;
 };

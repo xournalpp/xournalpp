@@ -5,26 +5,25 @@
 #include <iterator>   // for back_insert_iterator, back_...
 #include <mutex>      // for unique_lock
 
+#include "control/DocumentControl.h"
 #include "control/tools/EditSelection.h"  // for EditSelection
-#include "gui/MainWindow.h"               // for MainWindow
+#include "gui/DocumentTab.h"              // for DocumentTab
 #include "gui/XournalView.h"              // for XournalView
 #include "model/Document.h"               // for Document
 #include "model/ElementInsertionPosition.h"
-#include "model/Layer.h"                  // for Layer
-#include "model/PageRef.h"                // for PageRef
-#include "model/XojPage.h"                // for XojPage
-#include "undo/UndoRedoHandler.h"         // for UndoRedoHandler
-
-#include "Control.h"  // for Control
+#include "model/Layer.h"           // for Layer
+#include "model/PageRef.h"         // for PageRef
+#include "model/XojPage.h"         // for XojPage
+#include "undo/UndoRedoHandler.h"  // for UndoRedoHandler
 
 class XojPageView;
 
-UndoRedoController::UndoRedoController(Control* control): control(control) {}
+UndoRedoController::UndoRedoController(DocumentControl* control): control(control) {}
 
 UndoRedoController::~UndoRedoController() = default;
 
 void UndoRedoController::before() {
-    EditSelection* selection = control->getWindow()->getXournal()->getSelection();
+    EditSelection* selection = control->getDocumentTab()->getXournal()->getSelection();
     if (selection != nullptr) {
         layer = selection->getSourceLayer();
         elements = selection->getElementsView().clone();
@@ -46,7 +45,7 @@ void UndoRedoController::after() {
     PageRef page = control->getCurrentPage();
     std::unique_lock lock(*doc);
     size_t pageNo = doc->indexOf(page);
-    XojPageView* view = control->getWindow()->getXournal()->getViewFor(pageNo);
+    XojPageView* view = control->getDocumentTab()->getXournal()->getViewFor(pageNo);
 
     if (!view || !page) {
         // The page may have been undone
@@ -65,12 +64,12 @@ void UndoRedoController::after() {
         lock.unlock();  // For all other paths, the lock is released via ~unique_lock()
         auto [sel, bounds] =
                 SelectionFactory::createFromFloatingElements(control, page, layer, view, std::move(removedElements));
-        control->getWindow()->getXournal()->setSelection(sel.release());
+        control->getDocumentTab()->getXournal()->setSelection(sel.release());
         page->fireRangeChanged(bounds);
     }
 }
 
-void UndoRedoController::undo(Control* control) {
+void UndoRedoController::undo(DocumentControl* control) {
     UndoRedoController handler(control);
     handler.before();
 
@@ -79,7 +78,7 @@ void UndoRedoController::undo(Control* control) {
     handler.after();
 }
 
-void UndoRedoController::redo(Control* control) {
+void UndoRedoController::redo(DocumentControl* control) {
     UndoRedoController handler(control);
     handler.before();
 

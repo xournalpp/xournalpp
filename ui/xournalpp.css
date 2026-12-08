@@ -225,3 +225,10 @@ image.flying-icon.TL {
 image.flying-icon.TR {
     border-radius: 50% 50% 50% 0%;
 }
+
+button.tab-close-btn {
+    border-width:0;
+    box-shadow:none;
+    background-image:none;
+    padding:0;
+}

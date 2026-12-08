@@ -7,7 +7,7 @@
 
 #include <glib-object.h>  // for g_obj...
 
-#include "control/Control.h"                                    // for Control
+#include "control/DocumentControl.h"
 #include "gui/sidebar/previews/base/SidebarPreviewBaseEntry.h"  // for Sideb...
 #include "model/Document.h"                                     // for Document
 #include "model/PageRef.h"                                      // for PageRef
@@ -22,8 +22,10 @@
 constexpr auto MENU_ID = "PreviewPagesContextMenu";
 constexpr auto TOOLBAR_ID = "PreviewPagesToolbar";
 
-SidebarPreviewPages::SidebarPreviewPages(Control* control):
-        SidebarPreviewBase(control, MENU_ID, TOOLBAR_ID), iconNameHelper(control->getSettings()) {}
+SidebarPreviewPages::SidebarPreviewPages(DocumentControl* control):
+        SidebarPreviewBase(control, MENU_ID, TOOLBAR_ID), iconNameHelper(control->getSettings()) {
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
+}
 
 SidebarPreviewPages::~SidebarPreviewPages() = default;
 

@@ -5,7 +5,8 @@
 #include <cairo.h>  // for cairo_create, cairo_destroy
 #include <glib.h>   // for g_warning, g_error
 
-#include "control/Control.h"              // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/jobs/BlockingJob.h"     // for BlockingJob
 #include "control/xojfile/SaveHandler.h"  // for SaveHandler
 #include "model/Document.h"               // for Document
@@ -21,33 +22,32 @@
 #include "filesystem.h"  // for path, filesystem_error, remove
 
 
-SaveJob::SaveJob(Control* control, std::function<void(bool)> callback):
-        BlockingJob(control, _("Save")), callback(std::move(callback)) {}
+SaveJob::SaveJob(DocumentControl* caller, std::function<void(bool)> callback):
+        BlockingJob(caller, _("Save")), callback(std::move(callback)) {}
 
 SaveJob::~SaveJob() = default;
 
 void SaveJob::run() {
     save();
 
-    if (this->control->getWindow()) {
+    if (this->caller->getMainControl()->getWindow()) {
         callAfterRun();
     }
 }
 
 void SaveJob::afterRun() {
     if (!this->lastError.empty()) {
-        XojMsgBox::showErrorToUser(control->getGtkWindow(), this->lastError);
+        XojMsgBox::showErrorToUser(caller->getMainControl()->getGtkWindow(), this->lastError);
         callback(false);
     } else {
-        this->control->resetSavedStatus();
+        this->caller->resetSavedStatus();
         callback(true);
     }
 }
 
-void SaveJob::updatePreview(Control* control) {
+void SaveJob::updatePreview(Document* doc) {
     const int previewSize = 128;
 
-    Document* doc = control->getDocument();
     xoj::util::CairoSurfaceSPtr crBuffer;
 
     doc->lock_shared();
@@ -100,8 +100,8 @@ void SaveJob::updatePreview(Control* control) {
 }
 
 auto SaveJob::save() -> bool {
-    updatePreview(control);
-    Document* doc = this->control->getDocument();
+    Document* doc = this->caller->getDocument();
+    updatePreview(doc);
     SaveHandler h;
 
     doc->lock_shared();
@@ -120,14 +120,14 @@ auto SaveJob::save() -> bool {
         } catch (const fs::filesystem_error& fe) {
             g_warning("Could not create backup! Failed with %s", fe.what());
             this->lastError = FS(_F("Save file error, can't backup: {1}") % std::string(fe.what()));
-            if (!control->getWindow()) {
+            if (!caller->getMainControl()->getWindow()) {
                 g_error("%s", this->lastError.c_str());
             }
             return false;
         }
     }
 
-    h.saveTo(target, this->control);
+    h.saveTo(target, this->caller->getMainControl()->getProgressListener());
 
     doc->lock();
     h.updateDocumentInfo(doc);
@@ -136,7 +136,7 @@ auto SaveJob::save() -> bool {
 
     if (!h.getErrorMessage().empty()) {
         this->lastError = FS(_F("Save file error: {1}") % h.getErrorMessage());
-        if (!control->getWindow()) {
+        if (!caller->getMainControl()->getWindow()) {
             g_error("%s", this->lastError.c_str());
         }
         return false;

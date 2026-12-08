@@ -17,9 +17,10 @@
 #include <glib.h>            // for gint, g_free, g_g...
 #include <gtk/gtk.h>         // for GtkWidget, gtk_co...
 
-#include "control/AudioController.h"                // for AudioController
-#include "control/Control.h"                        // for Control
-#include "control/LatexController.h"                // for LatexController
+#include "control/AudioController.h"
+#include "control/DocumentControl.h"
+#include "control/LatexController.h"
+#include "control/MainControl.h"
 #include "control/ScrollHandler.h"                  // for ScrollHandler
 #include "control/SearchControl.h"                  // for SearchControl
 #include "control/Tool.h"                           // for Tool
@@ -112,7 +113,7 @@ XojPageView::XojPageView(XournalView* xournal, const PageRef& page):
 XojPageView::~XojPageView() {
     this->unregisterFromHandler();
 
-    this->xournal->getControl()->getScheduler()->removePage(this);
+    this->xournal->getControl()->getMainControl()->getScheduler()->removePage(this);
 
     this->overlayViews.clear();
     endText();
@@ -231,7 +232,7 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
     }
     currentSequenceDeviceId = pos.deviceId;
 
-    Control* control = xournal->getControl();
+    DocumentControl* control = xournal->getControl();
 
     if (!this->selected) {
         control->firePageSelected(this->page);
@@ -269,7 +270,7 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
             this->inputHandler.reset();
         }
 
-        Control* control = this->xournal->getControl();
+        DocumentControl* control = this->xournal->getControl();
         switch (h->getDrawingType()) {
             case DRAWING_TYPE_LINE:
                 this->inputHandler = std::make_unique<RulerHandler>(control, getPage());
@@ -375,24 +376,21 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
         } else if (h->getToolType() == TOOL_SELECT_PDF_TEXT_LINEAR || h->getToolType() == TOOL_SELECT_PDF_TEXT_RECT) {
             // so if we selected something && the pdf selection toolbox is hidden && we hit within the selection
             // we could call the pdf floating toolbox again
-            auto* pdfToolbox = control->getWindow()->getPdfToolbox();
 
-            if (pdfToolbox->hasSelection()) {
-                bool isPdfToolboxHidden = pdfToolbox->isHidden();
-                bool keepOldSelection = isPdfToolboxHidden && pdfToolbox->getSelection()->contains(x, y);
-                if (!keepOldSelection) {
-                    pdfToolbox->userCancelSelection();
-                    repaintPage();
-                } else {
+            if (this->pdfSelector) {
+                if (this->pdfSelector->isFinalized() && this->pdfSelector->contains(x, y)) {
                     showPdfToolbox(pos);
+                } else {
+                    hidePdfToolbox();
+                    this->pdfSelector.reset();
                 }
             }
 
-            if (this->page->getPdfPageNr() != npos && !pdfToolbox->hasSelection()) {
-                pdfToolbox->selectionStyle = PdfElemSelection::selectionStyleForToolType(h->getToolType());
-                auto sel = pdfToolbox->newSelection(x, y);
-                this->overlayViews.emplace_back(
-                        std::make_unique<xoj::view::PdfElementSelectionView>(sel, this, settings->getSelectionColor()));
+            if (this->page->getPdfPageNr() != npos && !this->pdfSelector) {
+                this->pdfSelector =
+                        std::make_unique<PdfElemSelection>(x, y, *h, this->page, this->getXournal()->getControl());
+                this->overlayViews.emplace_back(std::make_unique<xoj::view::PdfElementSelectionView>(
+                        this->pdfSelector.get(), this, settings->getSelectionColor()));
             }
         } else if (h->getToolType() == TOOL_SELECT_OBJECT) {
             SelectObject select(this);
@@ -408,7 +406,7 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
                 auto& status = *play.playbackStatus;
                 if (!status.success) {
                     string message = FS(_F("Unable to play audio recording {1}") % status.filename.u8string());
-                    XojMsgBox::showErrorToUser(this->xournal->getControl()->getGtkWindow(), message);
+                    XojMsgBox::showErrorToUser(this->xournal->getControl()->getMainControl()->getGtkWindow(), message);
                 }
             }
         }
@@ -430,7 +428,6 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
 }
 
 auto XojPageView::onButtonClickEvent(const PositionInputData& pos) -> bool {
-    Control* control = xournal->getControl();
     double x = pos.x;
     double y = pos.y;
 
@@ -438,7 +435,7 @@ auto XojPageView::onButtonClickEvent(const PositionInputData& pos) -> bool {
         return false;
     }
 
-    ToolHandler* h = control->getToolHandler();
+    ToolHandler* h = xournal->getControl()->getToolHandler();
 
     if (h->getToolType() == TOOL_FLOATING_TOOLBOX) {
         this->showFloatingToolbox(pos);
@@ -498,10 +495,9 @@ auto XojPageView::onButtonDoublePressEvent(const PositionInputData& pos) -> bool
         this->startText(x, y);
         this->textEditor->selectAtCursor(TextEditor::SelectType::WORD);
     } else if (toolType == TOOL_SELECT_PDF_TEXT_LINEAR || toolType == TOOL_SELECT_PDF_TEXT_RECT) {
-        auto* pdfToolbox = this->xournal->getControl()->getWindow()->getPdfToolbox();
-        if (auto* selection = pdfToolbox->getSelection()) {
-            pdfToolbox->selectionStyle = XojPdfPageSelectionStyle::Word;
-            selection->currentPos(x, y, pdfToolbox->selectionStyle);
+        if (this->pdfSelector) {
+            this->pdfSelector->changeStyle(XojPdfPageSelectionStyle::Word);
+            this->pdfSelector->currentPos(x, y);
         }
     } else if (drawingType == DRAWING_TYPE_SPLINE) {
         if (this->inputHandler) {
@@ -533,10 +529,9 @@ auto XojPageView::onButtonTriplePressEvent(const PositionInputData& pos) -> bool
         this->startText(x, y);
         this->textEditor->selectAtCursor(TextEditor::SelectType::PARAGRAPH);
     } else if (toolType == TOOL_SELECT_PDF_TEXT_LINEAR || toolType == TOOL_SELECT_PDF_TEXT_RECT) {
-        auto* pdfToolbox = this->xournal->getControl()->getWindow()->getPdfToolbox();
-        if (auto* selection = pdfToolbox->getSelection()) {
-            pdfToolbox->selectionStyle = XojPdfPageSelectionStyle::Line;
-            selection->currentPos(x, y, pdfToolbox->selectionStyle);
+        if (this->pdfSelector) {
+            this->pdfSelector->changeStyle(XojPdfPageSelectionStyle::Line);
+            this->pdfSelector->currentPos(x, y);
         }
     }
     return true;
@@ -553,7 +548,6 @@ auto XojPageView::onMotionNotifyEvent(const PositionInputData& pos) -> bool {
     double y = pos.y / zoom;
 
     ToolHandler* h = xournal->getControl()->getToolHandler();
-    auto* pdfToolbox = this->xournal->getControl()->getWindow()->getPdfToolbox();
 
     if (this->inputHandler && this->inputHandler->onMotionNotifyEvent(pos, zoom)) {
         // input handler used this event
@@ -561,8 +555,8 @@ auto XojPageView::onMotionNotifyEvent(const PositionInputData& pos) -> bool {
         this->imageSizeSelection->updatePosition(x, y);
     } else if (this->selector) {
         this->selector->currentPos(x, y);
-    } else if (auto* selection = pdfToolbox->getSelection(); selection && !selection->isFinalized()) {
-        selection->currentPos(x, y, pdfToolbox->selectionStyle);
+    } else if (this->pdfSelector && !this->pdfSelector->isFinalized()) {
+        this->pdfSelector->currentPos(x, y);
     } else if (this->verticalSpace) {
         this->verticalSpace->currentPos(x, y);
     } else if (this->textEditor) {
@@ -648,11 +642,16 @@ void XojPageView::onTapEvent(const PositionInputData& pos) {
 }
 
 auto XojPageView::showPdfToolbox(const PositionInputData& pos) -> void {
+    xoj_assert(this->pdfSelector);
     // Convert to the widget-coordinate system
     auto p = xoj::util::Point{pos.x, pos.y} - this->xournal->getScrollHandling()->getPosition();
     auto q = xoj::util::Point{round_cast<int>(p.x), round_cast<int>(p.y)} + this->getPixelPosition();
 
-    this->getXournal()->getControl()->getWindow()->getPdfToolbox()->show(q.x, q.y);
+    this->getXournal()->getControl()->getMainControl()->getWindow()->getPdfToolbox()->show(q.x, q.y,
+                                                                                           this->pdfSelector.get());
+}
+void XojPageView::hidePdfToolbox() const {
+    this->getXournal()->getControl()->getMainControl()->getWindow()->getPdfToolbox()->hide();
 }
 
 void XojPageView::deleteView(xoj::view::OverlayView* view) {
@@ -686,7 +685,7 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
     }
     currentSequenceDeviceId.reset();
 
-    Control* control = xournal->getControl();
+    DocumentControl* control = xournal->getControl();
 
     if (this->inputHandler) {
         double zoom = xournal->getZoom();
@@ -733,9 +732,8 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
         this->verticalSpace.reset();
     }
 
-    auto* pdfToolbox = control->getWindow()->getPdfToolbox();
-    if (auto* selection = pdfToolbox->getSelection()) {
-        if (!selection->isFinalized() && selection->finalizeSelectionAndRepaint(pdfToolbox->selectionStyle)) {
+    if (this->pdfSelector) {
+        if (!this->pdfSelector->isFinalized() && this->pdfSelector->finalizeSelectionAndRepaint()) {
             // Selection was created, so reposition the toolbox and display.
             showPdfToolbox(pos);
         }
@@ -854,7 +852,7 @@ auto XojPageView::onKeyReleaseEvent(const KeyEvent& event) -> bool {
 void XojPageView::rerenderPage(bool sizeChanged) {
     this->rerenderComplete = true;
     this->sizeChanged = sizeChanged;
-    this->xournal->getControl()->getScheduler()->addRerenderPage(this);
+    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this->xournal->getControl(), this);
 }
 
 void XojPageView::repaintPage() const { xournal->getRepaintHandler()->repaintPage(this); }
@@ -943,7 +941,7 @@ void XojPageView::rerenderRect(double x, double y, double width, double height) 
     this->rerenderRects.push_back(rect);
     this->repaintRectMutex.unlock();
 
-    this->xournal->getControl()->getScheduler()->addRerenderPage(this);
+    this->xournal->getControl()->getMainControl()->getScheduler()->addRerenderPage(this->xournal->getControl(), this);
 }
 
 void XojPageView::setSelected(bool selected) {
@@ -954,6 +952,8 @@ void XojPageView::setSelected(bool selected) {
         this->xournal->getRepaintHandler()->repaintPageBorder(this);
     } else {
         this->endSpline();
+        this->endText();
+        this->pdfSelector.reset();
     }
 }
 
@@ -969,6 +969,9 @@ auto XojPageView::copy() -> bool {
     if (this->textEditor) {
         this->textEditor->copyToClipboard();
         return true;
+    }
+    if (this->pdfSelector) {
+        return this->pdfSelector->copy();
     }
     return false;
 }
@@ -1199,7 +1202,7 @@ void XojPageView::showFloatingToolbox(const PositionInputData& pos) {
     auto p = xoj::util::Point{pos.x, pos.y} - this->xournal->getScrollHandling()->getPosition();
     auto q = xoj::util::Point{round_cast<int>(p.x), round_cast<int>(p.y)} + this->getPixelPosition();
 
-    this->getXournal()->getControl()->getWindow()->getFloatingToolbox()->show(q.x, q.y);
+    this->getXournal()->getControl()->getMainControl()->getWindow()->getFloatingToolbox()->show(q.x, q.y);
 }
 
 void XojPageView::setGridCoordinates(xoj::util::Point<int> coords) { this->gridCoordinates = coords; }

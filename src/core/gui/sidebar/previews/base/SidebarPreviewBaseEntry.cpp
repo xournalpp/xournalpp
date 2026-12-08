@@ -4,7 +4,8 @@
 #include <glib-object.h>  // for G_CALLBACK, g_object_ref
 #include <gtk/gtk.h>      //
 
-#include "control/Control.h"                // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/jobs/XournalScheduler.h"  // for XournalScheduler
 #include "control/settings/Settings.h"      // for Settings
 #include "gui/Shadow.h"                     // for Shadow
@@ -47,7 +48,7 @@ SidebarPreviewBaseEntry::SidebarPreviewBaseEntry(SidebarPreviewBase* sidebar, co
 }
 
 SidebarPreviewBaseEntry::~SidebarPreviewBaseEntry() {
-    this->sidebar->getControl()->getScheduler()->removeSidebar(this);
+    this->sidebar->getControl()->getMainControl()->getScheduler()->removeSidebar(this);
 }
 
 auto SidebarPreviewBaseEntry::drawCallback(GtkWidget* widget, cairo_t* cr, SidebarPreviewBaseEntry* preview)
@@ -65,7 +66,9 @@ void SidebarPreviewBaseEntry::setSelected(bool selected) {
     gtk_widget_queue_draw(this->button.get());
 }
 
-void SidebarPreviewBaseEntry::repaint() { sidebar->getControl()->getScheduler()->addRepaintSidebar(this); }
+void SidebarPreviewBaseEntry::repaint() {
+    sidebar->getControl()->getMainControl()->getScheduler()->addRepaintSidebar(sidebar->getControl(), this);
+}
 
 void SidebarPreviewBaseEntry::drawLoadingPage() {
     this->buffer.reset(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, imageWidth, imageHeight), xoj::util::adopt);

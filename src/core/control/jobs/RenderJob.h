@@ -17,6 +17,8 @@
 #include "Job.h"  // for Job, JobType
 
 class XojPageView;
+class DocumentControl;
+
 namespace xoj::util {
 template <class T>
 class Rectangle;
@@ -24,7 +26,7 @@ class Rectangle;
 
 class RenderJob: public Job {
 public:
-    RenderJob(XojPageView* view);
+    RenderJob(DocumentControl* caller, XojPageView* view);
 
 protected:
     ~RenderJob() override = default;

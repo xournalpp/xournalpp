@@ -8,8 +8,9 @@
 #include <gtk/gtkcssprovider.h>     // for gtk_css_provider_...
 
 #include "control/AudioController.h"                    // for AudioController
-#include "control/Control.h"                            // for Control
 #include "control/DeviceListHelper.h"                   // for getSourceMapping
+#include "control/DocumentControl.h"                    // for DocumentControl
+#include "control/MainControl.h"                        // for MainControl
 #include "control/ScrollHandler.h"                      // for ScrollHandler
 #include "control/actions/ActionDatabase.h"             // for ActionDatabase
 #include "control/jobs/XournalScheduler.h"              // for XournalScheduler
@@ -21,6 +22,7 @@
 #include "gui/GladeGui.h"                               // for GladeGui
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/SearchBar.h"                              // for SearchBar
+#include "gui/StatusBar.h"                              // for StatusBar
 #include "gui/inputdevices/InputEvents.h"               // for INPUT_DEVICE_TOUC...
 #include "gui/menus/menubar/Menubar.h"                  // for Menubar
 #include "gui/menus/menubar/ToolbarSelectionSubmenu.h"  // for ToolbarSelectionSubmenu
@@ -31,6 +33,7 @@
 #include "gui/toolbarMenubar/model/ToolbarModel.h"      // for ToolbarModel
 #include "gui/widgets/SpinPageAdapter.h"                // for SpinPageAdapter
 #include "gui/widgets/XournalWidget.h"                  // for gtk_xournal_get_l...
+#include "model/Document.h"                             // for Document
 #include "util/GListView.h"                             // for GListView, GListV...
 #include "util/GtkUtil.h"                               // for getWidgetDPI
 #include "util/PathUtil.h"                              // for getConfigFile
@@ -42,6 +45,7 @@
 #include "util/i18n.h"                                  // for FS, _F
 #include "util/raii/CStringWrapper.h"                   // for OwnedCString
 
+#include "DocumentTab.h"         // for DocumentTab
 #include "GladeSearchpath.h"     // for GladeSearchpath
 #include "ToolbarDefinitions.h"  // for TOOLBAR_DEFINITIO...
 #include "XournalView.h"         // for XournalView
@@ -60,17 +64,13 @@ using std::string;
 
 static void themeCallback(GObject*, GParamSpec*, gpointer data) { static_cast<MainWindow*>(data)->updateColorscheme(); }
 
-MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkApplication* parent):
+MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, GtkApplication* parent):
         GladeGui(gladeSearchPath, "main.glade", "mainWindow"),
         control(control),
         toolbar(std::make_unique<ToolMenuHandler>(control, this)),
-        menubar(std::make_unique<Menubar>()) {
+        menubar(std::make_unique<Menubar>()),
+        statusbar(std::make_unique<StatusBar>(*this)) {
     gtk_window_set_application(GTK_WINDOW(getWindow()), parent);
-
-    panedContainerWidget.reset(get("panelMainContents"), xoj::util::ref);
-    boxContainerWidget.reset(get("mainContentContainer"), xoj::util::ref);
-    mainContentWidget.reset(get("boxContents"), xoj::util::ref);
-    sidebarWidget.reset(get("sidebar"), xoj::util::ref);
 
     loadMainCSS(gladeSearchPath, "xournalpp.css");
 
@@ -81,10 +81,6 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
     for (size_t i = 0; i < TOOLBAR_DEFINITIONS_LEN; i++) {
         this->toolbarWidgets[i].reset(get(TOOLBAR_DEFINITIONS[i].guiName), xoj::util::ref);
     }
-
-    initXournalWidget();
-
-    setSidebarVisible(control->getSettings()->isSidebarVisible());
 
     // Window handler
     g_signal_connect(this->window, "delete-event", xoj::util::wrap_for_g_callback_v<deleteEventCallback>,
@@ -120,8 +116,6 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
     g_signal_connect(this->window, "key-press-event", G_CALLBACK(keyPropagate), nullptr);
     g_signal_connect(this->window, "key-release-event", G_CALLBACK(keyPropagate), nullptr);
 
-    updateScrollbarSidebarPosition();
-
     gtk_window_set_default_size(GTK_WINDOW(this->window), control->getSettings()->getMainWndWidth(),
                                 control->getSettings()->getMainWndHeight());
 
@@ -149,6 +143,30 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
                      G_CALLBACK(themeCallback), this);
 
     updateColorscheme();
+
+    auto* notebook = get("notebook");
+    g_signal_connect(notebook, "select-page", G_CALLBACK(+[](GtkNotebook*, gboolean, gpointer) {
+                         printf("select-page\n");
+                         return FALSE;
+                     }),
+                     nullptr);
+    g_signal_connect(notebook, "change-current-page", G_CALLBACK(+[](GtkNotebook*, gint p, gpointer) {
+                         printf("change-current-page: %d\n", p);
+                         return FALSE;
+                     }),
+                     nullptr);
+    g_signal_connect(notebook, "focus-tab", G_CALLBACK(+[](GtkNotebook*, GtkNotebookTab* t, gpointer) {
+                         printf("focus-tab: %p\n", t);
+                         return FALSE;
+                     }),
+                     nullptr);
+
+    // When a different tab is clicked on
+    g_signal_connect(notebook, "switch-page", G_CALLBACK(+[](GtkNotebook*, GtkWidget* w, guint n, gpointer p) {
+                         auto* self = static_cast<MainWindow*>(p);
+                         self->control->setActiveDocumentControlFromTabWidget(w);
+                     }),
+                     this);
 }
 
 void MainWindow::populate(GladeSearchpath* gladeSearchPath) {
@@ -306,38 +324,6 @@ void MainWindow::updateColorscheme() {
                                       this);
 }
 
-void MainWindow::initXournalWidget() {
-    winXournal = gtk_scrolled_window_new();
-
-    setGtkTouchscreenScrollingForDeviceMapping();
-
-    gtk_box_append(GTK_BOX(get("boxContents")), winXournal);
-
-    scrollHandling = std::make_unique<ScrollHandling>(GTK_SCROLLED_WINDOW(winXournal));
-
-    this->xournal = std::make_unique<XournalView>(GTK_SCROLLED_WINDOW(winXournal), control, scrollHandling.get());
-
-    control->getZoomControl()->initZoomHandler(this->window, winXournal, xournal.get(), control);
-    gtk_widget_show_all(winXournal);
-}
-
-void MainWindow::setGtkTouchscreenScrollingForDeviceMapping() {
-    InputDeviceClass touchscreenClass =
-            DeviceListHelper::getSourceMapping(GDK_SOURCE_TOUCHSCREEN, this->getControl()->getSettings());
-
-    setGtkTouchscreenScrollingEnabled(touchscreenClass == INPUT_DEVICE_TOUCHSCREEN &&
-                                      !control->getSettings()->getTouchDrawingEnabled());
-}
-
-void MainWindow::setGtkTouchscreenScrollingEnabled(bool enabled) {
-    if (!control->getSettings()->getGtkTouchInertialScrollingEnabled()) {
-        enabled = false;
-    }
-    gtk_scrolled_window_set_kinetic_scrolling(GTK_SCROLLED_WINDOW(winXournal), enabled);
-}
-
-auto MainWindow::getLayout() const -> Layout* { return this->xournal->getLayout(); }
-
 auto cancellable_cancel(GCancellable* cancel) -> bool {
     g_cancellable_cancel(cancel);
 
@@ -356,7 +342,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
 
     guchar* text = gtk_selection_data_get_text(data);
     if (text) {
-        win->control->clipboardPasteText(reinterpret_cast<const char*>(text));
+        win->control->activeDocDoes<&DocumentControl::clipboardPasteText>(reinterpret_cast<const char*>(text));
 
         g_free(text);
         gtk_drag_finish(dragContext, true, false, time);
@@ -365,7 +351,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
 
     xoj::util::GObjectSPtr<GdkPixbuf> image(gtk_selection_data_get_pixbuf(data), xoj::util::adopt);
     if (image) {
-        win->control->clipboardPasteImage(image.get());
+        win->control->activeDocDoes<&DocumentControl::clipboardPasteImage>(image.get());
 
         gtk_drag_finish(dragContext, true, false, time);
         return;
@@ -398,7 +384,7 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
                 }
 
                 if (pixbuf) {
-                    win->control->clipboardPasteImage(pixbuf.get());
+                    win->control->activeDocDoes<&DocumentControl::clipboardPasteImage>(pixbuf.get());
                 }
             } else {
                 g_error_free(err);
@@ -418,188 +404,12 @@ void MainWindow::dragDataRecived(GtkWidget* widget, GdkDragContext* dragContext,
     gtk_drag_finish(dragContext, false, false, time);
 }
 
-auto MainWindow::getControl() const -> Control* { return control; }
+auto MainWindow::getControl() const -> MainControl* { return control; }
 
-void MainWindow::updateScrollbarSidebarPosition() {
-    // Part 1: update scrollbar position
-    if (winXournal != nullptr) {
-        GtkScrolledWindow* scrolledWindow = GTK_SCROLLED_WINDOW(winXournal);
-
-        ScrollbarHideType type = this->getControl()->getSettings()->getScrollbarHideType();
-
-        bool scrollbarOnLeft = control->getSettings()->isScrollbarOnLeft();
-        if (scrollbarOnLeft) {
-            gtk_scrolled_window_set_placement(scrolledWindow, GTK_CORNER_TOP_RIGHT);
-        } else {
-            gtk_scrolled_window_set_placement(scrolledWindow, GTK_CORNER_TOP_LEFT);
-        }
-
-        gtk_widget_set_visible(gtk_scrolled_window_get_hscrollbar(scrolledWindow), !(type & SCROLLBAR_HIDE_HORIZONTAL));
-        gtk_widget_set_visible(gtk_scrolled_window_get_vscrollbar(scrolledWindow), !(type & SCROLLBAR_HIDE_VERTICAL));
-
-        gtk_scrolled_window_set_overlay_scrolling(scrolledWindow,
-                                                  !control->getSettings()->isScrollbarFadeoutDisabled());
-    }
-
-    // Part 2: update sidebar position
-    GtkPaned* paned = GTK_PANED(this->panedContainerWidget.get());
-
-    // Allocation is reset when we switch up the contained elements. Fetch the
-    // width here in case we need it afterwards.
-    int contentWidth = gtk_widget_get_width(this->boxContainerWidget.get());
-
-    bool sidebarRight = control->getSettings()->isSidebarOnRight();
-    if (sidebarRight != (gtk_paned_get_child2(paned) == this->sidebarWidget.get())) {
-        // switch sidebar and main content
-        GtkWidget* sidebar = this->sidebarWidget.get();
-        GtkWidget* mainContent = this->sidebarVisible ? this->mainContentWidget.get() : nullptr;
-#if GTK_MAJOR_VERSION == 3
-        if (this->sidebarVisible) {
-            gtk_container_remove(GTK_CONTAINER(paned), sidebar);
-            gtk_container_remove(GTK_CONTAINER(paned), mainContent);
-
-            if (sidebarRight) {
-                gtk_paned_pack1(paned, mainContent, true, false);
-                gtk_paned_pack2(paned, sidebar, false, false);
-            } else {
-                gtk_paned_pack1(paned, sidebar, false, false);
-                gtk_paned_pack2(paned, mainContent, true, false);
-            }
-        } else {
-            // The sidebar is hidden. That means the paned widget only contains the
-            // sidebar while the main contents are shown alone in the box container.
-            gtk_container_remove(GTK_CONTAINER(paned), sidebar);
-
-            if (sidebarRight) {
-                gtk_paned_pack2(paned, sidebar, false, false);
-            } else {
-                gtk_paned_pack1(paned, sidebar, false, false);
-            }
-        }
-#else
-        gtk_paned_set_start_child(paned, nullptr);
-        gtk_paned_set_end_child(paned, nullptr);
-        if (sidebarRight) {
-            gtk_paned_set_start_child(paned, mainContent);
-            gtk_paned_set_resize_start_child(paned, true);
-            gtk_paned_set_shrink_start_child(paned, false);
-            gtk_paned_set_end_child(paned, sidebar);
-            gtk_paned_set_resize_end_child(paned, false);
-            gtk_paned_set_shrink_end_child(paned, false);
-        } else {
-            gtk_paned_set_end_child(paned, mainContent);
-            gtk_paned_set_resize_end_child(paned, true);
-            gtk_paned_set_shrink_end_child(paned, false);
-            gtk_paned_set_start_child(paned, sidebar);
-            gtk_paned_set_resize_start_child(paned, false);
-            gtk_paned_set_shrink_start_child(paned, false);
-        }
-#endif
-    }
-
-    if (this->sidebarVisible) {
-        updatePanedPosition(contentWidth);
-    }
-}
-
-auto MainWindow::deleteEventCallback(GtkWidget* widget, GdkEvent* event, Control* control) -> bool {
+auto MainWindow::deleteEventCallback(GtkWidget* widget, GdkEvent* event, MainControl* control) -> bool {
     control->quit();
 
     return true;
-}
-
-void MainWindow::setSidebarVisible(bool visible) {
-    if (!visible && (this->control->getSidebar() != nullptr)) {
-        this->control->getSidebar()->saveSize();
-    }
-
-    if (visible != this->sidebarVisible) {
-        // Due to a GTK bug, we can't just hide the sidebar widget in the GtkPaned.
-        // If we do this, we create a dead region where the pane separator was previously.
-        // In this region, we can't use the touchscreen to start horizontal strokes.
-        // As such:
-        if (!visible) {
-            // hide sidebar
-#if GTK_MAJOR_VERSION == 3
-            gtk_container_remove(GTK_CONTAINER(panedContainerWidget.get()), mainContentWidget.get());
-#else
-            if (control->getSettings()->isSidebarOnRight()) {
-                gtk_paned_set_start_child(GTK_PANED(panedContainerWidget.get()), nullptr);
-            } else {
-                gtk_paned_set_end_child(GTK_PANED(panedContainerWidget.get()), nullptr);
-            }
-#endif
-            gtk_box_remove(GTK_BOX(boxContainerWidget.get()), panedContainerWidget.get());
-            gtk_box_append(GTK_BOX(boxContainerWidget.get()), mainContentWidget.get());
-            this->sidebarVisible = false;
-        } else {
-            // show sidebar
-
-            // Allocation is reset when we switch up the contained elements. Fetch the
-            // width here in case we need it afterwards.
-            int contentWidth = gtk_widget_get_width(boxContainerWidget.get());
-
-            gtk_box_remove(GTK_BOX(boxContainerWidget.get()), mainContentWidget.get());
-
-#if GTK_MAJOR_VERSION == 3
-            if (control->getSettings()->isSidebarOnRight()) {
-                gtk_paned_pack1(GTK_PANED(panedContainerWidget.get()), mainContentWidget.get(), true, false);
-            } else {
-                gtk_paned_pack2(GTK_PANED(panedContainerWidget.get()), mainContentWidget.get(), true, false);
-            }
-#else
-            if (control->getSettings()->isSidebarOnRight()) {
-                gtk_paned_set_start_child(GTK_PANED(panedContainerWidget.get()), mainContentWidget.get());
-            } else {
-                gtk_paned_set_end_child(GTK_PANED(panedContainerWidget.get()), mainContentWidget.get());
-            }
-#endif
-
-            gtk_box_append(GTK_BOX(boxContainerWidget.get()), panedContainerWidget.get());
-            this->sidebarVisible = true;
-
-            updatePanedPosition(contentWidth);
-        }
-    }
-
-    gtk_widget_set_visible(sidebarWidget.get(), visible);
-}
-
-/**
- * Invert the position of the paned widget and disconnect from the signal.
- * @param handlerId should be the ID of the signal handler that should be disconnected.
- */
-static void invertPanedPosition(GtkWidget* widget, GtkAllocation* allocation, gulong* handlerId) {
-    int newDividerPos = allocation->width - gtk_paned_get_position(GTK_PANED(widget));
-    gtk_paned_set_position(GTK_PANED(widget), newDividerPos);
-
-    // We only need to switch the position once, so disconnect the signal right away.
-    g_signal_handler_disconnect(widget, *handlerId);
-}
-
-void MainWindow::updatePanedPosition(int contentWidth) {
-    if (!this->control->getSettings()->isSidebarOnRight()) {
-        // Sidebar is on the left side.
-        gtk_paned_set_position(GTK_PANED(this->panedContainerWidget.get()),
-                               this->control->getSettings()->getSidebarWidth());
-    } else {
-        // Sidebar is on the right side.
-        if (contentWidth > 0) {
-            int dividerPos = contentWidth - this->control->getSettings()->getSidebarWidth();
-            gtk_paned_set_position(GTK_PANED(this->panedContainerWidget.get()), dividerPos);
-        } else {
-            // Allocation is unkown (window hasn't been shown yet). We have to wait for the signal.
-            // Set position as if the sidebar was on the left side, and let the signal handler
-            // simply invert the position when the allocation is known.
-            gtk_paned_set_position(GTK_PANED(this->panedContainerWidget.get()),
-                                   this->control->getSettings()->getSidebarWidth());
-            gulong* signal_id = new gulong{};
-            *signal_id = g_signal_connect_data(
-                    this->panedContainerWidget.get(), "size-allocate",
-                    xoj::util::wrap_for_g_callback_v<invertPanedPosition>, signal_id,
-                    [](gpointer d, GClosure*) { delete reinterpret_cast<gulong*>(d); }, GConnectFlags(0));
-        }
-    }
 }
 
 void MainWindow::setToolbarVisible(bool visible) {
@@ -630,8 +440,6 @@ auto MainWindow::setFullscreen(bool enabled) const -> void {
 }
 
 auto MainWindow::isDarkTheme() const -> bool { return this->darkMode; }
-
-auto MainWindow::getXournal() const -> XournalView* { return xournal.get(); }
 
 auto MainWindow::windowMaximizedCallback(GObject* window, GParamSpec*, MainWindow* win) -> void {
     win->setMaximized(gtk_window_is_maximized(GTK_WINDOW(window)));
@@ -715,7 +523,7 @@ void MainWindow::updatePageNumbers(size_t page, size_t pagecount, size_t pdfpage
 
 auto MainWindow::getMenubar() const -> Menubar* { return menubar.get(); }
 
-void MainWindow::show(GtkWindow* parent) { gtk_widget_show(this->window); }
+void MainWindow::show(GtkWindow* parent) { gtk_window_present(GTK_WINDOW(this->window)); }
 
 void MainWindow::setUndoDescription(const string& description) { menubar->setUndoDescription(description); }
 
@@ -740,9 +548,22 @@ FloatingToolbox* MainWindow::getFloatingToolbox() const { return this->floatingT
 void MainWindow::setDPI() const {
     if (auto dpi = this->getControl()->getSettings()->getDisplayDpi(); dpi == -1) {
         auto res = xoj::util::gtk::getWidgetDPI(this->window);
-        this->getControl()->getZoomControl()->setZoom100Value(res.value_or(Util::DPI_NORMALIZATION_FACTOR) /
-                                                              Util::DPI_NORMALIZATION_FACTOR);
+        this->getControl()->setDPIratio(res.value_or(Util::DPI_NORMALIZATION_FACTOR) / Util::DPI_NORMALIZATION_FACTOR);
     } else {
-        this->getControl()->getZoomControl()->setZoom100Value(dpi / Util::DPI_NORMALIZATION_FACTOR);
+        this->getControl()->setDPIratio(dpi / Util::DPI_NORMALIZATION_FACTOR);
     }
+}
+
+void MainWindow::attachTab(DocumentTab& tab) {
+    gtk_notebook_append_page(GTK_NOTEBOOK(get("notebook")), tab.getPageWidget(), tab.getTabWidget());
+}
+
+void MainWindow::removeTab(DocumentTab& tab) {
+    auto* nb = GTK_NOTEBOOK(get("notebook"));
+    gtk_notebook_remove_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
+}
+
+void MainWindow::setTabActive(DocumentTab& tab) {
+    auto* nb = GTK_NOTEBOOK(get("notebook"));
+    gtk_notebook_set_current_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
 }

@@ -5,7 +5,7 @@
 #include <glib-object.h>  // for g_object_unref
 #include <pango/pango.h>  // for PangoLogAttr
 
-#include "control/Control.h"        // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "model/Document.h"         // for Document
 #include "model/LinkDestination.h"  // for XojLinkDest
@@ -15,7 +15,7 @@
 #include "util/i18n.h"              // for _
 #include "util/safe_casts.h"        // for as_unsigned
 
-SidebarIndexPage::SidebarIndexPage(Control* control):
+SidebarIndexPage::SidebarIndexPage(DocumentControl* control):
         AbstractSidebarPage(control), iconNameHelper(control->getSettings()) {
     this->treeViewBookmarks = gtk_tree_view_new();
     g_object_ref(this->treeViewBookmarks);
@@ -59,6 +59,8 @@ SidebarIndexPage::SidebarIndexPage(Control* control):
     gtk_widget_show(this->treeViewBookmarks);
 
     registerListener(control);
+
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
 }
 
 SidebarIndexPage::~SidebarIndexPage() {

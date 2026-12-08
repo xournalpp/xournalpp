@@ -23,8 +23,9 @@
 #include <pango/pangocairo.h>
 #include <stdint.h>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "control/ExportHelper.h"
+#include "control/MainControl.h"
 #include "control/PageBackgroundChangeController.h"
 #include "control/ScrollHandler.h"
 #include "control/Tool.h"
@@ -39,6 +40,7 @@
 #include "control/tools/ImageHandler.h"
 #include "control/zoom/ZoomControl.h"
 #include "enums/Action.enum.h"
+#include "gui/DocumentTab.h"
 #include "gui/Layout.h"
 #include "gui/MainWindow.h"
 #include "gui/PageView.h"
@@ -98,7 +100,7 @@ static std::tuple<std::optional<std::string>,       // Error
                           const Element*,           // return the element
                           std::optional<size_t>,    // its page when type == all
                           std::optional<size_t>>>>  // its layer when type == all
-        getElementsFromHelper(Control* control, const std::string& type, ElementType elType) {
+        getElementsFromHelper(DocumentControl* control, const std::string& type, ElementType elType) {
     std::vector<std::tuple<const Element*, std::optional<size_t>, std::optional<size_t>>> elements = {};
 
     const auto collectLayerElements = [&](const Layer* layer, const InsertionOrder* selectionInsertionOrder,
@@ -127,7 +129,7 @@ static std::tuple<std::optional<std::string>,       // Error
     };
 
     if (type == "all") {
-        auto* selection = control->getWindow()->getXournal()->getSelection();
+        auto* selection = control->getDocumentTab()->getXournal()->getSelection();
         auto* doc = control->getDocument();
         for (size_t i = 0; i < doc->getPageCount(); i++) {
             PageRef p = doc->getPage(i);
@@ -140,7 +142,7 @@ static std::tuple<std::optional<std::string>,       // Error
             }
         }
     } else if (type == "page") {
-        auto* selection = control->getWindow()->getXournal()->getSelection();
+        auto* selection = control->getDocumentTab()->getXournal()->getSelection();
         PageRef p = control->getCurrentPage();
         size_t layerID = 1;  // Layer 0 is for background and is not listed here
         for (const Layer* l: p->getLayersView()) {
@@ -151,12 +153,12 @@ static std::tuple<std::optional<std::string>,       // Error
             layerID++;
         }
     } else if (type == "layer") {
-        auto* selection = control->getWindow()->getXournal()->getSelection();
+        auto* selection = control->getDocumentTab()->getXournal()->getSelection();
         PageRef p = control->getCurrentPage();
         Layer* layer = p->getSelectedLayer();
         collectLayerElements(layer, selectionInsertionOrderForLayer(selection, p, layer), std::nullopt, std::nullopt);
     } else if (type == "selection") {
-        auto sel = control->getWindow()->getXournal()->getSelection();
+        auto sel = control->getDocumentTab()->getXournal()->getSelection();
         if (sel) {
             auto v = sel->getElementsView();
             for (auto e = v.begin(); e != v.end(); ++e) {
@@ -303,7 +305,7 @@ static int applib_fileDialogSave(lua_State* L) {
     }
 
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    MainControl* ctrl = plugin->getControl();
 
     auto callback = [plugin, luaCallback = std::string(luaCallback)](std::optional<fs::path> p) {
         if (p && !p->empty()) {
@@ -411,12 +413,14 @@ static int applib_fileDialogOpen(lua_State* L) {
     lua_pop(L, 1);  // Stack is now the same as it was on entry to this function
 
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    MainControl* ctrl = plugin->getControl();
 
     xoj::OpenDlg::showMultiFormatDialog(ctrl->getGtkWindow(), formats,
                                         [plugin, callback = std::string(callback)](fs::path path) {
-                                            g_message("%s", (_F("file: {1}") % path.string()).c_str());
-                                            plugin->callFunction(callback, path.string().c_str());
+                                            if (!path.empty()) {
+                                                g_message("%s", (_F("file: {1}") % path.string()).c_str());
+                                                plugin->callFunction(callback, path.string().c_str());
+                                            }
                                         });
     return 0;
 }
@@ -705,7 +709,7 @@ static int applib_changeActionState(lua_State* L) {
     Action action = optAction.value();
 
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     auto* actionDB = control->getActionDatabase();
     GAction* gAction = G_ACTION(actionDB->getAction(action).get());
 
@@ -743,7 +747,7 @@ static int applib_getActionState(lua_State* L) {
     }
     Action action = optAction.value();
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     auto* actionDB = control->getActionDatabase();
     GAction* gAction = G_ACTION(actionDB->getAction(action).get());
     auto* state = g_action_get_state(gAction);
@@ -774,7 +778,7 @@ static int applib_activateAction(lua_State* L) {
     }
     Action action = optAction.value();
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     auto* actionDB = control->getActionDatabase();
     GAction* gAction = G_ACTION(actionDB->getAction(action).get());
 
@@ -785,103 +789,6 @@ static int applib_activateAction(lua_State* L) {
     } else {
         actionDB->fireActivateAction(action);
     }
-    return 0;
-}
-
-
-/**
- * THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_changeActionState or
- * applib_activateAction instead.
- *
- * @deprecated
- * Execute an UI action (usually internally called from Toolbar / Menu)
- * The argument consists of a Lua table with 3 keys: "action", "group" and "enabled"
- * The key "group" is currently only used for debugging purpose and can safely be omitted.
- * The key "enabled" is true by default.
- *
- * @param opts {action: string, enabled:boolean} options (`enabled` is `true` by default)
- *
- * Example 1: app.uiAction({["action"] = "ACTION_PASTE"})
- * pastes the clipboard content into the document
- *
- * Example 2: app.uiAction({["action"] = "ACTION_TOOL_DRAW_ELLIPSE", ["enabled"] = false})
- * turns off the Ellipse drawing type
- */
-static int applib_uiAction(lua_State* L) {
-    Plugin* plugin = Plugin::getPluginFromLua(L);
-
-    // discard any extra arguments passed in
-    lua_settop(L, 1);
-    luaL_checktype(L, 1, LUA_TTABLE);
-
-    lua_getfield(L, 1, "enabled");
-    lua_getfield(L, 1, "action");
-    // stack now has following:
-    //    1 = {["action"] = "ACTION_GRID_SNAPPING", ["group"] = "GROUP_GRID_SNAPPING", ["enabled"] = true}
-    //   -2 = true
-    //   -1 = "ACTION_GRID_SNAPPING"
-
-    bool enabled = lua_isboolean(L, -2) ? lua_toboolean(L, -2) : true;
-
-    const char* actionStr = luaL_optstring(L, -1, nullptr);
-    if (actionStr == nullptr) {
-        return luaL_error(L, "Missing action!");
-    }
-
-    ActionBackwardCompatibilityLayer::actionPerformed(plugin->getControl(), actionStr, enabled);
-
-    return 0;
-}
-
-/**
- * THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_activateAction instead.
- *
- * @deprecated
- * Execute action from sidebar menu
- *
- * @param action string the desired action
- *
- * Example: app.sidebarAction("MOVE_DOWN")
- * moves down the current page or layer, depending on which sidebar tab is selected
- */
-static int applib_sidebarAction(lua_State* L) {
-    // Connect the context menu actions
-    const std::map<std::string, Action> actionMapPage = {
-            {"COPY", Action::DUPLICATE_PAGE},
-            {"DELETE", Action::DELETE_PAGE},
-            {"MOVE_UP", Action::MOVE_PAGE_TOWARDS_BEGINNING},
-            {"MOVE_DOWN", Action::MOVE_PAGE_TOWARDS_END},
-            {"NEW_BEFORE", Action::NEW_PAGE_BEFORE},
-            {"NEW_AFTER", Action::NEW_PAGE_AFTER},
-    };
-    const std::map<std::string, Action> actionMapLayer = {
-            {"COPY", Action::LAYER_COPY},
-            {"DELETE", Action::LAYER_DELETE},
-            {"MOVE_UP", Action::LAYER_MOVE_UP},
-            {"MOVE_DOWN", Action::LAYER_MOVE_DOWN},
-            {"MERGE_DOWN", Action::LAYER_MERGE_DOWN},
-    };
-    const char* actionStr = luaL_checkstring(L, 1);
-    if (actionStr == nullptr) {
-        return luaL_error(L, "Missing action!");
-    }
-    Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    size_t tab = control->getSidebar()->getSelectedTab();
-
-    if (tab == 0) {
-        return luaL_error(L, "Currently selected sidebar tab does not have any actions");
-    }
-
-    const auto actionMap = (tab == 1) ? actionMapPage : actionMapLayer;
-    auto pos = actionMap.find(actionStr);
-    if (pos == actionMap.end()) {
-        return luaL_error(L, "Unknown action: %s", actionStr);
-    }
-
-    auto* actionDB = control->getActionDatabase();
-    actionDB->fireActivateAction(pos->second);
-
     return 0;
 }
 
@@ -897,7 +804,7 @@ static int applib_sidebarAction(lua_State* L) {
  */
 static int applib_getSidebarPageNo(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Sidebar* sidebar = plugin->getControl()->getSidebar();
+    Sidebar* sidebar = plugin->getControl()->getDocumentControl()->getSidebar();
     lua_pushinteger(L, as_signed(sidebar->getSelectedTab()) + 1);
     return 1;
 }
@@ -917,7 +824,7 @@ static int applib_getSidebarPageNo(lua_State* L) {
  */
 static int applib_setSidebarPageNo(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Sidebar* sidebar = plugin->getControl()->getSidebar();
+    Sidebar* sidebar = plugin->getControl()->getDocumentControl()->getSidebar();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
@@ -942,29 +849,6 @@ static int applib_setSidebarPageNo(lua_State* L) {
 }
 
 /**
- * THIS FUNCTION IS DEPRECATED AND WILL BE REMOVED SOON. Use applib_activateAction instead.
- *
- * @deprecated
- * Execute action from layer controller
- *
- * @param action string the desired action
- *
- * Example: app.layerAction("ACTION_DELETE_LAYER")
- * deletes the current layer
- */
-static int applib_layerAction(lua_State* L) {
-    Plugin* plugin = Plugin::getPluginFromLua(L);
-
-    const char* actionStr = luaL_checkstring(L, 1);
-    if (actionStr == nullptr) {
-        return luaL_error(L, "Missing action!");
-    }
-    ActionBackwardCompatibilityLayer::actionPerformed(plugin->getControl(), actionStr, true);
-
-    return 0;
-}
-
-/**
  * Show the floating toolbox at the specified coordinates relative to the main window
  *
  * @param x integer x coordinate relative to main window
@@ -984,6 +868,7 @@ static int applib_showFloatingToolbox(lua_State* L) {
     return 0;
 }
 
+
 /**
  * Helper function to handle a allowUndoRedoAction string parameter. allowUndoRedoAction can take the following values:
  * - "grouped": the elements get a single undo-redo-action
@@ -992,7 +877,7 @@ static int applib_showFloatingToolbox(lua_State* L) {
  * If an invalid value is being passed as allowUndoRedoAction this function errors.
  * If there are no elements emits a warning and does not add an UndoAction.
  */
-static int handleUndoRedoActionHelper(lua_State* L, Control* control, const char* allowUndoRedoAction,
+static int handleUndoRedoActionHelper(lua_State* L, DocumentControl* control, const char* allowUndoRedoAction,
                                       const std::vector<const Element*>& elements) {
     if (elements.empty()) {
         g_warning("No elements, therefore not adding an undo action");
@@ -1040,11 +925,8 @@ static void refsHelper(lua_State* L, std::vector<const Element*> elements) {
  */
 static void addStrokeHelper(lua_State* L, std::unique_ptr<Stroke> stroke) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
-    PageRef const& page = ctrl->getCurrentPage();
-    Layer* layer = page->getSelectedLayer();
+    MainControl* ctrl = plugin->getControl();
 
-    std::string size;
     double thickness;
     int fillOpacity;
     bool filled;
@@ -1079,8 +961,7 @@ static void addStrokeHelper(lua_State* L, std::unique_ptr<Stroke> stroke) {
     if (strcmp("highlighter", tool) == 0) {
         stroke->setToolType(StrokeTool::HIGHLIGHTER);
 
-        size = toolSizeToString(toolHandler->getHighlighterSize());
-        thickness = toolHandler->getToolThickness(TOOL_HIGHLIGHTER)[toolSizeFromString(size)];
+        thickness = toolHandler->getToolThickness(TOOL_HIGHLIGHTER)[toolHandler->getHighlighterSize()];
 
         fillOpacity = toolHandler->getHighlighterFill();
         filled = toolHandler->getHighlighterFillEnabled();
@@ -1093,8 +974,7 @@ static void addStrokeHelper(lua_State* L, std::unique_ptr<Stroke> stroke) {
         }
         stroke->setToolType(StrokeTool::PEN);
 
-        size = toolSizeToString(toolHandler->getPenSize());
-        thickness = toolHandler->getToolThickness(TOOL_PEN)[toolSizeFromString(size)];
+        thickness = toolHandler->getToolThickness(TOOL_PEN)[toolHandler->getPenSize()];
 
         fillOpacity = toolHandler->getPenFill();
         filled = toolHandler->getPenFillEnabled();
@@ -1139,7 +1019,10 @@ static void addStrokeHelper(lua_State* L, std::unique_ptr<Stroke> stroke) {
 
     // Add the stroke
     {
-        std::lock_guard lock(*ctrl->getDocument());
+        DocumentControl* docCtrl = ctrl->getDocumentControl();
+        std::lock_guard lock(*docCtrl->getDocument());
+        PageRef const& page = docCtrl->getCurrentPage();
+        Layer* layer = page->getSelectedLayer();
         layer->addElement(std::move(stroke));
     }
     return;
@@ -1194,7 +1077,7 @@ static void addStrokeHelper(lua_State* L, std::unique_ptr<Stroke> stroke) {
  */
 static int applib_addSplines(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    MainControl* ctrl = plugin->getControl();
     std::vector<const Element*> strokes;
     const char* allowUndoRedoAction;
 
@@ -1276,7 +1159,7 @@ static int applib_addSplines(lua_State* L) {
     lua_getfield(L, 1, "allowUndoRedoAction");
     allowUndoRedoAction = luaL_optstring(L, -1, "grouped");
     lua_pop(L, 1);
-    handleUndoRedoActionHelper(L, ctrl, allowUndoRedoAction, strokes);
+    handleUndoRedoActionHelper(L, ctrl->getDocumentControl(), allowUndoRedoAction, strokes);
 
     refsHelper(L, strokes);
     return 1;
@@ -1344,7 +1227,7 @@ static int applib_addSplines(lua_State* L) {
  */
 static int applib_addStrokes(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    MainControl* ctrl = plugin->getControl();
     std::vector<const Element*> strokes;
     const char* allowUndoRedoAction;
 
@@ -1457,23 +1340,7 @@ static int applib_addStrokes(lua_State* L) {
     // Check how the user wants to handle undoing
     lua_getfield(L, 1, "allowUndoRedoAction");
     allowUndoRedoAction = luaL_optstring(L, -1, "grouped");
-    if (strcmp("grouped", allowUndoRedoAction) == 0) {
-        PageRef const& page = ctrl->getCurrentPage();
-        Layer* layer = page->getSelectedLayer();
-        UndoRedoHandler* undo = ctrl->getUndoRedoHandler();
-        undo->addUndoAction(std::make_unique<InsertsUndoAction>(page, layer, strokes));
-    } else if (strcmp("individual", allowUndoRedoAction) == 0) {
-        PageRef const& page = ctrl->getCurrentPage();
-        Layer* layer = page->getSelectedLayer();
-        UndoRedoHandler* undo = ctrl->getUndoRedoHandler();
-        for (const Element* element: strokes) {
-            undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, element));
-        }
-    } else if (strcmp("none", allowUndoRedoAction) == 0)
-        g_warning("Not allowing undo/redo action.");
-    else {
-        return luaL_error(L, "Unrecognized undo/redo option: %s", allowUndoRedoAction);
-    }
+    handleUndoRedoActionHelper(L, ctrl->getDocumentControl(), allowUndoRedoAction, strokes);
     refsHelper(L, strokes);
     return 1;
 }
@@ -1520,9 +1387,7 @@ static int applib_addStrokes(lua_State* L) {
  */
 static int applib_addTexts(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    PageRef const& page = control->getCurrentPage();
-    Layer* layer = page->getSelectedLayer();
+    MainControl* control = plugin->getControl();
     Settings* settings = control->getSettings();
 
     std::vector<const Element*> texts;
@@ -1628,7 +1493,10 @@ static int applib_addTexts(lua_State* L) {
         // Finish building the Text and apply it to the layer.
         texts.push_back(text.get());
         {
-            std::lock_guard lock(*control->getDocument());
+            DocumentControl* docCtrl = control->getDocumentControl();
+            std::lock_guard lock(*docCtrl->getDocument());
+            PageRef const& page = docCtrl->getCurrentPage();
+            Layer* layer = page->getSelectedLayer();
             layer->addElement(std::move(text));
         }
         // Onto the next text
@@ -1642,7 +1510,7 @@ static int applib_addTexts(lua_State* L) {
     lua_getfield(L, 1, "allowUndoRedoAction");
     const char* allowUndoRedoAction = luaL_optstring(L, -1, "grouped");
     lua_pop(L, 1);
-    handleUndoRedoActionHelper(L, control, allowUndoRedoAction, texts);
+    handleUndoRedoActionHelper(L, control->getDocumentControl(), allowUndoRedoAction, texts);
 
     refsHelper(L, texts);
     return 1;
@@ -1703,14 +1571,14 @@ static int applib_addTexts(lua_State* L) {
 static int applib_getTexts(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
     std::string type = luaL_checkstring(L, 1);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    auto lock = std::shared_lock(*control->getDocument());
-    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_TEXT);
+    auto lock = std::shared_lock(*control->getDocumentControl()->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control->getDocumentControl(), type, ELEMENT_TEXT);
     if (err.has_value()) {
         return luaLErrorAfterUnlock(L, lock, err.value());
     }
@@ -1830,8 +1698,7 @@ static int applib_getTexts(lua_State* L) {
  */
 static int applib_addLinks(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    PageRef const& page = control->getCurrentPage();
+    MainControl* control = plugin->getControl();
     Settings* settings = control->getSettings();
 
     std::vector<const Element*> links;
@@ -1944,7 +1811,9 @@ static int applib_addLinks(lua_State* L) {
         // Finish building the Link and apply it to the layer.
         links.push_back(link.get());
         {
-            std::lock_guard lock(*control->getDocument());
+            DocumentControl* docCtrl = control->getDocumentControl();
+            std::lock_guard lock(*docCtrl->getDocument());
+            PageRef const& page = docCtrl->getCurrentPage();
             Layer* layer = page->getSelectedLayer();
             layer->addElement(std::move(link));
         }
@@ -1959,7 +1828,7 @@ static int applib_addLinks(lua_State* L) {
     lua_getfield(L, 1, "allowUndoRedoAction");
     const char* allowUndoRedoAction = luaL_optstring(L, -1, "grouped");
     lua_pop(L, 1);
-    handleUndoRedoActionHelper(L, control, allowUndoRedoAction, links);
+    handleUndoRedoActionHelper(L, control->getDocumentControl(), allowUndoRedoAction, links);
 
     refsHelper(L, links);
     return 1;
@@ -2023,14 +1892,14 @@ static int applib_addLinks(lua_State* L) {
 static int applib_getLinks(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
     std::string type = luaL_checkstring(L, 1);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    auto lock = std::shared_lock(*control->getDocument());
-    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
+    auto lock = std::shared_lock(*control->getDocumentControl()->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control->getDocumentControl(), type, ELEMENT_LINK);
     if (err.has_value()) {
         return luaLErrorAfterUnlock(L, lock, err.value());
     }
@@ -2167,14 +2036,14 @@ static int applib_getLinks(lua_State* L) {
 static int applib_getStrokes(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
     std::string type = luaL_checkstring(L, 1);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    auto lock = std::shared_lock(*control->getDocument());
-    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_STROKE);
+    auto lock = std::shared_lock(*control->getDocumentControl()->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control->getDocumentControl(), type, ELEMENT_STROKE);
     if (err.has_value()) {
         return luaLErrorAfterUnlock(L, lock, err.value());
     }
@@ -2283,8 +2152,8 @@ static int applib_getStrokes(lua_State* L) {
  */
 static int applib_refreshPage(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
-    PageRef const& page = ctrl->getCurrentPage();
+    MainControl* ctrl = plugin->getControl();
+    PageRef const& page = ctrl->getDocumentControl()->getCurrentPage();
     if (page) {
         page->firePageChanged();
     } else {
@@ -2307,7 +2176,7 @@ static int applib_changeCurrentPageBackground(lua_State* L) {
     pt.config = luaL_optstring(L, 2, "");
 
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    DocumentControl* ctrl = plugin->getControl()->getDocumentControl();
     PageBackgroundChangeController* pageBgCtrl = ctrl->getPageBackgroundChangeController();
     pageBgCtrl->changeCurrentPageBackground(pt);
 
@@ -2383,7 +2252,7 @@ static int applib_changeToolColor(lua_State* L) {
     //   -1 = 0xff0077
 
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* ctrl = plugin->getControl();
+    MainControl* ctrl = plugin->getControl();
     ToolHandler* toolHandler = ctrl->getToolHandler();
 
     bool selection = false;
@@ -2427,13 +2296,7 @@ static int applib_changeToolColor(lua_State* L) {
     Tool& tool = toolHandler->getTool(toolType);
 
     if (tool.hasCapability(TOOL_CAP_COLOR)) {
-        uint8_t currentAlpha = tool.getColor().alpha;
-        Color newColor = Color(color | (static_cast<uint32_t>(currentAlpha) << 24));
-        tool.setColor(newColor);
-        ctrl->toolColorChanged();
-        if (selection) {
-            ctrl->changeColorOfSelection();
-        }
+        ctrl->setColor(Color(color), selection);
     } else {
         return luaL_error(L, "tool \"%s\" has no color capability", toolTypeToString(toolType).data());
     }
@@ -2464,7 +2327,7 @@ static int applib_changeBackgroundPdfPageNr(lua_State* L) {
         relative = lua_toboolean(L, 2);
     }
 
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     Document* doc = control->getDocument();
     PageRef const& page = control->getCurrentPage();
 
@@ -2640,7 +2503,7 @@ static void pushRectangleHelper(lua_State* L, xoj::util::Rectangle<double> rect)
  */
 static int applib_getToolInfo(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     ToolHandler* toolHandler = control->getToolHandler();
 
     // discard any extra arguments passed in
@@ -2799,7 +2662,7 @@ static int applib_getToolInfo(lua_State* L) {
         lua_setfield(L, -2, "color");                                // insert
         // results in {font={name="fontname", size=0}, color=0x0}
     } else if (strcmp(mode, "selection") == 0) {
-        auto sel = control->getWindow()->getXournal()->getSelection();
+        auto sel = control->getDocumentControl()->clipboardGetSelection();
         if (!sel) {
             return luaL_error(L, "There is no selection! ");
         }
@@ -2865,7 +2728,7 @@ static int applib_getToolInfo(lua_State* L) {
  */
 static int applib_getDocumentStructure(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     Document* doc = control->getDocument();
 
     lua_newtable(L);
@@ -2974,7 +2837,7 @@ static int applib_getDocumentStructure(lua_State* L) {
  **/
 static int applib_scrollToPage(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
 
     int val = static_cast<int>(luaL_checkinteger(L, 1));
     bool relative = false;
@@ -3005,8 +2868,11 @@ static int applib_scrollToPage(lua_State* L) {
  **/
 static int applib_scrollToPos(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    Layout* layout = control->getWindow()->getLayout();
+    auto* tab = plugin->getControl()->activeDocDoes<&DocumentControl::getDocumentTab>();
+    if (!tab) {
+        return luaL_error(L, "No active document!");
+    }
+    Layout* layout = tab->getLayout();
 
     double dx = luaL_checknumber(L, 1);
     double dy = luaL_checknumber(L, 2);
@@ -3042,8 +2908,11 @@ static int applib_scrollToPos(lua_State* L) {
  **/
 static int applib_getScrollPos(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    auto rect = control->getWindow()->getLayout()->getVisibleRect();
+    auto* tab = plugin->getControl()->activeDocDoes<&DocumentControl::getDocumentTab>();
+    if (!tab) {
+        return luaL_error(L, "No active document!");
+    }
+    auto rect = tab->getLayout()->getVisibleRect();
 
     // create table for current image
     lua_newtable(L);
@@ -3078,7 +2947,7 @@ static int applib_getScrollPos(lua_State* L) {
  **/
 static int applib_getPageLabel(lua_State* L) {
     const Plugin* plugin = Plugin::getPluginFromLua(L);
-    const Control* control = plugin->getControl();
+    const DocumentControl* control = plugin->getControl()->getDocumentControl();
     const XojPdfDocument& doc = control->getDocument()->getPdfDocument();
 
     const size_t pagenr = static_cast<size_t>(luaL_checkinteger(L, 1)) - 1;
@@ -3105,7 +2974,7 @@ static int applib_getPageLabel(lua_State* L) {
  **/
 static int applib_setCurrentPage(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     size_t pageId = as_unsigned(luaL_checkinteger(L, 1));
     const size_t first = 1;
     const size_t last = control->getDocument()->getPageCount();
@@ -3129,7 +2998,7 @@ static int applib_setCurrentPage(lua_State* L) {
  **/
 static int applib_setPageSize(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     Document* doc = control->getDocument();
     PageRef const& page = control->getCurrentPage();
 
@@ -3183,7 +3052,7 @@ static int applib_setPageSize(lua_State* L) {
  **/
 static int applib_setCurrentLayer(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     PageRef const& page = control->getCurrentPage();
 
     if (!page) {
@@ -3217,7 +3086,7 @@ static int applib_setCurrentLayer(lua_State* L) {
  */
 static int applib_setLayerVisibility(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
 
     bool enabled = true;
     if (lua_isboolean(L, 1)) {
@@ -3239,7 +3108,7 @@ static int applib_setLayerVisibility(lua_State* L) {
  **/
 static int applib_setCurrentLayerName(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
 
     if (lua_isstring(L, 1)) {
         auto name = lua_tostring(L, 1);
@@ -3259,7 +3128,7 @@ static int applib_setCurrentLayerName(lua_State* L) {
  **/
 static int applib_setBackgroundName(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     PageRef const& page = control->getCurrentPage();
 
     if (!page) {
@@ -3285,8 +3154,8 @@ static int applib_setBackgroundName(lua_State* L) {
  **/
 static int applib_getDisplayDpi(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    int dpi = round_cast<int>(control->getZoomControl()->getZoom100Value() * Util::DPI_NORMALIZATION_FACTOR);
+    auto* control = plugin->getControl();
+    int dpi = round_cast<int>(control->getZoomBounds().value100percent * Util::DPI_NORMALIZATION_FACTOR);
     lua_pushinteger(L, dpi);
 
     return 1;
@@ -3302,7 +3171,7 @@ static int applib_getDisplayDpi(lua_State* L) {
  **/
 static int applib_getZoom(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     double zoom = control->getZoomControl()->getZoomReal();
     lua_pushnumber(L, zoom);
 
@@ -3320,10 +3189,9 @@ static int applib_getZoom(lua_State* L) {
  **/
 static int applib_setZoom(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    ZoomControl* zoomControl = control->getZoomControl();
+    double newZoom = plugin->getControl()->getZoomBounds().convertFromZoomReal(luaL_checknumber(L, 1));
 
-    double newZoom = luaL_checknumber(L, 1) * zoomControl->getZoom100Value();
+    auto* zoomControl = plugin->getControl()->getDocumentControl()->getZoomControl();
     zoomControl->setZoomFitMode(false);
     zoomControl->startZoomSequence();
     zoomControl->zoomSequenceChange(newZoom, false);
@@ -3355,7 +3223,7 @@ static int applib_setZoom(lua_State* L) {
  **/
 static int applib_export(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     Document* doc = control->getDocument();
 
     // discard any extra arguments passed in
@@ -3448,7 +3316,7 @@ static int applib_export(lua_State* L) {
  */
 static int applib_openFile(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
 
     const char* filename = luaL_checkstring(L, 1);
 
@@ -3462,7 +3330,7 @@ static int applib_openFile(lua_State* L) {
         forceOpen = lua_toboolean(L, 3);
     }
 
-    control->openFile(fs::path(filename), [](bool) {}, scrollToPage - 1, forceOpen);
+    control->openFile(fs::path(filename), scrollToPage - 1, forceOpen);
     lua_pushboolean(L, true);  // Todo replace with callback
     return 1;
 }
@@ -3514,7 +3382,7 @@ static int applib_openFile(lua_State* L) {
  */
 static int applib_addImages(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
@@ -3729,7 +3597,7 @@ static int applib_addImages(lua_State* L) {
 static int applib_getImages(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
     std::string type = luaL_checkstring(L, 1);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
 
     // Discard any extra arguments passed in
     lua_settop(L, 1);
@@ -3847,8 +3715,8 @@ static int applib_getFolder(lua_State* L) {
  */
 static int applib_clearSelection(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
-    XournalView* xournal = control->getWindow()->getXournal();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
+    XournalView* xournal = control->getDocumentTab()->getXournal();
     xournal->clearSelection();
     return 0;
 }
@@ -3867,9 +3735,9 @@ static int applib_clearSelection(lua_State* L) {
  */
 static int applib_addToSelection(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    DocumentControl* control = plugin->getControl()->getDocumentControl();
     PageRef page = control->getCurrentPage();
-    XournalView* xournal = control->getWindow()->getXournal();
+    XournalView* xournal = control->getDocumentTab()->getXournal();
     EditSelection* sel = xournal->getSelection();
     XojPageView* view = xournal->getViewFor(control->getCurrentPageNo());
 
@@ -4045,7 +3913,7 @@ static bool isFontDescriptionValid(const std::string& fontDescription) {
  */
 static int applib_getFonts(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     Settings* settings = control->getSettings();
 
     // Get the current font name for comparison
@@ -4106,7 +3974,7 @@ static int applib_getFonts(lua_State* L) {
  */
 static int applib_getFont(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     Settings* settings = control->getSettings();
 
     XojFont& currentFont = settings->getFont();
@@ -4137,7 +4005,7 @@ static int applib_getFont(lua_State* L) {
  */
 static int applib_setFont(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
-    Control* control = plugin->getControl();
+    MainControl* control = plugin->getControl();
     Settings* settings = control->getSettings();
 
     // Ensure an argument was provided
@@ -4245,9 +4113,6 @@ static const luaL_Reg applib[] = {
         {"saveAs", applib_saveAs},  // Todo(gtk4) remove this deprecated function
         {"fileDialogSave", applib_fileDialogSave},
         {"registerUi", applib_registerUi},
-        {"uiAction", applib_uiAction},            // Todo(gtk4) remove this deprecated function
-        {"sidebarAction", applib_sidebarAction},  // Todo(gtk4) remove this deprecated function
-        {"layerAction", applib_layerAction},      // Todo(gtk4) remove this deprecated function
         {"showFloatingToolbox", applib_showFloatingToolbox},
         {"changeToolColor", applib_changeToolColor},
         {"getColorPalette", applib_getColorPalette},

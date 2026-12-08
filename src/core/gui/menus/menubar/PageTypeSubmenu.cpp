@@ -7,6 +7,8 @@
 
 #include <glib-object.h>  // for G_CALLBACK, g_sig...
 
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/PageBackgroundChangeController.h"
 #include "control/pagetype/PageTypeHandler.h"  // for PageTypeInfo, Pag...
 #include "gui/menus/StaticAssertActionNamespace.h"
@@ -50,13 +52,12 @@ auto createApplyToAllPagesSection() {
 };  // namespace
 
 
-PageTypeSubmenu::PageTypeSubmenu(PageTypeHandler* typesHandler, PageBackgroundChangeController* controller,
-                                 const Settings* settings, GtkApplicationWindow* win):
-        PageTypeSelectionMenuBase(typesHandler, settings, SELECTION_ACTION_NAME),
-        controller(controller),
-        generatedPageTypesSection(createPageTypesSection(typesHandler->getPageTypes(), 0)),
-        specialPageTypesSection(
-                createPageTypesSection(typesHandler->getSpecialPageTypes(), typesHandler->getPageTypes().size())),
+PageTypeSubmenu::PageTypeSubmenu(MainControl* ctrl, GtkApplicationWindow* win):
+        PageTypeSelectionMenuBase(ctrl->getPageTypes(), ctrl->getSettings(), SELECTION_ACTION_NAME),
+        control(ctrl),
+        generatedPageTypesSection(createPageTypesSection(ctrl->getPageTypes()->getPageTypes(), 0)),
+        specialPageTypesSection(createPageTypesSection(ctrl->getPageTypes()->getSpecialPageTypes(),
+                                                       ctrl->getPageTypes()->getPageTypes().size())),
         applyToAllPagesSection(createApplyToAllPagesSection()),
         applyToAllPagesAction(g_simple_action_new(APPLY_ALL_ACTION_NAME, nullptr), xoj::util::adopt) {
 
@@ -68,10 +69,12 @@ PageTypeSubmenu::PageTypeSubmenu(PageTypeHandler* typesHandler, PageBackgroundCh
     g_action_map_add_action(G_ACTION_MAP(win), G_ACTION(applyToAllPagesAction.get()));
 
     g_signal_connect(G_OBJECT(applyToAllPagesAction.get()), "activate",
-                     G_CALLBACK(+[](GSimpleAction*, GVariant*, PageBackgroundChangeController* controller) {
-                         controller->applyCurrentPageBackgroundToAll();
+                     G_CALLBACK(+[](GSimpleAction*, GVariant*, MainControl* ctrl) {
+                         if (auto* docCtrl = ctrl->getDocumentControl(); docCtrl) {
+                             docCtrl->getPageBackgroundChangeController()->applyCurrentPageBackgroundToAll();
+                         }
                      }),
-                     this->controller);
+                     this->control);
 }
 
 void PageTypeSubmenu::setDisabled(bool disabled) {
@@ -87,7 +90,7 @@ void PageTypeSubmenu::addToMenubar(Menubar& menubar) {
 }
 
 void PageTypeSubmenu::entrySelected(const PageTypeInfo*) {
-    if (this->selectedPT && this->controller) {
-        this->controller->changeCurrentPageBackground(this->selectedPT.value());
+    if (auto* docCtrl = this->control->getDocumentControl(); this->selectedPT && docCtrl) {
+        docCtrl->getPageBackgroundChangeController()->changeCurrentPageBackground(this->selectedPT.value());
     }
 }
