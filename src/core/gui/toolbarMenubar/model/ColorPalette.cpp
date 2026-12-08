@@ -91,7 +91,7 @@ auto Palette::parseColorLine(const std::string& line) -> bool {
     return false;
 }
 
-auto Palette::parseCommentLine(const std::string& line) const -> bool { return line.front() == '#'; }
+auto Palette::parseCommentLine(const std::string& line) const -> bool { return !line.empty() && line.front() == '#'; }
 
 auto Palette::parseEmptyLine(const std::string& line) const -> bool { return line.empty(); }
 
