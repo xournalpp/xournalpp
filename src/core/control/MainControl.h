@@ -187,12 +187,8 @@ public:
     /// @brief Shows an open file dialog and opens the selected file after closing the previously opened file
     void askToOpenFile();
 
-    /**
-     * @brief Asynchronously opens the provided path, safely closes the current opened document and replaces it with the
-     * newly parsed file. Calls callback afterwards, with boolean parameter true on success. Does nothing to this->doc
-     * in case of failure at any point.
-     */
-    void openFile(fs::path filepath, int scrollToPage = -1, bool forceOpen = false);
+    /// Asynchronously opens the provided path
+    void openFile(fs::path filepath, bool attachPdf = false, int scrollToPage = -1, bool forceOpen = false);
 
     /// Shows an open file dialog and opens the selected file
     void askToAnnotatePdf();
@@ -202,13 +198,10 @@ public:
                                      std::unique_ptr<UndoAction> recoveryAction);
 
     /**
-     * (Potentially asynchronously) Opens the given file without saving any previously opened Document. Treat the file
-     * as the result of an emergency save: the file is then deleted and the document marked as unsaved.
+     * (Potentially asynchronously) Opens the given file. Treat the file as the result of an emergency save: the file
+     * is then deleted and the document marked as unsaved.
      */
     void openEmergencyFile(fs::path filepath);
-
-    //  TODO remove
-    void openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage);
 
     /**
      * Start the quitting sequence:

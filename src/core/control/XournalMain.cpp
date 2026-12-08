@@ -338,6 +338,28 @@ void initResourcePath(GladeSearchpath* gladePath, const gchar* relativePathAndFi
     }
 }
 
+void checkForEmergencyFile(XMPtr app_data) {
+    // First check for emergency save
+    auto file = Util::getConfigFile("emergencysave.xopp");
+
+    if (std::error_code ec; !fs::exists(file, ec)) {
+        return;
+    }
+
+    auto* control = app_data->control.get();
+    const std::string msg = _("Xournal++ crashed last time. Would you like to restore the last edited file?");
+    enum { DELETE_FILE = 1, RESTORE_FILE };
+    XojMsgBox::askQuestion(control->getGtkWindow(), _("Recovery file detected"), msg,
+                           {{_("Delete file"), DELETE_FILE}, {_("Restore file"), RESTORE_FILE}},
+                           [emergencyfile = std::move(file), ctrl = control](int response) mutable {
+                               if (response == DELETE_FILE) {
+                                   deleteFile(emergencyfile, ctrl->getGtkWindow());
+                               } else if (response == RESTORE_FILE) {
+                                   ctrl->openEmergencyFile(emergencyfile);
+                               }
+                           });
+}
+
 /// Returns true if there was no window (and thus a window was just created)
 bool ensureWindow(GApplication* application, XMPtr app_data) {
     if (!app_data->win) {
@@ -376,6 +398,8 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
 
         app_data->control->getScheduler()->start();
 
+        checkForEmergencyFile(app_data);
+
         return true;
     } else {
         app_data->win->show(nullptr);  // Bring the window forward
@@ -383,11 +407,10 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
     }
 }
 
-///  Tries to open a file, asking to save any pre-existing opened file first
 void tryOpeningFile(XMPtr app_data, fs::path p) {
     try {
         if (fs::exists(p)) {
-            app_data->control->openFile(p);
+            app_data->control->openFile(p, app_data->attachMode, app_data->openAtPageNumber - 1);
         } else {
             const std::string msg = FS(_F("File {1} does not exist.") % p.u8string());
             XojMsgBox::showErrorToUser(GTK_WINDOW(app_data->win->getWindow()), msg);
@@ -401,48 +424,15 @@ void tryOpeningFile(XMPtr app_data, fs::path p) {
     }
 }
 
-/// The first time we open a file
-void openFirstFile(XMPtr app_data, fs::path p) {
-    /// Opens the originally given file. May not be called if an emergency doc is loaded instead
-    auto openFile = [p = std::move(p), app_data]() {
-        app_data->control->openFileWithoutSavingTheCurrentDocument(std::move(p), app_data->attachMode,
-                                                                   app_data->openAtPageNumber - 1);
-    };
-
-    // First check for emergency save
-    auto file = Util::getConfigFile("emergencysave.xopp");
-
-    if (!fs::exists(file)) {
-        openFile();
-        return;
-    }
-
-    auto* control = app_data->control.get();
-    const std::string msg = _("Xournal++ crashed last time. Would you like to restore the last edited file?");
-    enum { DELETE_FILE = 1, RESTORE_FILE };
-    XojMsgBox::askQuestion(control->getGtkWindow(), _("Recovery file detected"), msg,
-                           {{_("Delete file"), DELETE_FILE}, {_("Restore file"), RESTORE_FILE}},
-                           [emergencyfile = std::move(file), ctrl = control,
-                            openOriginalFile = std::move(openFile)](int response) mutable {
-                               if (response == DELETE_FILE) {
-                                   deleteFile(emergencyfile, ctrl->getGtkWindow());
-                                   openOriginalFile();
-                               } else if (response == RESTORE_FILE) {
-                                   ctrl->openEmergencyFile(emergencyfile);
-                               }
-                           });
-}
-
 void on_activate(GApplication* application, XMPtr app_data) {
     g_debug("XournalMain::on_activate");
     if (ensureWindow(application, app_data)) {
-        // The app was just opened: open the most recent file or an empty file
-        fs::path p;
+        // The app was just opened: open the most recent file
         if (app_data->control->getSettings()->isAutoloadMostRecent()) {
             if (auto most_recent = RecentManager::getMostRecent(); most_recent) {
                 if (auto opt = Util::fromUri(gtk_recent_info_get_uri(most_recent.get()))) {
                     if (std::error_code err; fs::exists(opt.value(), err)) {
-                        p = std::move(opt.value());
+                        tryOpeningFile(app_data, std::move(opt.value()));
                     } else {
                         if (err) {
                             g_warning("Failed to determine if recent path exists \"%s\": %s",
@@ -455,7 +445,6 @@ void on_activate(GApplication* application, XMPtr app_data) {
                 }
             }
         }
-        openFirstFile(app_data, std::move(p));
     }
 }
 
@@ -480,10 +469,9 @@ void on_open_files(GApplication* application, gpointer f, gint numFiles, gchar* 
         }
     }
 
-    if (ensureWindow(application, app_data)) {
-        // The app was just opened
-        openFirstFile(app_data, std::move(p));
-    } else {
+    ensureWindow(application, app_data);
+
+    if (!p.empty()) {
         tryOpeningFile(app_data, std::move(p));
     }
 

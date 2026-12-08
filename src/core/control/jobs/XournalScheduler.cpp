@@ -44,18 +44,6 @@ static void removeJobs(std::deque<Job*>& queue, Fun condition) {
     }
 }
 
-void XournalScheduler::removeAllJobs() {
-    std::lock_guard lock{this->jobQueueMutex};
-
-    for (size_t priority = JOB_PRIORITY_URGENT; priority < JOB_N_PRIORITIES; priority++) {
-        std::deque<Job*>& queue = *this->jobQueue[priority];
-        // TODO Understand this comment... I don't think it still makes sense to only remove those jobs
-        // Only remove PREVIEW and RENDER jobs; we aren't responsible for other types of jobs.
-        removeJobs(queue,
-                   [](Job* job) { return job->getType() == JOB_TYPE_PREVIEW || job->getType() == JOB_TYPE_RENDER; });
-    }
-}
-
 void XournalScheduler::removeJobsFor(const DocumentControl* caller) {
     // TODO is this necessary:    std::lock_guard schedulerLock(this->schedulerMutex);
     bool waitForTaskCompletion = false;

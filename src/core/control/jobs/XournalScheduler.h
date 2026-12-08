@@ -33,10 +33,6 @@ public:
     void removeSidebar(SidebarPreviewBaseEntry* preview);
     void removePage(XojPageView* view);
 
-    /**
-     * Removes all PreviewJob%s / RenderJob%s scheduled to be run
-     */
-    void removeAllJobs();
     void removeJobsFor(const DocumentControl* caller);  ///< Remove all jobs for the given document
 
     void addRepaintSidebar(DocumentControl* caller, SidebarPreviewBaseEntry* preview);

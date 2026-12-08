@@ -713,8 +713,7 @@ static auto shouldFileOpen(fs::path const& filepath, GtkWindow* win) -> bool {
 void MainControl::askToOpenFile() {
     xoj::OpenDlg::showOpenFileDialog(this->getGtkWindow(), this->settings.get(), [ctrl = this](fs::path path) {
         if (!path.empty()) {
-            g_message("%s", (_F("file: {1}") % path.string()).c_str());
-            ctrl->openFileWithoutSavingTheCurrentDocument(std::move(path), false, -1);
+            ctrl->openFile(std::move(path));
         }
     });
 }
@@ -734,16 +733,14 @@ void MainControl::finishedOpeningFileCallback(std::unique_ptr<Document> doc, int
 
     auto& dc = this->documentControls.emplace_back(std::move(docCtrl));
     this->win->attachTab(*dc->getDocumentTab());
-
-    // this->setActiveDocumentControl(dc.get());
 }
 
-void MainControl::openFile(fs::path filepath, int scrollToPage, bool forceOpen) {
+void MainControl::openFile(fs::path filepath, bool attachPdf, int scrollToPage, bool forceOpen) {
     if (filepath.empty() || (!forceOpen && !shouldFileOpen(filepath, getGtkWindow()))) {
         return;
     }
     this->fileOpener = std::make_unique<FileOpener>(this);
-    this->fileOpener->openFile(std::move(filepath), false, scrollToPage);
+    this->fileOpener->openFile(std::move(filepath), attachPdf, scrollToPage);
 }
 
 void MainControl::askToAnnotatePdf() {
@@ -754,11 +751,6 @@ void MainControl::askToAnnotatePdf() {
                                                 ctrl->fileOpener->openPdfFile(std::move(path), attachPdf, -1);
                                             }
                                         });
-}
-
-void MainControl::openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage) {
-    this->fileOpener = std::make_unique<FileOpener>(this);
-    this->fileOpener->openFile(std::move(filepath), attachToDocument, scrollToPage);
 }
 
 void MainControl::openEmergencyFile(fs::path filepath) {
