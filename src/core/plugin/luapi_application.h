@@ -415,8 +415,10 @@ static int applib_fileDialogOpen(lua_State* L) {
 
     xoj::OpenDlg::showMultiFormatDialog(ctrl->getGtkWindow(), formats,
                                         [plugin, callback = std::string(callback)](fs::path path) {
-                                            g_message("%s", (_F("file: {1}") % path.string()).c_str());
-                                            plugin->callFunction(callback, path.string().c_str());
+                                            if (!path.empty()) {
+                                                g_message("%s", (_F("file: {1}") % path.string()).c_str());
+                                                plugin->callFunction(callback, path.string().c_str());
+                                            }
                                         });
     return 0;
 }
@@ -3462,7 +3464,7 @@ static int applib_openFile(lua_State* L) {
         forceOpen = lua_toboolean(L, 3);
     }
 
-    control->openFile(fs::path(filename), [](bool) {}, scrollToPage - 1, forceOpen);
+    control->openFile(fs::path(filename), scrollToPage - 1, forceOpen);
     lua_pushboolean(L, true);  // Todo replace with callback
     return 1;
 }

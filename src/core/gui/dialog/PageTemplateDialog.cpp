@@ -139,6 +139,9 @@ void PageTemplateDialog::saveToFile() {
 
 void PageTemplateDialog::loadFromFile() {
     xoj::OpenDlg::showOpenTemplateDialog(this->getWindow(), settings, [this](fs::path path) {
+        if (path.empty()) {
+            return;
+        }
         auto contents = Util::readString(path);
         if (!contents.has_value()) {
             return;
