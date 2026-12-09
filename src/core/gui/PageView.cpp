@@ -757,7 +757,9 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
     }
 
     if (this->selector) {
-        const bool aggregate = pos.isShiftDown() && xournal->getSelection();
+        // Only add to a selection on this page: the elements are taken from the selection's source layer
+        const bool aggregate =
+                pos.isShiftDown() && xournal->getSelection() && xournal->getSelection()->getSourcePage() == this->page;
         size_t layerOfFinalizedSel = this->selector->finalize(this->page, aggregate, control->getDocument());
 
         if (layerOfFinalizedSel) {
