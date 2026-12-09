@@ -762,6 +762,9 @@ void Control::deletePage() {
 }
 
 void Control::duplicatePage() {
+    // The copy would keep the hidden state of a text being edited (Text::inEditing) and miss the selected elements,
+    // which are not in their layer while selected
+    clearSelectionEndText();
     auto page = getCurrentPage();
     if (!page) {
         return;
