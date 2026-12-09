@@ -309,6 +309,21 @@ void MainWindow::updateColorscheme() {
 void MainWindow::initXournalWidget() {
     winXournal = gtk_scrolled_window_new();
 
+    // A touch on a scrollbar makes it take a grab (GtkRange's click gesture). If other touches are down at that moment
+    // (e.g. the palm resting on the page), GTK 3 crashes in the scrolled window's long-press gesture
+    // (scrolled_window_long_press_cancelled_cb, https://gitlab.gnome.org/GNOME/gtk/-/issues/7517). Ignore touch input
+    // on the scrollbars: fingers scroll the page itself, and mouse and pen still work on the scrollbars.
+    for (GtkWidget* scrollbar: {gtk_scrolled_window_get_hscrollbar(GTK_SCROLLED_WINDOW(winXournal)),
+                                gtk_scrolled_window_get_vscrollbar(GTK_SCROLLED_WINDOW(winXournal))}) {
+        g_signal_connect(scrollbar, "touch-event", G_CALLBACK(+[](GtkWidget*, GdkEvent* event, gpointer) -> gboolean {
+                             if (event->type == GDK_TOUCH_BEGIN) {
+                                 g_debug("Ignoring a touch on a scrollbar");
+                             }
+                             return true;
+                         }),
+                         nullptr);
+    }
+
     setGtkTouchscreenScrollingForDeviceMapping();
 
     gtk_box_append(GTK_BOX(get("boxContents")), winXournal);
