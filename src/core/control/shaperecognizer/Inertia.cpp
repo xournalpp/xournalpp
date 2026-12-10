@@ -70,6 +70,9 @@ auto Inertia::det() const -> double {
 auto Inertia::getMass() const -> double { return mass; }
 
 void Inertia::increase(Point p1, Point p2, int coef) {
+    // dm is a small element of mass making up the stroke (length between two points * mass per unit length). The mass
+    // is assumed to be uniformly distributed along the stroke with a density of coef, which is regularly 1 for adding
+    // a point and -1 for removing a point.
     double dm = coef * hypot(p2.x - p1.x, p2.y - p1.y);
     this->mass += dm;
     this->sx += dm * p1.x;
