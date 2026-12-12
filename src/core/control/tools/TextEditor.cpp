@@ -2,6 +2,7 @@
 
 #include <cstring>  // for strcmp, size_t
 #include <memory>   // for allocator, make_unique, __shared_p...
+#include <ranges>   // for views::reverse
 #include <string>   // for std::string()
 #include <utility>  // for move
 
@@ -1229,8 +1230,7 @@ void TextEditor::initializeEditionAt(double x, double y) {
     Text* text = nullptr;
     std::shared_lock lock(*this->control->getDocument());
 
-    // Should we reverse this loop to select the most recent text rather than the oldest?
-    for (auto&& e: this->page->getSelectedLayer()->getElements()) {
+    for (auto&& e: this->page->getSelectedLayer()->getElements() | std::views::reverse) {
         if (e->getType() == ELEMENT_TEXT && e->hasBoundingBoxContaining(x, y)) {
             text = dynamic_cast<Text*>(e.get());
             break;
