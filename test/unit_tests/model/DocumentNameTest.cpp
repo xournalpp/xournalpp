@@ -25,7 +25,7 @@ TEST(DocumentName, testUTF8) {
     bool failed = false;
     auto trything = [&](Document::DocumentType t) {
         try {
-            p = doc.createSaveFilename(t, u8"%% %Y %EY %B %A", u8"%{name} %Y %EY %B %A");
+            p = doc.createSaveFilename(t, u8"%% %Y %EY %B %A", u8"%{name} %Y %EY %B %A", true);
             std::cout << "Resulting path: " << char_cast(p.u8string()) << std::endl;
             if (!g_utf8_validate(char_cast(p.u8string().c_str()), -1, nullptr)) {
                 failed = true;
