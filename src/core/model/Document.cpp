@@ -1,5 +1,6 @@
 #include "Document.h"
 
+#include <algorithm>
 #include <codecvt>  // for codecvt_utf8_utf16
 #include <cstddef>
 #include <ctime>  // for size_t, localtime, strf...
@@ -142,12 +143,19 @@ static std::u8string preprocessFormatString(std::u8string formatStr) {
     replace(u8"%T", u8"%H-%M-%S");
     replace(u8"%V", u8"%U");
 
+
+    // Some characters are forbidden in filenames: replace them.
+    // Those are all ASCII characters, the string will still be valid utf8
+    constexpr static std::u8string_view forbiddenChars = {u8"\\/:*?\"<>|\177"};
+    std::ranges::replace_if(
+            formatStr, [](const auto& c) { return (c < 32 && c > 0) || forbiddenChars.find(c) != std::string::npos; },
+            u8'_');
+
     return formatStr;
 }
 
 auto Document::createSaveFilename(DocumentType type, std::u8string_view defaultSaveName,
-                                  std::u8string_view defaultPdfName) const -> fs::path {
-    constexpr static std::wstring_view forbiddenChars = {L"\\/:*?\"<>|"};
+                                  std::u8string_view defaultPdfName, bool rethrowExceptions) const -> fs::path {
     std::u8string wildcardString;
     if (type != Document::PDF) {
         if (!filepath.empty()) {
@@ -171,26 +179,31 @@ auto Document::createSaveFilename(DocumentType type, std::u8string_view defaultS
 
     auto format_str = preprocessFormatString(wildcardString.empty() ? defaultSaveName.data() : wildcardString);
 
-    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-    auto format = converter.from_bytes(char_cast(format_str).data());
+    try {
+        std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+        auto format = converter.from_bytes(char_cast(format_str).data());
 
-    // Todo (cpp20): use <format>
-    std::wostringstream ss;
-    time_t curtime = time(nullptr);
-    ss << std::put_time(localtime(&curtime), format.c_str());
-    auto filename = ss.str();
-    // Todo (cpp20): use <ranges>
-    for (auto& c: filename) {
-        if ((c < 32 && c > 0) || c == 127 || forbiddenChars.find(c) != std::string::npos) {
-            c = '_';
+        // Todo (cpp20): use <format>
+        std::wostringstream ss;
+        time_t curtime = time(nullptr);
+        ss << std::put_time(localtime(&curtime), format.c_str());
+        auto filename = ss.str();
+
+        auto fn2 = converter.to_bytes(filename);
+        auto p = fs::path(xoj::util::utf8(fn2));
+
+        Util::clearExtensions(p);
+        return p;
+    } catch (const std::exception& e) {
+        if (rethrowExceptions) [[unlikely]] {
+            // Used in test units
+            throw;
         }
+        g_warning("Wildcard string conversion failed: %s", e.what());
+        auto p = fs::path(format_str);
+        Util::clearExtensions(p);
+        return p;
     }
-
-    auto fn2 = converter.to_bytes(filename);
-    auto p = fs::path(xoj::util::utf8(fn2));
-
-    Util::clearExtensions(p);
-    return p;
 }
 
 auto Document::getPreview() const -> xoj::util::CairoSurfaceSPtr { return this->preview; }
