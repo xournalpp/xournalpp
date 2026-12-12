@@ -8,7 +8,18 @@ We recommend using at least GCC 11 or Clang 15.
 
 Please file an issue or create a pull request if you require more precise dependencies.
 
-Lua is needed for plugins; if it is missing, the plugins will be disabled.
+### Optional dependencies
+
+The following features are enabled by default. Their development packages are included in the distribution-specific commands below, but they can be disabled at CMake configuration time when they are not needed:
+
+| Feature | Dependency | CMake option to disable it |
+| --- | --- | --- |
+| Audio recording and playback | `portaudiocpp` and `sndfile` | `-DENABLE_AUDIO=OFF` |
+| QPDF export support | `libqpdf` | `-DENABLE_QPDF=OFF` |
+| Lua plugins | Lua | `-DENABLE_PLUGINS=OFF` |
+| Syntax highlighting in the LaTeX editor | `gtksourceview-4` | `-DENABLE_GTK_SOURCEVIEW=OFF` |
+
+For example, to build without audio and Lua plugins, add `-DENABLE_AUDIO=OFF -DENABLE_PLUGINS=OFF` to your CMake command. A TeX distribution is not required to compile Xournal++; it is only needed at runtime when using the LaTeX tool.
 
 ### Install Dependencies
 
