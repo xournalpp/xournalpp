@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-11-30 08:28+0000\n"
+"PO-Revision-Date: 2026-12-06 04:21\n"
 "Last-Translator: \n"
 "Language-Team: Catalan\n"
 "Language: ca_ES\n"
@@ -35,7 +35,7 @@ msgstr "El fitxer d'autodesada «{1}» no s'ha pogut esborrar: {2}"
 
 #: ../src/core/control/Control.cpp:299
 msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
-msgstr ""
+msgstr "La inicialització de dispositius d'àudio ha fallat. Podeu desactivar el suport d'àudio des de Configuració→Àudio."
 
 #: ../src/core/control/Control.cpp:592
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
@@ -819,12 +819,12 @@ msgstr "El document està danyat (al fitxer no s'ha trobat cap pàgina)."
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "El fitxer temporal sol·licitat per a l'adjunt {1} no s'ha pogut trobar."
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "No s'ha pogut escriure el fons «{1}», {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "No s'ha pogut escriure el fons «{1}». Es continua de totes maneres."
@@ -1173,7 +1173,7 @@ msgstr "Fitxers d'imatge"
 
 #: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:51
 msgid "Latex files"
-msgstr ""
+msgstr "Fitxers LaTeX"
 
 #: ../src/core/gui/dialog/FormatDialog.cpp:50
 #: ../src/core/gui/dialog/PageTemplateDialog.cpp:94
@@ -1267,7 +1267,7 @@ msgstr "<b>{1}</b>\n"
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:204
 msgid "Select folder for audio recordings"
-msgstr ""
+msgstr "Seleccioneu la carpeta de les gravacions d'àudio"
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:290
 msgid "Enable pressure sensitivity or pressure inference to change this setting!"
@@ -1279,7 +1279,7 @@ msgstr "Filtre de la pressió d'entrada. Multiplica la pressió pel valor especi
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:1125
 msgid "Folder not set - Select a folder to enable recording"
-msgstr ""
+msgstr "Carpeta no establerta. Seleccioneu-ne una per a permetre gravacions."
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:31
 msgid "Built-in palettes"
@@ -1338,7 +1338,7 @@ msgstr "_Obre"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 msgid "Select folder"
-msgstr ""
+msgstr "Seleccioneu una carpeta"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:20
@@ -1365,7 +1365,7 @@ msgstr "Tria un fitxer d'imatge"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:212
 msgid "Choose Latex template file"
-msgstr ""
+msgstr "Escolliu un fitxer de plantilla LaTeX"
 
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:80
 msgid "Export File"
@@ -2640,7 +2640,7 @@ msgstr "Aplicació de fons"
 
 #: ../ui/exportSettings.glade:426
 msgid "Export format"
-msgstr ""
+msgstr "Format d'exportació"
 
 #: ../ui/extEdTexDialog.glade:23 ../ui/intEdTexDialog.glade:18
 msgid "Insert Latex"
