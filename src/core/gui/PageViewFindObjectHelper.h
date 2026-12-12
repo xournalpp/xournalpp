@@ -94,7 +94,11 @@ public:
 
     bool atAggregate(double x, double y) {
         EditSelection* previousSelection = view->getXournal()->getSelection();
-        xoj_assert(previousSelection);
+        if (!previousSelection || previousSelection->getSourcePage() != view->getPage()) {
+            // Nothing to add to (e.g. Shift + filtered pen tap) or the selection is on another page, whose layer does
+            // not contain the elements found here: start a new selection
+            return at(x, y);
+        }
 
         findAt(x, y, false, false);
         if (match) {
