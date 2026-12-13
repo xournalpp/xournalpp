@@ -42,6 +42,7 @@ class GladeSearchpath;
 class StatusBar;
 class DocumentTab;
 class Menubar;
+class StartPage;
 
 typedef std::array<xoj::util::WidgetSPtr, TOOLBAR_DEFINITIONS_LEN> ToolbarWidgetArray;
 
@@ -139,6 +140,8 @@ private:
      */
     static void loadMainCSS(GladeSearchpath* gladeSearchPath, const gchar* cssFilename);
 
+    void setStartPageVisible(bool show);  ///< Hides the GtkNotebook and shows the start page instead
+
 private:
     MainControl* control;
 
@@ -154,6 +157,7 @@ private:
     bool maximized = false;
     bool darkMode = false;
     bool modifiedGtkSettingsTheme = false;
+    bool startpageVisible = true;
 
     ToolbarWidgetArray toolbarWidgets;
 
@@ -161,4 +165,5 @@ private:
     GdkMonitor* lastMonitor = nullptr;
 
     std::unique_ptr<StatusBar> statusbar;
+    std::unique_ptr<StartPage> startpage;
 };
