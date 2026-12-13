@@ -47,6 +47,7 @@
 
 #include "DocumentTab.h"         // for DocumentTab
 #include "GladeSearchpath.h"     // for GladeSearchpath
+#include "StartPage.h"           //for StartPage
 #include "ToolbarDefinitions.h"  // for TOOLBAR_DEFINITIO...
 #include "XournalView.h"         // for XournalView
 #include "config-dev.h"          // for TOOLBAR_CONFIG
@@ -69,7 +70,8 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, G
         control(control),
         toolbar(std::make_unique<ToolMenuHandler>(control, this)),
         menubar(std::make_unique<Menubar>()),
-        statusbar(std::make_unique<StatusBar>(*this)) {
+        statusbar(std::make_unique<StatusBar>(*this)),
+        startpage(std::make_unique<StartPage>(gladeSearchPath, *control)) {
     gtk_window_set_application(GTK_WINDOW(getWindow()), parent);
 
     loadMainCSS(gladeSearchPath, "xournalpp.css");
@@ -167,6 +169,8 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, MainControl* control, G
                          self->control->setActiveDocumentControlFromTabWidget(w);
                      }),
                      this);
+
+    gtk_box_append(GTK_BOX(gtk_widget_get_ancestor(get("notebook"), GTK_TYPE_BOX)), startpage->getWidget());
 }
 
 void MainWindow::populate(GladeSearchpath* gladeSearchPath) {
@@ -556,14 +560,26 @@ void MainWindow::setDPI() const {
 
 void MainWindow::attachTab(DocumentTab& tab) {
     gtk_notebook_append_page(GTK_NOTEBOOK(get("notebook")), tab.getPageWidget(), tab.getTabWidget());
+    setStartPageVisible(false);
 }
 
 void MainWindow::removeTab(DocumentTab& tab) {
     auto* nb = GTK_NOTEBOOK(get("notebook"));
     gtk_notebook_remove_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
+    setStartPageVisible(gtk_notebook_get_n_pages(nb) == 0);
 }
 
 void MainWindow::setTabActive(DocumentTab& tab) {
     auto* nb = GTK_NOTEBOOK(get("notebook"));
     gtk_notebook_set_current_page(nb, gtk_notebook_page_num(nb, tab.getPageWidget()));
+}
+
+void MainWindow::setStartPageVisible(bool show) {
+    if (show == startpageVisible) {
+        return;
+    }
+    startpageVisible = show;
+
+    gtk_widget_set_visible(get("notebook"), !show);
+    gtk_widget_set_visible(startpage->getWidget(), show);
 }
