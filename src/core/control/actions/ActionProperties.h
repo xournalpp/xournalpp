@@ -146,7 +146,12 @@ struct ActionProperties<Action::UNDO> {
 #else
     static constexpr const char* accelerators[] = {"<Ctrl>Z", nullptr};
 #endif
-    static bool initiallyEnabled(MainControl*) { return false; }
+    static bool initiallyEnabled(MainControl* ctrl) {
+        if (auto* docctrl = ctrl->getDocumentControl(); docctrl) {
+            return docctrl->getUndoRedoHandler()->canUndo();
+        }
+        return false;
+    }
     static void callback(GSimpleAction*, GVariant*, MainControl* ctrl) {
         ctrl->activeDocDoes<&DocumentControl::undo>();
     }
@@ -158,7 +163,12 @@ struct ActionProperties<Action::REDO> {
 #else
     static constexpr const char* accelerators[] = {"<Ctrl><Shift>Z", "<Ctrl>Y", nullptr};
 #endif
-    static bool initiallyEnabled(MainControl*) { return false; }
+    static bool initiallyEnabled(MainControl* ctrl) {
+        if (auto* docctrl = ctrl->getDocumentControl(); docctrl) {
+            return docctrl->getUndoRedoHandler()->canRedo();
+        }
+        return false;
+    }
     static void callback(GSimpleAction*, GVariant*, MainControl* ctrl) {
         ctrl->activeDocDoes<&DocumentControl::redo>();
     }
@@ -551,7 +561,12 @@ struct ActionProperties<Action::GOTO_PREVIOUS_ANNOTATED_PAGE> {
 
 template <>
 struct ActionProperties<Action::NAVIGATE_BACK> {
-    static bool initiallyEnabled(MainControl*) { return false; }
+    static bool initiallyEnabled(MainControl* ctrl) {
+        if (auto* docctrl = ctrl->getDocumentControl(); docctrl != nullptr) {
+            return docctrl->getNavigationHistory()->canNavigate(-1);
+        }
+        return false;
+    }
     static constexpr const char* accelerators[] = {"<Alt>Left", nullptr};
     static void callback(GSimpleAction*, GVariant*, MainControl* ctrl) {
         if (auto* docctrl = ctrl->getDocumentControl(); docctrl != nullptr) {
@@ -562,7 +577,12 @@ struct ActionProperties<Action::NAVIGATE_BACK> {
 
 template <>
 struct ActionProperties<Action::NAVIGATE_FORWARD> {
-    static bool initiallyEnabled(MainControl*) { return false; }
+    static bool initiallyEnabled(MainControl* ctrl) {
+        if (auto* docctrl = ctrl->getDocumentControl(); docctrl != nullptr) {
+            return docctrl->getNavigationHistory()->canNavigate(1);
+        }
+        return false;
+    }
     static constexpr const char* accelerators[] = {"<Alt>Right", nullptr};
     static void callback(GSimpleAction*, GVariant*, MainControl* ctrl) {
         if (auto* docctrl = ctrl->getDocumentControl(); docctrl != nullptr) {
