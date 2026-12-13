@@ -623,7 +623,7 @@ void XournalView::clearSelection() {
     GTK_XOURNAL(widget.get())->selection = nullptr;
     delete sel;
 
-    control->setClipboardHandlerSelection(getSelection());
+    control->clipboardCutCopyEnabled(false);
 
     getCursor()->setMouseSelectionType(CURSOR_SELECTION_NONE);
     control->getToolHandler()->setSelectionEditTools(false, false, false, false);
@@ -652,7 +652,7 @@ void XournalView::setSelection(EditSelection* selection) {
     }
 
     GTK_XOURNAL(this->widget.get())->selection = selection;
-    control->setClipboardHandlerSelection(getSelection());
+    control->clipboardCutCopyEnabled(true);
 
     bool canChangeSize = false;
     bool canChangeColor = false;
