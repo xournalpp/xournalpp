@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 08:28+0000\n"
-"PO-Revision-Date: 2026-12-06 04:21\n"
+"POT-Creation-Date: 2026-12-12 18:05+0000\n"
+"PO-Revision-Date: 2026-12-13 04:26\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Language: pt_BR\n"
@@ -46,41 +46,41 @@ msgstr "Você excluiu a Barra de Ferramentas ativa. Restaurando a Barra de ferra
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "A configuração da barra de ferramentas \"{1}\" está predefinida, você gostaria de criar uma cópia para editar?"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "Yes"
 msgstr "Sim"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "No"
 msgstr "Não"
 
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:854 ../src/core/control/Control.cpp:1914
 #: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:855
 msgid "Insert after current page"
 msgstr "Inserir após a página atual"
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:856
 msgid "Insert at end"
 msgstr "Inserir no final"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "_Journal"
 msgstr "_Jornal"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "Paper B_ackground"
 msgstr "Fundo do papel"
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:860
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "Com PDF de plano de fundo"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:863
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
@@ -89,15 +89,15 @@ msgstr "Seu documento atual não contem a página PDF número {1}\n"
 "Você gostaria de inserir esta página?\n\n"
 "Dica: Você pode selecionar {2} para inserir uma página PDF."
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:906
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "Nenhuma página de PDF disponível para ser adicionada. Talvez, primeiro você precise reabrir o documento."
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:920
 msgid "Unable to retrieve pdf page."
 msgstr "Não é possível recuperar a página PDF."
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1536
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -106,114 +106,114 @@ msgstr "Não abra os arquivos de Salvamento Automático. Eles podem ser substitu
 "Copie os arquivos para outra pasta.\n"
 "Os arquivos da Pasta {1} não podem ser abertos."
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1556
 #, c++-format
 msgid "file: {1}"
 msgstr "arquivo: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1599
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1611
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1650
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1664
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1682
 msgid "File version mismatch"
 msgstr "Versão do arquivo incompatível"
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1683
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "O arquivo que está sendo carregado tem uma versão de formato de arquivo mais recente que a atualmente suportada por esta versão do Xournal++, por isso pode não carregar corretamente. Abrir mesmo assim?"
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1706
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "Erro lendo o Arquivo PDF \"{1}\"\n\n"
 "{2}"
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1727
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr "Erro ao abrir o arquivo PNG \"{1}\""
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1762
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1781
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1782
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1894
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "O arquivo de fundo anexado não pode ser encontrado. Ele pode ter sido movido, renomeado ou deletado."
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1897
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "O arquivo de fundo anexado \"{1}\" não pôde ser encontrado. Ele pode ter sido movido, renomeado ou excluído. Foi visto por último em: \"{2}\""
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1907
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "Arquivo para substituição proposto: \"{1}\""
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1912
 msgid "Select another PDF"
 msgstr "Selecione outro PDF"
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1913
 msgid "Remove PDF Background"
 msgstr "Remover fundo do PDF"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1917
 msgid "Use proposed PDF"
 msgstr "Usar PDF proposto"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1920
 msgid "Missing PDF background file"
 msgstr "O arquivo PDF do plano fundo ausente"
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2049
 msgid "Select font"
 msgstr "Selecionar fonte"
 
-#: ../src/core/control/Control.cpp:2065
+#: ../src/core/control/Control.cpp:2068
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "Selecionar cor"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2093
 msgid "Unsaved Document"
 msgstr "Documento não salvo"
 
@@ -240,7 +240,7 @@ msgstr "Salvar"
 msgid "Discard"
 msgstr "Descartar"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2359
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr "Falha ao criar o subprocesso de demonstração Gtk: {1} (código de saída: {2})"
@@ -1115,7 +1115,7 @@ msgstr "Desenhar Sistema de Coordenadas"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
-#: ../src/core/undo/RecognizerUndoAction.cpp:61
+#: ../src/core/undo/RecognizerUndoAction.cpp:59
 msgid "Shape Recognizer"
 msgstr "Reconhecimento de forma"
 
@@ -1999,8 +1999,8 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "Copiar"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:344 ../src/core/model/Document.cpp:353
+#: ../src/core/model/Document.cpp:356
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "Documento não foi carregado! ({1}), {2}"

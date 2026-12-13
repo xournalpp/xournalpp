@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 08:28+0000\n"
-"PO-Revision-Date: 2026-12-06 04:21\n"
+"POT-Creation-Date: 2026-12-12 18:05+0000\n"
+"PO-Revision-Date: 2026-12-13 04:26\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Language: tr_TR\n"
@@ -46,41 +46,41 @@ msgstr "Aktif araç çubuğunu sildiniz. Varsayılan araç çubuğuna geri dön�
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "Araç çubuğu yapılandırması “{1}” önceden tanımlanmış, düzenlemek için bir kopya oluşturmak ister misiniz?"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "Yes"
 msgstr "Evet"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "No"
 msgstr "Hayır"
 
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:854 ../src/core/control/Control.cpp:1914
 #: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "İptal"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:855
 msgid "Insert after current page"
 msgstr "Geçerli sayfadan sonra ekle"
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:856
 msgid "Insert at end"
 msgstr "Sona ekle"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "_Journal"
 msgstr "_Journal"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "Paper B_ackground"
 msgstr "Kağıt Ark_a Planı"
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:860
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "PDF arka planı ile"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:863
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
@@ -89,15 +89,15 @@ msgstr "Geçerli belgenizde {1} numaralı PDF sayfası bulunmuyor.\n"
 "Bu sayfayı eklemek ister misiniz?\n\n"
 "İpucu: Bir PDF sayfası eklemek için {2} ögesini seçebilirsiniz."
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:906
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "Eklemeye uygun PDF sayfası yok. Dosyayı tekrar baştan açmanız gerekebilir."
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:920
 msgid "Unable to retrieve pdf page."
 msgstr "Pdf sayfası alınamadı."
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1536
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -106,22 +106,22 @@ msgstr "Otomatik Kaydetme dosyalarını açmayın. Bunların üzerine yazılabil
 "Dosyaları başka bir klasöre kopyalayın.\n"
 "{1} Klasöründeki dosyalar açılamıyor."
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1556
 #, c++-format
 msgid "file: {1}"
 msgstr "dosya: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1599
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr "<i>Yukarıdaki hata {1} kez yinelendi</i>"
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1611
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr "<i>&lt;{1} satır hata mesajı&gt;</i>"
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1650
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
@@ -130,7 +130,7 @@ msgstr "“{1}” dosyası açılırken hata.\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1664
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
@@ -139,87 +139,87 @@ msgstr "Dosya yüklenirken bazı hatalar oluştu. Bazı bilgiler kaybolmuş olab
 "Hata mesajları:\n"
 "<tt>{1}</tt>"
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1682
 msgid "File version mismatch"
 msgstr "Dosya sürümü uyuşmuyor"
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1683
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "Açılmakta olan dosya şu anki Xournal++ sürümünden daha yeni bir sürüme sahip, bu nedenle düzgün yüklenmeyebilir. Yine de aç?"
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1706
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "“{1}” PDF dosyası okunurken hata\n"
 "{2}"
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1727
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr "“{1}” dosyası okunurken hata oluştu"
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1762
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr "“{1}” şablon dosyası okunurken hata"
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1781
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr "Yolun varoluşunun belirlenişinde hata \"{1}\": {2}"
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1782
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr "O dosya mevcut değil:\n"
 "\"{1}\""
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1894
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "Eklenmiş arka plan dosyası bulunamadı. Taşınmış, yeniden adlandırılmış veya silinmiş olabilir."
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1897
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "Arka plan dosyası “{1}” bulunamadı. Taşınmış, yeniden adlandırılmış veya silinmiş olabilir.\n"
 "En son şurada görüldü: “{2}”"
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1907
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "Önerilen yedek dosya: “{1}”"
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1912
 msgid "Select another PDF"
 msgstr "Başka bir PDF seç"
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1913
 msgid "Remove PDF Background"
 msgstr "PDF Arka Planını Kaldır"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1917
 msgid "Use proposed PDF"
 msgstr "Önerilen PDF'yi kullan"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1920
 msgid "Missing PDF background file"
 msgstr "PDF arkaplan dosyası kayıp"
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2049
 msgid "Select font"
 msgstr "Yazı tipi seç"
 
-#: ../src/core/control/Control.cpp:2065
+#: ../src/core/control/Control.cpp:2068
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "Renk seç"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2093
 msgid "Unsaved Document"
 msgstr "Kaydedilmemiş Belge"
 
@@ -246,7 +246,7 @@ msgstr "Kaydet"
 msgid "Discard"
 msgstr "Gözden Çıkar"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2359
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr "GTK demo alt süreci oluşturulamadı: {1} (çıkış kodu: {2})"
@@ -1108,7 +1108,7 @@ msgstr "Koordinat Sistemi Çiz"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
-#: ../src/core/undo/RecognizerUndoAction.cpp:61
+#: ../src/core/undo/RecognizerUndoAction.cpp:59
 msgid "Shape Recognizer"
 msgstr "Şekil Tanıyıcı"
 
@@ -1991,8 +1991,8 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "Kopyala"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:344 ../src/core/model/Document.cpp:353
+#: ../src/core/model/Document.cpp:356
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "Belge yüklenmedi! ({1}), {2}"
