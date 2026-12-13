@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: xournalpp 1.3.8~dev\n"
+"Project-Id-Version: xournalpp 1.3.9~dev\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-23 09:44+0000\n"
+"POT-Creation-Date: 2026-12-13 04:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,10 +24,12 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:234
+#, c++-format
 msgid "Filesystem error: {1}"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:246
+#, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr ""
 
@@ -36,6 +38,7 @@ msgid "You deleted the active toolbar. Falling back to the default toolbar."
 msgstr ""
 
 #: ../src/core/control/Control.cpp:599
+#, c++-format
 msgid ""
 "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to "
 "edit?"
@@ -76,6 +79,7 @@ msgid "With PDF background"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:841
+#, c++-format
 msgid ""
 "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n"
@@ -93,6 +97,7 @@ msgid "Unable to retrieve pdf page."
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1500
+#, c++-format
 msgid ""
 "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -100,10 +105,12 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1520
+#, c++-format
 msgid "file: {1}"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1553
+#, c++-format
 msgid "Error opening file \"{1}\""
 msgstr ""
 
@@ -119,20 +126,24 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1602
+#, c++-format
 msgid ""
 "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1623
+#, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1668
+#, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1669
+#, c++-format
 msgid ""
 "That file does not exist:\n"
 "\"{1}\""
@@ -145,6 +156,7 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1779
+#, c++-format
 msgid ""
 "The background file \"{1}\" could not be found. It might have been moved, "
 "renamed or deleted.\n"
@@ -152,6 +164,7 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/Control.cpp:1789
+#, c++-format
 msgid ""
 "\n"
 "Proposed replacement file: \"{1}\""
@@ -209,6 +222,7 @@ msgid "Discard"
 msgstr ""
 
 #: ../src/core/control/Control.cpp:2207
+#, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr ""
 
@@ -270,10 +284,12 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/LatexController.cpp:241
+#, c++-format
 msgid "Latex generation encountered an error: {1} (exit code: {2})"
 msgstr ""
 
 #: ../src/core/control/LatexController.cpp:310
+#, c++-format
 msgid "Could not load LaTeX PDF file: {1}"
 msgstr ""
 
@@ -284,6 +300,7 @@ msgstr ""
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
 #: ../src/core/control/xojfile/LoadHandler.cpp:483
 #: ../src/core/control/xojfile/LoadHandler.cpp:499
+#, c++-format
 msgid "Error reading PDF: {1}"
 msgstr ""
 
@@ -299,10 +316,12 @@ msgid "PDF background missing"
 msgstr ""
 
 #: ../src/core/control/PrintHandler.cpp:122
+#, c++-format
 msgid "Running print operation failed with {1}"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:124
+#, c++-format
 msgid "Failed to delete file: {1}"
 msgstr ""
 
@@ -328,6 +347,7 @@ msgid "Restore file"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:162
+#, c++-format
 msgid ""
 "The background file \"{1}\" could not be found. It might have been moved, "
 "renamed or deleted."
@@ -335,10 +355,12 @@ msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:226
 #: ../src/core/control/XournalMain.cpp:234
+#, c++-format
 msgid "Error: {1}"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:376
+#, c++-format
 msgid ""
 "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
@@ -363,10 +385,12 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:414
+#, c++-format
 msgid "File {1} does not exist."
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:418
+#, c++-format
 msgid ""
 "Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
@@ -396,11 +420,12 @@ msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:637
+#, c++-format
 msgid ""
 "Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
-"                                       No effect without -p/--create-pdf=foo."
-"pdf"
+"                                       No effect without -p/--create-"
+"pdf=foo.pdf"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:646
@@ -447,37 +472,37 @@ msgstr ""
 #: ../src/core/control/XournalMain.cpp:674
 msgid ""
 "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
-"                                       No effect without -p/--create-pdf or -"
-"i/--create-img"
+"                                       No effect without -p/--create-pdf or "
+"-i/--create-img"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:679
 msgid ""
 "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
-"                                       No effect without -p/--create-pdf or -"
-"i/--create-img"
+"                                       No effect without -p/--create-pdf or "
+"-i/--create-img"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:683
 msgid ""
 "Set DPI for PNG exports. Default is 300\n"
-"                                       No effect without -i/--create-img=foo."
-"png"
+"                                       No effect without -i/--create-"
+"img=foo.png"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:687
 msgid ""
 "Set page width for PNG exports\n"
-"                                       No effect without -i/--create-img=foo."
-"png\n"
+"                                       No effect without -i/--create-"
+"img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:692
 msgid ""
 "Set page height for PNG exports\n"
-"                                       No effect without -i/--create-img=foo."
-"png\n"
+"                                       No effect without -i/--create-"
+"img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --"
 "export-png-width is used"
 msgstr ""
@@ -491,14 +516,17 @@ msgid "Display advanced export options"
 msgstr ""
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:21
+#, c++-format
 msgid "Error while autosaving: {1}"
 msgstr ""
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:46
+#, c++-format
 msgid "Autosaving to {1}"
 msgstr ""
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:73
+#, c++-format
 msgid "Could not rename autosave file from \"{1}\" to \"{2}\": {3}"
 msgstr ""
 
@@ -520,6 +548,7 @@ msgid "Export"
 msgstr ""
 
 #: ../src/core/control/jobs/BaseExportJob.cpp:94
+#, c++-format
 msgid ""
 "Failed to resolve path with the following error:\n"
 "{1}"
@@ -551,6 +580,7 @@ msgstr ""
 
 #: ../src/core/control/jobs/CustomExportJob.cpp:132
 #: ../src/core/control/jobs/SaveJob.cpp:139
+#, c++-format
 msgid "Save file error: {1}"
 msgstr ""
 
@@ -576,14 +606,17 @@ msgid "PDF Export"
 msgstr ""
 
 #: ../src/core/control/jobs/SaveJob.cpp:123
+#, c++-format
 msgid "Save file error, can't backup: {1}"
 msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:60
+#, c++-format
 msgid "Failed to parse LaTeX generator command: {1}"
 msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:66
+#, c++-format
 msgid ""
 "Failed to find LaTeX generator program in PATH: {1}\n"
 "\n"
@@ -594,18 +627,22 @@ msgid ""
 msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:71
+#, c++-format
 msgid "Failed to find LaTeX generator program in PATH: {1}"
 msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:79
+#, c++-format
 msgid "Could not save .tex file: {1}"
 msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:94
+#, c++-format
 msgid "Could not start {1}: {2} (exit code: {3})"
 msgstr ""
 
 #: ../src/core/control/layer/LayerController.cpp:424
+#, c++-format
 msgid "Layer {1}"
 msgstr ""
 
@@ -684,30 +721,37 @@ msgid "Error while opening image file: "
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:135
+#, c++-format
 msgid "The file is no valid .xopp file (Mimetype missing): \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:143
+#, c++-format
 msgid "The file is no valid .xopp file (Mimetype wrong): \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:152
+#, c++-format
 msgid "The file is no valid .xopp file (Version missing): \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:165
+#, c++-format
 msgid "The file is not a valid .xopp file (Version string corrupted): \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:174
+#, c++-format
 msgid "Failed to open content.xml in zip archive: \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:182
+#, c++-format
 msgid "Could not open file: \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:249
+#, c++-format
 msgid "XML Parser error: {1}"
 msgstr ""
 
@@ -724,43 +768,53 @@ msgid "Document is corrupted (no pages found in file)"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:312
+#, c++-format
 msgid "Unexpected root tag: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:333
+#, c++-format
 msgid "Unexpected tag in document: \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:387
 #: ../src/core/control/xojfile/LoadHandler.cpp:417
+#, c++-format
 msgid "Could not read image: {1}. Error message: {2}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:428
+#, c++-format
 msgid "Could not read page number for cloned background image: {1}."
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:436
+#, c++-format
 msgid "Unknown pixmap::domain type: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:490
+#, c++-format
 msgid "Unknown domain type: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:528
+#, c++-format
 msgid "Unknown background type: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:553
+#, c++-format
 msgid "Error reading width of a stroke: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:622
+#, c++-format
 msgid "Unknown stroke cap type: \"{1}\", assuming round"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:640
+#, c++-format
 msgid "Unknown stroke type: \"{1}\", assuming pen"
 msgstr ""
 
@@ -768,37 +822,45 @@ msgstr ""
 #: ../src/core/control/xojfile/LoadHandler.cpp:827
 #: ../src/core/control/xojfile/LoadHandler.cpp:1140
 #: ../src/core/control/xojfile/LoadHandler.cpp:1154
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: {2}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:820
 #: ../src/core/control/xojfile/LoadHandler.cpp:1146
 #: ../src/core/control/xojfile/LoadHandler.cpp:1165
+#, c++-format
 msgid ""
 "Could not open attachment: {1}. Error message: No valid file size provided"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:839
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: Could not read file"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:848
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: Could not write file"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:1035
+#, c++-format
 msgid "Wrong count of points ({1})"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:1051
+#, c++-format
 msgid "xoj-File: {1}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:1052
+#, c++-format
 msgid "Wrong number of pressure values, got {1}, expected {2}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:1184
+#, c++-format
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr ""
 
@@ -807,52 +869,64 @@ msgid "Attribute color not set!"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:80
+#, c++-format
 msgid "Unknown color value \"{1}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:96
+#, c++-format
 msgid "Color \"{1}\" unknown (not defined in default color list)!"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:123
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as double, the value is nullptr"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:130
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as double, the value is \"{2}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:140
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as int, the value is nullptr"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:147
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:166
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as int, the value is \"{2}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:178
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as size_t, the value is nullptr"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:185
 #: ../src/core/control/xojfile/LoadHandlerHelper.cpp:205
+#, c++-format
 msgid "Attribute \"{1}\" could not be parsed as size_t, the value is \"{2}\""
 msgstr ""
 
 #: ../src/core/control/xojfile/SaveHandler.cpp:257
+#, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr ""
 
 #: ../src/core/control/xojfile/SaveHandler.cpp:362
+#, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr ""
 
 #: ../src/core/gui/GladeGui.cpp:25
+#, c++-format
 msgid "Error loading glade file \"{1}\" (try to load \"{2}\")"
 msgstr ""
 
 #: ../src/core/gui/PageView.cpp:403
+#, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr ""
 
@@ -863,6 +937,7 @@ msgid "Loading..."
 msgstr ""
 
 #: ../src/core/gui/PageView.cpp:1001
+#, c++-format
 msgid "Scroll to page {1}"
 msgstr ""
 
@@ -884,10 +959,12 @@ msgid "Text not found"
 msgstr ""
 
 #: ../src/core/gui/SearchBar.cpp:139
+#, c++-format
 msgid "Text found once on page {1}"
 msgstr ""
 
 #: ../src/core/gui/SearchBar.cpp:140
+#, c++-format
 msgid "Text found {1} times on page {2} ({3} of {1})"
 msgstr ""
 
@@ -1085,18 +1162,22 @@ msgid "Export Logs"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:115
+#, c++-format
 msgid "Failed to parse external editor command: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:131
+#, c++-format
 msgid "Could not spawn editor: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:162
+#, c++-format
 msgid "Could not wait for editor: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:171
+#, c++-format
 msgid "Editor exited with bad status {1}"
 msgstr ""
 
@@ -1150,6 +1231,7 @@ msgid ""
 msgstr ""
 
 #: ../src/core/gui/dialog/LatexSettingsPanel.cpp:158
+#, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr ""
 
@@ -1158,10 +1240,12 @@ msgid "Sample LaTeX file generated successfully."
 msgstr ""
 
 #: ../src/core/gui/dialog/LatexSettingsPanel.cpp:171
+#, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr ""
 
 #: ../src/core/gui/dialog/LatexSettingsPanel.cpp:182
+#, c++-format
 msgid ""
 "Error: {1} is not a regular file. Please check your LaTeX template file "
 "settings. "
@@ -1220,6 +1304,7 @@ msgid "PDF Text Marker"
 msgstr ""
 
 #: ../src/core/gui/dialog/SelectOpacityDialog.cpp:49
+#, c++-format
 msgid ""
 "<b>{1}</b>\n"
 "{2}{3}"
@@ -1245,6 +1330,7 @@ msgid "User palettes"
 msgstr ""
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:99
+#, c++-format
 msgid ""
 "<i>The palettes shown below are obtained from the <a href=\"{1}\">Built-in "
 "palettes</a> and <a href=\"{2}\">User palettes</a> directories:</i>\n"
@@ -1323,6 +1409,7 @@ msgid "Load file"
 msgstr ""
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:107
+#, c++-format
 msgid "This image could not be loaded. Error message: {1}"
 msgstr ""
 
@@ -1339,22 +1426,27 @@ msgid "Show only not used pages (one unused page)"
 msgstr ""
 
 #: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:57
+#, c++-format
 msgid "Show only not used pages ({1} unused pages)"
 msgstr ""
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:162
+#, c++-format
 msgid "Removed tool item {1} from Toolbar {2} ID {3}"
 msgstr ""
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:164
+#, c++-format
 msgid "Removed tool item from Toolbar {1} ID {2}"
 msgstr ""
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:168
+#, c++-format
 msgid "Could not remove tool item {1} from Toolbar {2} on position {3}"
 msgstr ""
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:173
+#, c++-format
 msgid "Could not remove tool item from Toolbar {1} on position {2}"
 msgstr ""
 
@@ -1412,6 +1504,7 @@ msgid "Plugins"
 msgstr ""
 
 #: ../src/core/gui/menus/menubar/Menubar.cpp:54
+#, c++-format
 msgid "Error loading menubar XML file (try to load \"{1}\")"
 msgstr ""
 
@@ -1507,12 +1600,14 @@ msgid "Font"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:69
+#, c++-format
 msgid ""
 "Could not parse general toolbar.ini file: {1}\n"
 "No Toolbars will be available"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:78
+#, c++-format
 msgid ""
 "Could not parse custom toolbar.ini file: {1}\n"
 "Toolbars will not be available"
@@ -1816,15 +1911,18 @@ msgid "Page"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:82
+#, c++-format
 msgctxt "Page {pagenumber} \"of {pagecount}\""
 msgid " of {1}"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:85
+#, c++-format
 msgid "PDF Page {1}"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:87
+#, c++-format
 msgid "PDF {1}"
 msgstr ""
 
@@ -1910,6 +2008,7 @@ msgstr ""
 
 #: ../src/core/model/Document.cpp:330 ../src/core/model/Document.cpp:339
 #: ../src/core/model/Document.cpp:342
+#, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr ""
 
@@ -1946,6 +2045,7 @@ msgid "PDF page number is out of range"
 msgstr ""
 
 #: ../src/core/pdf/base/PdfExportBackend.cpp:21
+#, c++-format
 msgid ""
 "Unknown pdf backend: {1}. Available backends are: {2}. Using default backend."
 msgstr ""
@@ -2098,12 +2198,14 @@ msgid "Edit text"
 msgstr ""
 
 #: ../src/core/undo/UndoRedoHandler.cpp:114
+#, c++-format
 msgid ""
 "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr ""
 
 #: ../src/core/undo/UndoRedoHandler.cpp:140
+#, c++-format
 msgid ""
 "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
@@ -2135,50 +2237,61 @@ msgid "ElementRange::parse(): element indices start with 1"
 msgstr ""
 
 #: ../src/util/OutputStream.cpp:27
+#, c++-format
 msgid "Error opening file: \"{1}\""
 msgstr ""
 
 #: ../src/util/OutputStream.cpp:48
+#, c++-format
 msgid "Error writing data to file: \"{1}\""
 msgstr ""
 
 #: ../src/util/OutputStream.cpp:49
+#, c++-format
 msgid "Error code {1}. Message:"
 msgstr ""
 
 #: ../src/util/OutputStream.cpp:69
+#, c++-format
 msgid "Error occurred while closing file: \"{1}\""
 msgstr ""
 
 #: ../src/util/OutputStream.cpp:70
+#, c++-format
 msgid "Error code {1}"
 msgstr ""
 
 #: ../src/util/PathUtil.cpp:125
+#, c++-format
 msgid "Could not open file: {1}"
 msgstr ""
 
 #: ../src/util/PathUtil.cpp:132
+#, c++-format
 msgid ""
 "Error reading \"{1}\":\n"
 "{2}"
 msgstr ""
 
 #: ../src/util/PathUtil.cpp:409
+#, c++-format
 msgid "xournalpp-{1}"
 msgstr ""
 
 #: ../src/util/PathUtil.cpp:418
+#, c++-format
 msgid ""
 "Could not create folder: {1}\n"
 "Failed with error: {2}"
 msgstr ""
 
 #: ../src/util/Util.cpp:76
+#, c++-format
 msgid "Error {1} executing system command: {2}"
 msgstr ""
 
 #: ../src/util/XojMsgBox.cpp:186
+#, c++-format
 msgid "The file {1} already exists! Do you want to replace it?"
 msgstr ""
 
@@ -2191,6 +2304,7 @@ msgid "Replace"
 msgstr ""
 
 #: ../src/util/XojMsgBox.cpp:216
+#, c++-format
 msgid ""
 "Unable to open the link: {1}\n"
 "{2}"
@@ -2201,14 +2315,17 @@ msgid "xoj-preview-extractor: call with INPUT.xoj OUTPUT.png"
 msgstr ""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:140
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" is not .xoj file"
 msgstr ""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:144
+#, c++-format
 msgid "xoj-preview-extractor: opening input file \"{1}\" failed"
 msgstr ""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:148
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" contains no preview"
 msgstr ""
 
@@ -2218,10 +2335,12 @@ msgid ""
 msgstr ""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:193
+#, c++-format
 msgid "xoj-preview-extractor: could not find icon \"{1}\""
 msgstr ""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:211
+#, c++-format
 msgid "xoj-preview-extractor: opening output file \"{1}\" failed"
 msgstr ""
 
@@ -4600,63 +4719,63 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:17
+#: ../resources-templates/pagetemplates.ini.in:16
 msgid "Ruled with vertical line on the right"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:42
+#: ../resources-templates/pagetemplates.ini.in:41
 msgid "Graph with border"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:47
+#: ../resources-templates/pagetemplates.ini.in:46
 msgid "Graph with border (bold every 5th)"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:50
+#: ../resources-templates/toolbar.ini.in:49
 msgid "All Tools"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:55
+#: ../resources-templates/toolbar.ini.in:54
 msgid "Portrait"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:61
+#: ../resources-templates/toolbar.ini.in:60
 msgid "Minimal Left"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:65
+#: ../resources-templates/toolbar.ini.in:64
 msgid "Minimal Top"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:69
+#: ../resources-templates/toolbar.ini.in:68
 msgid "Xournal++"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:77
+#: ../resources-templates/toolbar.ini.in:76
 msgid "Right hand Note Taking"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:80
+#: ../resources-templates/toolbar.ini.in:79
 msgid "Toolbar Left"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:86
+#: ../resources-templates/toolbar.ini.in:85
 msgid "Toolbar Right"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:101
+#: ../resources-templates/toolbar.ini.in:100
 msgid "Empty Toolbar"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:5
 msgid "Note-taking application"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
 msgid "Take handwritten notes"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:8
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
 msgid "tablet;Wacom;pen input;PDF Annotation;markup"
 msgstr ""
 
