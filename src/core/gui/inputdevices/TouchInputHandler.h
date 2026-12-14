@@ -58,4 +58,10 @@ public:
     bool handleImpl(InputEvent const& event) override;
     void onBlock() override;
     void onUnblock() override;
+
+    /**
+     * Forget all touch sequences (and end a zoom in progress). Used when the widget stops receiving the events of
+     * the current sequences, e.g. because another widget took a grab: their end events will never arrive.
+     */
+    void resetTouchState();
 };

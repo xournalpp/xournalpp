@@ -201,7 +201,13 @@ void TouchInputHandler::onBlock() {
     }
 }
 
-void TouchInputHandler::onUnblock() {
+void TouchInputHandler::onUnblock() { resetTouchState(); }
+
+void TouchInputHandler::resetTouchState() {
+    if (this->zooming) {
+        zoomEnd();
+    }
+    this->startZoomReady = false;
     this->invalidActive.clear();
     this->primarySequence = nullptr;
     this->secondarySequence = nullptr;

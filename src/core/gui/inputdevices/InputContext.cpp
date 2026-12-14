@@ -80,7 +80,9 @@ static gboolean keyboardCallback(GtkEventControllerKey* self, guint keyval, guin
 
 InputContext::~InputContext() {
     // Destructor is called in xournal_widget_dispose, so it can still accept events
+    xoj_assert(this->widget && signal_id && grabNotifySignalId);  // connect() must have been called
     g_signal_handler_disconnect(this->widget, signal_id);
+    g_signal_handler_disconnect(this->widget, grabNotifySignalId);
 }
 
 void InputContext::connect(GtkWidget* pWidget, bool connectKeyboardHandler,
@@ -112,6 +114,18 @@ void InputContext::connect(GtkWidget* pWidget, bool connectKeyboardHandler,
             GDK_ENTER_NOTIFY_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_PROXIMITY_IN_MASK | GDK_PROXIMITY_OUT_MASK;
 
     gtk_widget_add_events(pWidget, mask);
+
+    // When another widget takes a grab (e.g. a scrollbar touched by the palm), the end events of the touch sequences
+    // that started here go to that widget: forget them, or the touch handler would wait for them forever and reject
+    // every new touch.
+    grabNotifySignalId =
+            g_signal_connect(pWidget, "grab-notify", G_CALLBACK(+[](GtkWidget*, gboolean wasGrabbed, gpointer self) {
+                                 if (!wasGrabbed) {
+                                     g_debug("Widget shadowed by a grab: resetting the touch input state");
+                                     static_cast<InputContext*>(self)->touchHandler->resetTouchState();
+                                 }
+                             }),
+                             this);
 
 
     if (!logfunction) {
