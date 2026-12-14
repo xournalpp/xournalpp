@@ -94,7 +94,7 @@ public:
 
     bool atAggregate(double x, double y) {
         EditSelection* previousSelection = view->getXournal()->getSelection();
-        xoj_assert(previousSelection);
+        xoj_assert(previousSelection && previousSelection->getSourcePage() == view->getPage());
 
         findAt(x, y, false, false);
         if (match) {
