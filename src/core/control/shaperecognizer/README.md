@@ -113,7 +113,7 @@ This class `Inertia` in `Inertia.{h, cpp}` utilizes the scientific connection be
 
 | Field | Update | Meaning |
 | --- | --- | --- |
-| `mass` | `+= dm` | Arc length of the stroke |
+| `mass` | `+= dm = coef · \|p2 − p1\|` | Arc length of the stroke |
 | `sx` | `+= dm · p1.x` | Weighted sum of `x` |
 | `sy` | `+= dm · p1.y` | Weighted sum of `y` |
 | `sxx` | `+= dm · p1.x²` | Weighted sum of `x²` |
@@ -200,56 +200,33 @@ Positive covariance means $x$ and $y$ vary together, negative covariance indicat
 
 ### The `det` score
 
-`Inertia` stores the second moments as the real symmetric matrix
+`det()` summarizes the anisotropy of the mass distribution.
 
-$$
-\Sigma = \begin{pmatrix} I_{xx} & I_{xy} \\ I_{xy} & I_{yy} \end{pmatrix}.
-$$
+- **Input:** the covariance entries `I_xx`, `I_xy` and `I_yy`.
+- **Output:** a dimensionless score `D`; mathematically `D ∈ [0, 1]`.
 
-A real symmetric matrix has real eigenvalues, and its characteristic polynomial is
+| Output | Meaning |
+| --- | --- |
+| `D = 0` | All mass lies on a line |
+| `0 < D < 1` | Partially anisotropic |
+| `D = 1` | Isotropic distribution (perfect circle) |
 
-$$
-p(\lambda) = \det(\lambda I-\Sigma)
-           = \lambda^2 - (\operatorname{tr}\Sigma)\lambda + \det\Sigma.
-$$
+The score is consumed at three places:
 
-By Vieta's formulas, the sum of the eigenvalues equals the trace, and the product of the
-eigenvalues, counted with algebraic multiplicity, equals the determinant:
+| Use | Condition | Consequence |
+| --- | --- | --- |
+| Segment linearity | `D < SEGMENT_MAX_DET` (0.045) | The point range is accepted as a straight segment by `findPolygonal()` |
+| Line test | `n == 1` and `D < LINE_MAX_DET` (0.015) | The stroke is emitted as a line |
+| Circle gate | `D > CIRCLE_MIN_DET` (0.95) | The stroke proceeds to the circle score test |
 
-$$
-\lambda_1+\lambda_2 = \operatorname{tr}\Sigma = I_{xx}+I_{yy}, \qquad
-\lambda_1\lambda_2 = \det\Sigma = I_{xx}I_{yy}-I_{xy}^{2}.
-$$
+`SEGMENT_MAX_DET` applies per segment during segmentation; `LINE_MAX_DET` and
+`CIRCLE_MIN_DET` apply to a single-segment stroke.
 
-`Inertia::det()` computes the scale-free ratio
+Mathematically the score is confined to `[0, 1]`. Round-off in the centered moments can push
+the computed value slightly outside that interval; see the TODO in `Inertia::det()`.
 
-$$
-D = \frac{4\det\Sigma}{(\operatorname{tr}\Sigma)^2}
-  = \frac{4\lambda_1\lambda_2}{(\lambda_1+\lambda_2)^2}
-  = 1 - \left(\frac{\lambda_1-\lambda_2}{\lambda_1+\lambda_2}\right)^2.
-$$
-
-Because $\Sigma$ is positive semi-definite, $\lambda_1,\lambda_2 \ge 0$, so $D \ge 0$. By
-the AM-GM inequality, $(\lambda_1+\lambda_2)^2 \ge 4\lambda_1\lambda_2$, so $D \le 1$.
-Therefore:
-
-- $D = 0$ if and only if $\lambda_1\lambda_2 = 0$: at least one eigenvalue vanishes, the
-  covariance has rank at most one, and all mass lies on a line through the center of mass;
-- $D = 1$ if and only if $\lambda_1 = \lambda_2$ (with $\lambda_1+\lambda_2 > 0$): the
-  covariance is a scalar multiple of the identity and the distribution is isotropic, as for
-  a perfect circle;
-- $0 < D < 1$: the ratio $(\lambda_1-\lambda_2)/(\lambda_1+\lambda_2)$ measures the relative
-  spread between the principal axes.
-
-The eigenvalues themselves can be recovered from the moments as
-
-$$
-\lambda_{1,2} = \frac{I_{xx}+I_{yy} \pm \sqrt{(I_{xx}-I_{yy})^2 + 4I_{xy}^{2}}}{2}.
-$$
-
-This is why a single scalar can drive both the line and circle tests. Despite its name,
-`det()` is not the determinant of $\Sigma$: it is the determinant normalized by the square
-of the trace, which makes the score invariant under uniform scaling of the stroke.
+The derivation, including the eigenvalue form and the proof of the `[0, 1]` bounds, is in
+[DetScore.md](DetScore.md).
 
 ### Direction of the principal axis
 
