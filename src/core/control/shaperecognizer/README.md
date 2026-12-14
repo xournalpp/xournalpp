@@ -22,6 +22,7 @@ Desmos does not support importing/exporting graphs, so links are provided instea
 - [Overview](#overview)
 - [Pipeline at a glance](#pipeline-at-a-glance)
 - [Inertia](#inertia)
+- [Segmentation](#segmentation)
 
 ## Overview
 
@@ -283,3 +284,95 @@ The quantities defined above are consumed as follows:
 | `det`         | `findPolygonal()`, `optimizePolygonal()`, the line test and the circle test | Segmentation granularity and line/circle acceptance     |
 | `angle` (`h`) | Line snapping, rectangle angle averaging, `calcEdgeIsect()`                 | Orientation of the output shape                         |
 | `rad`         | `CircleRecognizer` (score and synthetic circle), `RecoSegment::radius`      | Circle size and triangle/rectangle vertex-gap tolerance |
+
+## Segmentation
+
+`findPolygonal()` splits a point range into straight pieces. It works on the index
+range `[start, finish]` and returns
+
+- the number of pieces `n`,
+- the shared break indices in `brk[]` (`brk[0] = start`, `brk[n] = finish`),
+- one `Inertia` per piece in `ss[]`.
+
+A return value of `0` means the range could not be split into acceptable straight pieces. The initial call covers the whole stroke.
+
+### Seeding a straight piece
+
+`findPolygonal()` does not fit all sides at once. It first finds one sufficiently
+straight piece, grows it, and then recurses on the points before and after it.
+
+`nsides` is the maximum number of pieces the current call may return. The top-level
+call always passes `MAX_POLYGON_SIDES` (4), which is also the largest useful value for
+the current shape set (triangle and rectangle). Recursive calls pass a smaller
+remaining budget.
+
+If `finish - start < 5` (at most five points), the range is too short to split into a
+polygon, so `nsides` is set to `1` and the whole range is tested as a single piece.
+
+Otherwise the range is divided into `nsides` contiguous chunks with nearly equal point
+counts. For `k = 0, 1, …, nsides - 1`, chunk `k` spans the inclusive indices
+
+$$
+i_1 = start + \left\lfloor \frac{k \cdot (finish-start)}{nsides} \right\rfloor,\qquad
+i_2 = start + \left\lfloor \frac{(k+1) \cdot (finish-start)}{nsides} \right\rfloor .
+$$
+
+The chunks share their boundary points. For example, `start = 0`, `finish = 99` and
+`nsides = 4` give `[0, 24]`, `[24, 49]`, `[49, 74]` and `[74, 99]`.
+
+`Inertia::calc()` and `det()` are evaluated for each chunk in order. The first chunk
+with `det < SEGMENT_MAX_DET` (0.045) becomes the seed. This scan is deliberately cheap:
+it stops at the first acceptable chunk instead of choosing the straightest one. If no
+chunk qualifies, the call returns `0`.
+
+The seed is only a starting point. The next step grows it across chunk boundaries into
+the piece that is actually stored.
+
+### Growing the seed
+
+The seed is extended left and right one point at a time. For each side, a copy of the
+current `Inertia` is updated with `increase()` and its `det()` is evaluated. The side
+with the smaller score is accepted if that score is still below `SEGMENT_MAX_DET`.
+When a side reaches the edge of the range its candidate score is set to `1.0`, so the
+other side is preferred. Growth stops when neither side can be extended below the
+threshold, or when the two candidate scores tie.
+
+### Recursing on the remainder
+
+The accepted piece `[i1, i2]` is stored, and the remaining points are segmented
+recursively with the remaining side budget:
+
+- the left remainder `[start, i1]` gets `nsides - 1` sides if `i2 == finish`, and
+  `nsides - 2` otherwise;
+- the right remainder `[i2, finish]` gets `nsides - n1 - 1` sides, where `n1` is the
+  number of pieces found on the left.
+
+If either recursive call returns `0`, the whole call fails. Because the break indices
+are shared, adjacent pieces meet at `pt[i1]` and `pt[i2]`.
+
+### Refining breakpoints
+
+`optimizePolygonal()` keeps the number of pieces but moves the internal breakpoints to
+reduce the total non-straightness. For a break `i` it evaluates
+
+```
+cost = det(ss[i - 1])² + det(ss[i])²
+```
+
+It first tries shifting the break one point left; if that did not improve the cost, it
+tries shifting it one point right. A move is kept while it lowers the cost and the
+break remains between its neighbours. The adjacent `Inertia` objects are updated
+incrementally with `increase(..., -1)` / `increase(..., +1)` rather than recomputed.
+
+### Thresholds
+
+| Constant            | Value | Role                                                          |
+| ------------------- | ----- | ------------------------------------------------------------- |
+| `SEGMENT_MAX_DET`   | 0.045 | Maximum `det` for one piece during segmentation               |
+| `LINE_MAX_DET`      | 0.015 | Stricter maximum for emitting a single-piece stroke as a line |
+| `MAX_POLYGON_SIDES` | 4     | Upper bound on the number of pieces                           |
+
+`SEGMENT_MAX_DET` is applied per piece; `LINE_MAX_DET` is applied after segmentation
+when the whole stroke produced exactly one piece. If `findPolygonal()` fails, or if
+segmentation succeeds but no line or polygon test matches, the recognizer falls through
+to the circle test.
