@@ -2,7 +2,7 @@
 
 This directory contains Xournal++'s classic geometric shape recognizer. It turns a
 freehand stroke into a line, triangle, rectangle or circle, and is used by the
-*Shape Recognizer* drawing tool.
+_Shape Recognizer_ drawing tool.
 
 The model is pure geometry. It was originally written in `C` for Xournal and later
 ported to C++. This document explains how it works, so that it can be maintained,
@@ -13,10 +13,12 @@ tuned, and eventually enhanced or replaced (for example by a machine-learning mo
 
 The graphs referenced below were made with [Desmos](https://www.desmos.com/calculator).
 Desmos does not support importing/exporting graphs, so links are provided instead:
+
 - [SR_Line](https://www.desmos.com/calculator/rp3ygo3ccf)
 - [SR_Circle](https://www.desmos.com/calculator/uhao4lbwxc)
 
 ## Contents
+
 - [Overview](#overview)
 - [Pipeline at a glance](#pipeline-at-a-glance)
 - [Inertia](#inertia)
@@ -26,7 +28,7 @@ Desmos does not support importing/exporting graphs, so links are provided instea
 ### Where it runs
 
 The recognizer is invoked when the user releases the pen while the
-*Shape Recognizer* tool is selected:
+_Shape Recognizer_ tool is selected:
 
 1. `StrokeHandler::onButtonReleaseEvent()` checks
    `ToolHandler::getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER`.
@@ -50,13 +52,13 @@ defaults to **40** (`Settings::strokeRecognizerMinSize`).
 
 ### Files
 
-| File | Responsibility |
-| --- | --- |
-| `ShapeRecognizer.{h,cpp}` | Orchestrates the pipeline: segmentation, shape tests, output strokes |
-| `Inertia.{h,cpp}` | Accumulates arc-length-weighted moments of a set of points |
-| `RecoSegment.{h,cpp}` | Geometry of one recognized straight segment (center, angle, endpoints) |
-| `CircleRecognizer.{h,cpp}` | Circle test and synthetic circle construction |
-| `ShapeRecognizerConfig.h` | All thresholds and the `RDEBUG` logging macro |
+| File                       | Responsibility                                                         |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `ShapeRecognizer.{h,cpp}`  | Orchestrates the pipeline: segmentation, shape tests, output strokes   |
+| `Inertia.{h,cpp}`          | Accumulates arc-length-weighted moments of a set of points             |
+| `RecoSegment.{h,cpp}`      | Geometry of one recognized straight segment (center, angle, endpoints) |
+| `CircleRecognizer.{h,cpp}` | Circle test and synthetic circle construction                          |
+| `ShapeRecognizerConfig.h`  | All thresholds and the `RDEBUG` logging macro                          |
 
 ## Pipeline at a glance
 
@@ -101,7 +103,7 @@ In words:
 > **Single-stroke limitation.** `ShapeRecognizer` is currently constructed per
 > released stroke, so `queue` never contains segments from previous strokes. The
 > queue can therefore only assemble triangles/rectangles out of segments of the
-> *same* stroke. The multi-stroke assembly implied by the queue design is dormant.
+> _same_ stroke. The multi-stroke assembly implied by the queue design is dormant.
 
 ## Inertia
 
@@ -111,14 +113,14 @@ This class `Inertia` in `Inertia.{h, cpp}` utilizes the scientific connection be
 
 `Inertia::increase(p1, p2, coef)` adds (`coef = +1`) or removes (`coef = -1`) one segment, with `dm = coef · |p2 − p1|`:
 
-| Field | Update | Meaning |
-| --- | --- | --- |
+| Field  | Update                       | Meaning                  |
+| ------ | ---------------------------- | ------------------------ |
 | `mass` | `+= dm = coef · \|p2 − p1\|` | Arc length of the stroke |
-| `sx` | `+= dm · p1.x` | Weighted sum of `x` |
-| `sy` | `+= dm · p1.y` | Weighted sum of `y` |
-| `sxx` | `+= dm · p1.x²` | Weighted sum of `x²` |
-| `syy` | `+= dm · p1.y²` | Weighted sum of `y²` |
-| `sxy` | `+= dm · p1.x · p1.y` | Weighted sum of `x·y` |
+| `sx`   | `+= dm · p1.x`               | Weighted sum of `x`      |
+| `sy`   | `+= dm · p1.y`               | Weighted sum of `y`      |
+| `sxx`  | `+= dm · p1.x²`              | Weighted sum of `x²`     |
+| `syy`  | `+= dm · p1.y²`              | Weighted sum of `y²`     |
+| `sxy`  | `+= dm · p1.x · p1.y`        | Weighted sum of `x·y`    |
 
 `Inertia::calc(points)` resets all sums and calls `increase()` for every consecutive pair of points. The `coef = ±1` form lets `findPolygonal()` and `optimizePolygonal()` grow or shrink a segment incrementally, without recomputing it from scratch.
 
@@ -134,15 +136,15 @@ The moments use the first endpoint `p1` of each segment, not its midpoint. This 
 
 With `m = mass`, the getters combine the accumulated sums as follows:
 
-| Getter | Formula |
-| --- | --- |
-| `centerX()` | `sx / m` |
-| `centerY()` | `sy / m` |
-| `xx()` | `(sxx − sx²/m) / m` |
-| `yy()` | `(syy − sy²/m) / m` |
-| `xy()` | `(sxy − sx·sy/m) / m` |
-| `rad()` | `sqrt(xx + yy)` |
-| `det()` | `4(xx·yy − xy²) / (xx + yy)²` |
+| Getter      | Formula                       |
+| ----------- | ----------------------------- |
+| `centerX()` | `sx / m`                      |
+| `centerY()` | `sy / m`                      |
+| `xx()`      | `(sxx − sx²/m) / m`           |
+| `yy()`      | `(syy − sy²/m) / m`           |
+| `xy()`      | `(sxy − sx·sy/m) / m`         |
+| `rad()`     | `sqrt(xx + yy)`               |
+| `det()`     | `4(xx·yy − xy²) / (xx + yy)²` |
 
 `centerX()` and `centerY()` give the center of mass; `xx`, `xy` and `yy` are the entries of the 2×2 covariance matrix of the mass distribution; `rad()` is the RMS distance of the points from the center of mass. The normalized anisotropy score `det()` is defined in [The `det` score](#the-det-score).
 
@@ -157,46 +159,51 @@ In these formulas, `m_i` is the length of the i-th segment and `m = Σ m_i` is t
 
 - Found in `Inertia::xx()` and `Inertia::yy()` respectively.
 - The formula for the moment of inertia along the $x$-axis is
-$$
-I_{xx}​=\frac{1}{m}\cdot (∑m_i\cdot x_i^2​−\frac{(∑m_i\cdot x_i​)^2​}{m}) \\
-$$
+  $$
+  I_{xx}​=\frac{1}{m}\cdot (∑m_i\cdot x_i^2​−\frac{(∑m_i\cdot x_i​)^2​}{m}) \\
+  $$
 - The formula for the moment of inertia along the $y$-axis is
-$$
-I_{yy}​=\frac{1}{m}\cdot (∑m_i\cdot y_i^2​−\frac{(∑m_i\cdot y_i​)^2​}{m})
-$$
+  $$
+  I_{yy}​=\frac{1}{m}\cdot (∑m_i\cdot y_i^2​−\frac{(∑m_i\cdot y_i​)^2​}{m})
+  $$
 
 #### Key components
 
 ##### Variance Terms $(∑m_i\cdot x_i^2​)$​ and $(∑m_i\cdot y_i^2)​$:
 
-  * These terms measure the weighted squared distances of the points from the origin component-wise (along the $x$ and $y$ axes).
-  * They represent how "spread out" the points are along each axis.
-
+- These terms measure the weighted squared distances of the points from the origin component-wise (along the $x$ and $y$ axes).
+- They represent how "spread out" the points are along each axis.
 
 ##### Centering Term $(\frac{(∑m_i\cdot x_i​)^2​}{m})$ and $(\frac{(∑m_i\cdot y_i​)^2​}{m})$:
-  * This corrects for the mass-weighted mean (center of mass), ensuring the moment is relative to the center of mass instead of the origin.
-  * Without this term, the formula would represent the moment of inertia relative to the global origin `Point(0,0)`.
-  * When the points are centered around a point like the center of a circle, the centering term ensures that the moment of inertia is normalized and scale invariant.
+
+- This corrects for the mass-weighted mean (center of mass), ensuring the moment is relative to the center of mass instead of the origin.
+- Without this term, the formula would represent the moment of inertia relative to the global origin `Point(0,0)`.
+- When the points are centered around a point like the center of a circle, the centering term ensures that the moment of inertia is normalized and scale invariant.
 
 ### Covariance $I_{xy}$
+
 - Found in `Inertia::xy()`.
 - The formula for the moment of inertia around the $x$ and $y$ axes is:
 
 $$I_{xy}​=\frac{1}{m}\cdot (∑m_i\cdot x_i\cdot y_i​−\frac{(∑m_i\cdot x_i​)\cdot(∑m_i\cdot y_i​)}{m})$$
 
 #### Key components
+
 ##### Covariance Term $(∑m_i\cdot x_i\cdot y_i​)$:
-* This term measures the joint variability between the $x$ and $y$ components of the points.
+
+- This term measures the joint variability between the $x$ and $y$ components of the points.
+
 ##### Centering Term $(\frac{(∑m_i\cdot x_i​)\cdot(∑m_i\cdot y_i​)}{m})$:
-* Ensures that the covariance is measured relative to the center of mass, not the global origin.
+
+- Ensures that the covariance is measured relative to the center of mass, not the global origin.
 
 Positive covariance means $x$ and $y$ vary together, negative covariance indicates inverse variation, and zero covariance means no relationship between $x$ and $y$ components.
 
 ##### Significance of Value:
-* $I_{xy} > 0$: Points cluster along a positively sloped diagonal (e.g., from bottom-left to top-right).
-* $I_{xy}<0$: Points cluster along a negatively sloped diagonal (e.g., from top-left to bottom-right).
-* $I_{xy}=0$: Points are either symmetric (e.g., circular) or aligned purely along one axis.
 
+- $I_{xy} > 0$: Points cluster along a positively sloped diagonal (e.g., from bottom-left to top-right).
+- $I_{xy}<0$: Points cluster along a negatively sloped diagonal (e.g., from top-left to bottom-right).
+- $I_{xy}=0$: Points are either symmetric (e.g., circular) or aligned purely along one axis.
 
 ### The `det` score
 
@@ -205,19 +212,19 @@ Positive covariance means $x$ and $y$ vary together, negative covariance indicat
 - **Input:** the covariance entries `I_xx`, `I_xy` and `I_yy`.
 - **Output:** a dimensionless score `D`; mathematically `D ∈ [0, 1]`.
 
-| Output | Meaning |
-| --- | --- |
-| `D = 0` | All mass lies on a line |
-| `0 < D < 1` | Partially anisotropic |
-| `D = 1` | Isotropic distribution (perfect circle) |
+| Output      | Meaning                                 |
+| ----------- | --------------------------------------- |
+| `D = 0`     | All mass lies on a line                 |
+| `0 < D < 1` | Partially anisotropic                   |
+| `D = 1`     | Isotropic distribution (perfect circle) |
 
 The score is consumed at three places:
 
-| Use | Condition | Consequence |
-| --- | --- | --- |
-| Segment linearity | `D < SEGMENT_MAX_DET` (0.045) | The point range is accepted as a straight segment by `findPolygonal()` |
-| Line test | `n == 1` and `D < LINE_MAX_DET` (0.015) | The stroke is emitted as a line |
-| Circle gate | `D > CIRCLE_MIN_DET` (0.95) | The stroke proceeds to the circle score test |
+| Use               | Condition                               | Consequence                                                            |
+| ----------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| Segment linearity | `D < SEGMENT_MAX_DET` (0.045)           | The point range is accepted as a straight segment by `findPolygonal()` |
+| Line test         | `n == 1` and `D < LINE_MAX_DET` (0.015) | The stroke is emitted as a line                                        |
+| Circle gate       | `D > CIRCLE_MIN_DET` (0.95)             | The stroke proceeds to the circle score test                           |
 
 `SEGMENT_MAX_DET` applies per segment during segmentation; `LINE_MAX_DET` and
 `CIRCLE_MIN_DET` apply to a single-segment stroke.
@@ -239,12 +246,12 @@ $$
 Rotating the axes by $\theta$ diagonalizes $\Sigma$, so $\theta$ is the direction of the
 principal (major) axis of the mass distribution:
 
-| Distribution | $I_{xx}$ vs $I_{yy}$ | $I_{xy}$ | $\theta$ |
-| --- | --- | --- | --- |
-| Horizontal line | $I_{xx} > 0,\ I_{yy}=0$ | $0$ | $0$ |
-| Line $y=x$ | $I_{xx}=I_{yy}$ | $>0$ | $\pi/4$ |
-| Line $y=-x$ | $I_{xx}=I_{yy}$ | $<0$ | $-\pi/4$ |
-| Isotropic distribution (circle) | $I_{xx}=I_{yy}$ | $0$ | undefined (any direction) |
+| Distribution                    | $I_{xx}$ vs $I_{yy}$    | $I_{xy}$ | $\theta$                  |
+| ------------------------------- | ----------------------- | -------- | ------------------------- |
+| Horizontal line                 | $I_{xx} > 0,\ I_{yy}=0$ | $0$      | $0$                       |
+| Line $y=x$                      | $I_{xx}=I_{yy}$         | $>0$     | $\pi/4$                   |
+| Line $y=-x$                     | $I_{xx}=I_{yy}$         | $<0$     | $-\pi/4$                  |
+| Isotropic distribution (circle) | $I_{xx}=I_{yy}$         | $0$      | undefined (any direction) |
 
 For a circle the angle is not meaningful and the circle path does not use it.
 
@@ -253,13 +260,13 @@ For a circle the angle is not meaningful and the circle path does not use it.
 Consider four collinear points `(0,0)`, `(1,0)`, `(2,0)`, `(3,0)`. Every segment has
 length `1`, so each contributes `dm = 1`:
 
-| Field | Value |
-| --- | --- |
-| `mass` | `3` |
-| `sx` | `0 + 1 + 2 = 3` |
-| `sy` | `0` |
-| `sxx` | `0 + 1 + 4 = 5` |
-| `syy`, `sxy` | `0` |
+| Field        | Value           |
+| ------------ | --------------- |
+| `mass`       | `3`             |
+| `sx`         | `0 + 1 + 2 = 3` |
+| `sy`         | `0`             |
+| `sxx`        | `0 + 1 + 4 = 5` |
+| `syy`, `sxy` | `0`             |
 
 The derived values are:
 
@@ -271,46 +278,51 @@ The derived values are:
 - `angle = 0`, so it is horizontal.
 
 <!-- Some Examples -->
+
 ### Examples
 
 In the two line figures the black line is the principal-axis fit, not a recognition
 decision. All values are rounded from the figures.
 
-1) Points on a horizontal line:
+1. Points on a horizontal line:
+
    <p align="center">
-    <img src="readme/SR1.png" alt="SR_Line">
- </p>
-  <p align="center">
-    <span style="color: #888888;"><em>Figure SR1</em>: Points on a horizontal line.</span>
- </p>
+     <img src="readme/SR1.png" alt="SR_Line">
+   </p>
+   <p align="center">
+     <span style="color: #888888;"><em>Figure SR1</em>: Points on a horizontal line.</span>
+   </p>
 
-  - $I_{xx}=2$, $I_{yy}=0$, $I_{xy}=0$, so $D_{et}=0$ and $h=0$.
-  - $R_{ad}=\sqrt{2}\approx1.414$ is the RMS spread along the line; it is neither zero nor a circle radius.
-  - The computed center of mass is at `x = 1`; the true midpoint is `1.5`, the difference being the left-endpoint sampling bias described above.
-2) Points loosely aligned along $y=-x$:
-  <p align="center">
-    <img src="readme/SR2.png" alt="SR_Line">
- </p>
-  <p align="center">
-    <span style="color: #888888;"><em>Figure SR2</em>: A loosely aligned set of points along the y = -x line.</span>
-  </p>
+   - $I_{xx}=2$, $I_{yy}=0$, $I_{xy}=0$, so $D_{et}=0$ and $h=0$.
+   - $R_{ad}=\sqrt{2}\approx1.414$ is the RMS spread along the line; it is neither zero nor a circle radius.
+   - The computed center of mass is at `x = 1`; the true midpoint is `1.5`, the difference being the left-endpoint sampling bias described above.
 
-  - $I_{xx}\approx16.89$, $I_{yy}\approx10.65$, $I_{xy}\approx-13.18$, so $D_{et}\approx0.032$ and $h\approx-0.669$ rad (slope $\tan h\approx-0.791$).
-  - $R_{ad}\approx5.247$.
-  - $D_{et}$ is below `SEGMENT_MAX_DET` (0.045), so the stroke is segmented as one piece, but above `LINE_MAX_DET` (0.015), so it is rejected as a line. It is far below `CIRCLE_MIN_DET` (0.95), so it is not a circle either.
+2. Points loosely aligned along $y=-x$:
 
-3) Points on a circle of radius 1:
-  <p align="center">
-    <img src="readme/SR3_circle.png" alt="SR_Circle">
- </p>
-  <p align="center">
-    <span style="color: #888888;"><em>Figure SR3</em>: A circle of radius 1 sampled at 12 points.</span>
-  </p>
+   <p align="center">
+     <img src="readme/SR2.png" alt="SR_Line">
+   </p>
+   <p align="center">
+     <span style="color: #888888;"><em>Figure SR2</em>: A loosely aligned set of points along the y = -x line.</span>
+   </p>
 
-  - $I_{xx}\approx0.471$, $I_{yy}\approx0.521$, $I_{xy}\approx-0.043$, so $D_{et}\approx0.990$.
-  - $R_{ad}\approx0.996$, close to the circle radius $R=1$.
-  - The computed center of mass is approximately $(0.628, 0.595)$ while the true center is $(0.55, 0.55)$; the offset comes from the uneven angular spacing of the sampled points.
-  - $D_{et}$ is above `CIRCLE_MIN_DET` (0.95), so the circle gate passes; the separate score test then decides whether a circle is emitted.
+   - $I_{xx}\approx16.89$, $I_{yy}\approx10.65$, $I_{xy}\approx-13.18$, so $D_{et}\approx0.032$ and $h\approx-0.669$ rad (slope $\tan h\approx-0.791$).
+   - $R_{ad}\approx5.247$.
+   - $D_{et}$ is below `SEGMENT_MAX_DET` (0.045), so the stroke is segmented as one piece, but above `LINE_MAX_DET` (0.015), so it is rejected as a line. It is far below `CIRCLE_MIN_DET` (0.95), so it is not a circle either.
+
+3. Points on a circle of radius 1:
+
+   <p align="center">
+     <img src="readme/SR3_circle.png" alt="SR_Circle">
+   </p>
+   <p align="center">
+     <span style="color: #888888;"><em>Figure SR3</em>: A circle of radius 1 sampled at 12 points.</span>
+   </p>
+
+   - $I_{xx}\approx0.471$, $I_{yy}\approx0.521$, $I_{xy}\approx-0.043$, so $D_{et}\approx0.990$.
+   - $R_{ad}\approx0.996$, close to the circle radius $R=1$.
+   - The computed center of mass is approximately $(0.628, 0.595)$ while the true center is $(0.55, 0.55)$; the offset comes from the uneven angular spacing of the sampled points.
+   - $D_{et}$ is above `CIRCLE_MIN_DET` (0.95), so the circle gate passes; the separate score test then decides whether a circle is emitted.
 
 The three figures cover the regimes used by the pipeline: $D_{et}=0$ (line), $D_{et}\approx0.032$ (neither line nor circle), and $D_{et}\approx0.99$ (circle candidate).
 
@@ -318,8 +330,8 @@ The three figures cover the regimes used by the pipeline: $D_{et}=0$ (line), $D_
 
 The quantities defined above are consumed as follows:
 
-| Quantity | Consumed by | Effect |
-| --- | --- | --- |
-| `det` | `findPolygonal()`, `optimizePolygonal()`, the line test and the circle test | Segmentation granularity and line/circle acceptance |
-| `angle` (`h`) | Line snapping, rectangle angle averaging, `calcEdgeIsect()` | Orientation of the output shape |
-| `rad` | `CircleRecognizer` (score and synthetic circle), `RecoSegment::radius` | Circle size and triangle/rectangle vertex-gap tolerance |
+| Quantity      | Consumed by                                                                 | Effect                                                  |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `det`         | `findPolygonal()`, `optimizePolygonal()`, the line test and the circle test | Segmentation granularity and line/circle acceptance     |
+| `angle` (`h`) | Line snapping, rectangle angle averaging, `calcEdgeIsect()`                 | Orientation of the output shape                         |
+| `rad`         | `CircleRecognizer` (score and synthetic circle), `RecoSegment::radius`      | Circle size and triangle/rectangle vertex-gap tolerance |
