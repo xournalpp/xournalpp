@@ -5,7 +5,6 @@
 
 #include "control/Control.h"  // for Control
 #include "model/Document.h"   // for Document
-#include "model/XojPage.h"    // for XojPage
 #include "undo/UndoAction.h"  // for UndoAction
 #include "util/Util.h"        // for npos
 #include "util/i18n.h"        // for _
@@ -13,7 +12,7 @@
 PageBackgroundChangedUndoAction::PageBackgroundChangedUndoAction(const PageRef& page, const PageType& origType,
                                                                  size_t origPdfPage,
                                                                  BackgroundImage origBackgroundImage, double origW,
-                                                                 double origH):
+                                                                 double origH, BackgroundOrientation origBgOrient):
         UndoAction("PageBackgroundChangedUndoAction") {
     this->page = page;
     this->origType = origType;
@@ -21,6 +20,7 @@ PageBackgroundChangedUndoAction::PageBackgroundChangedUndoAction(const PageRef& 
     this->origBackgroundImage = std::move(origBackgroundImage);
     this->origW = origW;
     this->origH = origH;
+    this->origBgOrient = origBgOrient;
     this->newType.format = PageTypeFormat::Plain;
 }
 
@@ -34,6 +34,7 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
     this->newBackgroundImage = this->page->getBackgroundImage();
     this->newW = this->page->getWidth();
     this->newH = this->page->getHeight();
+    this->newBgOrient = this->page->getBackgroundOrientation();
 
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
@@ -46,6 +47,7 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
         this->page->setSize(this->origW, this->origH);
     }
 
+    this->page->setBackgroundOrientation(this->origBgOrient);
     this->page->setBackgroundType(this->origType);
     if (this->origType.isPdfPage()) {
         this->page->setBackgroundPdfPageNr(this->origPdfPage);
@@ -78,6 +80,7 @@ auto PageBackgroundChangedUndoAction::redo(Control* control) -> bool {
         this->page->setSize(this->newW, this->newH);
     }
 
+    this->page->setBackgroundOrientation(this->newBgOrient);
     this->page->setBackgroundType(this->newType);
     if (this->newType.isPdfPage()) {
         this->page->setBackgroundPdfPageNr(this->newPdfPage);

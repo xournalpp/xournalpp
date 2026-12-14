@@ -297,6 +297,7 @@ void SaveHandler::visitPage(XmlNode* root, ConstPageRef p, const Document* doc, 
     using xoj::xml_attrs::BackgroundType;
     using xoj::xml_attrs::Domain;
 
+    background->setAttrib(xoj::xml_attrs::BACKGROUND_ORIENTATION_STR, static_cast<int>(p->getBackgroundOrientation()));
     if (p->getBackgroundType().isPdfPage()) {
         /**
          * ATTENTION! The original xournal can only read the XML if the attributes are in the right order!
@@ -337,7 +338,6 @@ void SaveHandler::visitPage(XmlNode* root, ConstPageRef p, const Document* doc, 
             }
         }
         background->setAttrib(xoj::xml_attrs::PAGE_NUMBER_STR, p->getPdfPageNr() + 1);
-        background->setAttrib(xoj::xml_attrs::PAGE_ORIENTATION_STR, static_cast<int>(p->getPdfPageOrientation()));
     } else if (p->getBackgroundType().isImagePage()) {
         background->setAttrib(xoj::xml_attrs::TYPE_STR, BackgroundType::NAMES[BackgroundType::PIXMAP]);
 

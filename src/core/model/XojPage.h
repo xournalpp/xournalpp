@@ -25,7 +25,7 @@
 #include "PageHandler.h"      // for PageHandler
 #include "PageType.h"         // for PageType
 
-enum class PageOrientation : int { UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3 };
+enum class BackgroundOrientation : int { UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3 };
 
 class XojPage: public PageHandler {
 public:
@@ -59,8 +59,8 @@ public:
 
     size_t getPdfPageNr() const;
 
-    void setPdfPageOrientation(PageOrientation orient);
-    PageOrientation getPdfPageOrientation() const;
+    void setBackgroundOrientation(BackgroundOrientation bgOrient);
+    BackgroundOrientation getBackgroundOrientation() const;
 
     bool isAnnotated() const;
 
@@ -121,7 +121,7 @@ private:
      * If the page has a PDF background, the page number and orientation of the PDF Page
      */
     size_t pdfBackgroundPage = npos;
-    PageOrientation pdfPageOrientation = PageOrientation::UP;
+    BackgroundOrientation backgroundOrientation = BackgroundOrientation::UP;
 
     /**
      * The background color if the background type is plain

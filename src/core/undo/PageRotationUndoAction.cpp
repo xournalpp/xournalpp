@@ -1,5 +1,3 @@
-#include "PageRotationUndoAction.h"
-
 #include <memory>  // for __shared_ptr_access, allocator
 
 #include "control/Control.h"  // for Control
@@ -9,15 +7,17 @@
 #include "util/Util.h"        // for npos
 #include "util/i18n.h"        // for _
 
-PageRotationUndoAction::PageRotationUndoAction(const PageRef& page, PageOrientation oldPgOrientation,
-                                               PageOrientation newPgOrientation):
-        UndoAction("PageRotationUndoAction"), oldPgOrientation(oldPgOrientation), newPgOrientation(newPgOrientation) {
+#include "BackgroundRotationUndoAction.h"
+
+BackgroundRotationUndoAction::BackgroundRotationUndoAction(const PageRef& page, BackgroundOrientation oldBgOrient,
+                                                           BackgroundOrientation newBgOrient):
+        UndoAction("BackgroundRotationUndoAction"), oldBgOrient(oldBgOrient), newBgOrient(newBgOrient) {
     this->page = page;
 }
 
-PageRotationUndoAction::~PageRotationUndoAction() = default;
+BackgroundRotationUndoAction::~BackgroundRotationUndoAction() = default;
 
-auto PageRotationUndoAction::applyRotation(Control* control, PageOrientation orientation) -> bool {
+auto BackgroundRotationUndoAction::applyRotation(Control* control, BackgroundOrientation bgOrient) -> bool {
     Document* doc = control->getDocument();
 
     doc->lock();
@@ -30,7 +30,7 @@ auto PageRotationUndoAction::applyRotation(Control* control, PageOrientation ori
     double h = this->page->getHeight();
 
     this->page->setSize(h, w);
-    this->page->setPdfPageOrientation(orientation);
+    this->page->setBackgroundOrientation(bgOrient);
     doc->unlock();
 
     control->firePageSizeChanged(pageNr);
@@ -38,7 +38,7 @@ auto PageRotationUndoAction::applyRotation(Control* control, PageOrientation ori
     return true;
 }
 
-auto PageRotationUndoAction::undo(Control* control) -> bool { return applyRotation(control, oldPgOrientation); }
-auto PageRotationUndoAction::redo(Control* control) -> bool { return applyRotation(control, newPgOrientation); }
+auto BackgroundRotationUndoAction::undo(Control* control) -> bool { return applyRotation(control, oldBgOrient); }
+auto BackgroundRotationUndoAction::redo(Control* control) -> bool { return applyRotation(control, newBgOrient); }
 
-auto PageRotationUndoAction::getText() -> std::string { return _("Page rotation"); }
+auto BackgroundRotationUndoAction::getText() -> std::string { return _("Page rotation"); }

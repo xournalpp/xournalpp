@@ -14,17 +14,18 @@
 #include <string>  // for string
 
 #include "model/PageRef.h"  // for PageRef
-#include "model/XojPage.h"  // for PageOrientation
+#include "model/XojPage.h"  // for BackgroundOrientation
 
 #include "UndoAction.h"  // for UndoAction
 
 class Control;
 
 
-class PageRotationUndoAction: public UndoAction {
+class BackgroundRotationUndoAction: public UndoAction {
 public:
-    PageRotationUndoAction(const PageRef& page, PageOrientation oldPgOrientation, PageOrientation newPgOrientation);
-    ~PageRotationUndoAction() override;
+    BackgroundRotationUndoAction(const PageRef& page, BackgroundOrientation oldBgOrient,
+                                 BackgroundOrientation newBgOrient);
+    ~BackgroundRotationUndoAction() override;
 
 public:
     bool undo(Control* control) override;
@@ -33,7 +34,7 @@ public:
     std::string getText() override;
 
 private:
-    bool applyRotation(Control* ctrl, PageOrientation orientation);
-    PageOrientation oldPgOrientation;
-    PageOrientation newPgOrientation;
+    bool applyRotation(Control* ctrl, BackgroundOrientation bgOrient);
+    BackgroundOrientation oldBgOrient;
+    BackgroundOrientation newBgOrient;
 };

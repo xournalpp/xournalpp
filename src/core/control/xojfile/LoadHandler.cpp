@@ -185,6 +185,8 @@ void LoadHandler::setBgName(const std::string& name) {
     this->page->setBackgroundName(name);
 }
 
+void LoadHandler::setBgOrient(BackgroundOrientation bgorient) { this->page->setBackgroundOrientation(bgorient); }
+
 void LoadHandler::setBgSolid(const PageType& bg, Color color) {
     this->page->setBackgroundType(bg);
     this->page->setBackgroundColor(color);
@@ -247,10 +249,7 @@ void LoadHandler::setBgPixmapCloned(size_t pageNr) {
     this->page->setBackgroundType(PageType{PageTypeFormat::Image});
 }
 
-void LoadHandler::setBgPdf(size_t pageno, PageOrientation pageorient) {
-    this->page->setBackgroundPdfPageNr(pageno);
-    this->page->setPdfPageOrientation(pageorient);
-}
+void LoadHandler::setBgPdf(size_t pageno) { this->page->setBackgroundPdfPageNr(pageno); }
 
 void LoadHandler::loadBgPdf(bool attach, const fs::path& filename) {
     if (this->isGzFile || !attach) {

@@ -255,6 +255,15 @@ void XmlParser::parseBackgroundTag(const XmlParserHelper::AttributeMap& attribut
     using xoj::xml_attrs::BackgroundType;
     const auto optType = XmlParserHelper::getAttrib<BackgroundType>(xoj::xml_attrs::TYPE_STR, attributeMap);
 
+    int bgorient = XmlParserHelper::getAttribMandatory<int>(xoj::xml_attrs::BACKGROUND_ORIENTATION_STR, attributeMap, 0,
+                                                            false);
+
+    if (bgorient < 0 || bgorient > 3) {
+        bgorient = 0;
+    }
+    if (bgorient) {
+        this->builder.setBgOrient(static_cast<BackgroundOrientation>(bgorient));
+    }
     if (name) {
         this->builder.setBgName(std::string{*name});
     }
@@ -331,14 +340,7 @@ void XmlParser::parseBgPdf(const XmlParserHelper::AttributeMap& attributeMap) {
     const auto pageno =
             XmlParserHelper::getAttribMandatory<size_t>(xoj::xml_attrs::PAGE_NUMBER_STR, attributeMap, 1) - 1;
 
-    int pageorient =
-            XmlParserHelper::getAttribMandatory<int>(xoj::xml_attrs::PAGE_ORIENTATION_STR, attributeMap, 0, false);
-
-    if (pageorient < 0 || pageorient > 3) {
-        pageorient = 3;
-    }
-
-    this->builder.setBgPdf(pageno, static_cast<PageOrientation>(pageorient));
+    this->builder.setBgPdf(pageno);
 }
 
 void XmlParser::parseLayerTag(const XmlParserHelper::AttributeMap& attributeMap) {

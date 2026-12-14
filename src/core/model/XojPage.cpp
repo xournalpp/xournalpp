@@ -34,7 +34,7 @@ XojPage::XojPage(XojPage const& page):
         currentLayer(page.currentLayer),
         bgType(page.bgType),
         pdfBackgroundPage(page.pdfBackgroundPage),
-        pdfPageOrientation(page.pdfPageOrientation),
+        backgroundOrientation(page.backgroundOrientation),
         backgroundColor(page.backgroundColor) {
     this->layer.reserve(page.layer.size());
     std::transform(begin(page.layer), end(page.layer), std::back_inserter(this->layer),
@@ -136,9 +136,9 @@ auto XojPage::getHeight() const -> double { return this->height; }
 
 auto XojPage::getPdfPageNr() const -> size_t { return this->pdfBackgroundPage; }
 
-void XojPage::setPdfPageOrientation(PageOrientation orient) { this->pdfPageOrientation = orient; }
+void XojPage::setBackgroundOrientation(BackgroundOrientation bgOrient) { this->backgroundOrientation = bgOrient; }
 
-auto XojPage::getPdfPageOrientation() const -> PageOrientation { return this->pdfPageOrientation; }
+auto XojPage::getBackgroundOrientation() const -> BackgroundOrientation { return this->backgroundOrientation; }
 
 auto XojPage::isAnnotated() const -> bool {
     for (Layer* l: this->layer) {

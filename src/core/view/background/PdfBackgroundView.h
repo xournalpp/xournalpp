@@ -15,8 +15,6 @@
 
 #include <cairo.h>  // for cairo_t
 
-#include "model/XojPage.h"  // for PageOrientation
-
 #include "BackgroundView.h"  // for BackgroundView
 
 class PdfCache;
@@ -26,8 +24,7 @@ namespace view {
 
 class PdfBackgroundView: public BackgroundView {
 public:
-    PdfBackgroundView(double pageWidth, double pageHeight, size_t pageNo, PdfCache* pdfCache = nullptr,
-                      PageOrientation pageoOrient = PageOrientation::UP);
+    PdfBackgroundView(double pageWidth, double pageHeight, size_t pageNo, PdfCache* pdfCache = nullptr);
     virtual ~PdfBackgroundView() = default;
 
     /**
@@ -38,7 +35,6 @@ public:
 private:
     size_t pageNo;
     PdfCache* pdfCache = nullptr;
-    PageOrientation pageOrient;
 };
 
 };  // namespace view
