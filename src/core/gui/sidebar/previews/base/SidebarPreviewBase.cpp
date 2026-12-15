@@ -5,13 +5,14 @@
 #include <glib-object.h>  // for g_object_ref, G_CALLBACK, g_sig...
 #include <glib.h>         // for g_idle_add
 
-#include "control/Control.h"   // for Control
-#include "control/PdfCache.h"  // for PdfCache
-#include "gui/Builder.h"       // for Builder
-#include "gui/MainWindow.h"    // for MainWindow
-#include "model/Document.h"    // for Document
-#include "util/Util.h"         // for npos
-#include "util/glib_casts.h"   // for wrap_for_once_v
+#include "control/Control.h"           // for Control
+#include "control/PdfCache.h"          // for PdfCache
+#include "gui/Builder.h"               // for Builder
+#include "gui/MainWindow.h"            // for MainWindow
+#include "gui/ScrollbarTouchFilter.h"  // for ignoreScrollbarTouchWhileInUse
+#include "model/Document.h"            // for Document
+#include "util/Util.h"                 // for npos
+#include "util/glib_casts.h"           // for wrap_for_once_v
 #include "util/gtk4_helper.h"
 
 #include "SidebarLayout.h"            // for SidebarLayout
@@ -29,6 +30,7 @@ SidebarPreviewBase::SidebarPreviewBase(Control* control, const char* menuId, con
                                    GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrollableBox.get()), GTK_WIDGET(miniaturesContainer.get()));
     gtk_widget_set_vexpand(scrollableBox.get(), true);
+    xoj::gui::ignoreScrollbarTouchWhileInUse(GTK_SCROLLED_WINDOW(scrollableBox.get()));
 
     Document* doc = this->control->getDocument();
     doc->lock_shared();

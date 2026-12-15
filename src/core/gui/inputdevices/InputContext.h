@@ -59,6 +59,9 @@ private:
 
     GtkWidget* widget = nullptr;
 
+    /// Monotonic time of the last stylus or mouse event, in microseconds
+    gint64 lastStylusOrMouseEvent{0};
+
     std::set<std::string> knownDevices;
 
 public:
@@ -111,4 +114,10 @@ public:
     void blockDevice(DeviceType deviceType);
     void unblockDevice(DeviceType deviceType);
     bool isBlocked(DeviceType deviceType);
+
+    /**
+     * Whether a stylus or mouse action (e.g. a stroke) is in progress.
+     * False if there was no event for a second: the end of the action may have gone elsewhere, e.g. to a dialog.
+     */
+    bool isStylusOrMouseInputRunning() const;
 };

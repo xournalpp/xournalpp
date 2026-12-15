@@ -5,15 +5,16 @@
 #include <glib-object.h>  // for g_object_unref
 #include <pango/pango.h>  // for PangoLogAttr
 
-#include "control/Control.h"        // for Control
-#include "control/ScrollHandler.h"  // for ScrollHandler
-#include "model/Document.h"         // for Document
-#include "model/LinkDestination.h"  // for XojLinkDest
-#include "util/Assert.h"            // for xoj_assert
-#include "util/glib_casts.h"        // for wrap_v
-#include "util/gtk4_helper.h"       //
-#include "util/i18n.h"              // for _
-#include "util/safe_casts.h"        // for as_unsigned
+#include "control/Control.h"           // for Control
+#include "control/ScrollHandler.h"     // for ScrollHandler
+#include "gui/ScrollbarTouchFilter.h"  // for ignoreScrollbarTouchWhileInUse
+#include "model/Document.h"            // for Document
+#include "model/LinkDestination.h"     // for XojLinkDest
+#include "util/Assert.h"               // for xoj_assert
+#include "util/glib_casts.h"           // for wrap_v
+#include "util/gtk4_helper.h"          //
+#include "util/i18n.h"                 // for _
+#include "util/safe_casts.h"           // for as_unsigned
 
 SidebarIndexPage::SidebarIndexPage(Control* control):
         AbstractSidebarPage(control), iconNameHelper(control->getSettings()) {
@@ -35,6 +36,7 @@ SidebarIndexPage::SidebarIndexPage(Control* control):
     gtk_tree_selection_set_mode(selection, GTK_SELECTION_SINGLE);
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(treeViewBookmarks), false);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrollBookmarks), treeViewBookmarks);
+    xoj::gui::ignoreScrollbarTouchWhileInUse(GTK_SCROLLED_WINDOW(scrollBookmarks));
 
 
     GtkTreeViewColumn* column = gtk_tree_view_column_new();
