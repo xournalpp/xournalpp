@@ -24,6 +24,7 @@ Desmos does not support importing/exporting graphs, so links are provided instea
 - [Inertia](#inertia)
 - [Segmentation](#segmentation)
 - [Shape assembly](#shape-assembly)
+- [Line and circle](#line-and-circle)
 
 ## Overview
 
@@ -432,17 +433,6 @@ where the sign is `+` when `θ_(i+1) > θ_i`. `θ_avg` is snapped to `0` or `π/
 `SLANT_TOLERANCE` (5°), and the corners are the intersections of the lines at angles
 `θ_avg + i·π/2`. Side lengths and aspect ratio are not checked.
 
-### Line output
-
-A single piece with `det < LINE_MAX_DET` (0.015) becomes a two-point line. Lines within
-`SLANT_TOLERANCE` of horizontal or vertical are snapped to `angle = 0` or `±π/2` through the
-center of mass. Otherwise the fitted chord is used, unless the last point of the stroke is
-more than `sqrt(LINE_POINT_DIST2_THRESHOLD)` (≈ 3.87 document units) from it; then the raw
-first and last points are kept.
-
-Each accepted shape is a new `Stroke` that copies the style of the original. The tests run in
-the order triangle, rectangle, line, circle.
-
 ### Assembly thresholds
 
 | Constant                     | Value | Role                                                      |
@@ -455,3 +445,30 @@ the order triangle, rectangle, line, circle.
 
 `POLYGON_LINEAR_TOLERANCE` is unused; it belonged to the retired closed-polygon test.
 
+## Line and circle
+
+When no triangle or rectangle matches, the stroke can still become a line or a circle. Both
+outputs are new `Stroke`s that copy the style of the original.
+
+### Line
+
+A single piece with `det < LINE_MAX_DET` (0.015) becomes a two-point line. Lines within
+`SLANT_TOLERANCE` of horizontal or vertical are snapped to `angle = 0` or `±π/2` through the
+center of mass. Otherwise the fitted chord is used, unless the last point of the stroke is
+more than `sqrt(LINE_POINT_DIST2_THRESHOLD)` (≈ 3.87 document units) from it; then the raw
+first and last points are kept.
+
+### Circle
+
+`CircleRecognizer::recognize()` computes an `Inertia` over the whole stroke and requires
+`det > CIRCLE_MIN_DET` (0.95). It then scores the stroke by the mass-weighted mean radial
+error
+
+$$
+score = \frac{1}{m \cdot rad}\sum_i dm_i \left|\, |p_i - c| - rad \,\right|,
+$$
+
+where `m` is the stroke mass (its arc length), `dm_i` the length of segment `i`, `c` the
+center of mass and `rad` the RMS radius. The stroke is accepted when
+`score < CIRCLE_MAX_SCORE` (0.10); the output is a synthetic circle of radius `rad` around
+`c` with at least 24 points. A perfect circle scores `0`.
