@@ -475,6 +475,10 @@ center of mass and `rad` the RMS radius. The stroke is accepted when
   origin; see the TODO in `Inertia::det()`.
 - **No degeneracy guard.** `calcEdgeIsect()` divides by `sin(θ2 − θ1)`; nearly parallel
   segments produce an ill-conditioned vertex.
+- **Breakpoint drift.** `optimizePolygonal()` updates the two adjacent pieces incrementally.
+  A left move calls `increase()` with `(pt[b - 1], pt[b - 2])` instead of `(pt[b - 1], pt[b])`,
+  where `b = breaks[i]`, so the transferred mass has the previous segment's length and the
+  `Inertia` values drift from their actual point ranges. Right moves use the correct segment.
 
 `ShapeRecognizer::recognizePatterns()` is the only entry point, so a different model can be
 substituted behind the same interface.
