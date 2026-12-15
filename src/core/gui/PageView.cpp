@@ -219,6 +219,13 @@ void XojPageView::endSpline() {
     }
 }
 
+void XojPageView::finalizeErasing() {
+    if (this->inEraser) {
+        std::lock_guard lock(*this->xournal->getControl()->getDocument());
+        this->eraser->finalize();
+    }
+}
+
 void XojPageView::deleteLaserPointerHandler() {
     xoj_assert(hasNoViewOf(overlayViews, laserPointer.get()));
     laserPointer.reset();
@@ -707,11 +714,8 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
     }
 
     if (this->inEraser) {
+        finalizeErasing();
         this->inEraser = false;
-        Document* doc = this->xournal->getControl()->getDocument();
-        doc->lock();
-        this->eraser->finalize();
-        doc->unlock();
     }
     if (this->inLatex) {
         this->inLatex = false;

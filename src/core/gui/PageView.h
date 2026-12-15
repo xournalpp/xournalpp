@@ -110,6 +110,10 @@ public:
 
     void endSpline();
 
+    /// Finalize the undo action of a running eraser drag: on release, and before undo/redo or a layer/page
+    /// operation. If the drag goes on, erasing continues into a new undo action.
+    void finalizeErasing();
+
     bool searchTextOnPage(const std::string& text, size_t index, size_t* occurrences, XojPdfRectangle* matchRect);
 
     bool onKeyPressEvent(const KeyEvent& event);
