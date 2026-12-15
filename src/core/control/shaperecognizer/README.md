@@ -25,6 +25,8 @@ Desmos does not support importing/exporting graphs, so links are provided instea
 - [Segmentation](#segmentation)
 - [Shape assembly](#shape-assembly)
 - [Line and circle](#line-and-circle)
+- [Limitations and extensions](#limitations-and-extensions)
+- [Thresholds](#thresholds)
 
 ## Overview
 
@@ -92,7 +94,7 @@ In words:
 1. **Segment the stroke** with `findPolygonal()`. It recursively splits the point
    range into at most `MAX_POLYGON_SIDES` (4) straight pieces and returns the
    number of pieces `n`, the break indices in `brk[]`, and one `Inertia` per piece.
-2. **Refine the breakpoints** with `optimizePolygonal()`, which minimizes the
+2. **Refine the breakpoints** with `optimizePolygonal()`, which reduces the
    "non-straightness" of the resulting pieces.
 3. **Store the pieces** as `RecoSegment`s in `queue` and compute their geometry
    with `calcSegmentGeometry()`.
@@ -110,7 +112,7 @@ In words:
 
 ## Inertia
 
-This class `Inertia` in `Inertia.{h, cpp}` utilizes the scientific connection between the covariance matrix in statistics and the moment of inertia in physics. It models the stroke as a mass distribution: each small segment contributes mass proportional to its length, and the class accumulates the zero-, first- and second-order moments of that mass.
+`Inertia` (in `Inertia.{h,cpp}`) models the stroke as a mass distribution: each small segment contributes mass proportional to its length, and the class accumulates the zero-, first- and second-order moments of that mass.
 
 ### Accumulated sums
 
@@ -133,7 +135,9 @@ The moments use the first endpoint `p1` of each segment, not its midpoint. This 
 
 - the last point of a range contributes to `mass` (it is the end of the last segment) but not to the first and second moments, because it is never used as `p1`;
 - the computed center of mass is biased by roughly half the average point spacing; the error becomes negligible for densely sampled strokes;
-- `calc()` needs at least two points, and the derived getters return `0` when `mass <= 0`.
+- `calc()` needs at least two points; `xx()`, `xy()`, `yy()`, `rad()` and `det()` return `0`
+  when the mass or the spread is zero, while `centerX()` and `centerY()` assume a positive
+  mass.
 
 ### Derived quantities
 
@@ -149,7 +153,7 @@ With `m = mass`, the getters combine the accumulated sums as follows:
 | `rad()`     | `sqrt(xx + yy)`               |
 | `det()`     | `4(xx·yy − xy²) / (xx + yy)²` |
 
-`centerX()` and `centerY()` give the center of mass; `xx`, `xy` and `yy` are the entries of the 2×2 covariance matrix of the mass distribution; `rad()` is the RMS distance of the points from the center of mass. The normalized anisotropy score `det()` is defined in [The `det` score](#the-det-score).
+`centerX()` and `centerY()` give the center of mass; `xx`, `xy` and `yy` (also written `I_xx`, `I_xy` and `I_yy`) are the entries of the 2×2 covariance matrix of the mass distribution; `rad()` is the RMS distance of the points from the center of mass. The normalized anisotropy score `det()` is defined in [The `det` score](#the-det-score).
 
 Two useful reference cases:
 
@@ -177,8 +181,9 @@ The score is consumed at three places:
 | Line test         | `n == 1` and `D < LINE_MAX_DET` (0.015) | The stroke is emitted as a line                                        |
 | Circle gate       | `D > CIRCLE_MIN_DET` (0.95)             | The stroke proceeds to the circle score test                           |
 
-`SEGMENT_MAX_DET` applies per segment during segmentation; `LINE_MAX_DET` and
-`CIRCLE_MIN_DET` apply to a single-segment stroke.
+`SEGMENT_MAX_DET` applies per segment during segmentation. `LINE_MAX_DET` applies only when
+the stroke produced exactly one piece; `CIRCLE_MIN_DET` applies to the whole stroke when the
+polygon tests do not return a shape.
 
 Mathematically the score is confined to `[0, 1]`. Round-off in the centered moments can push
 the computed value slightly outside that interval; see the TODO in `Inertia::det()`.
@@ -204,7 +209,7 @@ principal (major) axis of the mass distribution:
 | Line $y=-x$                     | $I_{xx}=I_{yy}$         | $<0$     | $-\pi/4$                  |
 | Isotropic distribution (circle) | $I_{xx}=I_{yy}$         | $0$      | undefined (any direction) |
 
-For a circle the angle is not meaningful and the circle path does not use it.
+For a circle the angle is not meaningful (the formula returns `0`) and the circle path does not use it.
 
 ### Worked example
 
@@ -228,12 +233,11 @@ The derived values are:
 - `det = 0`, so the stroke is a line;
 - `angle = 0`, so it is horizontal.
 
-<!-- Some Examples -->
-
 ### Examples
 
 In the two line figures the black line is the principal-axis fit, not a recognition
-decision. All values are rounded from the figures.
+decision. All values are rounded from the figures. The figures name `det`, `rad` and
+`angle` as $D_{et}$, $R_{ad}$ and $h$.
 
 1. Points on a horizontal line:
 
@@ -259,7 +263,8 @@ decision. All values are rounded from the figures.
 
    - $I_{xx}\approx16.89$, $I_{yy}\approx10.65$, $I_{xy}\approx-13.18$, so $D_{et}\approx0.032$ and $h\approx-0.669$ rad (slope $\tan h\approx-0.791$).
    - $R_{ad}\approx5.247$.
-   - $D_{et}$ is below `SEGMENT_MAX_DET` (0.045), so the stroke is segmented as one piece, but above `LINE_MAX_DET` (0.015), so it is rejected as a line. It is far below `CIRCLE_MIN_DET` (0.95), so it is not a circle either.
+   - $D_{et}$ is below `SEGMENT_MAX_DET` (0.045) but above `LINE_MAX_DET` (0.015), so it is
+     not emitted as a line. It is far below `CIRCLE_MIN_DET` (0.95), so it is not a circle either.
 
 3. Points on a circle of radius 1:
 
@@ -366,18 +371,11 @@ tries shifting it one point right. A move is kept while it lowers the cost and t
 break remains between its neighbours. The adjacent `Inertia` objects are updated
 incrementally with `increase(..., -1)` / `increase(..., +1)` rather than recomputed.
 
-### Thresholds
-
-| Constant            | Value | Role                                                          |
-| ------------------- | ----- | ------------------------------------------------------------- |
-| `SEGMENT_MAX_DET`   | 0.045 | Maximum `det` for one piece during segmentation               |
-| `LINE_MAX_DET`      | 0.015 | Stricter maximum for emitting a single-piece stroke as a line |
-| `MAX_POLYGON_SIDES` | 4     | Upper bound on the number of pieces                           |
-
-`SEGMENT_MAX_DET` is applied per piece; `LINE_MAX_DET` is applied after segmentation
-when the whole stroke produced exactly one piece. If `findPolygonal()` fails, or if
-segmentation succeeds but no line or polygon test matches, the recognizer falls through
-to the circle test.
+`SEGMENT_MAX_DET` applies per piece during segmentation. `LINE_MAX_DET` applies only when
+the stroke produced exactly one piece. `CIRCLE_MIN_DET` applies to the whole stroke whenever
+the polygon path returns no shape. If `findPolygonal()` fails, or if segmentation succeeds
+but no triangle, rectangle or line test matches, the recognizer falls through to the circle
+test.
 
 ## Shape assembly
 
@@ -410,7 +408,8 @@ The endpoints have no inherent direction, so `reversed` makes every segment poin
 the next one before a test:
 
 - triangle: reverse when `(x1,y1)` is closer to the next segment than `(x2,y2)`;
-- rectangle: reverse when `((x2,y2) − (x1,y1))·(c2 − c1) < 0`.
+- rectangle: reverse when `((x2,y2) − (x1,y1))·(c2 − c1) < 0`, where `c1` and `c2` are the
+  segment centers.
 
 ### Triangle test
 
@@ -432,18 +431,6 @@ $$
 where the sign is `+` when `θ_(i+1) > θ_i`. `θ_avg` is snapped to `0` or `π/2` within
 `SLANT_TOLERANCE` (5°), and the corners are the intersections of the lines at angles
 `θ_avg + i·π/2`. Side lengths and aspect ratio are not checked.
-
-### Assembly thresholds
-
-| Constant                     | Value | Role                                                      |
-| ---------------------------- | ----- | --------------------------------------------------------- |
-| `TRIANGLE_LINEAR_TOLERANCE`  | 0.30  | Maximum vertex gap, relative to `r1.radius + r2.radius`   |
-| `RECTANGLE_LINEAR_TOLERANCE` | 0.20  | Same, for rectangles                                      |
-| `RECTANGLE_ANGLE_TOLERANCE`  | 15°   | Maximum deviation of adjacent side angles from `π/2`      |
-| `SLANT_TOLERANCE`            | 5°    | Snapping of lines and rectangles to horizontal/vertical   |
-| `LINE_POINT_DIST2_THRESHOLD` | 15    | Squared distance gate for using the fitted line endpoints |
-
-`POLYGON_LINEAR_TOLERANCE` is unused; it belonged to the retired closed-polygon test.
 
 ## Line and circle
 
@@ -472,3 +459,40 @@ where `m` is the stroke mass (its arc length), `dm_i` the length of segment `i`,
 center of mass and `rad` the RMS radius. The stroke is accepted when
 `score < CIRCLE_MAX_SCORE` (0.10); the output is a synthetic circle of radius `rad` around
 `c` with at least 24 points. A perfect circle scores `0`.
+
+## Limitations and extensions
+
+- **Single stroke.** Multi-stroke assembly is dormant; the recognizer is rebuilt for each
+  released stroke.
+- **Fixed shape set.** Only line, triangle, rectangle and circle are emitted. The arrow and
+  closed-polygon heuristics were removed in commit `5494bd0`; `POLYGON_LINEAR_TOLERANCE` is
+  left over from them.
+- **Heuristic segmentation.** `findPolygonal()` seeds from the first straight chunk, grows it
+  greedily, and only refines breakpoints locally; it does not search for the best ones.
+- **Sampling bias.** The moments use the left endpoint of each segment, so the center of mass
+  shifts by roughly half the point spacing (see [Sampling note](#sampling-note)).
+- **Round-off.** `det()` can fall slightly outside `[0, 1]` for coordinates far from the
+  origin; see the TODO in `Inertia::det()`.
+- **No degeneracy guard.** `calcEdgeIsect()` divides by `sin(θ2 − θ1)`; nearly parallel
+  segments produce an ill-conditioned vertex.
+
+`ShapeRecognizer::recognizePatterns()` is the only entry point, so a different model can be
+substituted behind the same interface.
+
+## Thresholds
+
+All constants live in `ShapeRecognizerConfig.h`.
+
+| Constant                     | Value | Role                                                      |
+| ---------------------------- | ----- | --------------------------------------------------------- |
+| `MAX_POLYGON_SIDES`          | 4     | Maximum number of pieces per segmentation                 |
+| `SEGMENT_MAX_DET`            | 0.045 | Maximum `det` for one piece during segmentation           |
+| `LINE_MAX_DET`               | 0.015 | Maximum `det` for a single-piece stroke to become a line  |
+| `CIRCLE_MIN_DET`             | 0.95  | Minimum `det` for the circle gate                         |
+| `CIRCLE_MAX_SCORE`           | 0.10  | Maximum circle score                                      |
+| `TRIANGLE_LINEAR_TOLERANCE`  | 0.30  | Maximum vertex gap, relative to `r1.radius + r2.radius`   |
+| `RECTANGLE_LINEAR_TOLERANCE` | 0.20  | Same, for rectangles                                      |
+| `RECTANGLE_ANGLE_TOLERANCE`  | 15°   | Maximum deviation of adjacent side angles from `π/2`      |
+| `SLANT_TOLERANCE`            | 5°    | Snapping of lines and rectangles to horizontal/vertical   |
+| `LINE_POINT_DIST2_THRESHOLD` | 15    | Squared distance gate for using the fitted line endpoints |
+| `POLYGON_LINEAR_TOLERANCE`   | 0.20  | Unused; from the retired closed-polygon test              |
