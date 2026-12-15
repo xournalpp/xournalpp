@@ -23,6 +23,7 @@ Desmos does not support importing/exporting graphs, so links are provided instea
 - [Pipeline at a glance](#pipeline-at-a-glance)
 - [Inertia](#inertia)
 - [Segmentation](#segmentation)
+- [Shape assembly](#shape-assembly)
 
 ## Overview
 
@@ -376,3 +377,81 @@ incrementally with `increase(..., -1)` / `increase(..., +1)` rather than recompu
 when the whole stroke produced exactly one piece. If `findPolygonal()` fails, or if
 segmentation succeeds but no line or polygon test matches, the recognizer falls through
 to the circle test.
+
+## Shape assembly
+
+Triangles and rectangles are assembled from the `RecoSegment` descriptions, not from the
+raw points.
+
+### Segment geometry
+
+`calcSegmentGeometry()` fills one `RecoSegment` from the `Inertia` of a piece:
+
+| Field                | Definition                                             |
+| -------------------- | ------------------------------------------------------ |
+| `xcenter`, `ycenter` | Center of mass, `centerX()` / `centerY()`              |
+| `angle`              | Principal-axis angle `θ = ½·atan2(2I_xy, I_xx − I_yy)` |
+| `radius`             | `√3·rad() = sqrt(3(I_xx + I_yy))`                      |
+| `x1,y1` / `x2,y2`    | Endpoints of the result along the principal axis       |
+
+The endpoints are the extreme projections of the piece's points onto the axis, so off-axis
+noise does not widen the result. `radius` is only a length scale for the vertex gaps below:
+for an evenly sampled straight piece of length `L`, `radius = √3·rad = L/2`.
+
+### Queue and orientation
+
+Recognized pieces go into `queue`, which holds `MAX_POLYGON_SIDES + 1` (5) entries.
+`tryTriangle()` reads the last 3 and `tryRectangle()` the last 4; both require the oldest of
+those to satisfy `startpt == 0`, so the shape must cover the whole stroke. Before appending,
+older entries are dropped so that at most `MAX_POLYGON_SIDES` are kept.
+
+The endpoints have no inherent direction, so `reversed` makes every segment point towards
+the next one before a test:
+
+- triangle: reverse when `(x1,y1)` is closer to the next segment than `(x2,y2)`;
+- rectangle: reverse when `((x2,y2) − (x1,y1))·(c2 − c1) < 0`.
+
+### Triangle test
+
+`tryTriangle()` orients the segments and checks the three vertex gaps, including the closing
+one. A gap above `TRIANGLE_LINEAR_TOLERANCE · (r1.radius + r2.radius)` rejects the triangle.
+The output vertices are the intersections of the infinite lines through consecutive segment
+centers (`calcEdgeIsect()`), with the first vertex repeated to close the stroke.
+
+### Rectangle test
+
+`tryRectangle()` requires adjacent side angles within `RECTANGLE_ANGLE_TOLERANCE` (15°) of
+`π/2`, orients the segments, and applies the same gap test with
+`RECTANGLE_LINEAR_TOLERANCE` (0.20). It then averages the four side angles,
+
+$$
+\theta_{avg} = \frac{1}{4}\sum_{i=0}^{3}\left(\theta_i \pm (i+1)\frac{\pi}{2}\right),
+$$
+
+where the sign is `+` when `θ_(i+1) > θ_i`. `θ_avg` is snapped to `0` or `π/2` within
+`SLANT_TOLERANCE` (5°), and the corners are the intersections of the lines at angles
+`θ_avg + i·π/2`. Side lengths and aspect ratio are not checked.
+
+### Line output
+
+A single piece with `det < LINE_MAX_DET` (0.015) becomes a two-point line. Lines within
+`SLANT_TOLERANCE` of horizontal or vertical are snapped to `angle = 0` or `±π/2` through the
+center of mass. Otherwise the fitted chord is used, unless the last point of the stroke is
+more than `sqrt(LINE_POINT_DIST2_THRESHOLD)` (≈ 3.87 document units) from it; then the raw
+first and last points are kept.
+
+Each accepted shape is a new `Stroke` that copies the style of the original. The tests run in
+the order triangle, rectangle, line, circle.
+
+### Assembly thresholds
+
+| Constant                     | Value | Role                                                      |
+| ---------------------------- | ----- | --------------------------------------------------------- |
+| `TRIANGLE_LINEAR_TOLERANCE`  | 0.30  | Maximum vertex gap, relative to `r1.radius + r2.radius`   |
+| `RECTANGLE_LINEAR_TOLERANCE` | 0.20  | Same, for rectangles                                      |
+| `RECTANGLE_ANGLE_TOLERANCE`  | 15°   | Maximum deviation of adjacent side angles from `π/2`      |
+| `SLANT_TOLERANCE`            | 5°    | Snapping of lines and rectangles to horizontal/vertical   |
+| `LINE_POINT_DIST2_THRESHOLD` | 15    | Squared distance gate for using the fitted line endpoints |
+
+`POLYGON_LINEAR_TOLERANCE` is unused; it belonged to the retired closed-polygon test.
+

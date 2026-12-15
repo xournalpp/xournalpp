@@ -188,6 +188,8 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
 
     ToolHandler* h = control->getToolHandler();
     if (h->getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER) {
+        // TODO: Persist the recognizer across strokes so the queue's whole-stroke trimming loop can support
+        // multi-stroke shape assembly.
         ShapeRecognizer reco;
 
         auto recognized = reco.recognizePatterns(stroke.get(), control->getSettings()->getStrokeRecognizerMinSize());
