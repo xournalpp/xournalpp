@@ -8,8 +8,8 @@ The model is pure geometry. It was originally written in `C` for Xournal and lat
 ported to C++. This document explains how it works, so that it can be maintained,
 tuned, and eventually enhanced or replaced (for example by a machine-learning model).
 
-> ⚠️ This is a work in progress, not a final specification. If you find an error or
-> can improve the mathematical explanation, please open an issue or a PR.
+> ⚠️ **Dense math ahead.** The [Inertia](#inertia) and [Segmentation](#segmentation) sections
+> contain most of the math. For a short overview, see [Pipeline at a glance](#pipeline-at-a-glance).
 
 The graphs referenced below were made with [Desmos](https://www.desmos.com/calculator).
 Desmos does not support importing/exporting graphs, so links are provided instead:
