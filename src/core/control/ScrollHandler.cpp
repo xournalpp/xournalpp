@@ -1,6 +1,7 @@
 #include "ScrollHandler.h"
 
-#include <memory>  // for __shared_ptr_access
+#include <memory>        // for __shared_ptr_access
+#include <shared_mutex>  // for shared_lock
 
 #include <glib.h>  // for g_error
 
@@ -22,8 +23,11 @@ ScrollHandler::ScrollHandler(Control* control): control(control) {}
 ScrollHandler::~ScrollHandler() = default;
 
 void ScrollHandler::goToPreviousPage() {
-    if (this->control->getWindow()) {
-        scrollToPage(this->control->getWindow()->getXournal()->getCurrentPage() - 1);
+    if (MainWindow* win = this->control->getWindow()) {
+        const size_t currentPage = win->getXournal()->getCurrentPage();
+        if (currentPage > 0) {
+            scrollToPage(currentPage - 1);
+        }
     }
 }
 
@@ -35,7 +39,11 @@ void ScrollHandler::goToNextPage() {
 
 void ScrollHandler::goToLastPage() {
     if (this->control->getWindow()) {
-        size_t lastPage = this->control->getDocument()->getPageCount() - 1;
+        const size_t pageCount = this->control->getDocument()->getPageCount();
+        if (pageCount == 0) {
+            return;
+        }
+        size_t lastPage = pageCount - 1;
         if (this->control->getCurrentPageNo() != lastPage) {
             this->control->getNavigationHistory()->recordNavPoint();
         }
@@ -67,7 +75,7 @@ void ScrollHandler::scrollToPage(const PageRef& page, XojPdfRectangle rect) {
 void ScrollHandler::scrollToPage(size_t page, XojPdfRectangle rect) {
     MainWindow* win = this->control->getWindow();
     if (win == nullptr) {
-        g_error("Window is nullptr!");
+        g_warning("ScrollHandler::scrollToPage(): Window is nullptr!");
         return;
     }
 
@@ -122,12 +130,23 @@ void ScrollHandler::scrollToAnnotatedPage(bool next) {
     size_t step = next ? size_t(1) : size_t(-1);  // Don't assume blindly that size_t(-1) == npos
 
     Document* doc = this->control->getDocument();
-
-    for (size_t i = this->control->getCurrentPageNo() + step; i < doc->getPageCount() && i != size_t(-1); i += step) {
-        if (doc->getPage(i)->isAnnotated()) {
-            jumpToPage(i);
-            break;
+    size_t targetPage = npos;
+    {
+        auto lock = std::shared_lock(*doc);
+        const size_t pageCount = doc->getPageCount();
+        const size_t currentPage = this->control->getCurrentPageNo();
+        if (currentPage >= pageCount) {
+            return;
         }
+        for (size_t i = currentPage + step; i < pageCount && i != size_t(-1); i += step) {
+            if (auto page = doc->getPage(i); page && page->isAnnotated()) {
+                targetPage = i;
+                break;
+            }
+        }
+    }
+    if (targetPage != npos) {
+        jumpToPage(targetPage);
     }
 }
 

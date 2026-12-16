@@ -33,6 +33,7 @@ struct GSourceURef {
     }
 
     operator bool() const { return id != 0; }
+    [[nodiscard]] unsigned int getId() const { return id; }
 
     /// When the GSource is run
     void consume() { id = 0; }

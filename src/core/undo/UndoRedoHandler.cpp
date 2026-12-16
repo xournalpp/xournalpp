@@ -44,8 +44,16 @@ auto UndoRedoHandler::UndoStack::prev(iterator it) -> iterator {
     return std::prev(it);
 }
 
+auto UndoRedoHandler::UndoStack::prev(std::vector<Entry>::const_iterator it) const
+        -> std::vector<Entry>::const_iterator {
+    if (it == operations.cbegin()) {
+        it = operations.cend();
+    }
+    return std::prev(it);
+}
+
 UndoRedoHandler::UndoStack::UndoStack():
-        operations(std::vector<UndoActionPtr>(UNDO_STACK_MAX_SIZE)),
+        operations(UNDO_STACK_MAX_SIZE),
         start(operations.begin()),
         head(operations.begin()),
         end(operations.begin()) {}
@@ -56,17 +64,14 @@ void UndoRedoHandler::printContents() {
     size_t n = 0;
     g_message("undoList");
     for (auto it = stack.start; it != stack.head; it = stack.next(it)) {
-        printAction(*it, ++n);
+        printAction(it->action, ++n);
     }
     n = 0;
     g_message("redoList");
     for (auto it = stack.head; it != stack.end; it = stack.next(it)) {
-        printAction(*it, ++n);
+        printAction(it->action, ++n);
     }
-    g_message("savedUndo");
-    if (this->savedUndo) {
-        printAction(this->savedUndo);
-    }
+    g_message("savedUndoId = %" PRIu64, this->savedUndoId);
 #endif
 }
 
@@ -77,14 +82,14 @@ UndoRedoHandler::~UndoRedoHandler() { clearContents(); }
 void UndoRedoHandler::clearContents() {
 #ifdef DEBUG_UNDO_TRACE
     for (auto it = stack.start; it != stack.end; it = stack.next(it)) {
-        g_message("clearContents()::Delete UndoAction: %p / %s", it->get(), (*it)->getClassName().c_str());
+        g_message("clearContents()::Delete UndoAction: %p / %s", it->action.get(), it->action->getClassName().c_str());
     }
 #endif  // DEBUG_UNDO_TRACE
 
     stack = UndoStack();
 
-    this->savedUndo = nullptr;
-    this->autosavedUndo = nullptr;
+    this->savedUndoId = 0;
+    this->autosavedUndoId = 0;
 
     printContents();
 }
@@ -92,9 +97,10 @@ void UndoRedoHandler::clearContents() {
 void UndoRedoHandler::clearRedo() {
     for (auto it = stack.head; it != stack.end; it = stack.next(it)) {
 #ifdef DEBUG_UNDO_TRACE
-        g_message("clearRedo()::Delete UndoAction: %p / %s", it->get(), (*it)->getClassName().c_str());
+        g_message("clearRedo()::Delete UndoAction: %p / %s", it->action.get(), it->action->getClassName().c_str());
 #endif
-        it->reset();
+        it->action.reset();
+        it->id = 0;
     }
     stack.end = stack.head;
 
@@ -108,8 +114,8 @@ void UndoRedoHandler::undo() {
     }
 
     stack.head = stack.prev(stack.head);
-    xoj_assert(*stack.head);
-    auto& undoAction = *(*stack.head);
+    xoj_assert(stack.head->action);
+    auto& undoAction = *stack.head->action;
 
     bool undoResult = undoAction.undo(this->control);
 
@@ -131,8 +137,8 @@ void UndoRedoHandler::redo() {
         return;
     }
 
-    xoj_assert(*stack.head);
-    auto& redoAction = *(*stack.head);
+    xoj_assert(stack.head->action);
+    auto& redoAction = *stack.head->action;
     stack.head = stack.next(stack.head);
 
     bool redoResult = redoAction.redo(this->control);
@@ -164,7 +170,8 @@ void UndoRedoHandler::addUndoAction(UndoActionPtr action) {
     clearRedo();
 
     auto& a = *action;
-    *stack.head = std::move(action);
+    stack.head->action = std::move(action);
+    stack.head->id = this->nextActionId++;
     stack.head = stack.next(stack.head);
     stack.end = stack.head;
 
@@ -173,10 +180,11 @@ void UndoRedoHandler::addUndoAction(UndoActionPtr action) {
         stack.start = stack.next(stack.start);
 #ifdef DEBUG_UNDO_TRACE
         // the stack is full, we will overwrite this entry
-        g_message("addUndoAction()::Delete UndoAction: %p / %s", stack.head->get(),
-                  (*stack.head)->getClassName().c_str());
+        g_message("addUndoAction()::Delete UndoAction: %p / %s", stack.head->action.get(),
+                  stack.head->action->getClassName().c_str());
 #endif  // DEBUG_UNDO_TRACE
-        stack.head->reset();
+        stack.head->action.reset();
+        stack.head->id = 0;
     }
 
     fireUpdateUndoRedoButtons(a.getPages());
@@ -186,7 +194,7 @@ void UndoRedoHandler::addUndoAction(UndoActionPtr action) {
 
 auto UndoRedoHandler::undoDescription() -> std::string {
     if (canUndo()) {
-        UndoAction& a = **stack.prev(stack.head);
+        UndoAction& a = *stack.prev(stack.head)->action;
         if (!a.getText().empty()) {
             std::string txt = _("Undo: ");
             txt += a.getText();
@@ -198,7 +206,7 @@ auto UndoRedoHandler::undoDescription() -> std::string {
 
 auto UndoRedoHandler::redoDescription() -> std::string {
     if (canRedo()) {
-        UndoAction& a = **stack.head;
+        UndoAction& a = *stack.head->action;
         if (!a.getText().empty()) {
             std::string txt = _("Redo: ");
             txt += a.getText();
@@ -222,21 +230,17 @@ void UndoRedoHandler::fireUpdateUndoRedoButtons(const std::vector<PageRef>& page
 
 void UndoRedoHandler::addUndoRedoListener(UndoRedoListener* listener) { this->listener.emplace_back(listener); }
 
-auto UndoRedoHandler::isChanged() -> bool {
-    if (!canUndo()) {
-        return this->savedUndo;
+auto UndoRedoHandler::currentUndoActionId() const -> uint64_t {
+    if (stack.head == stack.start) {
+        return 0;
     }
-
-    return this->savedUndo != stack.prev(stack.head)->get();
+    return stack.prev(std::vector<UndoStack::Entry>::const_iterator(stack.head))->id;
 }
 
-auto UndoRedoHandler::isChangedAutosave() -> bool {
-    if (!canUndo()) {
-        return this->autosavedUndo;
-    }
-    return this->autosavedUndo != stack.prev(stack.head)->get();
-}
+auto UndoRedoHandler::isChanged() -> bool { return this->savedUndoId != currentUndoActionId(); }
 
-void UndoRedoHandler::documentAutosaved() { this->autosavedUndo = stack.prev(stack.head)->get(); }
+auto UndoRedoHandler::isChangedAutosave() -> bool { return this->autosavedUndoId != currentUndoActionId(); }
 
-void UndoRedoHandler::documentSaved() { this->savedUndo = stack.prev(stack.head)->get(); }
+void UndoRedoHandler::documentAutosaved() { this->autosavedUndoId = currentUndoActionId(); }
+
+void UndoRedoHandler::documentSaved() { this->savedUndoId = currentUndoActionId(); }

@@ -11,7 +11,8 @@
 
 #pragma once
 
-#include <gtk/gtk.h>  // for GtkWidget, GtkComboBox, GtkWindow
+#include <adwaita.h>
+#include <gtk/gtk.h>  // for GtkWidget, GtkBox
 
 #include "control/DeviceListHelper.h"  // for InputDevice
 
@@ -21,7 +22,10 @@ class GladeSearchpath;
 class DeviceClassConfigGui {
 public:
     DeviceClassConfigGui(GladeSearchpath* gladeSearchPath, GtkBox* box, Settings* settings, bool showApplyBtn = false);
+    DeviceClassConfigGui(GladeSearchpath* gladeSearchPath, AdwPreferencesGroup* group, Settings* settings);
     ~DeviceClassConfigGui();
+
+    [[nodiscard]] GtkWidget* getRow() const { return cbDeviceClass; }
 
 public:
     void loadSettings();
@@ -37,6 +41,11 @@ private:
     Settings* settings;
     InputDevice device;
 
-    GtkWidget* labelDevice;
     GtkWidget* cbDeviceClass;
+
+    /// In the device testing area, the class is saved (to the settings) as soon as it is changed
+    bool applyOnChange = false;
+    bool hasDevice = false;
+    bool loading = false;
+    bool compactRow = false;
 };

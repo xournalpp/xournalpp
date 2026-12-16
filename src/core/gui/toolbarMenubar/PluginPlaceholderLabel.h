@@ -34,6 +34,9 @@ public:
     /// Updates all label widgets with new text
     void setText(std::string text);
 
+    /// Called when a tracked label widget is finalized
+    void onLabelDestroyed(GtkWidget* widget);
+
 protected:
     /// Creates a label widget for the placeholder; stores and tracks it
     xoj::util::WidgetSPtr createItem(bool horizontal) override;

@@ -52,17 +52,34 @@ PdfPagesDialog::PdfPagesDialog(GladeSearchpath* gladeSearchPath, Document* doc, 
     auto unused = doc->getPdfPageCount() - used;
     doc->unlock_shared();
 
-    cbUnusedOnly = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(
-            (unused == 1 ? _("Show only not used pages (one unused page)") :
-                           FC(_F("Show only not used pages ({1} unused pages)") % unused))));
+    // Only offered when it makes a difference
+    if (used > 0) {
+        GtkWidget* list = gtk_list_box_new();
+        gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+        gtk_widget_add_css_class(list, "boxed-list");
+        GtkWidget* row = adw_switch_row_new();
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Only show unused pages"));
+        if (unused == 0) {
+            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), _("Every page is already in use"));
+            gtk_widget_set_sensitive(row, false);
+        } else if (unused == 1) {
+            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), _("One page is not used yet"));
+        } else {
+            const std::string unusedSubtitle = FS(_F("{1} pages are not used yet") % unused);
+            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), unusedSubtitle.c_str());
+        }
+        gtk_list_box_append(GTK_LIST_BOX(list), row);
+        gtk_box_append(optionsBox, list);
 
-    gtk_box_prepend(vbox, GTK_WIDGET(cbUnusedOnly));
+        g_signal_connect(row, "notify::active", G_CALLBACK(+[](GObject* row, GParamSpec*, gpointer d) {
+                             auto* self = static_cast<PdfPagesDialog*>(d);
+                             self->hideUsed = adw_switch_row_get_active(ADW_SWITCH_ROW(row));
+                             self->refilter();
+                         }),
+                         this);
+    }
 
-#if GTK_MAJOR_VERSION == 3
-    gtk_widget_show_all(GTK_WIDGET(vbox));
-#endif
-
-    g_signal_connect(cbUnusedOnly, "toggled", G_CALLBACK(onlyNotUsedCallback), this);
+    setEmptyState("document-open-symbolic", _("No pages to show"), _("Every page of the PDF is already in use."));
 
     g_signal_connect_swapped(okButton, "clicked", G_CALLBACK(+[](PdfPagesDialog* self) {
                                  if (self->selected < self->entries.size()) {
@@ -73,26 +90,18 @@ PdfPagesDialog::PdfPagesDialog(GladeSearchpath* gladeSearchPath, Document* doc, 
                              this);
 
     populate();
+
+    // Most likely the page to take is one that is not a background yet
+    for (size_t i = 0; i < entries.size(); i++) {
+        if (!static_cast<PdfElementView*>(entries[i].get())->isUsed()) {
+            selectAndFocus(i);
+            break;
+        }
+    }
 }
 
 PdfPagesDialog::~PdfPagesDialog() = default;
 
-void PdfPagesDialog::updateOkButton() {
-    bool valid = selected < entries.size() && gtk_widget_get_visible(this->entries[this->selected]->getWidget());
-    gtk_widget_set_sensitive(okButton, valid);
-}
-
-void PdfPagesDialog::onlyNotUsedCallback(GtkToggleButton* tb, PdfPagesDialog* dlg) {
-    bool hideIfUsed = gtk_toggle_button_get_active(tb);
-    for (const auto& p: dlg->entries) {
-        auto* pv = static_cast<PdfElementView*>(p.get());
-        pv->setHideIfUsed(hideIfUsed);
-    }
-
-    dlg->layout();
-    dlg->updateOkButton();
-
-    // For some reason (a bug in GtkViewport, maybe?), the GtkFixed's size is not always updated here.
-    // This hack seems to fix that...
-    gtk_widget_queue_resize(gtk_widget_get_parent(GTK_WIDGET(dlg->container)));
+auto PdfPagesDialog::isEntryVisible(size_t index) const -> bool {
+    return !(hideUsed && static_cast<PdfElementView*>(entries[index].get())->isUsed());
 }

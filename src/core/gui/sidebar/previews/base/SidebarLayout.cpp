@@ -5,7 +5,6 @@
 
 #include <gtk/gtk.h>  // for GTK_FIXED, gtk_fixed_move
 
-#include "util/gtk4_helper.h"
 #include "util/safe_casts.h"  // for as_unsigned
 
 #include "SidebarPreviewBase.h"       // for SidebarPreviewBase
@@ -103,5 +102,4 @@ void SidebarLayout::layout(SidebarPreviewBase* sidebar) {
     }
 
     gtk_widget_set_size_request(GTK_WIDGET(w), width, y);
-    gtk_widget_show_all(GTK_WIDGET(w));
 }

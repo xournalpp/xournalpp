@@ -35,11 +35,6 @@ public:
     bool isPredefined() const;
 
     void load(GKeyFile* config, const char* group, const Palette& colorPalette);
-    void saveToKeyFile(GKeyFile* config) const;
-
-    // Editing API
-    int insertItem(const std::string& toolbar, const std::string& item, int position);
-    bool removeItemByID(const std::string& toolbar, int id);
 
 private:
     std::string id;

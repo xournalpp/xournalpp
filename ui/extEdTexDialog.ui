@@ -1,0 +1,241 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwWindow" id="extEdTexDialog">
+    <property name="name">extEdTexDialog</property>
+    <property name="title" translatable="1">Insert LaTeX</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">640</property>
+    <property name="default-height">480</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle" id="windowTitle">
+                <property name="title" translatable="1">Insert LaTeX</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="tooltip-text" translatable="1">Discard changes (Esc)</property>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">Escape</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Insert</property>
+                <property name="sensitive">0</property>
+                <property name="tooltip-text" translatable="1">Insert the formula (Ctrl+Enter)</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkToggleButton" id="btToggleOutput">
+                <property name="icon-name">utilities-terminal-symbolic</property>
+                <property name="tooltip-text" translatable="1">Show command output (Ctrl+Shift+O)</property>
+                <accessibility>
+                  <property name="label" translatable="1">Command output</property>
+                </accessibility>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;&lt;Shift&gt;o</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="margin-start">18</property>
+            <property name="margin-end">18</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">18</property>
+          <child>
+            <object class="GtkBox">
+              <property name="orientation">vertical</property>
+              <property name="spacing">12</property>
+              <property name="vexpand">1</property>
+              <child>
+                <object class="GtkOverlay">
+                  <property name="overflow">hidden</property>
+                  <style>
+                    <class name="card" />
+                  </style>
+                  <property name="child">
+                    <object class="GtkDrawingArea" id="texImage">
+                      <property name="name">texImage</property>
+                      <property name="height-request">132</property>
+                      <property name="hexpand">1</property>
+                      <property name="vexpand">1</property>
+                      <accessibility>
+                        <property name="label" translatable="1">Formula preview</property>
+                      </accessibility>
+                    </object>
+                  </property>
+                  <child type="overlay">
+                    <object class="GtkSpinner" id="texSpinner">
+                      <property name="halign">end</property>
+                      <property name="valign">start</property>
+                      <property name="margin-top">12</property>
+                      <property name="margin-end">12</property>
+                      <property name="spinning">1</property>
+                    </object>
+                  </child>
+                  <child type="overlay">
+                    <object class="GtkRevealer" id="texErrorRevealer">
+                      <property name="halign">center</property>
+                      <property name="valign">end</property>
+                      <property name="margin-bottom">12</property>
+                      <property name="margin-start">12</property>
+                      <property name="margin-end">12</property>
+                      <property name="transition-type">crossfade</property>
+                      <property name="child">
+                        <object class="GtkBox">
+                          <property name="spacing">8</property>
+                          <style>
+                            <class name="toolbar" />
+                            <class name="osd" />
+                          </style>
+                          <child>
+                            <object class="GtkImage">
+                              <property name="icon-name">dialog-warning-symbolic</property>
+                              <style>
+                                <class name="error" />
+                              </style>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkLabel" id="texErrorLabel">
+                              <property name="label" translatable="1">Empty or invalid formula</property>
+                              <property name="ellipsize">end</property>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkButton" id="btErrorDetails">
+                              <property name="label" translatable="1">Details</property>
+                              <style>
+                                <class name="flat" />
+                              </style>
+                            </object>
+                          </child>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                </object>
+              </child>
+              <child>
+                <object class="GtkListBox">
+                  <property name="selection-mode">none</property>
+                  <style>
+                    <class name="boxed-list" />
+                  </style>
+                  <child>
+                    <object class="AdwActionRow" id="extEditorRow">
+                      <property name="title" translatable="1">External editor</property>
+                      <property name="subtitle" translatable="1">Close the editor to update the preview</property>
+                      <child type="suffix">
+                        <object class="GtkButton" id="btContEdit">
+                          <property name="valign">center</property>
+                          <property name="label" translatable="1">Open Editor</property>
+                          <property name="tooltip-text" translatable="1">Open the external editor again (Ctrl+Space)</property>
+                          <child>
+                            <object class="GtkShortcutController">
+                              <property name="scope">managed</property>
+                              <child>
+                                <object class="GtkShortcut">
+                                  <property name="trigger">&lt;Control&gt;space</property>
+                                  <property name="action">signal(activate)</property>
+                                </object>
+                              </child>
+                            </object>
+                          </child>
+                        </object>
+                      </child>
+                    </object>
+                  </child>
+                </object>
+              </child>
+            </object>
+          </child>
+          <child>
+            <object class="GtkRevealer" id="texOutputRevealer">
+              <property name="transition-type">slide-up</property>
+              <property name="child">
+                <object class="GtkBox">
+                  <property name="orientation">vertical</property>
+                  <property name="spacing">6</property>
+                  <property name="margin-top">12</property>
+                  <child>
+                    <object class="GtkLabel">
+                      <property name="label" translatable="1">Command output</property>
+                      <property name="halign">start</property>
+                      <style>
+                        <class name="heading" />
+                      </style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkScrolledWindow" id="texCommandOutputPane">
+                      <property name="min-content-height">140</property>
+                      <property name="max-content-height">140</property>
+                      <property name="overflow">hidden</property>
+                      <style>
+                        <class name="card" />
+                      </style>
+                      <property name="child">
+                        <object class="GtkTextView" id="texCommandOutputText">
+                          <property name="name">texErrorDetails</property>
+                          <property name="tooltip-text" translatable="1">Output generated by the LaTeX command.</property>
+                          <property name="editable">0</property>
+                          <property name="cursor-visible">0</property>
+                          <property name="accepts-tab">0</property>
+                          <property name="monospace">1</property>
+                          <property name="wrap-mode">word-char</property>
+                          <property name="top-margin">8</property>
+                          <property name="bottom-margin">8</property>
+                          <property name="left-margin">12</property>
+                          <property name="right-margin">12</property>
+                          <accessibility>
+                            <property name="label" translatable="1">Command output</property>
+                          </accessibility>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                </object>
+              </property>
+            </object>
+          </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

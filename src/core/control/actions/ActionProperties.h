@@ -386,21 +386,6 @@ struct ActionProperties<Action::SET_COLUMNS_OR_ROWS> {
     }
 };
 
-template <>
-struct ActionProperties<Action::MANAGE_TOOLBAR> {
-    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->manageToolbars(); }
-};
-template <>
-struct ActionProperties<Action::CUSTOMIZE_TOOLBAR> {
-    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->customizeToolbars(); }
-};
-template <>
-struct ActionProperties<Action::SHOW_MENUBAR> {
-    using state_type = bool;
-    static state_type initialState(Control* ctrl) { return ctrl->getSettings()->isMenubarVisible(); }
-    static void callback(GSimpleAction*, GVariant* p, Control* ctrl) { ctrl->setShowMenubar(g_variant_get_boolean(p)); }
-};
-
 
 /*
  * Zoom callbacks are postponed to later in the UI Thread
@@ -414,7 +399,12 @@ struct ActionProperties<Action::ZOOM_IN> {
     static constexpr const char* accelerators[] = {"<Ctrl>plus", "<Ctrl>KP_Add", "<Ctrl>equal", nullptr};
 #endif
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
-        Util::execInUiThread([zoom = ctrl->getZoomControl()]() { zoom->zoomOneStep(ZOOM_IN); });
+        auto* zoom = ctrl->getZoomControl();
+        Util::execInUiThread([zoom, alive = zoom->getAliveToken()]() {
+            if (alive) {
+                zoom->zoomOneStep(ZOOM_IN);
+            }
+        });
     }
 };
 
@@ -426,14 +416,24 @@ struct ActionProperties<Action::ZOOM_OUT> {
     static constexpr const char* accelerators[] = {"<Ctrl>minus", "<Ctrl>KP_Subtract", nullptr};
 #endif
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
-        Util::execInUiThread([zoom = ctrl->getZoomControl()]() { zoom->zoomOneStep(ZOOM_OUT); });
+        auto* zoom = ctrl->getZoomControl();
+        Util::execInUiThread([zoom, alive = zoom->getAliveToken()]() {
+            if (alive) {
+                zoom->zoomOneStep(ZOOM_OUT);
+            }
+        });
     }
 };
 
 template <>
 struct ActionProperties<Action::ZOOM_100> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
-        Util::execInUiThread([zoom = ctrl->getZoomControl()]() { zoom->zoom100(); });
+        auto* zoom = ctrl->getZoomControl();
+        Util::execInUiThread([zoom, alive = zoom->getAliveToken()]() {
+            if (alive) {
+                zoom->zoom100();
+            }
+        });
     }
 };
 
@@ -444,7 +444,11 @@ struct ActionProperties<Action::ZOOM_FIT> {
     static void callback(GSimpleAction* ga, GVariant* p, Control* ctrl) {
         g_simple_action_set_state(ga, p);
         bool enabled = g_variant_get_boolean(p);
-        Util::execInUiThread([enabled, zoom = ctrl->getZoomControl()]() {
+        auto* zoom = ctrl->getZoomControl();
+        Util::execInUiThread([enabled, zoom, alive = zoom->getAliveToken()]() {
+            if (!alive) {
+                return;
+            }
             if (enabled) {
                 zoom->updateZoomFitValue();
             }
@@ -462,7 +466,11 @@ struct ActionProperties<Action::ZOOM> {
         g_simple_action_set_state(ga, p);
         double scale = g_variant_get_double(p);
         xoj_assert(scale >= DEFAULT_ZOOM_MIN && scale <= DEFAULT_ZOOM_MAX);
-        Util::execInUiThread([scale, zoomctrl = ctrl->getZoomControl()]() {
+        auto* zoomctrl = ctrl->getZoomControl();
+        Util::execInUiThread([scale, zoomctrl, alive = zoomctrl->getAliveToken()]() {
+            if (!alive) {
+                return;
+            }
             double newZoom = zoomctrl->getZoom100Value() * scale;
             zoomctrl->setZoomFitMode(false);
             zoomctrl->startZoomSequence();
@@ -1080,6 +1088,11 @@ struct ActionProperties<Action::SELECT_COLOR> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->showColorChooserDialog(); }
 };
 
+template <>
+struct ActionProperties<Action::PICK_COLOR> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->beginColorPick(); }
+};
+
 // Layers
 template <>
 struct ActionProperties<Action::LAYER_SHOW_ALL> {
@@ -1191,5 +1204,33 @@ struct ActionProperties<Action::POSITION_HIGHLIGHTING> {
         g_simple_action_set_state(ga, p);
         bool enable = g_variant_get_boolean(p);
         ctrl->getSettings()->setHighlightPosition(enable);
+    }
+};
+
+template <>
+struct ActionProperties<Action::COMMAND_PALETTE> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        if (auto* win = ctrl->getWindow()) {
+            win->openCommandPalette();
+        }
+    }
+};
+
+template <>
+struct ActionProperties<Action::SHOW_SHORTCUTS> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        if (auto* win = ctrl->getWindow()) {
+            win->openShortcutSheet();
+        }
+    }
+};
+
+template <>
+struct ActionProperties<Action::MAIN_MENU> {
+    static constexpr const char* accelerators[] = {"<Ctrl><Shift>m", nullptr};
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        if (auto* win = ctrl->getWindow()) {
+            win->openMainMenu();
+        }
     }
 };

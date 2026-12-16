@@ -11,9 +11,13 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 #include <cairo.h>
 
+#include "model/LineStyle.h"
+#include "model/Point.h"
+#include "util/Color.h"
 #include "util/DispatchPool.h"
 #include "util/Range.h"
 #include "view/Mask.h"
@@ -68,7 +72,18 @@ public:
     void deleteOn(FinalizationRequest);
 
 private:
+    struct FinishedStroke {
+        Color color;
+        LineStyle lineStyle;
+        double width = 1.0;
+        cairo_operator_t op = CAIRO_OPERATOR_OVER;
+        bool singleDot = false;
+        std::vector<Point> points;
+    };
+
     Mask createMask(cairo_t* tgtcr) const;
+    bool maskNeedsRecreate(cairo_t* cr) const;
+    void replayFinishedStrokes(cairo_t* maskCr) const;
 
 private:
     const LaserPointerHandler* handler;
@@ -76,6 +91,7 @@ private:
     std::unique_ptr<StrokeToolView> activeStrokeView;
 
     mutable Mask mask;
+    std::vector<FinishedStroke> finishedStrokes;
 
     uint8_t alpha = 255;  ///< for fadeout
     Range extents;        ///< for fadeout repaints

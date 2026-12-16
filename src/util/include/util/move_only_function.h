@@ -29,17 +29,18 @@ template <class R, class... Args>
 class move_only_function<R(Args...)> final {
 public:
     move_only_function() = default;
+    move_only_function(std::nullptr_t) noexcept {}
     move_only_function(move_only_function&& f) = default;
     move_only_function& operator=(move_only_function&& f) = default;
     move_only_function(const move_only_function&) = delete;
     move_only_function& operator=(const move_only_function&) = delete;
-    move_only_function& operator=(std::nullptr_t) {
+    move_only_function& operator=(std::nullptr_t) noexcept {
         invoke = nullptr;
         callable.reset();
         return *this;
     }
 
-    operator bool() const { return static_cast<bool>(invoke) && static_cast<bool>(callable); }
+    explicit operator bool() const noexcept { return static_cast<bool>(invoke) && static_cast<bool>(callable); }
 
     R operator()(Args... args) const {
         if (!invoke || !callable) {
@@ -51,20 +52,27 @@ public:
 private:
     template <class F, class... FArgs>
     void bind(FArgs&&... fargs) {
-        invoke = +[](void* p, Args... args) -> R { return (*static_cast<F*>(p))(std::forward<Args>(args)...); };
+        invoke = +[](void* p, Args... args) -> R {
+            if constexpr (std::is_void_v<R>) {
+                (*static_cast<F*>(p))(std::forward<Args>(args)...);
+            } else {
+                return (*static_cast<F*>(p))(std::forward<Args>(args)...);
+            }
+        };
         callable = {new F(std::forward<FArgs>(fargs)...), [](void* pf) { delete static_cast<F*>(pf); }};
     };
 
 public:
-    template <class F, std::enable_if_t<!std::is_same_v<std::decay_t<F>, move_only_function>, bool> = true,
-              std::enable_if_t<std::is_same_v<R, void> || std::is_convertible_v<std::invoke_result_t<F, Args...>, R>,
-                               bool> = true>
+    template <class F, std::enable_if_t<!std::is_same_v<std::decay_t<F>, move_only_function> &&
+                                                !std::is_same_v<std::decay_t<F>, std::nullptr_t>,
+                                        bool> = true,
+              std::enable_if_t<std::is_invocable_r_v<R, std::decay_t<F>&, Args...>, bool> = true>
     move_only_function(F&& f) {
         bind<std::decay_t<F>>(std::forward<F>(f));
     }
 
 private:
     std::unique_ptr<void, void (*)(void*)> callable{nullptr, +[](void*) {}};
-    void (*invoke)(void*, Args...) = nullptr;
+    R (*invoke)(void*, Args...) = nullptr;
 };
 }  // namespace xoj::util

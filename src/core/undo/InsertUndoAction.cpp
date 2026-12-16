@@ -1,6 +1,7 @@
 #include "InsertUndoAction.h"
 
 #include <memory>   // for allocator, __shared_ptr_access, __share...
+#include <mutex>    // for unique_lock
 #include <utility>  // for move
 
 #include "control/Control.h"
@@ -36,9 +37,10 @@ auto InsertUndoAction::getText() -> std::string {
 
 auto InsertUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    this->elementOwn = this->layer->removeElement(this->element).e;
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        this->elementOwn = this->layer->removeElement(this->element).e;
+    }
 
     this->page->fireElementChanged(this->element);
 
@@ -49,9 +51,10 @@ auto InsertUndoAction::undo(Control* control) -> bool {
 
 auto InsertUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    this->layer->addElement(std::move(this->elementOwn));
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        this->layer->addElement(std::move(this->elementOwn));
+    }
 
     this->page->fireElementChanged(this->element);
 
@@ -73,11 +76,12 @@ auto InsertsUndoAction::undo(Control* control) -> bool {
     this->elementsOwn.reserve(this->elements.size());
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const Element* elem: this->elements) {
-        this->elementsOwn.emplace_back(this->layer->removeElement(elem).e);
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const Element* elem: this->elements) {
+            this->elementsOwn.emplace_back(this->layer->removeElement(elem).e);
+        }
     }
-    doc->unlock();
     for (const Element* elem: this->elements) {
         this->page->fireElementChanged(elem);
     }
@@ -89,11 +93,12 @@ auto InsertsUndoAction::undo(Control* control) -> bool {
 
 auto InsertsUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    for (auto&& elem: this->elementsOwn) {
-        this->layer->addElement(std::move(elem));
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (auto&& elem: this->elementsOwn) {
+            this->layer->addElement(std::move(elem));
+        }
     }
-    doc->unlock();
     this->elementsOwn = std::vector<ElementPtr>(0);
 
     for (auto&& elem: this->elements) {

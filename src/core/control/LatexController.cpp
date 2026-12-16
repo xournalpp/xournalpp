@@ -1,11 +1,14 @@
 #include "LatexController.h"
 
+#include <atomic>    // for atomic
+#include <cstdint>   // for uint64_t
 #include <cstdlib>   // for free
 #include <fstream>   // for ifstream, basic_istream
 #include <iterator>  // for istreambuf_iterator, ope...
 #include <limits>    // for numeric_limits
 #include <memory>    // for unique_ptr, allocator
 #include <optional>  // for optional
+#include <system_error>
 #include <utility>   // for move
 #include <variant>   // for get_if
 
@@ -43,28 +46,47 @@
 #include "util/Util.h"                       // for npos
 #include "util/XojMsgBox.h"                  // for XojMsgBox
 #include "util/i18n.h"                       // for FS, _, _F, N_
+#include "util/raii/CStringWrapper.h"        // for OwnedCString
+#include "util/raii/GLibGuards.h"            // for GErrorGuard
 #include "util/safe_casts.h"                 // for round_cast
 
 #include "Control.h"  // for Control
 
 using std::string;
 
+namespace {
 constexpr Color LIGHT_PREVIEW_BACKGROUND = Colors::white;
 constexpr Color DARK_PREVIEW_BACKGROUND = Colors::black;
+
+fs::path createSessionTempDir() {
+    static std::atomic<uint64_t> sessionCounter{0};
+    return Util::getTmpDirSubfolder("tex") / ("session-" + std::to_string(++sessionCounter));
+}
+
+struct RenderAsyncState {
+    xoj::util::AliveToken alive;
+    LatexController* self;
+    xoj::util::GObjectSPtr<GSubprocess> proc;
+};
+}  // namespace
 
 LatexController::LatexController(Control* control):
         control(control),
         settings(control->getSettings()->latexSettings),
-        texTmpDir(Util::getTmpDirSubfolder("tex")),
+        texTmpDir(createSessionTempDir()),
         generator(settings) {
     Util::ensureFolderExists(this->texTmpDir);
 }
 
 LatexController::~LatexController() {
-    if (updating_cancellable) {
-        g_cancellable_cancel(updating_cancellable);
-        g_object_unref(updating_cancellable);
+    aliveFlag.invalidate();
+    if (updatingCancellable) {
+        g_cancellable_cancel(updatingCancellable.get());
+        updatingCancellable.reset();
     }
+
+    std::error_code ec;
+    fs::remove_all(this->texTmpDir, ec);
 
     this->control = nullptr;
 }
@@ -127,13 +149,13 @@ void LatexController::triggerImageUpdate(const string& texString) {
     auto result = generator.asyncRun(texTmpDir, texContents);
     if (auto* err = std::get_if<LatexGenerator::GenError>(&result)) {
         XojMsgBox::showErrorToUser(control->getGtkWindow(), err->message);
-    } else if (auto** proc = std::get_if<GSubprocess*>(&result)) {
-        // Render the TeX and capture the process' output.
-        updating_cancellable = g_cancellable_new();
-        char* stdinBuff = nullptr;  // No stdin
-
-        g_subprocess_communicate_utf8_async(*proc, stdinBuff, updating_cancellable,
-                                            reinterpret_cast<GAsyncReadyCallback>(onPdfRenderComplete), this);
+    } else if (auto** procPtr = std::get_if<GSubprocess*>(&result)) {
+        // Take ownership of the GSubprocess* returned by asyncRun() so cancellation or early return never leaks it.
+        xoj::util::GObjectSPtr<GSubprocess> proc(*procPtr, xoj::util::adopt);
+        updatingCancellable.reset(g_cancellable_new(), xoj::util::adopt);
+        auto* state = new RenderAsyncState{aliveFlag.token(), this, proc};
+        g_subprocess_communicate_utf8_async(proc.get(), nullptr, updatingCancellable.get(),
+                                            reinterpret_cast<GAsyncReadyCallback>(onPdfRenderComplete), state);
     }
 
     updateStatus();
@@ -151,33 +173,36 @@ void LatexController::handleTexChanged(LatexController* self) {
     self->triggerImageUpdate(self->dlg->getBufferContents());
 }
 
-void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, LatexController* self) {
-    GError* err = nullptr;
-    bool procExited = false;
+void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, gpointer data) {
+    std::unique_ptr<RenderAsyncState> state(static_cast<RenderAsyncState*>(data));
     GSubprocess* proc = G_SUBPROCESS(procObj);
 
-    // Extract the process' output and store it.
-    {
-        char* procStdout_ptr = nullptr;
+    xoj::util::GErrorGuard err{};
+    char* procStdoutPtr = nullptr;
+    // Stdout and stderr should be merged.
+    const bool procExited =
+            g_subprocess_communicate_utf8_finish(proc, res, &procStdoutPtr, nullptr, xoj::util::out_ptr(err));
+    auto procStdout = xoj::util::OwnedCString::assumeOwnership(procStdoutPtr);
 
-        // Stdout and stderr should be merged.
-        procExited = g_subprocess_communicate_utf8_finish(proc, res, &procStdout_ptr, nullptr, &err);
-
-        // If we have stdout, store it.
-        if (procStdout_ptr != nullptr) {
-            self->texProcessOutput = procStdout_ptr;
-            free(procStdout_ptr);
-        } else {
-            g_warning("latex command: no stdout stream");
-        }
+    if (!state->alive) {
+        return;
     }
 
-    if (err != nullptr) {
-        if (g_error_matches(err, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
-            // the render was canceled
-            g_error_free(err);
-            return;
-        } else if (!g_error_matches(err, G_SPAWN_EXIT_ERROR, 1)) {
+    if (err && g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+        // The render was cancelled; clear cancellable if still active, without leaking proc.
+        state->self->updatingCancellable.reset();
+        return;
+    }
+
+    auto* self = state->self;
+    if (procStdout) {
+        self->texProcessOutput = procStdout.get();
+    } else {
+        g_warning("latex command: no stdout stream");
+    }
+
+    if (err) {
+        if (!g_error_matches(err.get(), G_SPAWN_EXIT_ERROR, 1)) {
             // The error was not caused by invalid LaTeX.
             string message =
                     FS(_F("Latex generation encountered an error: {1} (exit code: {2})") % err->message % err->code);
@@ -185,10 +210,8 @@ void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, L
         }
 
         self->isValidTex = false;
-        g_error_free(err);
     } else if (procExited && g_subprocess_get_exit_status(proc) != 0) {
         // Command exited with non-zero exit status.
-
         self->isValidTex = false;
     } else {
         self->isValidTex = true;
@@ -197,7 +220,8 @@ void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, L
     // Delete the PDF if the TeX is invalid.
     if (!self->isValidTex) {
         fs::path pdfPath = self->texTmpDir / "tex.pdf";
-        fs::remove(pdfPath);
+        std::error_code ec;
+        fs::remove(pdfPath, ec);
     }
 
     const string currentTex = self->dlg->getBufferContents();
@@ -209,8 +233,7 @@ void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, L
         }
     }
 
-    g_clear_object(&self->updating_cancellable);
-    g_clear_object(&proc);
+    self->updatingCancellable.reset();
 
     self->updateStatus();
 
@@ -221,7 +244,7 @@ void LatexController::onPdfRenderComplete(GObject* procObj, GAsyncResult* res, L
     }
 }
 
-bool LatexController::isUpdating() { return updating_cancellable; }
+bool LatexController::isUpdating() { return updatingCancellable != nullptr; }
 
 void LatexController::updateStatus() { this->dlg->setCompilationStatus(isValidTex, !isUpdating(), texProcessOutput); }
 
@@ -263,11 +286,11 @@ void LatexController::insertTexImage() {
 
     auto lock = std::shared_lock(*doc);
     Layer* layer = page->getSelectedLayer();
-    XournalView* xournal = this->control->getWindow()->getXournal();
-    auto pageNr = xournal->getCurrentPage();
-    auto* view = xournal->getViewFor(pageNr);
+    XournalView* xournal = this->control->getWindow() ? this->control->getWindow()->getXournal() : nullptr;
+    auto pageNr = xournal ? xournal->getCurrentPage() : npos;
+    auto* view = xournal ? xournal->getViewFor(pageNr) : nullptr;
 
-    if (view->getPage() != page) {
+    if (!view || view->getPage() != page) {
         g_warning("Active page changed while you edited the tex code. Aborting.");
         return;
     }

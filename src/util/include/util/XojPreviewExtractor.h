@@ -12,6 +12,8 @@
 
 #pragma once
 
+#include <vector>
+
 #include <glib.h>  // for gsize
 
 #include "filesystem.h"  // for path
@@ -75,6 +77,5 @@ private:
     /**
      * Preview data
      */
-    unsigned char* data = nullptr;
-    gsize dataLen = 0;
+    std::vector<unsigned char> data;
 };

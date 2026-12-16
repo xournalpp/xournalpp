@@ -8,6 +8,7 @@
 
 #include <glib.h>  // for gdouble
 
+#include "control/Control.h"                      // for Control
 #include "control/settings/Settings.h"           // for Settings
 #include "gui/Layout.h"                          // for Layout
 #include "gui/PageView.h"                        // for XojPageView

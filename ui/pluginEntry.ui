@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <!-- One plugin: the row shows name and a one-line description next to the on/off switch, the details unfold below -->
+  <object class="AdwExpanderRow" id="pluginRow">
+    <property name="use-markup">0</property>
+    <property name="subtitle-lines">1</property>
+    <child type="suffix">
+      <object class="GtkSwitch" id="swEnabled">
+        <property name="valign">center</property>
+        <accessibility>
+          <property name="label" translatable="1">Enabled</property>
+        </accessibility>
+      </object>
+    </child>
+    <child>
+      <object class="AdwActionRow" id="rowDescription">
+        <property name="title" translatable="1">Description</property>
+        <property name="use-markup">0</property>
+        <property name="subtitle-selectable">1</property>
+        <style>
+          <class name="property" />
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="AdwActionRow" id="rowAuthor">
+        <property name="title" translatable="1">Author</property>
+        <property name="use-markup">0</property>
+        <property name="subtitle-selectable">1</property>
+        <style>
+          <class name="property" />
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="AdwActionRow" id="rowVersion">
+        <property name="title" translatable="1">Version</property>
+        <property name="use-markup">0</property>
+        <property name="subtitle-selectable">1</property>
+        <style>
+          <class name="property" />
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="AdwActionRow" id="rowDefault">
+        <property name="title" translatable="1">By default</property>
+        <property name="use-markup">0</property>
+        <style>
+          <class name="property" />
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="AdwActionRow" id="rowPath">
+        <property name="title" translatable="1">Location</property>
+        <property name="use-markup">0</property>
+        <property name="subtitle-selectable">1</property>
+        <style>
+          <class name="property" />
+        </style>
+      </object>
+    </child>
+  </object>
+</interface>

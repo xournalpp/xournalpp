@@ -1,14 +1,16 @@
 #include "PreviewJob.h"
 
-#include <memory>  // for __s...
-#include <mutex>   // for mutex
-#include <vector>  // for vector
+#include <algorithm>  // for max
+#include <memory>     // for __s...
+#include <mutex>      // for mutex
+#include <vector>     // for vector
 
 #include <glib-object.h>  // for g_o...
 #include <gtk/gtk.h>      // for Gtk...
 
 #include "control/Control.h"                                      // for Con...
 #include "control/jobs/Job.h"                                     // for JOB...
+#include "control/settings/Settings.h"                            // for Set...
 #include "gui/Shadow.h"                                           // for Shadow
 #include "gui/sidebar/previews/base/SidebarPreviewBase.h"         // for Sid...
 #include "gui/sidebar/previews/base/SidebarPreviewBaseEntry.h"    // for Sid...
@@ -23,7 +25,18 @@
 #include "view/View.h"                                            // for Con...
 #include "view/background/BackgroundFlags.h"                      // for BAC...
 
-PreviewJob::PreviewJob(SidebarPreviewBaseEntry* sidebar): sidebarPreview(sidebar) {}
+PreviewJob::PreviewJob(SidebarPreviewBaseEntry* sidebar): sidebarPreview(sidebar) {
+    if (sidebar) {
+        const auto& recolorParams = sidebar->sidebar->getControl()->getSettings()->getRecolorParameters();
+        this->params = {
+                std::max(1, sidebar->imageWidth),
+                std::max(1, sidebar->imageHeight),
+                std::max(1, sidebar->DPIscaling),
+                sidebar->sidebar->getZoom(),
+                recolorParams.recolorizeSidebarMiniatures ? std::make_optional(recolorParams.recolor) : std::nullopt,
+        };
+    }
+}
 
 PreviewJob::~PreviewJob() { this->sidebarPreview = nullptr; }
 
@@ -34,20 +47,24 @@ auto PreviewJob::getSource() -> void* { return this->sidebarPreview; }
 auto PreviewJob::getType() -> JobType { return JOB_TYPE_PREVIEW; }
 
 void PreviewJob::initGraphics() {
-    auto w = this->sidebarPreview->imageWidth;
-    auto h = this->sidebarPreview->imageHeight;
-    auto DPIscaling = this->sidebarPreview->DPIscaling;
+    const auto w = this->params.imageWidth;
+    const auto h = this->params.imageHeight;
+    const auto DPIscaling = this->params.dpiScale;
     buffer.reset(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w * DPIscaling, h * DPIscaling), xoj::util::adopt);
     cairo_surface_set_device_scale(buffer.get(), DPIscaling, DPIscaling);
     cr.reset(cairo_create(buffer.get()), xoj::util::adopt);
-    double zoom = this->sidebarPreview->sidebar->getZoom();
+    const double zoom = this->params.zoom;
     cairo_translate(cr.get(), Shadow::getShadowTopLeftSize() + 2, Shadow::getShadowTopLeftSize() + 2);
     cairo_scale(cr.get(), zoom, zoom);
 }
 
 void PreviewJob::finishPaint() {
-    auto lock = std::lock_guard(this->sidebarPreview->drawingMutex);
-    this->sidebarPreview->buffer = std::move(this->buffer);
+    {
+        auto lock = std::lock_guard(this->sidebarPreview->drawingMutex);
+        this->sidebarPreview->buffer = std::move(this->buffer);
+        this->sidebarPreview->bufferRecolor = this->params.recolor;
+        this->sidebarPreview->bufferDpiScale = this->params.dpiScale;
+    }
     Util::execInUiThread([btn = this->sidebarPreview->button]() { gtk_widget_queue_draw(btn.get()); });
 }
 
@@ -111,6 +128,11 @@ void PreviewJob::drawPage() {
     }
 
     doc->unlock_shared();
+
+    if (this->params.recolor) {
+        xoj::util::CairoSaveGuard const saveGuard(cr.get());
+        this->params.recolor->recolorCurrentCairoRegion(cr.get());
+    }
 }
 
 void PreviewJob::clipToPage() {

@@ -12,8 +12,11 @@
 #pragma once
 
 #include <cstddef>  // for size_t
-#include <deque>    // for deque
+#include <list>     // for list
+#include <memory>   // for shared_ptr
 #include <mutex>    // for mutex
+#include <optional>
+#include <unordered_map>
 #include <unordered_set>
 
 #include <cairo.h>  // for cairo_t, cairo_surface_t
@@ -65,11 +68,12 @@ public:
 
     /**
      * @brief Remove cached renderings for PDF pages that are not retained.
-     *
-     * Cleanup is opportunistic: if a render currently owns the cache lock, this
-     * returns immediately so callers on the GUI thread never wait for Poppler.
      */
     void evictAllExcept(const std::unordered_set<size_t>& retainedPdfPages);
+
+    size_t getCurrentBytes() const;
+    size_t getEntryCount() const;
+    std::optional<double> getCachedZoom(size_t pdfPageNo) const;
 
     /**
      * @brief Renders an error background, for when the pdf page cannot be rendered
@@ -77,25 +81,32 @@ public:
     static void renderMissingPdfPage(cairo_t* cr, double pageWidth, double pageHeight);
 
 private:
+    void setRefreshThresholdLocked(double percentDifference);
+    void setMaxSizeLocked(size_t newSize);
+    void setMaxBytesLocked(size_t newMaxBytes);
+    void eraseEntryLocked(std::list<std::shared_ptr<const PdfCacheEntry>>::iterator it);
+
     /**
-     * @brief Look up for a cache entry for the page with number pdfPgeNo in the PDF.
+     * @brief Look up a cache entry for the page with number pdfPageNo and promote it to MRU.
      */
-    const PdfCacheEntry* lookup(size_t pdfPageNo) const;
+    std::shared_ptr<const PdfCacheEntry> lookupLocked(size_t pdfPageNo);
     /**
      * @brief Push a cache entry
      */
-    const PdfCacheEntry* cache(XojPdfPageSPtr popplerPage, xoj::view::Mask&& buffer);
+    std::shared_ptr<const PdfCacheEntry> cacheLocked(size_t pdfPageNo, XojPdfPageSPtr popplerPage,
+                                                     xoj::view::Mask&& buffer);
 
 private:
     XojPdfDocument pdfDocument;
 
-    std::mutex renderMutex;
+    mutable std::mutex cacheMutex;
 
-    std::deque<std::unique_ptr<PdfCacheEntry>> data;
-    decltype(data)::size_type maxSize = 0;
+    std::list<std::shared_ptr<const PdfCacheEntry>> data;
+    std::unordered_map<size_t, std::list<std::shared_ptr<const PdfCacheEntry>>::iterator> pageIndex;
+    size_t maxSize = 0;
     size_t currentBytes = 0;
     size_t maxBytes = 128U * 1024U * 1024U;
 
-    double zoomRefreshThreshold;
+    double zoomRefreshThreshold = 0.0;
     double minimumRenderZoom = 1.0;
 };

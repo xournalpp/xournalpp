@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwPreferencesPage" id="paletteSettingsPanel">
+    <property name="title" translatable="yes">Palette</property>
+    <property name="icon-name">color-select-symbolic</property>
+    <child>
+      <object class="AdwPreferencesGroup" id="groupPalettes">
+        <property name="title" translatable="yes">Color palettes</property>
+        <child>
+          <object class="GtkLabel" id="colorPaletteExplainLabel">
+            <property name="xalign">0</property>
+            <property name="wrap">True</property>
+            <property name="use-markup">True</property>
+            <property name="margin-bottom">6</property>
+            <style>
+              <class name="dim-label" />
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkListBox" id="paletteListBox">
+            <property name="selection-mode">single</property>
+            <property name="activate-on-single-click">True</property>
+            <style>
+              <class name="boxed-list" />
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

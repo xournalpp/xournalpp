@@ -13,8 +13,27 @@ local toolShortcuts = {
   { menu = "Laser Pointer (L)", shortcut = "l", tool = app.C.Tool_laserPointerPen },
 }
 
+-- Drawing types (as reported by app.getToolInfo) mapped to the action that toggles them.
+local shapeActions = {
+  line = "tool-draw-line",
+  rectangle = "tool-draw-rectangle",
+  ellipse = "tool-draw-ellipse",
+  arrow = "tool-draw-arrow",
+  doubleArrow = "tool-draw-double-arrow",
+  drawCoordinateSystem = "tool-draw-coordinate-system",
+  strokeRecognizer = "tool-draw-shape-recognizer",
+  spline = "tool-draw-spline",
+}
+
 function selectTool(tool)
   app.changeActionState("select-tool", tool)
+  -- Pen and highlighter keys return to freehand, like the built-in P and H.
+  if tool == app.C.Tool_pen or tool == app.C.Tool_highlighter then
+    local action = shapeActions[app.getToolInfo("active")["drawingType"]]
+    if action then
+      app.changeActionState(action, false)
+    end
+  end
 end
 
 function selectDefaultTool()

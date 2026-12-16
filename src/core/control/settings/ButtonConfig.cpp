@@ -17,6 +17,8 @@ ButtonConfig::~ButtonConfig() = default;
 
 auto ButtonConfig::getDisableDrawing() const -> bool { return this->disableDrawing; }
 
+void ButtonConfig::setDisableDrawing(bool disable) { this->disableDrawing = disable; }
+
 auto ButtonConfig::getDrawingType() const -> DrawingType { return this->drawingType; }
 
 auto ButtonConfig::getAction() const -> ToolType { return this->action; }

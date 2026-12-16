@@ -36,6 +36,9 @@ public:
 
     void saveSettings() const;
 
+    [[nodiscard]] size_t getTouchSequenceCount() const noexcept;
+    [[nodiscard]] bool isTouchContactPressed() const noexcept;
+
 private:
     Settings* settings;
     GladeSearchpath* gladeSearchPath;

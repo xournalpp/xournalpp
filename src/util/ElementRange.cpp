@@ -1,12 +1,49 @@
 #include "util/ElementRange.h"
 
-#include <charconv>   // for from_chars
-#include <cstddef>    // for size_t
-#include <regex>      // for regex_match, match_results<>::_Unchecked, regex
-#include <stdexcept>  // for invalid_argument, logic_error
-#include <string>     // for basic_string, string
+#include <algorithm>    // for all_of
+#include <charconv>     // for from_chars
+#include <cstddef>      // for size_t
+#include <stdexcept>    // for invalid_argument, logic_error
+#include <string>       // for basic_string, string
+#include <string_view>  // for string_view
+#include <system_error> // for errc
 
 #include "util/i18n.h"  // for _
+
+namespace {
+
+constexpr bool isAsciiSpace(char c) noexcept {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+}
+
+constexpr bool isAsciiDigit(char c) noexcept { return c >= '0' && c <= '9'; }
+
+constexpr std::string_view trimAscii(std::string_view sv) noexcept {
+    while (!sv.empty() && isAsciiSpace(sv.front())) {
+        sv.remove_prefix(1);
+    }
+    while (!sv.empty() && isAsciiSpace(sv.back())) {
+        sv.remove_suffix(1);
+    }
+    return sv;
+}
+
+size_t parsePositiveToken(std::string_view digits) {
+    if (digits.empty() || !std::all_of(digits.begin(), digits.end(), isAsciiDigit)) {
+        throw std::invalid_argument(_("ElementRange::parse(): invalid element range."));
+    }
+    size_t value = 0;
+    const auto [ptr, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), value);
+    if (ec == std::errc::result_out_of_range) {
+        throw std::invalid_argument(_("ElementRange::parse(): given element index is larger than maximum count."));
+    }
+    if (ec != std::errc{} || ptr != digits.data() + digits.size()) {
+        throw std::invalid_argument(_("ElementRange::parse(): invalid element range."));
+    }
+    return value;
+}
+
+}  // namespace
 
 /**
  * @brief Parse a string of page ranges.
@@ -36,59 +73,43 @@
  * @return A vector containing the page ranges.
  */
 ElementRangeVector ElementRange::parse(const std::string& s, size_t maxCount) {
-    // break the string into comma (or ;:) separated tokens.
-    const std::regex separators("[,;:]");
-    auto begin = std::sregex_token_iterator(s.cbegin(), s.cend(), separators, -1);
-    auto end = std::sregex_token_iterator();
-
     ElementRangeVector entries;
     if (maxCount == 0) {
         throw std::logic_error("ElementRange::parse(): maxCount is zero.");
     }
 
-    /* The following input cases are considered:
-     *
-     *   1) n,   parsed by singlePage,
-     *   2) n-,  parsed by rightOpenRange,
-     *   3) -m,  parsed by leftOpenRange,
-     *   4) n-m, parsed by pageRange,
-     *   5) -,   parsed by bothOpenRange,
-     *   6) For everything else, an exception is thrown.
-     */
-    const std::regex singlePage("\\s*(\\d+)\\s*");
-    const std::regex rightOpenRange("\\s*(\\d+)\\s*-\\s*");
-    const std::regex leftOpenRange("\\s*-\\s*(\\d+)\\s*");
-    const std::regex pageRange("\\s*(\\d+)\\s*-\\s*(\\d+)\\s*");
-    const std::regex bothOpenRange("\\s*-\\s*");
+    const std::string_view input(s);
+    size_t start = 0;
+    do {
+        const size_t sepPos = input.find_first_of(",;:", start);
+        const std::string_view rawToken =
+                (sepPos == std::string_view::npos) ? input.substr(start) : input.substr(start, sepPos - start);
+        const std::string_view token = trimAscii(rawToken);
 
-    // for each token separated by `separators`
-    for (auto it = begin; it != end; it++) {
-        std::smatch match;
         ElementRangeEntry entry;
-        const std::string str = it->str();
-        // This if-else block determines which case of 1) through 6) we deal with
-        if (std::regex_match(str, match, singlePage)) {
-            const auto token = match[1].str();
-            std::from_chars(token.data(), token.data() + token.size(), entry.first);
+        const size_t dashPos = token.find('-');
+        if (dashPos == std::string_view::npos) {
+            entry.first = parsePositiveToken(token);
             entry.last = entry.first;
-        } else if (std::regex_match(str, match, rightOpenRange)) {
-            const auto token = match[1].str();
-            std::from_chars(token.data(), token.data() + token.size(), entry.first);
-            entry.last = maxCount;
-        } else if (std::regex_match(str, match, leftOpenRange)) {
-            const auto token = match[1].str();
-            std::from_chars(token.data(), token.data() + token.size(), entry.last);
-            entry.first = 1;
-        } else if (std::regex_match(str, match, pageRange)) {
-            const auto tokenFirst = match[1].str();
-            const auto tokenLast = match[2].str();
-            std::from_chars(tokenFirst.data(), tokenFirst.data() + tokenFirst.size(), entry.first);
-            std::from_chars(tokenLast.data(), tokenLast.data() + tokenLast.size(), entry.last);
-        } else if (std::regex_match(str, match, bothOpenRange)) {
-            entry.first = 1;
-            entry.last = maxCount;
         } else {
-            throw std::invalid_argument(_("ElementRange::parse(): invalid element range."));
+            const std::string_view left = trimAscii(token.substr(0, dashPos));
+            const std::string_view right = trimAscii(token.substr(dashPos + 1));
+            if (right.find('-') != std::string_view::npos) {
+                throw std::invalid_argument(_("ElementRange::parse(): invalid element range."));
+            }
+            if (left.empty() && right.empty()) {
+                entry.first = 1;
+                entry.last = maxCount;
+            } else if (left.empty()) {
+                entry.first = 1;
+                entry.last = parsePositiveToken(right);
+            } else if (right.empty()) {
+                entry.first = parsePositiveToken(left);
+                entry.last = maxCount;
+            } else {
+                entry.first = parsePositiveToken(left);
+                entry.last = parsePositiveToken(right);
+            }
         }
 
         if (entry.first > maxCount || entry.last > maxCount) {
@@ -105,6 +126,12 @@ ElementRangeVector ElementRange::parse(const std::string& s, size_t maxCount) {
         entry.first--;  // Cannot already be 0
         entry.last--;   // Cannot already be 0
         entries.push_back(entry);
-    }
+
+        if (sepPos == std::string_view::npos) {
+            break;
+        }
+        start = sepPos + 1;
+    } while (start < input.size());
+
     return entries;
 }

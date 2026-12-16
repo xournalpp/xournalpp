@@ -2,6 +2,8 @@
 
 #include <cstdint>  // for uint8_t
 #include <memory>   // for unique_ptr
+#include <utility>  // for pair
+#include <vector>   // for vector
 
 #include <gdk/gdk.h>  // for GdkRectangle
 #include <glib.h>     // for gboolean
@@ -70,8 +72,8 @@ public:
 
 private:
     void show();
-    static void highlightColorCb(GtkColorButton* button, PdfFloatingToolbox* pft);
-    static void textColorCb(GtkColorButton* button, PdfFloatingToolbox* pft);
+    static void highlightColorCb(GtkColorDialogButton* button, GParamSpec* pspec, PdfFloatingToolbox* pft);
+    static void textColorCb(GtkColorDialogButton* button, GParamSpec* pspec, PdfFloatingToolbox* pft);
     static void highlightPresetCb(GtkButton* button, PdfFloatingToolbox* pft);
     void updateColorButtons();
 
@@ -85,9 +87,11 @@ private:
     static void highlightCb(GtkButton* button, PdfFloatingToolbox* pft);
 
     void createStrokes(PdfMarkerStyle position, PdfMarkerStyle width, int markerOpacity);
+    void connectSignal(gpointer instance, const char* detailedSignal, GCallback handler);
 
 private:
     bool objectSelection = false;
+    bool updatingColorButtons = false;
     GtkWidget* floatingToolbox;
     MainWindow* theMainWindow;
     Color color;      ///< Remembered Highlighter color
@@ -97,6 +101,7 @@ private:
     xoj::util::GObjectSPtr<GtkOverlay> overlay;
 
     std::unique_ptr<PdfElemSelection> pdfElemSelection;
+    std::vector<std::pair<xoj::util::GObjectSPtr<GObject>, gulong>> signalConnections;
 
     struct {
         int x;

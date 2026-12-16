@@ -32,8 +32,9 @@ private:
 
 private:
     xoj::util::GtkWindowUPtr window;
-    GtkImage* previewImage;
+    GtkPicture* previewImage;
     GtkRange* alphaRange;
+    GtkLabel* valueLabel;
 
     OpacityFeature opacityFeature;
     std::function<void(int, OpacityFeature)> callback;

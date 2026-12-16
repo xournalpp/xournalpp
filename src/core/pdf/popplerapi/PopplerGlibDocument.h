@@ -33,6 +33,7 @@ public:
     ~PopplerGlibDocument() override;
 
 public:
+    std::unique_ptr<XojPdfDocumentInterface> clone() const override;
     void assign(XojPdfDocumentInterface* doc) override;
     bool equals(XojPdfDocumentInterface* doc) const override;
 

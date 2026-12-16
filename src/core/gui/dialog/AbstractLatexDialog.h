@@ -12,6 +12,7 @@
 
 #include <memory>  // for unique_ptr
 
+#include <adwaita.h>   // for AdwWindowTitle
 #include <poppler.h>  // for PopplerDocument
 
 #include "gui/Builder.h"              // for Builder
@@ -64,7 +65,7 @@ protected:
 
     /**
      * Connect the cancel button to cancelEditing, the Ok button to insertTexImage as well as the
-     * draw handler for the preview area.
+     * draw handler for the preview area, and set the title and the confirm label ("Insert" or "Update").
      */
     void connectStandardSignals();
 
@@ -73,6 +74,7 @@ protected:
     xoj::util::GtkWindowUPtr window;
     GtkButton* btOk;
     GtkButton* btCancel;
+    AdwWindowTitle* windowTitle;
 
     // Preview
     GtkDrawingArea* previewDrawingArea;
@@ -83,7 +85,12 @@ protected:
      */
     xoj::util::GObjectSPtr<PopplerPage> previewPdfPage;
 
-    GtkLabel* texErrorLabel;
+    /// The "empty or invalid formula" notice laid over the preview card
+    GtkRevealer* texErrorRevealer;
+    /// Spinner shown on the preview card while LaTeX is running
+    GtkSpinner* texSpinner;
+    GtkToggleButton* btToggleOutput;
+    GtkTextView* compilationOutputTextView;
     GtkTextBuffer* compilationOutputTextBuffer;
 
     /**

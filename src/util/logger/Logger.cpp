@@ -1,14 +1,9 @@
 #include "util/logger/Logger.h"
 
-#include <ctime>  // for localtime_r, strftime, tm
-
-#include "config-dev.h"  // for DEV_CALL_LOG
-
-
-#ifdef DEV_CALL_LOG
-
 #include <cstdio>   // for snprintf
+#include <ctime>    // for localtime_r, strftime, tm
 #include <fstream>  // for operator<<, basic_ostream, ofstream, ostring...
+#include <mutex>    // for lock_guard, mutex
 #include <sstream>  // for stringstream
 #include <string>   // for char_traits, operator<<, allocator, string
 
@@ -18,14 +13,14 @@
 
 inline std::string NowTime() {
     const int MAX_LEN = 200;
-    char buffer[MAX_LEN];
+    char buffer[MAX_LEN]{};
     if (GetTimeFormatA(LOCALE_USER_DEFAULT, 0, 0, "HH':'mm':'ss", buffer, MAX_LEN) == 0) {
         return "Error in NowTime()";
     }
 
-    char result[100] = {0};
+    char result[224]{};
     static DWORD first = GetTickCount();
-    sprintf_s(result, 100, "%s.%06ld", buffer, (long)(GetTickCount() - first));
+    snprintf(result, sizeof(result), "%s.%06ld", buffer, static_cast<long>(GetTickCount() - first));
     return result;
 }
 
@@ -34,35 +29,55 @@ inline std::string NowTime() {
 #include <sys/time.h>  // for gettimeofday, timeval
 
 inline std::string NowTime() {
-    struct timeval tv;
-    gettimeofday(&tv, 0);
-    char buffer[100];
-    tm r;
+    struct timeval tv{};
+    gettimeofday(&tv, nullptr);
+    char buffer[100]{};
+    tm r{};
     strftime(buffer, sizeof(buffer), "%X", localtime_r(&tv.tv_sec, &r));
-    char result[100];
-    snprintf(result, sizeof(result), "%s.%06ld", buffer, (long)tv.tv_usec);
+    char result[128]{};
+    snprintf(result, sizeof(result), "%s.%06ld", buffer, static_cast<long>(tv.tv_usec));
     return result;
 }
 
 #endif  //_WIN32
 
-Log::Log() {}
+Log::Log() = default;
 
-Log::~Log() {}
+Log::~Log() = default;
 
+namespace {
+std::mutex logfileMutex;
 std::ofstream logfile;
+}  // namespace
 
 void Log::trace(const char* callType, const char* clazz, const char* function, long obj) {
     std::ostringstream os;
 
     os << NowTime() << " - ";
-    os << callType << " " << clazz << ":" << function << " (" << obj << ")" << std::endl;
+    os << (callType ? callType : "") << " " << (clazz ? clazz : "") << ":" << (function ? function : "") << " (" << obj
+       << ")\n";
 
-    logfile << os.str();
+    const std::string line = os.str();
+    std::lock_guard lock(logfileMutex);
+    if (logfile.is_open()) {
+        logfile << line;
+        logfile.flush();
+    }
 }
 
-void Log::initlog() { logfile.open("xournalCalls.log"); }
+void Log::initlog() { initlog("xournalCalls.log"); }
 
-void Log::closelog() { logfile.close(); }
+void Log::initlog(const fs::path& logFile) {
+    std::lock_guard lock(logfileMutex);
+    if (logfile.is_open()) {
+        logfile.close();
+    }
+    logfile.open(logFile);
+}
 
-#endif  // DEV_CALL_LOG
+void Log::closelog() {
+    std::lock_guard lock(logfileMutex);
+    if (logfile.is_open()) {
+        logfile.close();
+    }
+}

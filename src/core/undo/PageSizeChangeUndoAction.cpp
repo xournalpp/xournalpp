@@ -1,6 +1,8 @@
 #include "PageSizeChangeUndoAction.h"
 
-#include <memory>  // for __shared_ptr_access, allocator
+#include <memory>   // for __shared_ptr_access, allocator
+#include <mutex>    // for unique_lock
+#include <utility>  // for exchange
 
 #include "control/Control.h"  // for Control
 #include "model/Document.h"   // for Document
@@ -18,18 +20,19 @@ PageSizeChangeUndoAction::~PageSizeChangeUndoAction() = default;
 
 auto PageSizeChangeUndoAction::swapSizes(Control* control) -> bool {
     Document* doc = control->getDocument();
+    size_t pageNr = npos;
+    {
+        std::unique_lock<Document> lock(*doc);
+        pageNr = doc->indexOf(this->page);
+        if (pageNr == npos) {
+            return false;
+        }
 
-    doc->lock();
-    auto pageNr = doc->indexOf(this->page);
-    if (pageNr == npos) {
-        return false;
+        double w = this->page->getWidth();
+        double h = this->page->getHeight();
+
+        this->page->setSize(std::exchange(this->otherWidth, w), std::exchange(this->otherHeight, h));
     }
-
-    double w = this->page->getWidth();
-    double h = this->page->getHeight();
-
-    this->page->setSize(std::exchange(this->otherWidth, w), std::exchange(this->otherHeight, h));
-    doc->unlock();
 
     control->firePageSizeChanged(pageNr);
 

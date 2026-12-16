@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="GtkAdjustment" id="adjustment1">
+    <property name="lower">5</property>
+    <property name="upper">100</property>
+    <property name="value">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="AdwWindow" id="selectOpacityDialog">
+    <property name="default-widget">btOk</property>
+    <property name="title" translatable="1">Opacity</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">440</property>
+    <child>
+      <object class="GtkShortcutController">
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(window.close)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle" id="windowTitle">
+                <property name="title" translatable="1">Opacity</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="action-name">window.close</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Apply</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">18</property>
+            <property name="margin-start">18</property>
+            <property name="margin-end">18</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">18</property>
+            <child>
+              <object class="GtkBox">
+                <property name="halign">center</property>
+                <property name="overflow">hidden</property>
+                <style>
+                  <class name="card" />
+                </style>
+                <child>
+                  <object class="GtkPicture" id="imgPreview">
+                    <property name="can-shrink">0</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="groupOpacity">
+                <child>
+                  <object class="AdwActionRow" id="rowOpacity">
+                    <property name="title" translatable="1">Opacity</property>
+                    <child type="suffix">
+                      <object class="GtkScale" id="scaleAlpha">
+                        <property name="valign">center</property>
+                        <property name="width-request">200</property>
+                        <property name="draw-value">0</property>
+                        <property name="adjustment">adjustment1</property>
+                        <property name="round-digits">0</property>
+                      </object>
+                    </child>
+                    <child type="suffix">
+                      <object class="GtkLabel" id="lbAlphaValue">
+                        <property name="valign">center</property>
+                        <property name="width-chars">4</property>
+                        <property name="xalign">1</property>
+                        <property name="label">100%</property>
+                        <style>
+                          <class name="numeric" />
+                          <class name="dim-label" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

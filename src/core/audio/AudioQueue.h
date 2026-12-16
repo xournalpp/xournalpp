@@ -13,108 +13,163 @@
 
 #include <algorithm>
 #include <condition_variable>
-#include <deque>
+#include <cstddef>
+#include <cstdint>
 #include <iterator>
 #include <limits>
 #include <mutex>
-
-#include "util/Assert.h"
-#include "util/safe_casts.h"  // for as_signed
+#include <utility>
+#include <vector>
 
 template <typename T>
 class AudioQueue {
 public:
+    static constexpr size_t DEFAULT_INITIAL_CAPACITY = 32768;
+
     void reset() {
-        std::lock_guard<std::mutex> lock(internalLock);
-        this->popNotified = false;
-        this->pushNotified = false;
-        this->streamEnd = false;
-        internalQueue.clear();
-
-        this->sampleRate = -1;
-        this->channels = 0;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            this->streamEnd = false;
+            this->head = 0;
+            this->count = 0;
+            this->sampleRate = -1.0;
+            this->channels = 0;
+        }
+        this->notEmptyCv.notify_all();
+        this->notFullCv.notify_all();
     }
 
-    bool empty() {
-        std::lock_guard<std::mutex> lock(internalLock);
-        return internalQueue.empty();
+    [[nodiscard]] bool empty() const {
+        std::lock_guard<std::mutex> lock(mutex);
+        return this->count == 0;
     }
 
-    size_t size() {
-        std::lock_guard<std::mutex> lock(internalLock);
-        return internalQueue.size();
+    [[nodiscard]] size_t size() const {
+        std::lock_guard<std::mutex> lock(mutex);
+        return this->count;
     }
 
     template <typename Iter>
     void emplace(Iter begI, Iter endI) {
-        std::lock_guard<std::mutex> lock(internalLock);
-        std::move(begI, endI, std::front_inserter(internalQueue));
+        const auto nSigned = std::distance(begI, endI);
+        if (nSigned <= 0) {
+            return;
+        }
+        const auto n = static_cast<size_t>(nSigned);
 
-        this->pushNotified = true;
-        this->pushLockCondition.notify_one();
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            ensureCapacityLocked(this->count + n);
+
+            const size_t cap = this->ring.size();
+            const size_t tail = (this->head + this->count) % cap;
+            const size_t first = std::min(n, cap - tail);
+            std::move(begI, std::next(begI, static_cast<std::ptrdiff_t>(first)),
+                      this->ring.begin() + static_cast<std::ptrdiff_t>(tail));
+            if (n > first) {
+                std::move(std::next(begI, static_cast<std::ptrdiff_t>(first)), endI, this->ring.begin());
+            }
+            this->count += n;
+        }
+
+        this->notEmptyCv.notify_all();
     }
 
     template <typename InsertIter>
     InsertIter pop(InsertIter insertIter, size_t nSamples) {
-        std::lock_guard<std::mutex> lock(internalLock);
-
-        if (this->channels == 0) {
-            this->popNotified = true;
-            this->popLockCondition.notify_one();
-            return insertIter;
+        InsertIter ret = insertIter;
+        bool popped = false;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            std::tie(ret, popped) = popLocked(insertIter, nSamples);
         }
-
-
-        auto queueSize = internalQueue.size();
-        auto returnBufferLength = std::min<size_t>(nSamples, queueSize - queueSize % this->channels);
-        auto begI = rbegin(internalQueue);
-        auto endI = std::next(begI, as_signed(returnBufferLength));
-
-        auto ret = std::move(begI, endI, insertIter);
-        internalQueue.erase(endI.base(), begI.base());
-
-        this->popNotified = true;
-        this->popLockCondition.notify_one();
+        if (popped) {
+            this->notFullCv.notify_all();
+        }
         return ret;
     }
 
+    template <typename InsertIter>
+    std::pair<InsertIter, bool> popAndCheckEnded(InsertIter insertIter, size_t nSamples) {
+        InsertIter ret = insertIter;
+        bool popped = false;
+        bool endedAndEmpty = false;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            std::tie(ret, popped) = popLocked(insertIter, nSamples);
+            endedAndEmpty = this->streamEnd && this->count == 0;
+        }
+        if (popped) {
+            this->notFullCv.notify_all();
+        }
+        return {ret, endedAndEmpty};
+    }
+
     void signalEndOfStream() {
-        std::lock_guard<std::mutex> lock(internalLock);
-        this->streamEnd = true;
-        this->pushNotified = true;
-        this->popNotified = true;
-        this->pushLockCondition.notify_one();
-        this->popLockCondition.notify_one();
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            this->streamEnd = true;
+        }
+        this->notEmptyCv.notify_all();
+        this->notFullCv.notify_all();
     }
 
-    void waitForProducer(std::unique_lock<std::mutex>& lock) {
-        // static_assert(lock.mutex() == &this->queueLock);
-        xoj_assert(lock.mutex() == &this->queueLock);
-        while (!this->pushNotified && !hasStreamEnded()) { this->pushLockCondition.wait(lock); }
-        this->pushNotified = false;
+    void wakeAll() {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+        }
+        this->notEmptyCv.notify_all();
+        this->notFullCv.notify_all();
     }
 
-    void waitForConsumer(std::unique_lock<std::mutex>& lock) {
-        // static_assert(lock.mutex() == &this->queueLock);
-        xoj_assert(lock.mutex() == &this->queueLock);
-        while (!this->popNotified && !hasStreamEnded()) { this->popLockCondition.wait(lock); }
-        this->popNotified = false;
+    /**
+     * Blocks until queue size < maxSize, stream ends, or stopPred() returns true.
+     * Returns true if space is available and stream has not ended/stopped.
+     */
+    template <typename Pred>
+    bool waitUntilBelow(size_t maxSize, Pred&& stopPred) {
+        std::unique_lock<std::mutex> lock(this->mutex);
+        this->notFullCv.wait(lock, [&] { return this->count < maxSize || this->streamEnd || stopPred(); });
+        return !this->streamEnd && !stopPred();
     }
 
-    bool hasStreamEnded() {
-        std::lock_guard<std::mutex> lock(internalLock);
+    bool waitUntilBelow(size_t maxSize) {
+        return waitUntilBelow(maxSize, [] { return false; });
+    }
+
+    /**
+     * Blocks until at least minSamples are queued, stream ends, or stopPred() returns true.
+     * Pops up to maxSamples into `out` when available.
+     * Returns false when stopped or stream has ended with no remaining samples.
+     */
+    template <typename OutputContainer, typename Pred>
+    bool waitAndPop(OutputContainer& out, size_t minSamples, size_t maxSamples, Pred&& stopPred) {
+        out.clear();
+        bool popped = false;
+        {
+            std::unique_lock<std::mutex> lock(this->mutex);
+            this->notEmptyCv.wait(lock, [&] { return this->count >= minSamples || this->streamEnd || stopPred(); });
+            if (stopPred()) {
+                return false;
+            }
+            if (this->count == 0 && this->streamEnd) {
+                return false;
+            }
+            std::tie(std::ignore, popped) = popLocked(std::back_inserter(out), maxSamples);
+        }
+        if (popped) {
+            this->notFullCv.notify_all();
+        }
+        return !out.empty() || !hasStreamEnded();
+    }
+
+    [[nodiscard]] bool hasStreamEnded() const {
+        std::lock_guard<std::mutex> lock(mutex);
         return this->streamEnd;
     }
 
-    [[nodiscard]] std::unique_lock<std::mutex> acquire_lock() {
-        std::unique_lock retLock{this->queueLock, std::defer_lock};
-        std::lock(retLock, this->internalLock);
-        std::lock_guard lock{this->internalLock, std::adopt_lock};
-        return retLock;
-    }
-
     void setAudioAttributes(double lSampleRate, unsigned int lChannels) {
-        std::lock_guard<std::mutex> lock(internalLock);
+        std::lock_guard<std::mutex> lock(mutex);
         this->sampleRate = lSampleRate;
         this->channels = lChannels;
     }
@@ -122,27 +177,69 @@ public:
     /**
      * @return a pair of the sample rate and the channel count,
      * std::pair<>::first is the sample rate and std::pair<>::second the channel count.
-     * Todo (readability, type-safety): create a struct AudioAttributes; remove this comment
      */
-
-    [[nodiscard]] std::pair<double, int> getAudioAttributes() {
-        std::lock_guard<std::mutex> lock(internalLock);
-        return {this->sampleRate, this->channels};
+    [[nodiscard]] std::pair<double, int> getAudioAttributes() const {
+        std::lock_guard<std::mutex> lock(mutex);
+        return {this->sampleRate, static_cast<int>(this->channels)};
     }
 
 private:
-    std::mutex queueLock;
-    std::mutex internalLock;
+    void ensureCapacityLocked(size_t required) {
+        if (this->ring.size() >= required) {
+            return;
+        }
+        const size_t newCap =
+                std::max<size_t>({DEFAULT_INITIAL_CAPACITY, this->ring.size() * 2, required});
+        std::vector<T> newRing(newCap);
+        if (this->count > 0) {
+            const size_t cap = this->ring.size();
+            const size_t first = std::min(this->count, cap - this->head);
+            std::move(this->ring.begin() + static_cast<std::ptrdiff_t>(this->head),
+                      this->ring.begin() + static_cast<std::ptrdiff_t>(this->head + first), newRing.begin());
+            if (this->count > first) {
+                std::move(this->ring.begin(), this->ring.begin() + static_cast<std::ptrdiff_t>(this->count - first),
+                          newRing.begin() + static_cast<std::ptrdiff_t>(first));
+            }
+        }
+        this->ring = std::move(newRing);
+        this->head = 0;
+    }
 
-    std::deque<T> internalQueue;
+    template <typename InsertIter>
+    std::pair<InsertIter, bool> popLocked(InsertIter insertIter, size_t nSamples) {
+        if (this->channels == 0 || this->count == 0) {
+            return {insertIter, false};
+        }
 
-    std::condition_variable pushLockCondition;
-    std::condition_variable popLockCondition;
+        const size_t alignedCount = this->count - (this->count % this->channels);
+        const size_t toPop = std::min(nSamples, alignedCount);
+        if (toPop == 0) {
+            return {insertIter, false};
+        }
+
+        const size_t cap = this->ring.size();
+        const size_t first = std::min(toPop, cap - this->head);
+        auto ret = std::move(this->ring.begin() + static_cast<std::ptrdiff_t>(this->head),
+                             this->ring.begin() + static_cast<std::ptrdiff_t>(this->head + first), insertIter);
+        if (toPop > first) {
+            ret = std::move(this->ring.begin(), this->ring.begin() + static_cast<std::ptrdiff_t>(toPop - first), ret);
+        }
+        this->head = (this->head + toPop) % cap;
+        this->count -= toPop;
+        return {ret, true};
+    }
+
+private:
+    mutable std::mutex mutex;
+    std::condition_variable notEmptyCv;
+    std::condition_variable notFullCv;
+
+    std::vector<T> ring;
+    size_t head = 0;
+    size_t count = 0;
 
     double sampleRate{std::numeric_limits<double>::quiet_NaN()};
     uint32_t channels{0};
 
     bool streamEnd{false};
-    bool pushNotified{false};
-    bool popNotified{false};
 };

@@ -7,6 +7,7 @@
 #include <string>  // for string
 
 #include "control/jobs/Scheduler.h"  // for JOB_PRIORITY_URGENT, JOB_PRIORIT...
+#include "gui/PageView.h"              // for XojPageView
 
 #include "PreviewJob.h"  // for PreviewJob
 #include "RenderJob.h"   // for RenderJob
@@ -41,6 +42,11 @@ void XournalScheduler::removeAllJobs() {
             // responsible for other types of jobs.
             JobType type = job->getType();
             if (type == JOB_TYPE_PREVIEW || type == JOB_TYPE_RENDER) {
+                if (auto* renderJob = dynamic_cast<RenderJob*>(job)) {
+                    if (auto* pv = static_cast<XojPageView*>(renderJob->getSource())) {
+                        pv->clearCancelledRender();
+                    }
+                }
                 job->deleteJob();
 
                 it = queue.erase(it);
@@ -54,7 +60,10 @@ void XournalScheduler::removeAllJobs() {
     }
 }
 
-void XournalScheduler::finishTask() { std::lock_guard lock{this->jobRunningMutex}; }
+void XournalScheduler::finishTask() {
+    std::lock_guard renderLock{this->renderLane.jobRunningMutex};
+    std::lock_guard bgLock{this->backgroundLane.jobRunningMutex};
+}
 
 void XournalScheduler::removeSource(void* source, JobType type, JobPriority priority, bool awaitFinishTask) {
     {
@@ -78,10 +87,14 @@ void XournalScheduler::removeSource(void* source, JobType type, JobPriority prio
         }
     }
 
-    // wait until the last job is done
+    // wait until the last job in the corresponding lane is done
     // we can be sure we don't access "source"
     if (awaitFinishTask) {
-        finishTask();
+        if (type == JOB_TYPE_RENDER) {
+            std::lock_guard lock{this->renderLane.jobRunningMutex};
+        } else {
+            std::lock_guard lock{this->backgroundLane.jobRunningMutex};
+        }
     }
 }
 
@@ -127,6 +140,9 @@ void XournalScheduler::cancelStalePreloadPages(std::uint64_t preloadGeneration) 
         const auto jobGeneration = renderJob != nullptr ? renderJob->getPreloadGeneration()
                                                          : std::optional<std::uint64_t>{};
         if (jobGeneration && *jobGeneration != preloadGeneration) {
+            if (auto* pv = static_cast<XojPageView*>(renderJob->getSource())) {
+                pv->clearCancelledPreload(*jobGeneration);
+            }
             it = queue.erase(it);
             job->deleteJob();
             job->unref();

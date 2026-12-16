@@ -110,6 +110,7 @@ struct LuaDeleter {
 class Plugin final {
 public:
     Plugin(Control* control, std::string name, fs::path path);
+    ~Plugin();
     // Register a placeholder label for the toolbar
     void registerPlaceholder(const std::string& toolbarId, const std::string& description);
     // Update the value of a placeholder label

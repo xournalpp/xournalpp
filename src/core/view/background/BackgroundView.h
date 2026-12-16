@@ -11,8 +11,6 @@
 
 #pragma once
 
-#include <memory>  // for unique_ptr
-
 #include <cairo.h>  // for cairo_t
 
 #include "model/PageRef.h"  // for ConstPageRef
@@ -37,12 +35,13 @@ public:
      */
     virtual void draw(cairo_t* cr) const {}
 
-    [[nodiscard]] static std::unique_ptr<BackgroundView> createRuled(double width, double height, Color backgroundColor,
-                                                                     const PageType& pt, double lineWidthFactor = 1.0);
+    static bool isSupportedRuledFormat(const PageType& pt);
 
-    [[nodiscard]] static std::unique_ptr<BackgroundView> createForPage(ConstPageRef page,
-                                                                       xoj::view::BackgroundFlags bgFlags,
-                                                                       PdfCache* pdfCache = nullptr);
+    static bool drawRuled(cairo_t* cr, double width, double height, Color backgroundColor, const PageType& pt,
+                          double lineWidthFactor = 1.0);
+
+    static void drawForPage(cairo_t* cr, ConstPageRef page, xoj::view::BackgroundFlags bgFlags,
+                            PdfCache* pdfCache = nullptr);
 
 protected:
     double pageWidth;

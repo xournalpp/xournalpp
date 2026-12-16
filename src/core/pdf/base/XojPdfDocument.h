@@ -12,10 +12,8 @@
 #pragma once
 
 #include <cstddef>  // for size_t
+#include <memory>   // for unique_ptr
 #include <string>   // for string
-#include <optional>
-#include <string>
-#include <vector>
 
 #include <glib.h>  // for GError, gpointer, gsize
 
@@ -29,12 +27,16 @@ class XojPdfBookmarkIterator;
 class XojPdfDocument: XojPdfDocumentInterface {
 public:
     XojPdfDocument();
+    explicit XojPdfDocument(std::unique_ptr<XojPdfDocumentInterface> backend);
     XojPdfDocument(const XojPdfDocument& doc);
+    XojPdfDocument(XojPdfDocument&&) noexcept = default;
     ~XojPdfDocument() override;
 
 public:
     XojPdfDocument& operator=(const XojPdfDocument& doc);
-    bool operator==(XojPdfDocument& doc) const;
+    XojPdfDocument& operator=(XojPdfDocument&&) noexcept = default;
+    bool operator==(const XojPdfDocument& doc) const;
+    std::unique_ptr<XojPdfDocumentInterface> clone() const override;
     void assign(XojPdfDocumentInterface* doc) override;
     bool equals(XojPdfDocumentInterface* doc) const override;
 
@@ -50,5 +52,5 @@ public:
     XojPdfBookmarkIterator* getContentsIter() const override;
 
 private:
-    XojPdfDocumentInterface* doc;
+    std::unique_ptr<XojPdfDocumentInterface> doc;
 };

@@ -1,8 +1,11 @@
 #include "ToolbarData.h"
 
-#include <cstring>  // for strcmp, strncmp
-#include <utility>  // for move
+#include <algorithm>    // for none_of
+#include <cstring>    // for strcmp, strncmp
+#include <string>     // for string
+#include <utility>    // for move
 
+#include "gui/ToolbarDefinitions.h"                 // for TOOLBAR_DEFINITIONS
 #include "gui/toolbarMenubar/model/ColorPalette.h"  // for Palette
 #include "gui/toolbarMenubar/model/ToolbarEntry.h"  // for ToolbarEntry, Too...
 #include "gui/toolbarMenubar/model/ToolbarItem.h"   // for ToolbarItem
@@ -91,8 +94,17 @@ void ToolbarData::load(GKeyFile* config, const char* group, const Palette& color
         g_free(name);
     }
 
+    std::string ignoredKeys;
     for (gsize i = 0; i < length; i++) {
         if (strcmp(keys[i], "name") == 0 || strncmp(keys[i], "name[", 5) == 0) {
+            continue;
+        }
+
+        // Only the slots of TOOLBAR_DEFINITIONS exist; layouts written for the classic multi-slot chrome may still
+        // define others (toolbarTop2, toolbarBottom1, ...). They are ignored.
+        if (std::none_of(std::begin(TOOLBAR_DEFINITIONS), std::end(TOOLBAR_DEFINITIONS),
+                         [&](const auto& def) { return strcmp(def.propName, keys[i]) == 0; })) {
+            ignoredKeys += (ignoredKeys.empty() ? "" : ", ") + std::string(keys[i]);
             continue;
         }
 
@@ -103,61 +115,20 @@ void ToolbarData::load(GKeyFile* config, const char* group, const Palette& color
         gchar** list = g_key_file_get_string_list(config, group, keys[i], &keyLen, nullptr);
 
         for (gsize x = 0; x < keyLen; x++) {
-            e.addItem(filterDeprecatedItemNames(StringUtils::trim(std::string(list[x]))));
+            auto item = StringUtils::trim(std::string(list[x]));
+            if (item != "MANAGE_TOOLBAR" && item != "CUSTOMIZE_TOOLBAR") {
+                e.addItem(filterDeprecatedItemNames(std::move(item)));
+            }
         }
 
         g_strfreev(list);
     }
 
     g_strfreev(keys);
-}
 
-void ToolbarData::saveToKeyFile(GKeyFile* config) const {
-    string group = getId();
-
-    for (const ToolbarEntry& e: this->contents) {
-        string line{};
-
-        for (const auto& it: e.getItems()) {
-            line += ",";
-            line += it.getName();
-        }
-
-        if (line.length() > 2) {
-            g_key_file_set_string(config, group.c_str(), e.getName().c_str(), line.substr(1).c_str());
-        }
+    if (!ignoredKeys.empty()) {
+        g_warning("Toolbar layout \"%s\": ignoring unsupported toolbar slot(s) %s (only toolbarTop1 and toolbarLeft1 "
+                  "exist)",
+                  group, ignoredKeys.c_str());
     }
-
-    g_key_file_set_string(config, group.c_str(), "name", this->name.c_str());
-}
-
-auto ToolbarData::insertItem(const std::string& toolbar, const std::string& item, int position) -> int {
-    g_message("ToolbarData::insertItem(%s, %s, %d);", toolbar.data(), item.data(), position);
-
-    g_return_val_if_fail(isPredefined() == false, -1);
-
-    for (ToolbarEntry& e: this->contents) {
-        if (e.getName() == toolbar) {
-            g_message("    | Toolbar %s found -- Inserting element", toolbar.c_str());
-            return e.insertItem(item, position);
-        }
-    }
-
-    // No toolbar named toolbar. Adding a new one
-    g_message("    | Toolbar %s not found -- Creating a new one", toolbar.c_str());
-    auto& newEntry = contents.emplace_back();
-    newEntry.setName(toolbar);
-    return newEntry.addItem(item);
-}
-
-auto ToolbarData::removeItemByID(const string& toolbar, int id) -> bool {
-    g_return_val_if_fail(isPredefined() == false, false);
-
-    for (ToolbarEntry& e: contents) {
-        if (e.getName() == toolbar) {
-            return e.removeItemById(id);
-        }
-    }
-
-    return false;
 }

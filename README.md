@@ -6,8 +6,9 @@
 ## About this fork
 
 This is a development fork of [upstream Xournal++](https://github.com/xournalpp/xournalpp).
-It keeps the upstream application and documentation while focusing on
-keyboard-first quality-of-life improvements for writing and text editing,
+It runs on GTK 4.10+ and Libadwaita 1.4+ and keeps the upstream application and
+documentation while focusing on a simpler, keyboard-first interface,
+quality-of-life improvements for writing and text editing,
 rich-text formatting, and consistent PDF annotations, with a smaller PDF
 page-loading performance improvement. This fork is not an official Xournal++
 release; use the upstream
@@ -18,6 +19,12 @@ versions.
 
 Compared with the upstream `master` branch, this fork currently includes:
 
+- A port to GTK 4.10+ and Libadwaita 1.4+, with a native GTK 4 input pipeline,
+  a tile-cached canvas for low stroke latency, and an interactive end-to-end
+  test suite (`scripts/e2e/run-e2e.sh`).
+- A keyboard-first interface: the tools live in the header bar, every command is
+  one `Ctrl+K` away, and no shortcut needs a function key (see
+  [Keyboard-first interface](#keyboard-first-interface)).
 - Keyboard-first tool, page-navigation, undo/redo, and search shortcuts that
   are handled by the canvas without stealing one-letter shortcuts while typing
   in a text object.
@@ -41,14 +48,103 @@ Compared with the upstream `master` branch, this fork currently includes:
 - Zoom previews use fast cached-image scaling. Expensive page renders wait until
   the touchpad pinch ends, then refresh at the final zoom for sharp text and PDFs.
   PDF caching applies display scaling once to avoid oversized HiDPI buffers.
+- **Battery-saver & GPU canvas pipeline:** GTK4 GPU scene graph with per-page
+  `GdkMemoryTexture` tile caching (zero CPU raster on steady scroll/zoom),
+  fractional Wayland scale and GPU color-matrix recoloring
+  (`Recolor::toGrapheneColorMatrix`), damage-clipped overlay tiles, coalesced
+  motion/scroll/zoom/layout updates, a two-lane `Scheduler`, O(1) LRU `PdfCache`
+  with zoom-out downscaling, buffered eyedropper sampling, and linear
+  `TextEditor` tag-toggle extraction.
+- **Extensible animated media & clipboard:** Zero-decode magic-byte/container
+  media probing (GIF, WebP, APNG, PNG, JPEG, BMP, SVG, TIFF, ICO), memory-capped
+  monotonic playback sessions, zero-decode lazy save/autosave, deterministic
+  frame-0 `.xoj` export, UAF-safe native MIME + URI clipboard paste, and a
+  visibility/power-gated `MediaAnimationController` with zero-`RenderJob` GPU
+  `GdkTexture` overlays (falling back cleanly to bounded dirty-rect rendering
+  when occluded by higher-z strokes).
+- **Eyedropper / color picker:** Press `C` (or hold `Alt` with a drawing tool) to
+  sample rendered page pixels with a live magnifier loupe.
+- **Stability, async lifetimes & headless thumbnailer:** Cancellable off-thread
+  printing (`PrintHandler`), `AliveToken`-guarded GTK4/GIO async dialogs & LaTeX
+  controller, debounced atomic `settings.xml` writes, thread-safe Poppler and
+  single-mutex audio queue, signal-safe crash diagnostics with alarm-bounded
+  emergency save, and a lightweight headless `xournalpp-thumbnailer` free of
+  GUI/Poppler/Lua/Audio linkage.
 - Keyboard resizing for selected objects with `Ctrl+=` and `Ctrl+-`.
 - A modest PDF page-loading improvement through background scheduling and cache
   work.
 
-### Keyboard shortcuts
+### Keyboard-first interface
 
-Enable `ToolShortcuts` from `Plugin > Plugin Manager` before using the
-canvas-scoped shortcuts. The plugin is disabled by default.
+<img src="readme/keyboard-ui.png" width=100% title="Keyboard-first main window"/>
+
+- **One bar.** Undo and redo, the tool strip, then search, sidebar and the main
+  menu (☰) share the header bar. With the Text tool, the size dots turn into
+  the font (click to pick a family) with − and + for the size. The colors
+  float in a small card over the canvas. The status line shows the file name (with `•` when unsaved), the
+  current tool, color and size, a hint for what you are doing, and the page,
+  layer and zoom. Click the page counter to jump to a page.
+- **Command palette (`Ctrl+K`).** Type any part of a command name; loose
+  matches work (`prsntn` finds Presentation Mode). The first match is selected;
+  `Ctrl+N`/`Ctrl+P` (or `↓`/`↑`, `Ctrl+J`/`Ctrl+K`) move the selection and
+  `Enter` runs it. Recently used commands come first.
+- **Shortcut sheet (`Ctrl+?`, or `?` on the canvas).** Every shortcut, searchable.
+- **No function keys.** Window commands use `Ctrl`/`Ctrl+Shift`, and single keys
+  pick tools when no text box is being edited.
+
+<img src="readme/command-palette.png" width=49% title="Command palette"/> <img src="readme/shortcut-sheet.png" width=49% title="Shortcut sheet"/>
+
+| Action | Shortcut |
+| --- | --- |
+| Command palette | `Ctrl+K` |
+| Keyboard shortcuts | `Ctrl+?` (`?` outside text) |
+| Main menu | `Ctrl+Shift+M` |
+| Preferences | `Ctrl+,` |
+| Show or hide the toolbars | `Ctrl+.` |
+| Page sidebar | `Ctrl+\` |
+| Fullscreen | `Ctrl+Shift+F` |
+| Presentation mode | `Ctrl+Shift+Enter` |
+| Text font | `Ctrl+T` |
+| Go to page | `Ctrl+G` |
+| Previous / next page | `Ctrl+Page Up` / `Ctrl+Page Down` |
+
+Single keys, active whenever no text box is being edited:
+
+| Tool | Key | | Tool | Key |
+| --- | --- | --- | --- | --- |
+| Smart Select | `V` | | LaTeX | `M` |
+| Hand | `G` | | Image | `I` |
+| Pen | `P` | | Eyedropper | `C` |
+| Highlighter | `H` | | Laser pointer | `L` |
+| Eraser | `E` | | Rectangle | `R` |
+| Text | `T` | | Ellipse / circle | `O` |
+| | | | Arrow | `A` |
+
+`1`–`0` pick the ten palette colors, `[` and `]` change the tool size (the
+font size with the Text tool), `Alt` temporarily activates the eyedropper while
+holding a drawing tool, and `F` toggles shape fill. `P` also leaves
+rectangle, ellipse and arrow mode. While editing text, `Ctrl+.` and `Ctrl+,` stay
+superscript and subscript.
+
+The default "Keyboard" toolbar layout, color icons, a white A4-landscape dotted
+page, and a hidden sidebar are the starting setup. Other layouts are under
+`View › Toolbars` (or `Ctrl+K`, "toolbars"). There is one window layout: no
+menubar and no extra toolbar rows. A layout has two slots (`toolbarTop1`, the
+header tool strip, and `toolbarLeft1`, the color card); a saved layout that no
+longer exists falls back to Keyboard.
+
+The colors float in a card at the left of the canvas; pages and zoom-to-fit keep
+clear of it, so the left margin stays writable. In `Ctrl+K`, recent files show
+their folder (search by folder name too), and task words such as "insert page",
+"reopen" and "save pdf" find the matching commands.
+
+### Optional Vim-style plugin shortcuts
+
+
+The `ToolShortcuts` plugin adds a Vim-flavoured set on top of the built-in
+keys. Enable it from `Plugin > Plugin Manager`; it is disabled by default. Some
+of its keys overlap the built-in ones (for example `I`), so enable it only if you
+prefer its mapping.
 
 The layout is intentionally inspired by familiar Vim keybindings: `I` enters
 text/insert mode, `V` enters visual-style selection, `L` activates the laser
@@ -89,9 +185,8 @@ files and copying text between Xournal++ text boxes.
 
 While editing text, use `Ctrl+U` for underline, `Ctrl+Shift+K` for strikethrough,
 `Ctrl+.` for superscript, and `Ctrl+,` for subscript. The existing
-`Ctrl+=` and `Ctrl+-` shortcuts continue to adjust font size. Existing customized
-toolbars can add the new buttons through toolbar customization; the commands are
-also available from the Tools menu. These edits are undoable through
+`Ctrl+=` and `Ctrl+-` shortcuts continue to adjust font size. The commands are
+also available from the Tools menu and the command palette. These edits are undoable through
 the normal text-edit history.
 
 <img src="readme/main.png" width=550px% title="Xournal++ on GNU/Linux"/>
@@ -397,6 +492,21 @@ We support building on three operating systems:
 - [macOS](readme/MacBuild.md)
 - [Windows](readme/WindowsBuild.md)
 - [Windows on ARM (not officially supported)](readme/WindowsBuildArm.md)
+
+### Dependencies
+
+- **Build toolchain:** C++20 compiler (GCC 11+ or Clang 15+), CMake `>= 3.18`, Ninja (`cpptrace` uses C++20 modules), `pkg-config`, `gettext`, `help2man` (optional manpage generation).
+- **Required runtime / development libraries:** `glib-2.0 >= 2.74.0`, `gtk4 >= 4.10.0` (`gtk4-unix-print >= 4.10.0` on Linux/BSD), `libadwaita-1 >= 1.4.0`, `poppler-glib >= 0.41.0` (`poppler-cpp >= 0.41.0` on macOS), `libxml-2.0 >= 2.0.0`, `libzip >= 1.0.1`, `librsvg-2.0 >= 2.46`, `zlib`, `cairo`, and `x11` (`Xi`/`Xext`, optional if X11 support is disabled).
+  *(The standalone `xournalpp-thumbnailer` executable links only `glib-2.0`, `libzip`, `librsvg-2.0`, `cairo`, and `zlib` — no GUI, PDF, audio, or Lua libraries.)*
+- **Optional feature dependencies & CMake flags:**
+  - `gtksourceview-5 >= 5.0.0` (`-DENABLE_GTK_SOURCEVIEW=ON`, default `ON`) — syntax highlighting in the internal LaTeX editor
+  - `portaudiocpp >= 12` + `libsndfile >= 1.0.25` (`-DENABLE_AUDIO=ON`, default `ON`) — audio note recording & playback
+  - `libqpdf >= 10.6.0` (`-DENABLE_QPDF=ON`, default `ON`) — QPDF export preserving outlines & XObjects
+  - `Lua` (`-DENABLE_PLUGINS=ON`, default `ON`) — Lua scripting plugins
+  - Runtime LaTeX rendering (optional): `pdflatex` with `standalone.cls` (e.g. `texlive-latexextra` on Arch/CachyOS, `tex(standalone.cls)` on Fedora, `texlive-latex-extra` on Debian/Ubuntu)
+  - `-DENABLE_LTO=ON` (default `OFF`) — opt-in Link-Time Optimization (IPO) for release builds
+  - `-DENABLE_GTEST=ON` (default `OFF`) — GoogleTest unit & GTK4 integration suite (`test-units`, `test-gtk-integration`)
+  - `-DENABLE_E2E=ON` (default `OFF`) — interactive Wayland E2E suite (`scripts/e2e/run-e2e.sh`); requires `cage`, `grim`, `ffmpeg`, `dbus-daemon`, `wayland-scanner`, `wayland-client`, `xkbcommon`, `poppler` CLI tools (`pdfinfo`/`pdftoppm`), and `uv` (or Python >= 3.11 with `numpy`, `rich`, `psutil`)
 
 
 ## File format

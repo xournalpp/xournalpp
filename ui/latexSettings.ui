@@ -1,0 +1,189 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwPreferencesPage" id="latexSettingsPanel">
+    <property name="title" translatable="yes">LaTeX</property>
+    <property name="icon-name">insert-text-symbolic</property>
+    <child>
+      <object class="AdwPreferencesGroup" id="frameToolSettings">
+        <property name="title" translatable="yes">General</property>
+        <child>
+          <object class="AdwSwitchRow" id="latexSettingsRunCheck">
+            <property name="title" translatable="yes">Always check LaTeX dependencies before running</property>
+            <property name="subtitle" translatable="yes">If enabled, check that required LaTeX packages are installed and that the LaTeX commands are available before running the LaTeX tool.</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwEntryRow" id="latexDefaultEntry">
+            <property name="title" translatable="yes">Default LaTeX text</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="frameTemplateFileSettings">
+        <property name="title" translatable="yes">Template file</property>
+        <child>
+          <object class="AdwActionRow" id="latexSettingsTemplateFile">
+            <property name="title" translatable="yes">Global template file</property>
+            <property name="subtitle" translatable="yes">The LaTeX file to use as a template for the LaTeX tool.</property>
+            <property name="activatable">True</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="lbTemplateFile">
+                <property name="ellipsize">start</property>
+                <property name="max-width-chars">36</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label" />
+                </style>
+              </object>
+            </child>
+            <child type="suffix">
+              <object class="GtkImage">
+                <property name="icon-name">document-open-symbolic</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwExpanderRow" id="expTemplateVariables">
+            <property name="title" translatable="yes">Template variables</property>
+            <property name="subtitle" translatable="yes">The following strings will be substituted in the global template file when running the LaTeX tool:</property>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">%%XPP_TOOL_INPUT%%</property>
+                <property name="subtitle" translatable="yes">The math mode formula typed in the LaTeX tool.</property>
+                <style>
+                  <class name="property" />
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">%%XPP_TEXT_COLOR%%</property>
+                <property name="subtitle" translatable="yes">The current color of the Text Tool, in hex RGB format.</property>
+                <style>
+                  <class name="property" />
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">%%XPP_VARNAME%%</property>
+                <property name="subtitle" translatable="yes">Any custom variable defined with a %xpp:varname=value directive in the formula input.</property>
+                <style>
+                  <class name="property" />
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="frameExecutableSettings">
+        <property name="title" translatable="yes">LaTeX executable</property>
+        <child>
+          <object class="AdwEntryRow" id="latexSettingsGenCmd">
+            <property name="title" translatable="yes">LaTeX generation command</property>
+            <child type="suffix">
+              <object class="GtkButton" id="latexSettingsTestBtn">
+                <property name="label" translatable="yes">Test configuration</property>
+                <property name="valign">center</property>
+                <property name="tooltip-text" translatable="yes">Test if the current configuration is valid by running the LaTeX generation command on the global template file with a test formula.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="groupEditorBasics">
+        <property name="title" translatable="yes">Editor</property>
+        <child>
+          <object class="AdwSwitchRow" id="cbWordWrap">
+            <property name="title" translatable="yes">Wrap text</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwSwitchRow" id="cbUseSystemFont">
+            <property name="title" translatable="yes">Use the font from the system theme</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="boxCustomFontOptions">
+            <property name="title" translatable="yes">Font</property>
+            <child type="suffix">
+              <object class="GtkFontDialogButton" id="selBtnEditorFont">
+                <property name="valign">center</property>
+                <property name="dialog">
+                  <object class="GtkFontDialog">
+                    <property name="title" translatable="yes">Pick the Editor's Font</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="bxGtkSourceviewSettings">
+        <property name="title" translatable="yes">Syntax highlighting</property>
+        <child>
+          <object class="AdwActionRow" id="rowEditorTheme">
+            <property name="title" translatable="yes">Editor theme</property>
+            <child type="suffix">
+              <object class="GtkBox" id="bxThemeSelectionContainer">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwSwitchRow" id="cbShowLineNumbers">
+            <property name="title" translatable="yes">Line numbers</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwSwitchRow" id="cbAutoIndent">
+            <property name="title" translatable="yes">Auto-indent</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwSwitchRow" id="cbSyntaxHighlight">
+            <property name="title" translatable="yes">Syntax highlighting</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="frameExternalEditorSettings">
+        <property name="title" translatable="yes">External editor (expert users only)</property>
+        <property name="description" translatable="yes">You can optionally use an external editor program instead of the built-in editor. If you enable the option below, the provided editor command (defaulting to $EDITOR) will start with a popup that only shows a preview and potential error message instead of the normal one with a built-in editor. The environment variable XPP_TEXT_COLOR is set to the current Text Tool color in hex RGB format.</property>
+        <child>
+          <object class="AdwSwitchRow" id="cbUseExternalEditor">
+            <property name="title" translatable="yes">Use an external editor</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwEntryRow" id="latexExternalEditorCmd">
+            <property name="title" translatable="yes">Editor command</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwEntryRow" id="latexTemporaryFileExt">
+            <property name="title" translatable="yes">Extension of temporary file</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwSwitchRow" id="cbExternalEditorAutoConfirm">
+            <property name="title" translatable="yes">Automatically confirm on editor exit</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -13,6 +13,7 @@
 
 #include <array>     // for array
 #include <cstddef>   // for size_t
+#include <cstdint>   // for uint64_t
 #include <map>       // for map
 #include <memory>    // for make_shared, shared_ptr
 #include <optional>  // for optional
@@ -27,6 +28,7 @@
 #include "control/tools/StrokeStabilizerEnum.h"  // for AveragingMethod, Pre...
 #include "model/Font.h"                          // for XojFont
 #include "util/Color.h"                          // for Color
+#include "util/raii/GSourceURef.h"               // for GSourceURef
 
 #include "LatexSettings.h"         // for LatexSettings
 #include "PageTemplateSettings.h"  // for PageTemplateSettings
@@ -114,8 +116,11 @@ public:
     void parseData(xmlNodePtr cur, SElement& elem);
 
     void save();
+    void flush();
+    bool isDirty() const;
 
 private:
+    void scheduleSave();
     void loadDefault();
     void parseItem(xmlDocPtr doc, xmlNodePtr cur);
 
@@ -239,8 +244,6 @@ public:
     bool isScrollbarOnLeft() const;
     void setScrollbarOnLeft(bool right);
 
-    bool isMenubarVisible() const;
-    void setMenubarVisible(bool visible);
 
     const bool isFilepathInTitlebarShown() const;
     void setFilepathInTitlebarShown(const bool shown);
@@ -475,6 +478,7 @@ public:
     InputDeviceTypeOption getDeviceClassForDevice(GdkDevice* device) const;
     InputDeviceTypeOption getDeviceClassForDevice(const std::string& deviceName, GdkInputSource deviceSource) const;
     std::vector<InputDevice> getKnownInputDevices() const;
+    [[nodiscard]] std::uint64_t getDeviceClassRevision() const { return this->deviceClassRevision; }
 
     /**
      * Get name, e.g. "cm"
@@ -516,16 +520,6 @@ public:
      * configure stroke filter
      */
     void setStrokeFilter(int strokeFilterIgnoreTime, double strokeFilterIgnoreLength, int strokeFilterSuccessiveTime);
-
-    /**
-     * Set DoActionOnStrokeFilter enabled
-     */
-    void setDoActionOnStrokeFiltered(bool enabled);
-
-    /**
-     * Get DoActionOnStrokeFilter enabled
-     */
-    bool getDoActionOnStrokeFiltered() const;
 
     /**
      * Set TrySelectOnStrokeFilter enabled
@@ -739,11 +733,6 @@ private:
      * If stock icons are used instead of Xournal++ icons when available
      */
     bool useStockIcons{};
-
-    /**
-     * If the menu bar is visible on startup
-     */
-    bool menubarVisible{};
 
     /**
      * If the filepath is shown in titlebar
@@ -1134,7 +1123,6 @@ private:
     double strokeFilterIgnoreLength{};
     int strokeFilterSuccessiveTime{};
     bool strokeFilterEnabled{};
-    bool doActionOnStrokeFiltered{};
     bool trySelectOnStrokeFiltered{};
 
     /**
@@ -1161,11 +1149,14 @@ private:
     bool inputSystemDrawOutsideWindow{};
 
     std::map<std::string, std::pair<InputDeviceTypeOption, GdkInputSource>> inputDeviceClasses = {};
+    std::uint64_t deviceClassRevision = 0;
 
     /**
      * "Transaction" running, do not save until the end is reached
      */
     bool inTransaction{};
+    bool dirty{};
+    xoj::util::GSourceURef saveTimer;
 
     /** The preferred locale as its language code
      * e.g. "en_US"

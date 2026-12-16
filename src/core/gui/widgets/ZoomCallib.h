@@ -20,20 +20,20 @@ struct _ZoomCallibClass;
 G_BEGIN_DECLS
 
 #define ZOOM_CALLIB(obj) G_TYPE_CHECK_INSTANCE_CAST(obj, zoomcallib_get_type(), ZoomCallib)
-#define ZOOM_CALLIB_CLASS(klass) GTK_CHECK_CLASS_CAST(klass, zoomcallib_get_type(), ZoomCallibClass)
+#define ZOOM_CALLIB_CLASS(klass) G_TYPE_CHECK_CLASS_CAST(klass, zoomcallib_get_type(), ZoomCallibClass)
 #define IS_ZOOM_CALLIB(obj) G_TYPE_CHECK_INSTANCE_TYPE(obj, zoomcallib_get_type())
 
 typedef struct _ZoomCallib ZoomCallib;
 typedef struct _ZoomCallibClass ZoomCallibClass;
 
 struct _ZoomCallib {
-    GtkWidget widget;
+    GtkDrawingArea parent_instance;
 
     gint val;
 };
 
 struct _ZoomCallibClass {
-    GtkWidgetClass parent_class;
+    GtkDrawingAreaClass parent_class;
 };
 
 GType zoomcallib_get_type(void);

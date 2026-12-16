@@ -33,6 +33,4 @@ auto Tool::hasCapability(ToolCapabilities cap) const -> bool { return (this->cap
 
 auto Tool::getThickness(ToolSize size) const -> double { return this->thickness.value()[size - TOOL_SIZE_VERY_FINE]; }
 
-auto Tool::isDrawingTool() const -> bool {
-    return this->type == TOOL_PEN || this->type == TOOL_HIGHLIGHTER || this->type == TOOL_ERASER;
-}
+auto Tool::isDrawingTool() const -> bool { return xoj::tool::getToolSpec(this->type).isDrawing; }

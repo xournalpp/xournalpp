@@ -14,12 +14,14 @@
 #include <cstddef>  // for size_t
 #include <vector>   // for vector
 
-#include <gdk/gdk.h>  // for GdkEvent, GdkEventScroll, GdkEve...
-#include <gtk/gtk.h>  // for GtkWidget
+#include <gdk/gdk.h>  // for GdkEvent
+#include <gtk/gtk.h>  // for GtkWidget, GtkEventControllerScroll
 
-#include "model/DocumentListener.h"  // for DocumentListener
-#include "util/Point.h"              // for Point
-#include "util/Rectangle.h"          // for Rectangle
+#include "gui/inputdevices/ScrollStepAccumulator.h"  // for ScrollStepAccumulator
+#include "model/DocumentListener.h"                  // for DocumentListener
+#include "util/Point.h"                              // for Point
+#include "util/Rectangle.h"                          // for Rectangle
+#include "util/raii/AliveFlag.h"                     // for AliveFlag, AliveToken
 
 #include "TouchpadZoomGuard.h"
 
@@ -35,7 +37,9 @@ class ZoomListener;
 class ZoomControl: public DocumentListener {
 public:
     ZoomControl() = default;
-    ~ZoomControl() override = default;
+    ~ZoomControl() override { aliveFlag.invalidate(); }
+
+    [[nodiscard]] xoj::util::AliveToken getAliveToken() const noexcept { return aliveFlag.token(); }
 
     /**
      * Zoom one step
@@ -47,12 +51,13 @@ public:
     void zoomOneStep(ZoomDirection direction);
 
     /**
-     * Zoom one step
+     * Zoom one or more scroll steps
      *
      * @param direction to zoom in or out
      * @param zoomCenter position of zoom focus
+     * @param steps number of steps to apply in one batch
      */
-    void zoomScroll(ZoomDirection direction, xoj::util::Point<double> zoomCenter);
+    void zoomScroll(ZoomDirection direction, xoj::util::Point<double> zoomCenter, int steps = 1);
 
     /**
      * Zoom so that the page fits the current size of the window
@@ -185,20 +190,25 @@ private:
     void zoomPresentation();
 
     /**
-     * Get this->zoom changed by a step in the given direction.
+     * Get this->zoom changed by steps in the given direction.
      *
      * @param direction Direction to change the zoom (step direction).
      * @param stepSize Size of the step to take
-     * @return The new zoom if a step is taken in the given direction.
+     * @param steps Number of steps to apply
+     * @return The new zoom if steps are taken in the given direction.
      */
-    double withZoomStep(ZoomDirection direction, double stepSize) const;
+    double withZoomStep(ZoomDirection direction, double stepSize, int steps = 1) const;
 
-    friend bool onWindowSizeChangedEvent(GtkWidget* widget, GdkEvent* event, ZoomControl* zoom);
-    friend bool onScrolledwindowMainScrollEvent(GtkWidget* widget, GdkEventScroll* event, ZoomControl* zoom);
-    friend bool onTouchpadPinchEvent(GtkWidget* widget, GdkEventTouchpadPinch* event, ZoomControl* zoom);
+    void cancelActiveTouchpadPinch();
+    static gboolean onScrolledWindowScroll(GtkEventControllerScroll* ctrl, double dx, double dy, ZoomControl* zoom);
 
 private:
     TouchpadZoomGuard touchpadZoomGuard;
+
+    /// Ctrl+scroll zoom accumulator (in zoom steps)
+    ScrollStepAccumulator zoomScrollAccumulator;
+    /// Wheel page flipping in presentation mode (in wheel notches)
+    ScrollStepAccumulator presentationFlipAccumulator;
 
     XournalView* view = nullptr;
     Control* control = nullptr;
@@ -248,4 +258,6 @@ private:
     size_t current_page = static_cast<size_t>(-1);
     size_t last_page = static_cast<size_t>(-1);
     bool isZoomFittingNow = false;
+
+    xoj::util::AliveFlag aliveFlag;
 };

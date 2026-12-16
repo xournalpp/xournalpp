@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <adwaita.h>
 #include <gtk/gtk.h>
 
 #include "util/raii/GtkWindowUPtr.h"
@@ -32,5 +33,5 @@ private:
     Layer* l;
 
     xoj::util::GtkWindowUPtr window;
-    GtkEntry* layerNameEntry;
+    AdwEntryRow* layerNameEntry;
 };

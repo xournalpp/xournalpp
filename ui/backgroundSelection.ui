@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <!-- Shared by the "background image" and "PDF page" pickers -->
+  <object class="AdwWindow" id="Dialog">
+    <property name="name">backgroundSelectDialog</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">760</property>
+    <property name="default-height">580</property>
+    <property name="default-widget">btOk</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle" id="windowTitle" />
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="tooltip-text" translatable="1">Discard changes (Esc)</property>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">Escape</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Select</property>
+                <property name="sensitive">0</property>
+                <property name="tooltip-text" translatable="1">Use the selected background (Enter)</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <!-- Extra controls added by the picker (file chooser row, filters, ...) -->
+              <object class="GtkBox" id="optionsBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+                <property name="margin-top">12</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkStack" id="contentStack">
+                <property name="vexpand">1</property>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">grid</property>
+                    <property name="child">
+                      <object class="GtkScrolledWindow">
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="child">
+                          <object class="GtkFlowBox" id="flowBox">
+                            <property name="valign">start</property>
+                            <property name="selection-mode">single</property>
+                            <property name="activate-on-single-click">0</property>
+                            <property name="homogeneous">1</property>
+                            <property name="min-children-per-line">2</property>
+                            <property name="max-children-per-line">8</property>
+                            <property name="row-spacing">6</property>
+                            <property name="column-spacing">6</property>
+                            <property name="margin-start">12</property>
+                            <property name="margin-end">12</property>
+                            <property name="margin-top">6</property>
+                            <property name="margin-bottom">18</property>
+                            <accessibility>
+                              <property name="label" translatable="1">Available backgrounds</property>
+                            </accessibility>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">empty</property>
+                    <property name="child">
+                      <object class="AdwStatusPage" id="emptyPage">
+                        <style>
+                          <class name="compact" />
+                        </style>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

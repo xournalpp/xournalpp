@@ -3,8 +3,10 @@
 #include <cstring>  // for strcmp
 #include <string>   // for all...
 
+#include <gdk/gdk.h>
+#include <gtk/gtk.h>  // for Gtk...
+
 #include "control/settings/Settings.h"                            // for SEl...
-#include "gtk/gtk.h"                                              // for Gtk...
 #include "gui/inputdevices/InputEvents.h"                         // for INP...
 #include "gui/inputdevices/touchdisable/TouchDisableCustom.h"     // for Tou...
 #include "gui/inputdevices/touchdisable/TouchDisableInterface.h"  // for Tou...
@@ -15,14 +17,23 @@
 #include "InputContext.h"     // for Inp...
 #include "config-features.h"  // for ENABLE_X11
 
+#ifdef ENABLE_X11
+#include <gdk/x11/gdkx.h>
+#endif
+
 using std::string;
 
 HandRecognition::HandRecognition(InputContext* inputContext):
         inputContext(inputContext), settings(inputContext->getSettings()) {
 #ifdef ENABLE_X11
-    const char* sessionType = g_getenv("XDG_SESSION_TYPE");
-    if (sessionType != nullptr && strcmp(sessionType, "x11") == 0) {
+    GdkDisplay* display = gdk_display_get_default();
+    if (display && GDK_IS_X11_DISPLAY(display)) {
         x11Session = true;
+    } else {
+        const char* sessionType = g_getenv("XDG_SESSION_TYPE");
+        if (sessionType != nullptr && strcmp(sessionType, "x11") == 0 && !display) {
+            x11Session = true;
+        }
     }
 #endif
 
@@ -49,6 +60,11 @@ void HandRecognition::reload() {
     touch.getBool("disableTouch", enabled);
 
     if (!enabled) {
+        this->timer.cancel();
+        if (!touchState) {
+            enableTouch();
+            touchState = true;
+        }
         delete touchImpl;
         touchImpl = nullptr;
         return;
@@ -108,7 +124,7 @@ auto HandRecognition::enableTimeout(HandRecognition* self) -> bool {
         return true;
     }
 
-    if (lastPenActionTime > self->disableTimeout) {
+    if (lastPenActionTime >= self->disableTimeout) {
         // Timeout elapsed, enable touch again
         self->enableTouch();
         self->touchState = true;
@@ -118,7 +134,7 @@ auto HandRecognition::enableTimeout(HandRecognition* self) -> bool {
         return false;
     }
 
-    auto nextTime = static_cast<guint>(now - self->lastPenAction + self->disableTimeout);
+    auto nextTime = static_cast<guint>(std::max<gint64>(1, self->disableTimeout - lastPenActionTime));
 
     self->timer.consume();
     self->timer = g_timeout_add(strict_cast<guint>(nextTime), xoj::util::wrap_v<enableTimeout>, self);
@@ -179,6 +195,7 @@ void HandRecognition::event(InputDeviceClass device) {
 }
 
 void HandRecognition::unblock() {
+    this->timer.cancel();
     this->enableTouch();
     this->touchState = true;
 }

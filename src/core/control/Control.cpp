@@ -1,6 +1,7 @@
 #include "Control.h"
 
-#include <algorithm>   // for max
+#include <algorithm>
+#include <cstring>   // for max
 #include <cstdlib>     // for size_t
 #include <exception>   // for exce...
 #include <functional>  // for bind
@@ -44,11 +45,12 @@
 #include "control/tools/TextEditor.h"                            // for Text...
 #include "control/xojfile/LoadHandler.h"                         // for Load...
 #include "control/zoom/ZoomControl.h"                            // for Zoom...
-#include "gui/FloatingToolbox.h"                                 // for Floa...
+#include "gui/Layout.h"                                          // for Layout
 #include "gui/MainWindow.h"                                      // for Main...
 #include "gui/PageView.h"                                        // for XojP...
 #include "gui/PdfFloatingToolbox.h"                              // for PdfF...
 #include "gui/SearchBar.h"                                       // for Sear...
+#include "gui/StatusLine.h"
 #include "gui/XournalView.h"                                     // for Xour...
 #include "gui/XournalppCursor.h"                                 // for Xour...
 #include "gui/dialog/AboutDialog.h"                              // for Abou...
@@ -59,16 +61,15 @@
 #include "gui/dialog/SelectBackgroundColorDialog.h"              // for Sele...
 #include "gui/dialog/SelectOpacityDialog.h"                      // for Opac...
 #include "gui/dialog/SettingsDialog.h"                           // for Sett...
-#include "gui/dialog/ToolbarManageDialog.h"                      // for Tool...
 #include "gui/dialog/XojOpenDlg.h"                               // for XojO...
 #include "gui/dialog/XojSaveDlg.h"                               // for XojS...
-#include "gui/dialog/toolbarCustomize/ToolbarDragDropHandler.h"  // for Tool...
 #include "gui/inputdevices/CompassInputHandler.h"                // for Comp...
 #include "gui/inputdevices/GeometryToolInputHandler.h"           // for Geom...
 #include "gui/inputdevices/HandRecognition.h"                    // for Hand...
 #include "gui/inputdevices/SetsquareInputHandler.h"              // for Sets...
 #include "gui/menus/menubar/Menubar.h"                           // for Menubar
 #include "gui/sidebar/Sidebar.h"                                 // for Sidebar
+#include "gui/toolbarMenubar/SizeOrFontItem.h"                   // for setTextEditing
 #include "gui/toolbarMenubar/ToolMenuHandler.h"                  // for Tool...
 #include "gui/toolbarMenubar/model/ToolbarData.h"                // for Tool...
 #include "gui/toolbarMenubar/model/ToolbarModel.h"               // for Tool...
@@ -94,6 +95,7 @@
 #include "plugin/PluginController.h"                             // for Plug...
 #include "settings/RecolorParameters.h"                          // for RecolorParameters
 #include "undo/AddUndoAction.h"                                  // for AddU...
+#include "undo/EmergencySaveRestore.h"                           // for Emer...
 #include "undo/InsertDeletePageUndoAction.h"                     // for Inse...
 #include "undo/InsertUndoAction.h"                               // for Inse...
 #include "undo/MoveSelectionToLayerUndoAction.h"                 // for Move...
@@ -111,6 +113,9 @@
 #include "util/XojMsgBox.h"                                      // for XojM...
 #include "util/glib_casts.h"                                     // for wrap_v
 #include "util/i18n.h"                                           // for _, FS
+#include "util/raii/CStringWrapper.h"                            // for OwnedCString
+#include "util/raii/GLibGuards.h"                                // for GErrorGuard
+#include "util/raii/GObjectSPtr.h"                               // for GObjectSPtr
 #include "util/safe_casts.h"                                     // for as_unsigned
 #include "util/serializing/InputStreamException.h"               // for Inpu...
 #include "util/serializing/ObjectInputStream.h"                  // for Obje...
@@ -201,6 +206,17 @@ Control::Control(GApplication* gtkApp, GladeSearchpath* gladeSearchPath): gtkApp
 }
 
 Control::~Control() {
+    aliveFlag.invalidate();
+    if (fontDialogCancellable) {
+        g_cancellable_cancel(fontDialogCancellable.get());
+        fontDialogCancellable.reset();
+    }
+    if (colorDialogCancellable) {
+        g_cancellable_cancel(colorDialogCancellable.get());
+        colorDialogCancellable.reset();
+    }
+    cancelPrintSession();
+    detachStatusLine();
     g_source_remove(this->changeTimout);
     this->enableAutosave(false);
 
@@ -238,10 +254,9 @@ Control::~Control() {
     this->zoom = nullptr;
     delete this->scheduler;
     this->scheduler = nullptr;
-    delete this->dragDropHandler;
-    this->dragDropHandler = nullptr;
     delete this->layerController;
     this->layerController = nullptr;
+    this->win = nullptr;
 }
 
 struct Control::MissingPdfData {
@@ -257,7 +272,11 @@ void Control::setLastAutosaveFile(fs::path newAutosaveFile) {
         }
     } catch (const fs::filesystem_error& e) {
         auto fmtstr = FS(_F("Filesystem error: {1}") % e.what());
-        Util::execInUiThread([fmtstr, win = getGtkWindow()]() { XojMsgBox::showErrorToUser(win, fmtstr); });
+        Util::execInUiThread([fmtstr, this, alive = aliveFlag.token()]() {
+            if (alive) {
+                XojMsgBox::showErrorToUser(getGtkWindow(), fmtstr);
+            }
+        });
     }
     this->lastAutosaveFilename = std::move(newAutosaveFile);
 }
@@ -270,7 +289,11 @@ void Control::deleteLastAutosaveFile() {
     } catch (const fs::filesystem_error& e) {
         auto fmtstr = FS(_F("Could not remove old autosave file \"{1}\": {2}") % this->lastAutosaveFilename.u8string() %
                          e.what());
-        Util::execInUiThread([fmtstr, win = getGtkWindow()]() { XojMsgBox::showErrorToUser(win, fmtstr); });
+        Util::execInUiThread([fmtstr, this, alive = aliveFlag.token()]() {
+            if (alive) {
+                XojMsgBox::showErrorToUser(getGtkWindow(), fmtstr);
+            }
+        });
     }
     this->lastAutosaveFilename.clear();
 }
@@ -298,16 +321,24 @@ auto Control::checkChangedDocument(Control* control) -> bool {
 void Control::saveSettings() {
     this->toolHandler->saveState();
 
-    gint width = 0;
-    gint height = 0;
-    gtk_window_get_size(getGtkWindow(), &width, &height);
+    if (this->win) {
+        gint width = gtk_widget_get_width(GTK_WIDGET(getGtkWindow()));
+        gint height = gtk_widget_get_height(GTK_WIDGET(getGtkWindow()));
 
-    if (!this->win->isMaximized()) {
-        this->settings->setMainWndSize(width, height);
+        // Sizes are 0 when the window was never realized/mapped: do not persist a degenerate size
+        if (!this->win->isMaximized() && width > 0 && height > 0) {
+            this->settings->setMainWndSize(width, height);
+        }
+        this->settings->setMainWndMaximized(this->win->isMaximized());
     }
-    this->settings->setMainWndMaximized(this->win->isMaximized());
 
-    this->sidebar->saveSize();
+    if (this->sidebar) {
+        this->sidebar->saveSize();
+    }
+
+    if (this->settings) {
+        this->settings->flush();
+    }
 }
 
 void Control::initWindow(MainWindow* win, bool disableAudio) {
@@ -320,7 +351,7 @@ void Control::initWindow(MainWindow* win, bool disableAudio) {
         } catch (const std::exception& e) {
             XojMsgBox::showErrorToUser(
                     GTK_WINDOW(win->getWindow()),
-                    FC(_F("Initialization of audio devices failed. You can disable audio support in Settings->Audio") %
+                    FS(_F("Initialization of audio devices failed. You can disable audio support in Settings->Audio") %
                        e.what()));
         }
     }
@@ -357,8 +388,69 @@ void Control::initWindow(MainWindow* win, bool disableAudio) {
     toolLineStyleChanged();
 
     this->clipboardHandler = new ClipboardHandler(this, win->getXournal()->getWidget());
+    this->statusLine = std::make_unique<StatusLine>(*this, *win);
 
     this->enableAutosave(settings->isAutosaveEnabled());
+}
+
+void Control::detachStatusLine() { this->statusLine.reset(); }
+
+void Control::detachWindow() {
+    if (fontDialogCancellable) {
+        g_cancellable_cancel(fontDialogCancellable.get());
+        fontDialogCancellable.reset();
+    }
+    if (colorDialogCancellable) {
+        g_cancellable_cancel(colorDialogCancellable.get());
+        colorDialogCancellable.reset();
+    }
+    cancelPrintSession();
+    detachStatusLine();
+    delete this->sidebar;
+    this->sidebar = nullptr;
+    delete this->searchBar;
+    this->searchBar = nullptr;
+    this->statusbar = nullptr;
+    this->lbState = nullptr;
+    this->pgState = nullptr;
+    this->win = nullptr;
+}
+
+void Control::finishEmergencySaveRestore(const fs::path& file, bool loaded) {
+    if (!loaded) {
+        return;
+    }
+    this->doc->setFilepath("");
+
+    // Todo Make sure the document is changed + ask for saving
+    this->undoRedo->addUndoAction(std::make_unique<EmergencySaveRestore>());
+
+    std::error_code error;
+    if (!fs::remove(file, error) && error) {
+        std::stringstream msg;
+        msg << FS(_F("Failed to delete file: {1}") % file.u8string()) << std::endl;
+        msg << error << std::endl << error.message() << std::endl;
+        msg << FS(_F("Please delete the file manually"));
+        XojMsgBox::showErrorToUser(getGtkWindow(), msg.str());
+    }
+}
+
+void Control::cancelPrintSession() {
+    if (this->printSession) {
+        this->printSession->cancel();
+        this->printSession.reset();
+    }
+}
+
+bool Control::hasActivePrintSession() const {
+    return this->printSession && this->printSession->isActive();
+}
+
+void Control::setStatusTextEditing(bool editing) {
+    xoj::font::setTextEditing(editing);
+    if (statusLine) {
+        statusLine->setTextEditing(editing);
+    }
 }
 
 auto Control::autosaveCallback(Control* control) -> bool {
@@ -454,16 +546,6 @@ void Control::resetGeometryTool() {
     xournal->input->resetGeometryToolInputHandler();
 }
 
-void Control::showFloatingToolbox(int x, int y) {
-    GtkWidget* mainWindow = GTK_WIDGET(this->getGtkWindow());
-    GtkWidget* mainBox = this->getWindow()->get("mainBox");
-
-    gint mainBoxX, mainBoxY;
-    gtk_widget_translate_coordinates(mainWindow, mainBox, x, y, &mainBoxX, &mainBoxY);
-
-    this->getWindow()->getFloatingToolbox()->show(mainBoxX, mainBoxY);
-}
-
 auto Control::copy() -> bool {
     if (this->win && this->win->getXournal()->copy()) {
         return true;
@@ -533,6 +615,11 @@ void Control::clearSelectionEndText() {
 }
 
 void Control::selectAllOnPage() {
+    if (auto* editor = getTextEditor()) {
+        editor->selectAtCursor(TextEditor::SelectType::ALL);
+        return;
+    }
+
     auto pageNr = getCurrentPageNo();
     if (pageNr == npos) {
         return;
@@ -602,63 +689,14 @@ void Control::firePageSelected(size_t page) {
     }
 }
 
-void Control::manageToolbars() {
-    xoj::popup::PopupWindowWrapper<ToolbarManageDialog> dlg(
-            this->gladeSearchPath, this->win->getToolbarModel(), [win = this->win]() {
-                if (const auto& tbs = win->getToolbarModel()->getToolbars();
-                    std::none_of(tbs.begin(), tbs.end(),
-                                 [tb = win->getSelectedToolbar()](const auto& t) { return t.get() == tb; })) {
-                    // The active toolbar has been deleted!
-                    xoj_assert(!tbs.empty());
-                    win->toolbarSelected(tbs.front().get());
-                    XojMsgBox::showErrorToUser(
-                            GTK_WINDOW(win->getWindow()),
-                            _("You deleted the active toolbar. Falling back to the default toolbar."));
-                }
-
-                win->updateToolbarMenu();
-                auto filepath = Util::getConfigFile(TOOLBAR_CONFIG);
-                win->getToolbarModel()->save(filepath);
-            });
-    dlg.show(GTK_WINDOW(this->win->getWindow()));
-
-    this->win->updateToolbarMenu();
-    auto filepath = Util::getConfigFile(TOOLBAR_CONFIG);
-    this->win->getToolbarModel()->save(filepath);
-}
-
-void Control::customizeToolbars() {
-    xoj_assert(this->win != nullptr);
-
-    if (this->win->getSelectedToolbar()->isPredefined()) {
-        enum { YES = 1, NO };
-        XojMsgBox::askQuestion(getGtkWindow(),
-                               FC(_F("The Toolbarconfiguration \"{1}\" is predefined, "
-                                     "would you create a copy to edit?") %
-                                  this->win->getSelectedToolbar()->getName()),
-                               std::string(), {{_("Yes"), YES}, {_("No"), NO}}, [ctrl = this](int response) {
-                                   if (response == YES) {
-                                       auto data = std::make_unique<ToolbarData>(*ctrl->win->getSelectedToolbar());
-                                       ToolbarModel* model = ctrl->win->getToolbarModel();
-                                       model->initCopyNameId(data.get());
-                                       ctrl->win->toolbarSelected(model->add(std::move(data)));
-                                       ctrl->win->updateToolbarMenu();
-
-                                       xoj_assert(!ctrl->win->getSelectedToolbar()->isPredefined());
-                                       ctrl->customizeToolbars();
-                                   }
-                               });
-    } else {
-        if (!this->dragDropHandler) {
-            this->dragDropHandler = new ToolbarDragDropHandler(this);
-        }
-        this->dragDropHandler->configure();
-    }
-}
-
 void Control::setToolDrawingType(DrawingType type) {
     if (this->toolHandler->getDrawingType() != type) {
-
+        if (win && win->getXournal()) {
+            win->getXournal()->cancelActiveToolInput();
+            if (this->toolHandler->getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER) {
+                win->getXournal()->resetShapeRecognizers();
+            }
+        }
         if (this->toolHandler->getDrawingType() == DRAWING_TYPE_SPLINE) {
             // Shape changed from spline to something else: finish ongoing splines
             if (win) {
@@ -666,6 +704,9 @@ void Control::setToolDrawingType(DrawingType type) {
             }
         }
         this->toolHandler->setDrawingType(type);
+        if (statusLine) {
+            statusLine->updateTool();
+        }
     }
 }
 
@@ -698,11 +739,6 @@ void Control::setShowToolbar(bool enabled) {
         viewMode.showToolbar = enabled;
         settings->setViewMode(PresetViewModeIds::VIEW_MODE_DEFAULT, viewMode);
     }
-}
-
-void Control::setShowMenubar(bool enabled) {
-    win->setMenubarVisible(enabled);
-    actionDB->setActionState(Action::SHOW_MENUBAR, enabled);
 }
 
 void Control::disableSidebarTmp(bool disabled) { this->sidebar->setTmpDisabled(disabled); }
@@ -881,7 +917,7 @@ void Control::askInsertPdfPage(size_t pdfPage) {
                                                   std::string(" → ") + _("With PDF background"));
 
     XojMsgBox::askQuestion(this->getGtkWindow(),
-                           FC(_F("Your current document does not contain PDF Page no {1}\n"
+                           FS(_F("Your current document does not contain PDF Page no {1}\n"
                                  "Would you like to insert this page?\n\n"
                                  "Tip: You can select {2} to insert a PDF page.") %
                               static_cast<int64_t>(pdfPage + 1) % pathToMenuEntry),
@@ -921,12 +957,12 @@ void Control::appendNewPdfPages() {
     }();
 
     auto pdfPageCount = this->doc->getPdfPageCount();
-    auto insertCount = pdfPageCount - currentPdfPageCount;
-
-    if (insertCount == 0) {
+    if (currentPdfPageCount >= pdfPageCount) {
         string msg = FS(_F("No pdf pages available to append. You may need to reopen the document first."));
         XojMsgBox::showErrorToUser(getGtkWindow(), msg);
+        return;
     }
+    auto insertCount = pdfPageCount - currentPdfPageCount;
     for (size_t i = 0; i != insertCount; ++i) {
 
         doc->lock_shared();
@@ -1063,29 +1099,50 @@ void Control::setViewFullscreenMode(bool enabled) {
 }
 
 void Control::setViewPresentationMode(bool enabled) {
-    if (enabled) {
-        this->loadViewMode(VIEW_MODE_PRESENTATION);
-
-        bool success = zoom->updateZoomPresentationValue();
-        if (!success) {
-            g_warning("Error calculating zoom value");
-            return;
+    const size_t preservedPage = win->getXournal() ? win->getXournal()->getCurrentPage() : npos;
+    {
+        std::optional<Layout::DelayUpdateGuard> guard;
+        if (auto* xournal = win->getXournal()) {
+            guard.emplace(*xournal->getLayout(), /*fullRepaint=*/true);
         }
-    } else {
-        this->loadViewMode(VIEW_MODE_DEFAULT);
 
-        if (settings->isViewFixedRows()) {
-            setViewRows(settings->getViewRows());
+        if (enabled) {
+            this->loadViewMode(VIEW_MODE_PRESENTATION);
+
+            bool success = zoom->updateZoomPresentationValue();
+            if (!success) {
+                g_warning("Error calculating zoom value");
+                return;
+            }
         } else {
-            setViewColumns(settings->getViewColumns());
-        }
+            this->loadViewMode(VIEW_MODE_DEFAULT);
 
-        setViewLayoutVert(settings->getViewLayoutVert());
-        setViewLayoutR2L(settings->getViewLayoutR2L());
-        setViewLayoutB2T(settings->getViewLayoutB2T());
+            if (settings->isViewFixedRows()) {
+                setViewRows(settings->getViewRows());
+            } else {
+                setViewColumns(settings->getViewColumns());
+            }
+
+            setViewLayoutVert(settings->getViewLayoutVert());
+            setViewLayoutR2L(settings->getViewLayoutR2L());
+            setViewLayoutB2T(settings->getViewLayoutB2T());
+        }
+        zoom->setZoomPresentationMode(enabled);
+        settings->setPresentationMode(enabled);
+
+        // The layout's mapper and padding depend on the mode: recompute and keep the current page visible/centered
+        if (auto* xournal = win->getXournal()) {
+            xournal->layoutPages();
+            if (preservedPage != npos) {
+                xournal->scrollTo(preservedPage);
+            }
+        }
     }
-    zoom->setZoomPresentationMode(enabled);
-    settings->setPresentationMode(enabled);
+
+    // Presentation shows nothing but the page: no header bar, palette, sidebar or status line
+    if (GtkWidget* status = win->get("statusLine")) {
+        gtk_widget_set_visible(status, !enabled);
+    }
 
     // Disable Zoom
     this->actionDB->enableAction(Action::ZOOM_IN, !enabled);
@@ -1169,13 +1226,16 @@ auto Control::getCurrentPage() -> PageRef {
 }
 
 void Control::undoRedoChanged() {
-    this->actionDB->enableAction(Action::UNDO, undoRedo->canUndo());
-    this->actionDB->enableAction(Action::REDO, undoRedo->canRedo());
+    if (this->actionDB) {
+        this->actionDB->enableAction(Action::UNDO, undoRedo->canUndo());
+        this->actionDB->enableAction(Action::REDO, undoRedo->canRedo());
+    }
 
-    win->setUndoDescription(undoRedo->undoDescription());
-    win->setRedoDescription(undoRedo->redoDescription());
-
-    updateWindowTitle();
+    if (this->win) {
+        this->win->setUndoDescription(undoRedo->undoDescription());
+        this->win->setRedoDescription(undoRedo->redoDescription());
+        updateWindowTitle();
+    }
 }
 
 void Control::undoRedoPageChanged(PageRef page) {
@@ -1190,16 +1250,34 @@ void Control::selectTool(ToolType type) {
     if (oldTool && win && isSelectToolType(type) && oldTool->getToolType() == ToolType::TOOL_TEXT &&
         this->win->getXournal()->getTextEditor() && !(this->win->getXournal()->getTextEditor()->bufferEmpty())) {
         auto xournal = this->win->getXournal();
-        Text* textobj = xournal->getTextEditor()->getTextElement();
+        auto* editor = xournal->getTextEditor();
+        Text* textobj = editor->getTextElement();
+        PageRef editorPage = editor->getPage();
+        Layer* editorLayer = editor->getLayer();
         clearSelectionEndText();
 
-        auto pageNr = getCurrentPageNo();
-        XojPageView* view = xournal->getViewFor(pageNr);
-        xoj_assert(view != nullptr);
-        PageRef page = view->getPage();
-        auto sel = SelectionFactory::createFromElementOnActiveLayer(this, page, view, textobj);
+        if (editorPage) {
+            bool layerValid = false;
+            for (const auto* l: editorPage->getLayers()) {
+                if (l == editorLayer) {
+                    layerValid = true;
+                    break;
+                }
+            }
+            if (!layerValid) {
+                editorLayer = editorPage->getSelectedLayer();
+            }
 
-        xournal->setSelection(sel.release());
+            XojPageView* view = xournal->getViewFor(editorPage);
+            if (view != nullptr && editorLayer != nullptr) {
+                auto sel = SelectionFactory::createFromElementOnLayer(this, editorPage, editorLayer, view, textobj);
+                xournal->setSelection(sel.release());
+            }
+        }
+    }
+
+    if (win && win->getXournal()) {
+        win->getXournal()->cancelActiveToolInput();
     }
 
     toolHandler->selectTool(type);
@@ -1269,7 +1347,7 @@ void Control::toolChanged() {
     }
     bool enableTextJustify = toolHandler->hasCapability(TOOL_CAP_JUSTIFY);
     this->actionDB->enableAction(Action::TEXT_JUSTIFY, enableTextJustify);
-    if (enableTextAlign) {
+    if (enableTextJustify) {
         this->actionDB->setActionState(Action::TEXT_JUSTIFY, toolHandler->getActiveTool()->getTextJustify());
     }
 
@@ -1304,6 +1382,14 @@ void Control::toolChanged() {
             win->getXournal()->endSplineAllPages();
         }
     }
+    if (toolHandler->getDrawingType() != DRAWING_TYPE_SHAPE_RECOGNIZER) {
+        if (win) {
+            win->getXournal()->resetShapeRecognizers();
+        }
+    }
+    if (statusLine) {
+        statusLine->updateTool();
+    }
 }
 
 void Control::eraserSizeChanged() {
@@ -1328,6 +1414,9 @@ void Control::toolSizeChanged() {
     this->actionDB->setActionState(Action::TOOL_SIZE, toolHandler->getSize());
 
     getCursor()->updateCursor();
+    if (statusLine) {
+        statusLine->updateTool();
+    }
 }
 
 void Control::toolFillChanged() {
@@ -1389,6 +1478,9 @@ auto Control::getLineStyleToSelect() -> std::optional<string> const {
 void Control::toolColorChanged() {
     this->actionDB->setActionState(Action::TOOL_COLOR, getToolHandler()->getColorMaskAlpha());
     getCursor()->updateCursor();
+    if (statusLine) {
+        statusLine->updateTool();
+    }
 }
 
 void Control::changeColorOfSelection() {
@@ -1947,6 +2039,7 @@ void Control::fileLoaded(int scrollToPage) {
     win->getXournal()->forceUpdatePagenumbers();
     getCursor()->updateCursor();
     updatePageActions();
+    win->focusCanvasAfterLoad();
 }
 
 enum class MissingPdfDialogOptions : gint { USE_PROPOSED, SELECT_OTHER, REMOVE, CANCEL };
@@ -2078,9 +2171,11 @@ void Control::askToAnnotatePdf() {
 }
 
 void Control::print() {
+    cancelPrintSession();
     this->doc->lock_shared();
-    PrintHandler::print(this->doc, getCurrentPageNo(), this->getGtkWindow());
+    const size_t currentPage = getCurrentPageNo();
     this->doc->unlock_shared();
+    this->printSession = PrintHandler::print(this->doc, currentPage, this->getGtkWindow());
 }
 
 void Control::block(const string& name) {
@@ -2099,7 +2194,7 @@ void Control::block(const string& name) {
     this->pgState = GTK_PROGRESS_BAR(this->win->get("pgState"));
 
     gtk_label_set_text(this->lbState, name.c_str());
-    gtk_widget_show(this->statusbar);
+    gtk_widget_set_visible(this->statusbar, true);
 
     this->maxState = 100;
     this->isBlocking = true;
@@ -2115,7 +2210,7 @@ void Control::unblock() {
     getCursor()->setCursorBusy(false);
     disableSidebarTmp(false);
 
-    gtk_widget_hide(this->statusbar);
+    gtk_widget_set_visible(this->statusbar, false);
 
     this->isBlocking = false;
 }
@@ -2123,54 +2218,132 @@ void Control::unblock() {
 void Control::setMaximumState(size_t max) { this->maxState = max; }
 
 void Control::setCurrentState(size_t state) {
-    Util::execInUiThread([state, this]() {
+    Util::execInUiThread([state, this, alive = aliveFlag.token()]() {
+        if (!alive || !this->pgState || this->maxState == 0) {
+            return;
+        }
         gtk_progress_bar_set_fraction(this->pgState,
                                       static_cast<gdouble>(state) / static_cast<gdouble>(this->maxState));
     });
 }
 
 void Control::showFontDialog() {
+    if (!this->win) {
+        return;
+    }
     this->actionDB->enableAction(Action::SELECT_FONT, false);  // Only one dialog
-    auto* dlg = gtk_font_chooser_dialog_new(_("Select font"), GTK_WINDOW(this->win->getWindow()));
-    gtk_font_chooser_set_font(GTK_FONT_CHOOSER(dlg), settings->getFont().asString().c_str());
+    if (fontDialogCancellable) {
+        g_cancellable_cancel(fontDialogCancellable.get());
+    }
+    fontDialogCancellable.reset(g_cancellable_new(), xoj::util::adopt);
 
-    auto popup = xoj::popup::PopupWindowWrapper<XojMsgBox>(
-            GTK_DIALOG(dlg),
-            [this, dlg](int response) {
-                if (response == GTK_RESPONSE_OK) {
-                    auto font =
-                            xoj::util::OwnedCString::assumeOwnership(gtk_font_chooser_get_font(GTK_FONT_CHOOSER(dlg)));
-                    this->actionDB->fireChangeActionState(Action::FONT, font.get());
+    xoj::util::GObjectSPtr<GtkFontDialog> dlg(gtk_font_dialog_new(), xoj::util::adopt);
+    gtk_font_dialog_set_title(dlg.get(), _("Select font"));
+    gtk_font_dialog_set_modal(dlg.get(), true);
+
+    struct FontDialogState {
+        xoj::util::AliveToken alive;
+        Control* self;
+    };
+
+    PangoFontDescription* initialFont = pango_font_description_from_string(settings->getFont().asString().c_str());
+    gtk_font_dialog_choose_font(
+            dlg.get(), getGtkWindow(), initialFont, fontDialogCancellable.get(),
+            +[](GObject* source, GAsyncResult* res, gpointer data) {
+                std::unique_ptr<FontDialogState> state(static_cast<FontDialogState*>(data));
+                xoj::util::GErrorGuard err{};
+                PangoFontDescription* chosen =
+                        gtk_font_dialog_choose_font_finish(GTK_FONT_DIALOG(source), res, xoj::util::out_ptr(err));
+                if (!state->alive) {
+                    if (chosen) {
+                        pango_font_description_free(chosen);
+                    }
+                    return;
                 }
-                this->actionDB->enableAction(Action::SELECT_FONT, true);
+                auto* self = state->self;
+                if (chosen) {
+                    auto font = xoj::util::OwnedCString::assumeOwnership(pango_font_description_to_string(chosen));
+                    pango_font_description_free(chosen);
+                    self->actionDB->fireChangeActionState(Action::FONT, font.get());
+                } else if (err && !g_error_matches(err.get(), GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
+                           !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+                    g_warning("Select font dialog error: %s", err->message);
+                }
+                self->fontDialogCancellable.reset();
+                self->actionDB->enableAction(Action::SELECT_FONT, true);
             },
-            XojMsgBox::IMMEDIATE);  // We need IMMEDIATE so accessing GTK_FONT_CHOOSER(dlg) is not UB
-    popup.show(GTK_WINDOW(this->win->getWindow()));
+            new FontDialogState{aliveFlag.token(), this});
+    pango_font_description_free(initialFont);
+}
+
+void Control::beginColorPick() {
+    if (auto* xournal = win ? win->getXournal() : nullptr) {
+        xournal->cancelActiveToolInput();
+        xournal->beginColorPick();
+        if (auto* overlay = win->getToastOverlay()) {
+            AdwToast* toast = adw_toast_new(_("Click the page to pick a color (Esc cancels)"));
+            adw_toast_set_timeout(toast, 3);
+            adw_toast_overlay_add_toast(overlay, toast);
+        }
+    }
 }
 
 void Control::showColorChooserDialog() {
+    if (!this->win) {
+        return;
+    }
     this->actionDB->enableAction(Action::SELECT_COLOR, false);  // Only one dialog
-    auto* dlg = gtk_color_chooser_dialog_new(_("Select color"), GTK_WINDOW(this->win->getWindow()));
-    GdkRGBA c = Util::argb_to_GdkRGBA(toolHandler->getColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(dlg), &c);
-    gtk_color_chooser_set_use_alpha(GTK_COLOR_CHOOSER(dlg), false);
+    if (colorDialogCancellable) {
+        g_cancellable_cancel(colorDialogCancellable.get());
+    }
+    colorDialogCancellable.reset(g_cancellable_new(), xoj::util::adopt);
 
-    auto popup = xoj::popup::PopupWindowWrapper<XojMsgBox>(
-            GTK_DIALOG(dlg),
-            [this, dlg](int response) {
-                if (response == GTK_RESPONSE_OK) {
-                    GdkRGBA c;
-                    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(dlg), &c);
-                    this->actionDB->fireChangeActionState(Action::TOOL_COLOR, Util::GdkRGBA_to_rgb(c));
+    xoj::util::GObjectSPtr<GtkColorDialog> dlg(gtk_color_dialog_new(), xoj::util::adopt);
+    gtk_color_dialog_set_title(dlg.get(), _("Select color"));
+    gtk_color_dialog_set_modal(dlg.get(), true);
+    gtk_color_dialog_set_with_alpha(dlg.get(), false);
+
+    struct ColorDialogState {
+        xoj::util::AliveToken alive;
+        Control* self;
+    };
+
+    GdkRGBA c = Util::argb_to_GdkRGBA(toolHandler->getColor());
+    gtk_color_dialog_choose_rgba(
+            dlg.get(), getGtkWindow(), &c, colorDialogCancellable.get(),
+            +[](GObject* source, GAsyncResult* res, gpointer data) {
+                std::unique_ptr<ColorDialogState> state(static_cast<ColorDialogState*>(data));
+                xoj::util::GErrorGuard err{};
+                GdkRGBA* chosen =
+                        gtk_color_dialog_choose_rgba_finish(GTK_COLOR_DIALOG(source), res, xoj::util::out_ptr(err));
+                if (!state->alive) {
+                    if (chosen) {
+                        gdk_rgba_free(chosen);
+                    }
+                    return;
                 }
-                this->actionDB->enableAction(Action::SELECT_COLOR, true);
+                auto* self = state->self;
+                if (chosen) {
+                    GdkRGBA color = *chosen;
+                    gdk_rgba_free(chosen);
+                    self->actionDB->fireChangeActionState(Action::TOOL_COLOR, Util::GdkRGBA_to_rgb(color));
+                } else if (err && !g_error_matches(err.get(), GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
+                           !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+                    g_warning("Select color dialog error: %s", err->message);
+                }
+                self->colorDialogCancellable.reset();
+                self->actionDB->enableAction(Action::SELECT_COLOR, true);
             },
-            XojMsgBox::IMMEDIATE);  // We need IMMEDIATE so accessing GTK_COLOR_CHOOSER(dlg) is not UB
-    popup.show(GTK_WINDOW(this->win->getWindow()));
+            new ColorDialogState{aliveFlag.token(), this});
 }
 
 void Control::updateWindowTitle() {
+    if (!this->win) {
+        return;
+    }
     std::string title{};  ///< Actually a UTF-8 string
+    std::string headerTitle{};
+    std::string headerSubtitle{};
 
     this->doc->lock_shared();
     const fs::path& refPath = doc->getFilepath().empty() ? doc->getPdfFilepath() : doc->getFilepath();
@@ -2188,8 +2361,26 @@ void Control::updateWindowTitle() {
             title += std::string("[") + char_cast(refPath.parent_path().u8string().c_str()) + "] - ";
         }
         title += char_cast(refPath.filename().u8string());
+
+        headerTitle = std::string{char_cast(refPath.filename().u8string())};
+        std::string folder{char_cast(refPath.parent_path().u8string())};
+        if (const char* home = g_get_home_dir(); home && folder.rfind(home, 0) == 0) {
+            folder = "~" + folder.substr(strlen(home));
+        }
+        headerSubtitle = folder;
     }
+    const bool changed = undoRedo->isChanged();
     this->doc->unlock_shared();
+
+    if (headerTitle.empty()) {
+        headerTitle = _("Unsaved Document");
+    }
+    if (changed) {
+        headerTitle = "• " + headerTitle;
+    }
+    if (win) {
+        win->setDocumentTitle(headerTitle, headerSubtitle);
+    }
 
     title += " - Xournal++";
 
@@ -2336,7 +2527,9 @@ void Control::quit(bool allowCancel) {
             this->scheduler->stop();  // Finish current task. Must be called to finish pending saves.
             this->closeDocument();    // Must be done after all jobs has finished (Segfault on save/export)
             settings->save();
-            g_application_quit(G_APPLICATION(gtkApp));
+            if (gtkApp) {
+                g_application_quit(G_APPLICATION(gtkApp));
+            }
         }
     };
 
@@ -2382,7 +2575,8 @@ void Control::close(std::function<void(bool)> callback, const bool allowDestroy,
                                    }
                                    bool safeToClose = response == DISCARD;
                                    execAfter(safeToClose);
-                               });
+                               },
+                               SAVE);
     } else {
         if (allowDestroy) {
             this->closeDocument();
@@ -2392,6 +2586,8 @@ void Control::close(std::function<void(bool)> callback, const bool allowDestroy,
 }
 
 void Control::closeDocument() {
+    cancelPrintSession();
+
     this->undoRedo->clearContents();
 
     this->doc->lock();
@@ -2422,7 +2618,7 @@ static void onGtkDemoShown(GObject* proc_object, GAsyncResult* res, gpointer) {
 }
 
 void Control::showGtkDemo() {
-    std::string binary = "gtk3-demo";
+    std::string binary = "gtk4-demo";
 #ifdef __APPLE__
     if (!xoj::util::OwnedCString::assumeOwnership(g_find_program_in_path(binary.c_str()))) {
         // Try absolute path for binary
@@ -2431,34 +2627,35 @@ void Control::showGtkDemo() {
         binary = Util::toGFilename(path).c_str();
     }
 #endif
-    gchar* prog = g_find_program_in_path(binary.c_str());
+    auto prog = xoj::util::OwnedCString::assumeOwnership(g_find_program_in_path(binary.c_str()));
     if (!prog) {
-        XojMsgBox::showErrorToUser(getGtkWindow(), "gtk3-demo was not found in path");
+        XojMsgBox::showErrorToUser(getGtkWindow(), "gtk4-demo was not found in path");
         return;
     }
-    GError* err = nullptr;
-    GSubprocess* process = g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, &err, prog, nullptr);
-    g_free(prog);
+    xoj::util::GErrorGuard err{};
+    xoj::util::GObjectSPtr<GSubprocess> process(
+            g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, xoj::util::out_ptr(err), prog.get(), nullptr), xoj::util::adopt);
 
-    if (err != nullptr) {
-        std::string message =
-                FS(_F("Creating Gtk demo subprocess failed: {1} (exit code: {2})") % err->message % err->code);
+    if (err || !process) {
+        std::string message = FS(_F("Creating Gtk demo subprocess failed: {1} (exit code: {2})") %
+                                 (err ? err->message : "unknown error") % (err ? err->code : -1));
         XojMsgBox::showErrorToUser(getGtkWindow(), message);
-        g_error_free(err);
+        return;
     }
 
-    g_subprocess_wait_async(process, nullptr, reinterpret_cast<GAsyncReadyCallback>(onGtkDemoShown), nullptr);
+    g_subprocess_wait_async(process.get(), nullptr, reinterpret_cast<GAsyncReadyCallback>(onGtkDemoShown), nullptr);
 }
 
 auto Control::loadViewMode(ViewModeId mode) -> bool {
     if (!settings->loadViewMode(mode)) {
         return false;
     }
-    this->win->setMenubarVisible(settings->isMenubarVisible());
-    this->win->setToolbarVisible(settings->isToolbarVisible());
-    this->win->setSidebarVisible(settings->isSidebarVisible());
-    setFullscreen(settings->isFullscreen());
-    return false;
+    if (this->win) {
+        this->win->setToolbarVisible(settings->isToolbarVisible());
+        this->win->setSidebarVisible(settings->isSidebarVisible());
+        setFullscreen(settings->isFullscreen());
+    }
+    return true;
 }
 
 void Control::clipboardCutCopyEnabled(bool enabled) {
@@ -2661,7 +2858,7 @@ void Control::clipboardPasteXournal(ObjectInputStream& in) {
 
 void Control::moveSelectionToLayer(size_t layerNo) {
     PageRef currentP = getCurrentPage();
-    if (layerNo >= currentP->getLayerCount()) {
+    if (!currentP || layerNo >= currentP->getLayerCount()) {
         return;
     }
     auto selection = getWindow()->getXournal()->getSelection();
@@ -2697,6 +2894,9 @@ void Control::clearSelection() {
 void Control::setClipboardHandlerSelection(EditSelection* selection) {
     if (this->clipboardHandler) {
         this->clipboardHandler->setSelection(selection);
+    }
+    if (statusLine) {
+        statusLine->setSelectionActive(selection != nullptr);
     }
 }
 
@@ -2786,7 +2986,9 @@ auto Control::getScheduler() const -> XournalScheduler* { return this->scheduler
 
 auto Control::getWindow() const -> MainWindow* { return this->win; }
 
-auto Control::getGtkWindow() const -> GtkWindow* { return GTK_WINDOW(this->win->getWindow()); }
+auto Control::getGtkWindow() const -> GtkWindow* {
+    return this->win ? GTK_WINDOW(this->win->getWindow()) : nullptr;
+}
 
 void Control::setRotationSnapping(bool enable) {
     settings->setSnapRotation(enable);
@@ -2832,6 +3034,9 @@ auto Control::getPalette() const -> const Palette& { return *(this->palette); }
 auto Control::loadPaletteFromSettings() -> void {
     const auto palettePath = this->settings->getColorPaletteSetting();
     if (palettePath.empty()) {
+        if (!this->palette) {
+            this->palette = std::make_unique<Palette>(palettePath);
+        }
         this->palette->load_default();
         return;
     }

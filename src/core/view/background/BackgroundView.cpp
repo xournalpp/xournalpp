@@ -1,5 +1,7 @@
 #include "BackgroundView.h"
 
+#include <utility>  // for forward
+
 #include <glib.h>  // for g_warning
 
 #include "model/PageType.h"                          // for PageType, PageTy...
@@ -20,48 +22,74 @@
 
 using namespace xoj::view;
 
-auto BackgroundView::createRuled(double width, double height, Color backgroundColor, const PageType& pt,
-                                 double lineWidthFactor) -> std::unique_ptr<BackgroundView> {
-    std::unique_ptr<OneColorBackgroundView> res;
+namespace {
+template <typename ViewT, typename... Args>
+void drawRuledBackground(cairo_t* cr, double lineWidthFactor, Args&&... args) {
+    ViewT view(std::forward<Args>(args)...);
+    if (lineWidthFactor != 1.0) {
+        // In page template previews, the line width is multiplied to make the lines actually visible.
+        view.multiplyLineWidth(lineWidthFactor);
+    }
+    view.draw(cr);
+}
+}  // namespace
+
+bool BackgroundView::isSupportedRuledFormat(const PageType& pt) {
     switch (pt.format) {
         case PageTypeFormat::Plain:
-            return std::make_unique<PlainBackgroundView>(width, height, backgroundColor);
         case PageTypeFormat::Ruled:
-            res = std::make_unique<RuledBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::Lined:
-            res = std::make_unique<LinedBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::Graph:
-            res = std::make_unique<GraphBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::Staves:
-            res = std::make_unique<StavesBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::Dotted:
-            res = std::make_unique<DottedBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::IsoGraph:
-            res = std::make_unique<IsoGraphBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
         case PageTypeFormat::IsoDotted:
-            res = std::make_unique<IsoDottedBackgroundView>(width, height, backgroundColor, pt.config);
-            break;
+            return true;
         default:
-            g_warning("BackgroundView::createForPage unknowntype: %d", static_cast<int>(pt.format));
-            return nullptr;
+            return false;
     }
-    // In page template previews, the line width is multiplied to make the lines actually visible.
-    res->multiplyLineWidth(lineWidthFactor);
-    return res;
 }
 
-auto BackgroundView::createForPage(ConstPageRef page, BackgroundFlags bgFlags, PdfCache* pdfCache)
-        -> std::unique_ptr<BackgroundView> {
+bool BackgroundView::drawRuled(cairo_t* cr, double width, double height, Color backgroundColor, const PageType& pt,
+                               double lineWidthFactor) {
+    switch (pt.format) {
+        case PageTypeFormat::Plain:
+            PlainBackgroundView(width, height, backgroundColor).draw(cr);
+            return true;
+        case PageTypeFormat::Ruled:
+            drawRuledBackground<RuledBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::Lined:
+            drawRuledBackground<LinedBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::Graph:
+            drawRuledBackground<GraphBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::Staves:
+            drawRuledBackground<StavesBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::Dotted:
+            drawRuledBackground<DottedBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::IsoGraph:
+            drawRuledBackground<IsoGraphBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor, pt.config);
+            return true;
+        case PageTypeFormat::IsoDotted:
+            drawRuledBackground<IsoDottedBackgroundView>(cr, lineWidthFactor, width, height, backgroundColor,
+                                                         pt.config);
+            return true;
+        default:
+            g_warning("BackgroundView::drawRuled unknown type: %d", static_cast<int>(pt.format));
+            return false;
+    }
+}
+
+void BackgroundView::drawForPage(cairo_t* cr, ConstPageRef page, BackgroundFlags bgFlags, PdfCache* pdfCache) {
     const double width = page->getWidth();
     const double height = page->getHeight();
     if (!bgFlags.forceVisible && !page->isLayerVisible(0)) {
-        return std::make_unique<TransparentCheckerboardBackgroundView>(width, height);
+        TransparentCheckerboardBackgroundView(width, height).draw(cr);
+        return;
     }
 
     const auto pt = page->getBackgroundType();
@@ -69,27 +97,26 @@ auto BackgroundView::createForPage(ConstPageRef page, BackgroundFlags bgFlags, P
         switch (pt.format) {
             case PageTypeFormat::Image:
                 if (bgFlags.showImage) {
-                    return std::make_unique<ImageBackgroundView>(width, height, page->getBackgroundImage());
+                    ImageBackgroundView(width, height, page->getBackgroundImage()).draw(cr);
+                    return;
                 }
                 break;
             case PageTypeFormat::Pdf:
                 if (bgFlags.showPDF) {
-                    return std::make_unique<PdfBackgroundView>(width, height, page->getPdfPageNr(), pdfCache);
+                    PdfBackgroundView(width, height, page->getPdfPageNr(), pdfCache).draw(cr);
+                    return;
                 }
                 break;
             default:
-                g_warning("BackgroundView::createForPage unknown type: %d\n", static_cast<int>(pt.format));
-                return nullptr;
+                g_warning("BackgroundView::drawForPage unknown type: %d\n", static_cast<int>(pt.format));
+                return;
         }
-    } else {
-        if (bgFlags.showRuling) {
-            return createRuled(width, height, page->getBackgroundColor(), pt);
-        }
+    } else if (bgFlags.showRuling) {
+        drawRuled(cr, width, height, page->getBackgroundColor(), pt);
+        return;
     }
 
     if (bgFlags.forceBackgroundColor) {
-        return std::make_unique<PlainBackgroundView>(width, height, page->getBackgroundColor());
-    } else {
-        return std::make_unique<BackgroundView>(width, height);  // Dummy no-op view
+        PlainBackgroundView(width, height, page->getBackgroundColor()).draw(cr);
     }
 }

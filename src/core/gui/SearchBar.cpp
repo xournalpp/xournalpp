@@ -47,11 +47,6 @@ SearchBar::SearchBar(Control* control): control(control) {
                          gtk_widget_grab_focus(GTK_WIDGET(e));
                      }),
                      this);
-#if GTK_MAJOR_VERSION == 3
-    GtkBindingSet* bindingSet = gtk_binding_set_by_class(GTK_SEARCH_ENTRY_GET_CLASS(searchTextField));
-    gtk_binding_entry_add_signal(bindingSet, GDK_KEY_Return, GdkModifierType(0), "next-match", 0);
-    gtk_binding_entry_add_signal(bindingSet, GDK_KEY_Return, GDK_SHIFT_MASK, "previous-match", 0);
-#else
     GtkEventController* ctrl = gtk_shortcut_controller_new();
     gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(ctrl),
                                          gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Return, GdkModifierType(0)),
@@ -60,11 +55,6 @@ SearchBar::SearchBar(Control* control): control(control) {
                                          gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Return, GDK_SHIFT_MASK),
                                                           gtk_signal_action_new("previous-match")));
     gtk_widget_add_controller(searchTextField, ctrl);
-#endif
-
-    cssTextFild = gtk_css_provider_new();
-    gtk_style_context_add_provider(gtk_widget_get_style_context(win->get("searchTextField")),
-                                   GTK_STYLE_PROVIDER(cssTextFild), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 
 SearchBar::~SearchBar() { this->control = nullptr; }
@@ -102,16 +92,17 @@ void SearchBar::search(const char* text) {
         gtk_label_set_text(GTK_LABEL(lbSearchState), "");
     }
 
+    GtkWidget* searchTextField = win->get("searchTextField");
     if (found) {
-        gtk_css_provider_load_from_data(cssTextFild, "GtkSearchEntry {}", -1, nullptr);
+        gtk_widget_remove_css_class(searchTextField, "error");
     } else {
-        gtk_css_provider_load_from_data(cssTextFild, "GtkSearchEntry { color: #ff0000; }", -1, nullptr);
+        gtk_widget_add_css_class(searchTextField, "error");
     }
 }
 
 void SearchBar::searchTextChangedCallback(GtkSearchEntry* entry, SearchBar* searchBar) {
     searchBar->searchActive = false;
-    const char* text = gtk_entry_get_text(GTK_ENTRY(entry));
+    const char* text = gtk_editable_get_text(GTK_EDITABLE(entry));
     searchBar->search(text);
 }
 
@@ -122,7 +113,7 @@ void SearchBar::search(Fun next) {
 
     MainWindow* win = control->getWindow();
     GtkWidget* searchTextField = win->get("searchTextField");
-    const char* text = gtk_entry_get_text(GTK_ENTRY(searchTextField));
+    const char* text = gtk_editable_get_text(GTK_EDITABLE(searchTextField));
     GtkWidget* lbSearchState = win->get("lbSearchState");
     if (*text == 0) {
         return;
@@ -141,10 +132,11 @@ void SearchBar::search(Fun next) {
                 searchActive = true;
             }
             control->getScrollHandler()->scrollToPage(page, matchRect);
-            gtk_label_set_text(GTK_LABEL(lbSearchState),
-                               (occurrences == 1 ? FC(_F("Text found once on page {1}") % (page + 1)) :
-                                                   FC(_F("Text found {1} times on page {2} ({3} of {1})") %
-                                                      occurrences % (page + 1) % indexInPage)));
+            const std::string searchStateMsg =
+                    (occurrences == 1 ? FS(_F("Text found once on page {1}") % (page + 1)) :
+                                        FS(_F("Text found {1} times on page {2} ({3} of {1})") % occurrences %
+                                           (page + 1) % indexInPage));
+            gtk_label_set_text(GTK_LABEL(lbSearchState), searchStateMsg.c_str());
             return;
         }
         if (page == originalPage) {
@@ -191,12 +183,12 @@ void SearchBar::showSearchBar(bool show) {
 
     if (show) {
         GtkWidget* searchTextField = win->get("searchTextField");
-        gtk_widget_show_all(searchBar);
+        gtk_widget_set_visible(searchBar, true);
         gtk_widget_grab_focus(searchTextField);
         this->indexInPage = 0;
     } else {
         searchActive = false;
-        gtk_widget_hide(searchBar);
+        gtk_widget_set_visible(searchBar, false);
         win->getXournal()->requestFocus();
         const size_t pageCount = control->getDocument()->getPageCount();
         for (size_t i = pageCount - 1; i < pageCount; i--) {

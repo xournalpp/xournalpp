@@ -14,19 +14,20 @@
 #include <cstddef>  // for size_t
 #include <string>   // for string
 
-#include <glib.h>     // for gboolean, gchar, gint
-#include <gtk/gtk.h>  // for GtkWidget, GtkTreeIter
+#include <glib-object.h>  // for GObject, GParamSpec
+#include <glib.h>         // for gulong
+#include <gtk/gtk.h>      // for GtkWidget, GtkTreeListModel, GtkSingleSelection
 
 #include "gui/IconNameHelper.h"               // for IconNameHelper
 #include "gui/sidebar/AbstractSidebarPage.h"  // for AbstractSidebarPage
 #include "model/DocumentChangeType.h"         // for DocumentChangeType
+#include "util/raii/GObjectSPtr.h"
 
 class Control;
-class SidebarToolbar;
 
 class SidebarIndexPage: public AbstractSidebarPage {
 public:
-    SidebarIndexPage(Control* control);
+    explicit SidebarIndexPage(Control* control);
     ~SidebarIndexPage() override;
 
 public:
@@ -61,61 +62,32 @@ public:
     void selectPageNr(size_t page, size_t pdfPage) override;
 
     /**
-     * Select page in the tree
-     */
-    bool selectPageNr(size_t page, size_t pdfPage, GtkTreeIter* parent);
-
-    /**
      * @overwrite
      */
     void documentChanged(DocumentChangeType type) override;
 
 private:
-    /**
-     * Tree search function if you type chars within the tree. Source: Pidgin
-     */
-    static gboolean treeSearchFunction(GtkTreeModel* model, gint column, const gchar* key, GtkTreeIter* iter,
-                                       SidebarIndexPage* sidebar);
-
-    /**
-     * A bookmark was selected
-     */
-    static void treeBookmarkSelected(GtkTreeView* treeview, SidebarIndexPage* sidebar);
-
-    /**
-     * The function which is called after a search timeout
-     */
-    static auto searchTimeoutFunc(SidebarIndexPage* sidebar) -> bool;
+    static void onSelectionChanged(GObject* selection, GParamSpec* pspec, SidebarIndexPage* sidebar);
+    void clearModel();
 
 private:
     /**
-     * Expand links
+     * The ListView displaying the PDF bookmarks tree
      */
-    int expandOpenLinks(GtkTreeModel* model, GtkTreeIter* parent);
-
-private:
-    /**
-     * The Tree with the Bookmarks
-     */
-    GtkWidget* treeViewBookmarks = nullptr;
+    xoj::util::WidgetSPtr listViewBookmarks;
 
     /**
-     * The scrollbars for the Tree
+     * The scrolled container wrapping the bookmark list view
      */
-    GtkWidget* scrollBookmarks = nullptr;
+    xoj::util::WidgetSPtr scrollBookmarks;
+
+    xoj::util::GObjectSPtr<GtkTreeListModel> treeModel;
+    xoj::util::GObjectSPtr<GtkSingleSelection> selectionModel;
 
     /**
-     * Keep track of the tree bookmark selection handler; see documentChanged
-     * method for why this is necessary.
+     * Signal handler ID for selection changes
      */
-    unsigned long selectHandler = 0;  // g_signal_connect uses 0 as error value
-
-    /**
-     * If currently searching, scroll to the page is disable, else search is not really working
-     *
-     * After a timeout we scroll to the selected page
-     */
-    guint searchTimeout = 0;
+    gulong selectHandler = 0;
 
     /**
      * If there is something to display in the tree

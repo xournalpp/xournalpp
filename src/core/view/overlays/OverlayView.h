@@ -13,6 +13,8 @@
 
 #include <cairo.h>
 
+#include "util/Range.h"
+
 class OverlayBase;
 
 namespace xoj::view {
@@ -28,6 +30,11 @@ public:
     virtual void draw(cairo_t* cr) const = 0;
 
     virtual bool isViewOf(const OverlayBase* overlay) const = 0;
+
+    /**
+     * @brief Optional page-coordinate bounds if the overlay can extend beyond the page rectangle.
+     */
+    [[nodiscard]] virtual Range getOverlayBounds() const { return {}; }
 
 protected:
     Repaintable* parent;

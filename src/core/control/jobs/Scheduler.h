@@ -16,6 +16,7 @@
 #include <array>               // for array
 #include <atomic>              // for atomic
 #include <condition_variable>  // for condition_variable
+#include <cstdint>             // for uint64_t
 #include <deque>               // for deque
 #include <mutex>               // for mutex
 #include <string>              // for string
@@ -108,26 +109,34 @@ public:
     /// Release the hold and render the final view without another debounce delay.
     void endZoomGesture();
 
+    /// Total number of JOB_TYPE_RENDER jobs enqueued on this scheduler (for telemetry/testing).
+    uint64_t getRenderJobsEnqueuedCount() const { return this->renderJobsEnqueuedCount.load(std::memory_order_relaxed); }
+
 private:
-    static auto jobThreadCallback(Scheduler* scheduler) -> gpointer;
-    auto getNextJobUnlocked(bool onlyNotRender = false, bool* hasRenderJobs = nullptr) -> Job*;
+    static auto renderThreadCallback(Scheduler* scheduler) -> gpointer;
+    static auto backgroundThreadCallback(Scheduler* scheduler) -> gpointer;
+    auto getNextJobLocked() -> Job*;
+    template <typename Pred>
+    auto getNextMatchingJobLocked(Pred&& pred) -> Job*;
+    bool hasQueuedRenderJobLocked() const;
+    guint unblockRerenderZoomLocked();
 
     static auto jobRenderThreadTimer(Scheduler* scheduler) -> bool;
 
 protected:
-    bool threadRunning = true;
+    struct Lane {
+        GThread* thread = nullptr;
+        std::mutex schedulerMutex{};
+        std::mutex jobRunningMutex{};
+        std::condition_variable queueCond{};
+    };
 
-    GThread* thread = nullptr;
+    Lane renderLane{};
+    Lane backgroundLane{};
 
-    std::condition_variable jobQueueCond{};
+    bool threadRunning = false;
+
     std::mutex jobQueueMutex{};
-    std::mutex schedulerMutex{};
-
-    /**
-     * This is need to be sure there is no job running if we delete a page.
-     * If a job is, we may access deleted memory.
-     */
-    std::mutex jobRunningMutex{};
 
     /**
      * Jobs of each priority. New jobs
@@ -147,8 +156,9 @@ protected:
 
     // Protected by jobQueueMutex; independent of the short zoom debounce.
     bool zoomGestureActive = false;
-    std::atomic<gint64> blockRenderZoomTime = 0;
-    std::atomic<guint> jobRenderThreadTimerId = 0;
+    gint64 blockRenderZoomTime = 0;
+    guint jobRenderThreadTimerId = 0;
+    std::atomic<uint64_t> renderJobsEnqueuedCount{0};
 
     std::string name;
 };

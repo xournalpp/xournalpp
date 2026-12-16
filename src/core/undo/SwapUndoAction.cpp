@@ -1,5 +1,6 @@
 #include "SwapUndoAction.h"
 
+#include <mutex>    // for unique_lock
 #include <utility>  // for swap
 
 #include <glib.h>  // for gint
@@ -37,8 +38,6 @@ auto SwapUndoAction::redo(Control* control) -> bool {
 void SwapUndoAction::swap(Control* control) {
     Document* doc = control->getDocument();
 
-    doc->lock();
-
     size_t insertPos = this->pageNr;
     size_t deletePos = this->pageNr + 1;
 
@@ -46,9 +45,11 @@ void SwapUndoAction::swap(Control* control) {
         std::swap(insertPos, deletePos);
     }
 
-    doc->deletePage(deletePos);
-    doc->insertPage(this->swappedPage, insertPos);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        doc->deletePage(deletePos);
+        doc->insertPage(this->swappedPage, insertPos);
+    }
 
     control->firePageDeleted(deletePos);
     control->firePageInserted(insertPos);

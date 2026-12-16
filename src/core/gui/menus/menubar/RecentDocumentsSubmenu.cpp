@@ -156,12 +156,23 @@ RecentDocumentsSubmenu::~RecentDocumentsSubmenu() {
 void RecentDocumentsSubmenu::updateMenu() {
     auto fileList = RecentManager::getRecentFiles();
 
-    xoppFiles.clear();
-    std::transform(fileList.recentXoppFiles.begin(), fileList.recentXoppFiles.end(), std::back_inserter(xoppFiles),
-                   [](auto& info) { return Util::fromUri(gtk_recent_info_get_uri(info.get())).value(); });
-    pdfFiles.clear();
-    std::transform(fileList.recentPdfFiles.begin(), fileList.recentPdfFiles.end(), std::back_inserter(pdfFiles),
-                   [](auto& info) { return Util::fromUri(gtk_recent_info_get_uri(info.get())).value(); });
+    auto filterLocalEntries = [](auto& infos, auto& paths) {
+        paths.clear();
+        size_t writeIdx = 0;
+        for (size_t i = 0; i < infos.size(); ++i) {
+            if (auto path = Util::fromUri(gtk_recent_info_get_uri(infos[i].get()))) {
+                paths.push_back(std::move(*path));
+                if (writeIdx != i) {
+                    infos[writeIdx] = std::move(infos[i]);
+                }
+                ++writeIdx;
+            }
+        }
+        infos.erase_from(infos.begin() + static_cast<ptrdiff_t>(writeIdx));
+    };
+
+    filterLocalEntries(fileList.recentXoppFiles, xoppFiles);
+    filterLocalEntries(fileList.recentPdfFiles, pdfFiles);
 
     this->menuXoppFiles = createRecentMenu(fileList.recentXoppFiles, 0);
     this->menuPdfFiles = createRecentMenu(fileList.recentPdfFiles, fileList.recentXoppFiles.size());
@@ -224,16 +235,25 @@ void RecentDocumentsSubmenu::setDisabled(bool disabled) {
 }
 
 void RecentDocumentsSubmenu::openFileCallback(GSimpleAction* ga, GVariant* parameter, RecentDocumentsSubmenu* self) {
-    auto index = g_variant_get_uint64(parameter);
-    auto& path =
-            index < self->xoppFiles.size() ? self->xoppFiles[index] : self->pdfFiles[index - self->xoppFiles.size()];
-    self->control->openFile(path);
+    const auto index = g_variant_get_uint64(parameter);
+    if (index < self->xoppFiles.size()) {
+        self->control->openFile(self->xoppFiles[index]);
+    } else if (index - self->xoppFiles.size() < self->pdfFiles.size()) {
+        self->control->openFile(self->pdfFiles[index - self->xoppFiles.size()]);
+    } else {
+        g_warning("RecentDocumentsSubmenu::openFileCallback: index %" G_GUINT64_FORMAT " out of bounds", index);
+    }
 }
 
 void RecentDocumentsSubmenu::removeFileCallback(GSimpleAction* ga, GVariant* parameter, RecentDocumentsSubmenu* self) {
-    auto index = g_variant_get_uint64(parameter);
-    auto& path =
-            index < self->xoppFiles.size() ? self->xoppFiles[index] : self->pdfFiles[index - self->xoppFiles.size()];
-    RecentManager::removeRecentFileFilename(path);
+    const auto index = g_variant_get_uint64(parameter);
+    if (index < self->xoppFiles.size()) {
+        RecentManager::removeRecentFileFilename(self->xoppFiles[index]);
+    } else if (index - self->xoppFiles.size() < self->pdfFiles.size()) {
+        RecentManager::removeRecentFileFilename(self->pdfFiles[index - self->xoppFiles.size()]);
+    } else {
+        g_warning("RecentDocumentsSubmenu::removeFileCallback: index %" G_GUINT64_FORMAT " out of bounds", index);
+        return;
+    }
     self->updateMenu();
 }

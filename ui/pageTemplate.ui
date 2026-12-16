@@ -1,0 +1,155 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <menu id="templateFileMenu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Save to file</attribute>
+        <attribute name="action">template.save</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Load from file</attribute>
+        <attribute name="action">template.load</attribute>
+      </item>
+    </section>
+  </menu>
+  <object class="AdwWindow" id="templateDialog">
+    <property name="default-widget">btOk</property>
+    <property name="title" translatable="1">New page template</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">520</property>
+    <property name="default-height">500</property>
+    <child>
+      <object class="GtkShortcutController">
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(window.close)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle">
+                <property name="title" translatable="1">New page template</property>
+                <property name="subtitle" translatable="1">Used for pages you add from now on</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="action-name">window.close</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Apply</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="icon-name">view-more-symbolic</property>
+                <property name="menu-model">templateFileMenu</property>
+                <property name="tooltip-text" translatable="1">Template file</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <property name="title" translatable="1">Page size</property>
+                <child>
+                  <object class="AdwSwitchRow" id="cbCopyLastPageSize">
+                    <property name="title" translatable="1">Same as current page</property>
+                    <property name="subtitle" translatable="1">Copy the size of the page you are on</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="rowPageSize">
+                    <property name="title" translatable="1">Size</property>
+                    <property name="activatable-widget">btChangePaperSize</property>
+                    <child type="suffix">
+                      <object class="GtkButton" id="btChangePaperSize">
+                        <property name="label" translatable="1">Change…</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <property name="title" translatable="1">Background</property>
+                <child>
+                  <object class="AdwSwitchRow" id="cbCopyLastPage">
+                    <property name="title" translatable="1">Same as current page</property>
+                    <property name="subtitle" translatable="1">Copy the background of the page you are on</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="rowBackgroundType">
+                    <property name="title" translatable="1">Style</property>
+                    <property name="activatable-widget">btBackgroundDropdown</property>
+                    <child type="suffix">
+                      <object class="GtkMenuButton" id="btBackgroundDropdown">
+                        <property name="label">BACKGROUND_TYPE</property>
+                        <property name="always-show-arrow">1</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="flat" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="rowBackgroundColor">
+                    <property name="title" translatable="1">Color</property>
+                    <property name="activatable-widget">cbBackgroundButton</property>
+                    <child type="suffix">
+                      <object class="GtkColorDialogButton" id="cbBackgroundButton">
+                        <property name="valign">center</property>
+                        <property name="dialog">
+                          <object class="GtkColorDialog">
+                            <property name="title" translatable="1">Select Background Color</property>
+                            <property name="with-alpha">False</property>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

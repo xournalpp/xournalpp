@@ -1,5 +1,8 @@
 #include "InsertDeletePageUndoAction.h"
 
+#include <mutex>         // for unique_lock
+#include <shared_mutex>  // for shared_lock
+
 #include "control/Control.h"        // for Control
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "gui/XournalppCursor.h"    // for XournalppCursor
@@ -43,9 +46,10 @@ auto InsertDeletePageUndoAction::insertPage(Control* control) -> bool {
     // we'll clear the selection in redo as well
     control->clearSelectionEndText();
 
-    doc->lock();
-    doc->insertPage(this->page, this->pagePos);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        doc->insertPage(this->page, this->pagePos);
+    }
 
     control->firePageInserted(this->pagePos);
     control->getCursor()->updateCursor();
@@ -62,9 +66,11 @@ auto InsertDeletePageUndoAction::deletePage(Control* control) -> bool {
     //***This might kill whatever we've got selected
     control->clearSelectionEndText();
 
-    doc->lock_shared();
-    auto pNr = doc->indexOf(page);
-    doc->unlock_shared();
+    size_t pNr = npos;
+    {
+        std::shared_lock<Document> lock(*doc);
+        pNr = doc->indexOf(page);
+    }
     if (pNr == npos) {
         // this should not happen
         return false;
@@ -72,9 +78,10 @@ auto InsertDeletePageUndoAction::deletePage(Control* control) -> bool {
 
     // first send event, then delete page...
     control->firePageDeleted(pNr);
-    doc->lock();
-    doc->deletePage(pNr);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        doc->deletePage(pNr);
+    }
     return true;
 }
 

@@ -2,7 +2,7 @@
 
 #include <utility>  // for move
 
-#include <glib-object.h>  // for G_CALLBACK, g_signa...
+#include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 #include <glib.h>         // for g_warning
 #include <pango/pango.h>  // for pango_attr_list_insert
 
@@ -10,13 +10,12 @@
 #include "enums/Action.enum.h"                    // for Action
 #include "gui/IconNameHelper.h"                   // for IconNameHelper
 #include "gui/toolbarMenubar/AbstractToolItem.h"  // for AbstractToolItem
-#include "model/PageRef.h"                        // for PageRef
-#include "model/XojPage.h"                        // for XojPage
-#include "util/GtkUtil.h"                         // for setRadioButtonActionName
-#include "util/glib_casts.h"                      // for closure_notify_cb
-#include "util/gtk4_helper.h"                     // for gtk_box_append
-#include "util/i18n.h"                            // for _
-#include "util/raii/PangoSPtr.h"                  // for PangoAttrListSPtr
+#include "gui/toolbarMenubar/ToolbarIcon.h"
+#include "model/PageRef.h"        // for PageRef
+#include "model/XojPage.h"        // for XojPage
+#include "util/glib_casts.h"      // for closure_notify_cb
+#include "util/i18n.h"            // for _
+#include "util/raii/PangoSPtr.h"  // for PangoAttrListSPtr
 
 
 class ShowLayerEntry final {
@@ -32,15 +31,14 @@ public:
 };
 
 ShowLayerEntry::ShowLayerEntry(LayerController* lc, Layer::Index id) noexcept: checkButton(gtk_check_button_new()) {
-    gtk_widget_set_can_focus(checkButton, false);  // todo(gtk4) not necessary anymore
     struct Data {
         LayerController* lc;
         Layer::Index id;
     };
     this->callbackHandler =
-            g_signal_connect_data(checkButton, "toggled", G_CALLBACK(+[](GtkToggleButton* btn, gpointer data) {
+            g_signal_connect_data(checkButton, "toggled", G_CALLBACK(+[](GtkCheckButton* btn, gpointer data) {
                                       Data* d = reinterpret_cast<Data*>(data);
-                                      d->lc->setLayerVisible(d->id, gtk_toggle_button_get_active(btn));
+                                      d->lc->setLayerVisible(d->id, gtk_check_button_get_active(btn));
                                   }),
                                   new Data{lc, id}, xoj::util::closure_notify_cb<Data>, GConnectFlags(0));
     gtk_widget_set_margin_end(checkButton, 4);
@@ -60,25 +58,24 @@ ShowLayerEntry::~ShowLayerEntry() noexcept = default;
 /// @return The GtkWidget* is a floating ref
 static std::tuple<GtkWidget*, std::vector<ShowLayerEntry>, std::vector<std::pair<GtkWidget*, gulong>>> createGrid(
         LayerController* lc, GtkPopover* popover) {
+    GtkCheckButton* group = nullptr;
+    const std::string actionName = std::string("win.") + Action_toString(Action::LAYER_ACTIVE);
 
-#if GTK_MAJOR_VERSION == 3
-    GtkRadioButton* group = nullptr;
-    auto createLayerRadioButton = [&group, popover](const std::string& layerName,
-                                                    Layer::Index id) -> std::pair<GtkWidget*, gulong> {
-        GtkWidget* btn = gtk_radio_button_new_with_label_from_widget(group, layerName.c_str());
-        gtk_widget_set_can_focus(btn, false);
-        group = GTK_RADIO_BUTTON(btn);
-
+    auto createLayerRadioButton = [&group, &actionName, popover](const std::string& layerName,
+                                                                 Layer::Index id) -> std::pair<GtkWidget*, gulong> {
+        GtkWidget* btn = gtk_check_button_new_with_label(layerName.c_str());
+        if (group) {
+            gtk_check_button_set_group(GTK_CHECK_BUTTON(btn), group);
+        } else {
+            group = GTK_CHECK_BUTTON(btn);
+        }
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(btn), actionName.c_str());
         gtk_actionable_set_action_target_value(GTK_ACTIONABLE(btn), xoj::util::makeGVariantSPtr(id).get());
-        /**
-         * RadioButton's and GAction don't work as expected in GTK3
-         * To circumvent this, we have our own GAction/RadioButton interactions
-         */
-        xoj::util::gtk::setRadioButtonActionName(GTK_RADIO_BUTTON(btn), "win", Action_toString(Action::LAYER_ACTIVE));
-
         // Callback to hide the popover when a new layer is selected
-        auto sig = g_signal_connect_object(btn, "toggled", G_CALLBACK(+[](GtkToggleButton*, gpointer popover) {
-                                               gtk_popover_popdown(GTK_POPOVER(popover));
+        auto sig = g_signal_connect_object(btn, "toggled", G_CALLBACK(+[](GtkCheckButton* cb, gpointer popover) {
+                                               if (gtk_check_button_get_active(cb)) {
+                                                   gtk_popover_popdown(GTK_POPOVER(popover));
+                                               }
                                            }),
                                            popover, GConnectFlags(0));
         // Block this callback for now, otherwise it is called when the grid is added to the popover
@@ -88,35 +85,11 @@ static std::tuple<GtkWidget*, std::vector<ShowLayerEntry>, std::vector<std::pair
     };
 
     auto createBackgroundRadioButton = [](LayerController* lc) {
-        GtkWidget* btn = gtk_radio_button_new_with_label(nullptr, lc->getLayerNameById(0U).c_str());
-        gtk_widget_set_can_focus(btn, false);
-        gtk_widget_add_css_class(btn, "invisible");
-        gtk_widget_set_hexpand(btn, true);
-        return btn;
-    };
-#else  // GTK4
-    std::string actionName = std::string("win.") + Action_toString(Action::LAYER_ACTIVE);  // Todo(cpp20) constexpr
-    auto createLayerRadioButton = [&actionName, popover](const std::string& layerName,
-                                                         Layer::Index id) -> std::pair<GtkWidget*, gulong> {
-        GtkWidget* btn = gtk_check_button_new_with_label(layerName.c_str());
-        gtk_actionable_set_action_name(GTK_ACTIONABLE(btn), actionName.c_str());
-        gtk_actionable_set_action_target_value(GTK_ACTIONABLE(btn), xoj::util::makeGVariantSPtr(id).get());
-        // Callback to hide the popover when a new layer is selected
-        auto sig = g_signal_connect_object(btn, "toggled", G_CALLBACK(+[](GtkToggleButton*, gpointer popover) {
-            gtk_popover_popdown(GTK_POPOVER(popover)); }), popover, GConnectFlags(0));
-        // Block this callback for now, otherwise it is called when the grid is added to the popover
-        g_signal_handler_block(btn, sig);
-
-        return {btn, sig};
-    };
-    auto createBackgroundRadioButton = [](LayerController* lc) {
         GtkWidget* btn = gtk_check_button_new_with_label(lc->getLayerNameById(0U).c_str());
-        // Todo(gtk4): adapt the css class
         gtk_widget_add_css_class(btn, "invisible");
         gtk_widget_set_hexpand(btn, true);
         return btn;
     };
-#endif
 
     GtkGrid* grid = GTK_GRID(gtk_grid_new());
 
@@ -136,7 +109,6 @@ static std::tuple<GtkWidget*, std::vector<ShowLayerEntry>, std::vector<std::pair
         gtk_grid_attach(grid, entries.emplace_back(lc, id).checkButton, 1, y, 1, 1);
     }
 
-    gtk_widget_show_all(GTK_WIDGET(grid));
     return {GTK_WIDGET(grid), std::move(entries), std::move(radioButtons)};
 }
 
@@ -149,18 +121,17 @@ static GtkLabel* makeLabel() {
     return label;
 }
 
-/// @brief Appends to `box` a button with bold label `name` activating the Action `action`
+/// @brief Appends to `box` a flat, menu-row style button labelled `name` activating the Action `action`
 static void addSpecialButton(GtkBox* box, const std::string& name, Action action) {
     GtkWidget* btn = gtk_button_new();
-    gtk_widget_set_can_focus(btn, false);  // todo(gtk4) not necessary anymore
     GtkWidget* lb = gtk_label_new(name.c_str());
     gtk_widget_set_halign(lb, GTK_ALIGN_START);
-
+    // Adwaita bolds button labels; these read as menu rows.
     xoj::util::PangoAttrListSPtr attrs(pango_attr_list_new(), xoj::util::adopt);
-    pango_attr_list_insert(attrs.get(), pango_attr_weight_new(PANGO_WEIGHT_BOLD));
+    pango_attr_list_insert(attrs.get(), pango_attr_weight_new(PANGO_WEIGHT_NORMAL));
     gtk_label_set_attributes(GTK_LABEL(lb), attrs.get());
-
     gtk_button_set_child(GTK_BUTTON(btn), lb);
+    gtk_button_set_has_frame(GTK_BUTTON(btn), false);
     std::string fullActionName = std::string("win.") + Action_toString(action);
     gtk_actionable_set_action_name(GTK_ACTIONABLE(btn), fullActionName.c_str());
     gtk_box_append(box, btn);
@@ -169,13 +140,12 @@ static void addSpecialButton(GtkBox* box, const std::string& name, Action action
 /// @return floating ref
 static GtkBox* makePopoverContent() {
     GtkBox* box = GTK_BOX(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0));
-    addSpecialButton(box, _("Show all"), Action::LAYER_SHOW_ALL);
-    addSpecialButton(box, _("Hide all"), Action::LAYER_HIDE_ALL);
+    addSpecialButton(box, _("Show All Layers"), Action::LAYER_SHOW_ALL);
+    addSpecialButton(box, _("Hide All Layers"), Action::LAYER_HIDE_ALL);
     gtk_box_append(box, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
-    addSpecialButton(box, _("Add a layer above the active layer"), Action::LAYER_NEW_ABOVE_CURRENT);
-    addSpecialButton(box, _("Add a layer below the active layer"), Action::LAYER_NEW_BELOW_CURRENT);
+    addSpecialButton(box, _("New Layer Above"), Action::LAYER_NEW_ABOVE_CURRENT);
+    addSpecialButton(box, _("New Layer Below"), Action::LAYER_NEW_BELOW_CURRENT);
     gtk_box_append(box, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
-    gtk_widget_show_all(GTK_WIDGET(box));
     return box;
 }
 
@@ -197,23 +167,28 @@ public:
             grid(nullptr) {}
     ~InstanceData() = default;
 
-    xoj::util::WidgetSPtr makeWidget(bool horizontal) {
+    xoj::util::WidgetSPtr makeWidget(bool horizontal, bool compact) {
         xoj::util::WidgetSPtr item(gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1), xoj::util::adopt);
         GtkBox* hbox = GTK_BOX(item.get());
-        GtkWidget* lbl = gtk_label_new(_("Layer"));
-        gtk_widget_set_margin_start(lbl, 7);
-        gtk_widget_set_margin_end(lbl, 7);
-        gtk_box_append(hbox, lbl);
         GtkWidget* menuButton = gtk_menu_button_new();
-#if GTK_MAJOR_VERSION == 3
-        gtk_widget_set_can_focus(menuButton, false);
-        gtk_box_append(hbox, GTK_WIDGET(this->label));
-#else
         gtk_menu_button_set_child(GTK_MENU_BUTTON(menuButton), GTK_WIDGET(this->label));
-        gtk_menu_button_set_always_show_arrow(GTK_MENU_BUTTON(menuButton), true);
-#endif
+        if (compact) {
+            gtk_widget_set_focus_on_click(menuButton, false);
+            gtk_widget_add_css_class(menuButton, "flat");
+            gtk_widget_add_css_class(GTK_WIDGET(this->label), "caption");
+            gtk_widget_add_css_class(GTK_WIDGET(this->label), "dim-label");
+            gtk_widget_set_tooltip_text(menuButton, _("Choose layer"));
+            gtk_label_set_attributes(this->label, nullptr);
+            gtk_label_set_max_width_chars(this->label, 24);
+            gtk_label_set_ellipsize(this->label, PANGO_ELLIPSIZE_END);
+        } else {
+            GtkWidget* lbl = gtk_label_new(_("Layer"));
+            gtk_widget_set_margin_start(lbl, 7);
+            gtk_widget_set_margin_end(lbl, 7);
+            gtk_box_append(hbox, lbl);
+            gtk_menu_button_set_always_show_arrow(GTK_MENU_BUTTON(menuButton), true);
+        }
         gtk_box_append(hbox, menuButton);
-        // TODO: fix orientation
         gtk_menu_button_set_direction(GTK_MENU_BUTTON(menuButton), horizontal ? GTK_ARROW_DOWN : GTK_ARROW_RIGHT);
         gtk_menu_button_set_popover(GTK_MENU_BUTTON(menuButton), GTK_WIDGET(this->popover));
 
@@ -300,16 +275,24 @@ ToolPageLayer::~ToolPageLayer() = default;
 auto ToolPageLayer::getToolDisplayName() const -> std::string { return _("Layer Combo"); }
 
 auto ToolPageLayer::getNewToolIcon() const -> GtkWidget* {
-    return gtk_image_new_from_icon_name(this->iconName.c_str(), GTK_ICON_SIZE_SMALL_TOOLBAR);
+    return xoj::toolbar::newToolbarIcon(this->iconName.c_str());
 }
 
-auto ToolPageLayer::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
+static auto createLayerItem(LayerController* lc, bool horizontal, bool compact) -> xoj::util::WidgetSPtr {
     auto data = std::make_unique<InstanceData>(lc);
-    auto item = data->makeWidget(horizontal);
+    auto item = data->makeWidget(horizontal, compact);
 
     // Destroy *data if the widget is destroyed
     g_object_weak_ref(
             G_OBJECT(item.get()), +[](gpointer d, GObject*) { delete static_cast<InstanceData*>(d); }, data.release());
 
     return item;
+}
+
+auto ToolPageLayer::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
+    return createLayerItem(lc, horizontal, false);
+}
+
+auto ToolPageLayer::createCompactItem(LayerController* lc) -> xoj::util::WidgetSPtr {
+    return createLayerItem(lc, true, true);
 }

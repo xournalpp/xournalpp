@@ -11,10 +11,15 @@
 
 #pragma once
 
-#include <array>
-#include <string>  // for string
+#include <array>        // for array
+#include <optional>     // for optional
+#include <string>       // for string
+#include <string_view>  // for string_view
 
 #include "model/LineStyle.h"
+#include "util/Color.h"
+
+enum class Action : size_t;
 
 enum ToolSize {
     TOOL_SIZE_VERY_FINE = 0,
@@ -54,13 +59,7 @@ enum DrawingType {
     DRAWING_TYPE_SHAPE_RECOGNIZER,
     DRAWING_TYPE_SPLINE
 };
-static constexpr std::array<std::string_view, 10> drawingTypeNames{
-        "dontChange",           "default",          "line",  "rectangle", "ellipse", "arrow", "doubleArrow",
-        "drawCoordinateSystem", "strokeRecognizer", "spline"};
-
-static constexpr std::string_view drawingTypeToString(DrawingType type) {
-    return drawingTypeNames.at(static_cast<size_t>(type));
-}
+std::string_view drawingTypeToString(DrawingType type);
 DrawingType drawingTypeFromString(const std::string& type);
 
 // The numbers must agree with the action's targets in ui/mainmenubar.xml
@@ -86,46 +85,17 @@ enum ToolType {
     TOOL_DRAW_ARROW = 16,
     TOOL_DRAW_DOUBLE_ARROW = 17,
     TOOL_DRAW_COORDINATE_SYSTEM = 18,
-    TOOL_FLOATING_TOOLBOX = 19,
-    TOOL_DRAW_SPLINE = 20,
-    TOOL_SELECT_PDF_TEXT_LINEAR = 21,
-    TOOL_SELECT_PDF_TEXT_RECT = 22,
-    TOOL_LASER_POINTER_PEN = 23,
-    TOOL_LASER_POINTER_HIGHLIGHTER = 24,
-    TOOL_LINK = 25,
-    TOOL_LATEX = 26,
-    TOOL_SMART_SELECT = 27,
+    TOOL_DRAW_SPLINE = 19,
+    TOOL_SELECT_PDF_TEXT_LINEAR = 20,
+    TOOL_SELECT_PDF_TEXT_RECT = 21,
+    TOOL_LASER_POINTER_PEN = 22,
+    TOOL_LASER_POINTER_HIGHLIGHTER = 23,
+    TOOL_LINK = 24,
+    TOOL_LATEX = 25,
+    TOOL_SMART_SELECT = 26,
 
     TOOL_END_ENTRY
 };
-static constexpr std::array<std::string_view, TOOL_END_ENTRY> toolNames{"none",
-                                                                        "pen",
-                                                                        "eraser",
-                                                                        "highlighter",
-                                                                        "text",
-                                                                        "image",
-                                                                        "selectRect",
-                                                                        "selectRegion",
-                                                                        "selectMultiLayerRect",
-                                                                        "selectMultiLayerRegion",
-                                                                        "selectObject",
-                                                                        "playObject",
-                                                                        "verticalSpace",
-                                                                        "hand",
-                                                                        "drawRect",
-                                                                        "drawEllipse",
-                                                                        "drawArrow",
-                                                                        "drawDoubleArrow",
-                                                                        "drawCoordinateSystem",
-                                                                        "showFloatingToolbox",
-                                                                        "drawSpline",
-                                                                        "selectPdfTextLinear",
-                                                                        "selectPdfTextRect",
-                                                                        "laserPointerPen",
-                                                                        "laserPointerHighlighter",
-                                                                        "link",
-                                                                        "latex",
-                                                                        "smartSelect"};
 
 auto isSelectToolType(ToolType type) -> bool;
 auto isSelectToolTypeSingleLayer(ToolType type) -> bool;
@@ -139,7 +109,7 @@ auto requiresClearedSelection(ToolType type) -> bool;
 // The count of tools
 #define TOOL_COUNT (TOOL_END_ENTRY - 1)
 
-static constexpr std::string_view toolTypeToString(ToolType type) { return toolNames.at(static_cast<size_t>(type)); }
+std::string_view toolTypeToString(ToolType type);
 ToolType toolTypeFromString(const std::string& type);
 
 
@@ -177,11 +147,10 @@ enum ToolCapabilities : unsigned int {
     TOOL_CAP_DOUBLE_ARROW = 1 << 6,
     TOOL_CAP_RECOGNIZER = 1 << 7,
     TOOL_CAP_FILL = 1 << 8,
-    TOOL_CAP_COORDINATE_SYSTEM = 1 << 9,
-    TOOL_CAP_SPLINE = 1 << 10,
-    TOOL_CAP_LINE_STYLE = 1 << 11,
-    TOOL_CAP_ALIGN = 1 << 12,
-    TOOL_CAP_JUSTIFY = 1 << 13
+    TOOL_CAP_SPLINE = 1 << 9,
+    TOOL_CAP_LINE_STYLE = 1 << 10,
+    TOOL_CAP_ALIGN = 1 << 11,
+    TOOL_CAP_JUSTIFY = 1 << 12
 };
 
 enum StrokeType {
@@ -201,9 +170,59 @@ static constexpr auto strokeTypeToString(StrokeType type) -> std::string_view {
 }
 
 namespace xoj::tool {
+
+/**
+ * Declarative per-tool static metadata registry entry.
+ */
+struct ToolSpec {
+    ToolType type = TOOL_NONE;
+    std::string_view name;
+    const char* displayName = "";
+    unsigned int capabilities = TOOL_CAP_NONE;
+    Color defaultColor = Colors::black;
+    std::optional<std::array<double, 5>> defaultThickness = std::nullopt;
+    bool isSelect = false;
+    bool isSelectSingleLayer = false;
+    bool isPdfSelection = false;
+    bool isPdfMarker = false;
+    bool requiresClearedSelection = false;
+    bool isDrawing = false;
+    bool singlePage = false;
+    bool acceptsOutOfPage = false;
+    bool supportsTapFilter = false;
+};
+
+/**
+ * Declarative per-drawing-type metadata entry.
+ */
+struct DrawingTypeSpec {
+    DrawingType type = DRAWING_TYPE_DONT_CHANGE;
+    std::string_view name;
+    const char* displayName = "";
+    bool singlePage = false;
+    bool acceptsOutOfPage = false;
+};
+
+constexpr size_t DRAWING_TYPE_COUNT = 10;
+
+/// \return Whether `type` is a valid concrete tool (in `[TOOL_PEN, TOOL_END_ENTRY)`).
+bool isValidToolType(ToolType type);
+
+/// \return The declarative metadata for `type` (falls back to `TOOL_NONE` spec when out of range).
+const ToolSpec& getToolSpec(ToolType type);
+
+/// \return All tool metadata entries indexed by `ToolType`.
+const std::array<ToolSpec, TOOL_END_ENTRY>& allToolSpecs();
+
+/// \return The declarative metadata for `type` (falls back to `DRAWING_TYPE_DONT_CHANGE` when out of range).
+const DrawingTypeSpec& getDrawingTypeSpec(DrawingType type);
+
+/// \return The toggle action associated with a shape/drawing type, or `Action::ENUMERATOR_COUNT` if none.
+Action drawingTypeAction(DrawingType type);
+
 /// \return Whether the provided tool is used for selecting objects on a PDF.
 bool isPdfSelectionTool(ToolType toolType);
 
 ToolCapabilities typeToCapabilities(ToolType type);
-static inline bool hasCapability(ToolType type, ToolCapabilities cap) { return typeToCapabilities(type) & cap; }
+static inline bool hasCapability(ToolType type, ToolCapabilities cap) { return (typeToCapabilities(type) & cap) != 0; }
 }  // namespace xoj::tool

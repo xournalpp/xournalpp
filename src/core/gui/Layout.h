@@ -41,6 +41,20 @@ class Rectangle;
  */
 class Layout final {
 public:
+    class DelayUpdateGuard final {
+    public:
+        explicit DelayUpdateGuard(Layout& layout, bool fullRepaint = false);
+        ~DelayUpdateGuard();
+
+        DelayUpdateGuard(const DelayUpdateGuard&) = delete;
+        DelayUpdateGuard& operator=(const DelayUpdateGuard&) = delete;
+        DelayUpdateGuard(DelayUpdateGuard&&) = delete;
+        DelayUpdateGuard& operator=(DelayUpdateGuard&&) = delete;
+
+    private:
+        Layout& layout;
+    };
+
     Layout(XournalView* view, ScrollHandling* scrollHandling);
 
 public:
@@ -65,6 +79,8 @@ public:
      *         then only its top left corner will be visible
      */
     void ensureRectIsVisible(int x, int y, int width, int height);
+    /// Scrolls so that the given rectangle is centered in the viewport (as far as the scroll range allows)
+    void centerRectInView(int x, int y, int width, int height);
 
     /// Returns the height of the entire Layout - including centering padding
     int getTotalPixelHeight() const;
@@ -87,6 +103,15 @@ public:
 
     /// recalculate and resize Layout
     void recalculate();
+
+    bool isPresentationMode() const;
+    std::optional<size_t> getPresentedPage() const;
+    void setPresentedPage(size_t page);
+
+    /// Width (px) at the left edge covered by a floating panel (the color card): pages and zoom-to-fit keep clear of it.
+    void setLeftInset(int px);
+    [[nodiscard]] int getLeftInset() const { return leftInset; }
+    [[nodiscard]] size_t getDelayDepth() const { return delayDepth; }
 
     /**
      * Recompute the centering paddings (to center the content if the allocation is too big)
@@ -162,9 +187,10 @@ protected:
     // Todo(Fabian): move to ScrollHandling also it must not depend on Layout
     static void horizontalScrollChanged(GtkAdjustment* adjustment, Layout* layout);
     static void verticalScrollChanged(GtkAdjustment* adjustment, Layout* layout);
+    static void boundsChanged(GtkAdjustment* adjustment, Layout* layout);
 
 private:
-    void computePrecalculated();
+    void computePrecalculated(std::optional<size_t> activePageOverride = std::nullopt);
 
     void maybeAddLastPage(Layout* layout);
 
@@ -197,7 +223,10 @@ private:
     std::vector<size_t> previouslyVisiblePages;  ///< indexes of pages with XojPageView::isVisible() == true
 
     PreCalculated pc{};
+    int leftInset = 0;
 
-    /// Used to have only one call when zooming in/out
-    enum class DelayStatus { NO_DELAY, DELAY, MUST_RUN_AFTER } delayUpdate = DelayStatus::NO_DELAY;
+    /// Used to coalesce nested adjustment/layout updates
+    size_t delayDepth = 0;
+    bool deferredUpdate = false;
+    bool deferredFullRepaint = false;
 };

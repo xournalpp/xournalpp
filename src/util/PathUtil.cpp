@@ -11,12 +11,12 @@
 #include <utility>      // for move
 #include <variant>
 
-#include <glib.h>          // for gchar, g_free, g_filename_to_uri
+#include <glib.h>         // for gchar, g_free, g_filename_to_uri
+#include <glib/gstdio.h>  // for g_close
 
 #include "util/PlaceholderString.h"  // for PlaceholderString
 #include "util/StringUtils.h"        // for replace_pair, StringUtils
-#include "util/Util.h"               // for getPid, execInUiThread
-#include "util/XojMsgBox.h"          // for XojMsgBox
+#include "util/Util.h"               // for getPid, execInUiThread, showErrorDialog
 #include "util/i18n.h"               // for FS, _F, FORMAT_STR
 #include "util/raii/CStringWrapper.h"
 #include "util/safe_casts.h"  // for as_signed
@@ -129,7 +129,7 @@ auto Util::readString(fs::path const& path, bool showErrorToUser, std::ios_base:
     } catch (const std::exception& e) {
         if (showErrorToUser) {
             const auto msg = FS(_F("Error reading \"{1}\":\n{2}") % path.u8string() % e.what());
-            XojMsgBox::showErrorToUser(nullptr, msg);
+            Util::showErrorDialog(msg);
         }
     }
     return std::nullopt;
@@ -315,8 +315,8 @@ auto Util::getGettextFilepath(fs::path const& localeDir) -> fs::path {
             return std::nullopt;
         }
     }();
-    g_debug("TEXTDOMAINDIR = %s, Platform-specific locale dir = %s, chosen directory = %s", gettextEnv,
-            localeDir.string().c_str(), dir.value_or(localeDir).string().c_str());
+    g_debug("TEXTDOMAINDIR = %s, Platform-specific locale dir = %s, chosen directory = %s",
+            gettextEnv ? gettextEnv : "(unset)", localeDir.string().c_str(), dir.value_or(localeDir).string().c_str());
     return dir.value_or(localeDir);
 }
 
@@ -444,11 +444,42 @@ auto Util::getCacheFile(const fs::path& relativeFileName) -> fs::path {
     return p;
 }
 
+namespace {
+fs::path createSecureTmpRoot() {
+    GError* err = nullptr;
+    auto raw = xoj::util::OwnedCString::assumeOwnership(g_dir_make_tmp("xournalpp-XXXXXX", &err));
+    if (raw) {
+        if (auto p = Util::GFilename(raw.get()).toPath(); p && !p->empty()) {
+            std::error_code ec;
+            fs::permissions(*p, fs::perms::owner_all, fs::perm_options::replace, ec);
+            return *p;
+        }
+    }
+    if (err) {
+        g_warning("Could not create secure temporary directory: %s", err->message);
+        g_error_free(err);
+    }
+    auto p = Util::GFilename(g_get_user_runtime_dir()).toPath().value_or(fs::path());
+    p /= "xournalpp-tmp";
+    std::error_code ec;
+    fs::create_directories(p, ec);
+    fs::permissions(p, fs::perms::owner_all, fs::perm_options::replace, ec);
+    return p;
+}
+}  // namespace
+
 auto Util::getTmpDirSubfolder(const fs::path& subfolder) -> fs::path {
-    auto p = GFilename(g_get_tmp_dir()).toPath().value_or(fs::path());
-    p /= FS(_F("xournalpp-{1}") % Util::getPid());
-    p /= subfolder;
-    return Util::ensureFolderExists(p);
+    static const fs::path tmpRoot = createSecureTmpRoot();
+    fs::path p = tmpRoot;
+    if (!subfolder.empty()) {
+        p /= subfolder;
+    }
+    std::error_code ec;
+    if (!fs::exists(p, ec)) {
+        Util::ensureFolderExists(p);
+        fs::permissions(p, fs::perms::owner_all, fs::perm_options::replace, ec);
+    }
+    return p;
 }
 
 auto Util::ensureFolderExists(const fs::path& p) -> fs::path {
@@ -456,7 +487,7 @@ auto Util::ensureFolderExists(const fs::path& p) -> fs::path {
         fs::create_directories(p);
     } catch (const fs::filesystem_error& fe) {
         std::string msg = FS(_F("Could not create folder: {1}\nFailed with error: {2}") % p.u8string() % fe.what());
-        Util::execInUiThread([msg = std::move(msg)]() { XojMsgBox::showErrorToUser(nullptr, msg); });
+        Util::execInUiThread([msg = std::move(msg)]() { Util::showErrorDialog(msg); });
     }
     return p;
 }
@@ -493,30 +524,56 @@ auto Util::isChildOrEquivalent(fs::path const& path, fs::path const& base) -> bo
 }
 
 bool Util::safeRenameFile(fs::path const& from, fs::path const& to) {
-    if (!fs::is_regular_file(from)) {
+    std::error_code ec;
+    if (!fs::is_regular_file(from, ec)) {
         return false;
     }
 
     // Due to https://github.com/xournalpp/xournalpp/issues/1122,
-    // we first attempt to move the file with fs::rename.
-    // If this fails, we then copy and delete the source, as
-    // discussed in the issue
-    // Use target default perms; the source partition may have different file
-    // system attributes than the target, and we don't want anything bad in the
-    // autosave directory
-
-    // Attempt move
-    try {
-        fs::remove(to);
-        fs::rename(from, to);
-    } catch (const fs::filesystem_error& fe) {
-        // Attempt copy and delete
-        g_warning("Renaming file %s to %s failed with %s. This may happen when source and target are on different "
-                  "filesystems. Attempt to copy the file.",
-                  char_cast(fe.path1().u8string().c_str()), char_cast(fe.path2().u8string().c_str()), fe.what());
-        fs::copy_file(from, to, fs::copy_options::overwrite_existing);
-        fs::remove(from);
+    // we first attempt to move the file with fs::rename without removing `to` prematurely.
+    fs::rename(from, to, ec);
+    if (!ec) {
+        return true;
     }
+
+    // Cross-device or rename failure: copy into a temporary staging file in `to`'s directory,
+    // atomically rename staging -> `to`, and only delete `from` once `to` is safely replaced.
+    g_warning("Renaming file %s to %s failed with %s. This may happen when source and target are on different "
+              "filesystems. Attempt to copy the file.",
+              char_cast(from.u8string().c_str()), char_cast(to.u8string().c_str()), ec.message().c_str());
+
+    fs::path stagingTemplate = to;
+    stagingTemplate += ".xpp-tmp-XXXXXX";
+    std::string stagingBuf = GFilename(stagingTemplate).c_str() ? std::string(GFilename(stagingTemplate).c_str()) :
+                                                                 stagingTemplate.string();
+    const int fd = g_mkstemp(stagingBuf.data());
+    if (fd == -1) {
+        g_warning("Failed to create staging file for %s", char_cast(to.u8string().c_str()));
+        return false;
+    }
+    g_close(fd, nullptr);
+
+    const fs::path stagingPath = GFilename(stagingBuf.c_str()).toPath().value_or(fs::path(stagingBuf));
+    fs::copy_file(from, stagingPath, fs::copy_options::overwrite_existing, ec);
+    if (ec) {
+        g_warning("Failed to copy %s to staging file %s: %s", char_cast(from.u8string().c_str()),
+                  char_cast(stagingPath.u8string().c_str()), ec.message().c_str());
+        std::error_code rmEc;
+        fs::remove(stagingPath, rmEc);
+        return false;
+    }
+
+    fs::rename(stagingPath, to, ec);
+    if (ec) {
+        g_warning("Failed to rename staging file %s to %s: %s", char_cast(stagingPath.u8string().c_str()),
+                  char_cast(to.u8string().c_str()), ec.message().c_str());
+        std::error_code rmEc;
+        fs::remove(stagingPath, rmEc);
+        return false;
+    }
+
+    std::error_code rmEc;
+    fs::remove(from, rmEc);
     return true;
 }
 

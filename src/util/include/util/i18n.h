@@ -42,5 +42,3 @@
 
 // PlaceholderString → std::string
 #define FS(format) (format).str()
-// PlaceholderString → const char*
-#define FC(format) FS(format).c_str()

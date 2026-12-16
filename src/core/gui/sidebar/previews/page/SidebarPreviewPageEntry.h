@@ -23,6 +23,7 @@ public:
 
 public:
     int getHeight() const override;
+    void updateSize() override;
 
     PreviewRenderType getRenderType() const override;
 

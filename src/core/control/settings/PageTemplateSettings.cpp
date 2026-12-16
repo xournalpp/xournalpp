@@ -1,6 +1,11 @@
 #include "PageTemplateSettings.h"
 
-#include <sstream>  // for basic_istream, strings...
+#include <charconv>     // for from_chars
+#include <cmath>        // for isfinite
+#include <sstream>      // for basic_istream, strings...
+#include <string_view>  // for string_view
+
+#include <glib.h>  // for g_warning
 
 #include "control/pagetype/PageTypeHandler.h"  // for PageTypeHandler
 
@@ -84,10 +89,36 @@ auto PageTemplateSettings::parse(const std::string& tpl) -> bool {
             copyLastPageSize = value == "true";
         } else if (key == "size") {
             pos = value.find('x');
-            pageWidth = std::stod(value.substr(0, pos));
-            pageHeight = std::stod(value.substr(pos + 1));
+            if (pos != string::npos) {
+                const auto wStr = std::string_view(value).substr(0, pos);
+                const auto hStr = std::string_view(value).substr(pos + 1);
+                double w = 0.0;
+                double h = 0.0;
+                const auto [wPtr, wEc] = std::from_chars(wStr.data(), wStr.data() + wStr.size(), w);
+                const auto [hPtr, hEc] = std::from_chars(hStr.data(), hStr.data() + hStr.size(), h);
+                if (wEc == std::errc{} && wPtr == wStr.data() + wStr.size() && std::isfinite(w) && w > 0.0 &&
+                    hEc == std::errc{} && hPtr == hStr.data() + hStr.size() && std::isfinite(h) && h > 0.0) {
+                    pageWidth = w;
+                    pageHeight = h;
+                } else {
+                    g_warning("PageTemplateSettings::parse: Invalid size value \"%s\"", value.c_str());
+                }
+            } else {
+                g_warning("PageTemplateSettings::parse: Missing 'x' in size value \"%s\"", value.c_str());
+            }
         } else if (key == "backgroundColor") {
-            backgroundColor = Color(static_cast<uint32_t>(std::stoul(value.substr(1), nullptr, 16)));
+            if (value.size() >= 2 && value[0] == '#') {
+                uint32_t col = 0;
+                const auto hexStr = std::string_view(value).substr(1);
+                const auto [ptr, ec] = std::from_chars(hexStr.data(), hexStr.data() + hexStr.size(), col, 16);
+                if (ec == std::errc{} && ptr == hexStr.data() + hexStr.size()) {
+                    backgroundColor = Color(col);
+                } else {
+                    g_warning("PageTemplateSettings::parse: Invalid backgroundColor value \"%s\"", value.c_str());
+                }
+            } else {
+                g_warning("PageTemplateSettings::parse: Invalid backgroundColor value \"%s\"", value.c_str());
+            }
         } else if (key == "backgroundType") {
             this->backgroundType.format = PageTypeHandler::getPageTypeFormatForString(value);
         } else if (key == "backgroundTypeConfig") {

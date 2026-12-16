@@ -27,14 +27,9 @@ auto TexImage::cloneTexImage() const -> std::unique_ptr<TexImage> {
     static_cast<RectangularElement&>(*img) = *this;
 
     img->text = this->text;
-
-    // Clone has a copy of our PDF.
+    img->binaryData = this->binaryData;
     img->pdf = this->pdf;
-
-    // Load a copy of our data (must be called after
-    // giving the clone a copy of our PDF -- it may change
-    // the PDF we've given it).
-    img->loadData(std::string(this->binaryData), nullptr);
+    img->image = this->image;
 
     return img;
 }
@@ -48,10 +43,12 @@ auto TexImage::getNativeSize() const -> xoj::util::Size<double> {
             return {0, 0};
         }
 
-        PopplerPage* page = poppler_document_get_page(pdf.get(), 0);
+        xoj::util::GObjectSPtr<PopplerPage> page(poppler_document_get_page(pdf.get(), 0), xoj::util::adopt);
 
         xoj::util::Size<double> res{0, 0};
-        poppler_page_get_size(page, &res.width, &res.height);
+        if (page) {
+            poppler_page_get_size(page.get(), &res.width, &res.height);
+        }
         return res;
     }
     if (image) {
@@ -63,11 +60,12 @@ auto TexImage::getNativeSize() const -> xoj::util::Size<double> {
 }
 
 auto TexImage::cairoReadFunction(TexImage* image, unsigned char* data, unsigned int length) -> cairo_status_t {
+    const auto& bytes = *image->binaryData;
     for (unsigned int i = 0; i < length; i++, image->read++) {
-        if (image->read >= image->binaryData.length()) {
+        if (image->read >= bytes.length()) {
             return CAIRO_STATUS_READ_ERROR;
         }
-        data[i] = static_cast<unsigned char>(image->binaryData[image->read]);
+        data[i] = static_cast<unsigned char>(bytes[image->read]);
     }
 
     return CAIRO_STATUS_SUCCESS;
@@ -76,7 +74,7 @@ auto TexImage::cairoReadFunction(TexImage* image, unsigned char* data, unsigned 
 /**
  * Gets the binary data, a .PNG image or a .PDF
  */
-auto TexImage::getBinaryData() const -> std::string const& { return this->binaryData; }
+auto TexImage::getBinaryData() const -> std::string const& { return *this->binaryData; }
 
 void TexImage::setText(std::string text) { this->text = std::move(text); }
 
@@ -84,17 +82,22 @@ auto TexImage::getText() const -> std::string { return this->text; }
 
 auto TexImage::loadData(std::string&& bytes, GError** err) -> bool {
     this->freeImageAndPdf();
-    this->binaryData = bytes;
-    if (this->binaryData.length() < 4) {
+    auto sharedBytes = std::make_shared<const std::string>(std::move(bytes));
+    this->binaryData = sharedBytes;
+    this->read = 0;
+    this->sizeCalculated = false;
+    if (sharedBytes->length() < 4) {
         return false;
     }
 
-    const std::string type = binaryData.substr(1, 3);
+    const std::string type = sharedBytes->substr(1, 3);
     if (type == "PDF") {
-        // Note: binaryData must not be modified while pdf is live.
-        auto* bytes = g_bytes_new_with_free_func(this->binaryData.data(), this->binaryData.size(), nullptr, nullptr);
-        this->pdf.reset(poppler_document_new_from_bytes(bytes, nullptr, err), xoj::util::adopt);
-        g_bytes_unref(bytes);
+        auto* holder = new std::shared_ptr<const std::string>(std::move(sharedBytes));
+        auto* gBytes = g_bytes_new_with_free_func(
+                (*holder)->data(), (*holder)->size(),
+                +[](gpointer p) { delete static_cast<std::shared_ptr<const std::string>*>(p); }, holder);
+        this->pdf.reset(poppler_document_new_from_bytes(gBytes, nullptr, err), xoj::util::adopt);
+        g_bytes_unref(gBytes);
 
         if (!pdf.get() || poppler_document_get_n_pages(this->pdf.get()) < 1) {
             return false;
@@ -103,8 +106,13 @@ auto TexImage::loadData(std::string&& bytes, GError** err) -> bool {
         this->image.reset(cairo_image_surface_create_from_png_stream(
                                   reinterpret_cast<cairo_read_func_t>(&cairoReadFunction), this),
                           xoj::util::adopt);
+        if (!this->image || cairo_surface_status(this->image.get()) != CAIRO_STATUS_SUCCESS) {
+            this->image.reset();
+            return false;
+        }
     } else {
         g_warning("Unknown Latex image type: \"%s\"", type.c_str());
+        return false;
     }
 
     return true;
@@ -121,7 +129,7 @@ void TexImage::serialize(ObjectOutputStream& out) const {
 
     out.writeString(this->text);
 
-    out.writeString(this->binaryData);
+    out.writeString(*this->binaryData);
 
     out.endObject();
 }

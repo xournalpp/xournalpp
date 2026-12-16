@@ -96,12 +96,12 @@ struct PlaceholderString {
     // Placeholder methods
     template <typename T>
     auto operator%(T const& value) -> PlaceholderString& {
-        if constexpr (std::is_integral_v<T>) {
+        if constexpr (std::is_same_v<char, std::decay_t<T>>) {
+            data.emplace_back(std::make_unique<PlaceholderElementString>(std::string_view(&value, 1)));
+        } else if constexpr (std::is_integral_v<T>) {
             data.emplace_back(std::make_unique<PlaceholderElementInt<T>>(value));
         } else if constexpr (std::is_same_v<std::u8string, T> || std::is_same_v<std::u8string_view, T>) {
             data.emplace_back(std::make_unique<PlaceholderElementString>(char_cast(value)));
-        } else if constexpr (std::is_same_v<char const&, T>) {
-            data.emplace_back(std::make_unique<PlaceholderElementString>(std::string_view(&value, 1)));
         } else {
             data.emplace_back(std::make_unique<PlaceholderElementString>(value));
         }

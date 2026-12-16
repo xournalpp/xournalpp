@@ -1,11 +1,6 @@
 #include "util/Color.h"
 
 #include <algorithm>  // for max, min
-#include <iomanip>    // for operator<<, setfill, setw
-#include <sstream>    // for operator<<, stringstream, basic_ostream, char_t...
-
-#include "util/Assert.h"  // for xoj_assert
-#include "util/serdesstream.h"  // for serdes_stream
 
 float Util::as_grayscale_color(Color color) {
     GdkRGBA components = rgb_to_GdkRGBA(color);
@@ -22,10 +17,14 @@ float Util::get_color_contrast(Color color1, Color color2) {
 }
 
 auto Util::rgb_to_hex_string(Color rgb) -> std::string {
-    auto s = serdes_stream<std::ostringstream>();
-    auto tmp_color = rgb;
-    tmp_color.alpha = 0;
-    s << "#" << std::hex << std::setfill('0') << std::setw(6) << std::right << tmp_color;
-
-    return s.str();
+    static constexpr char HEX[] = "0123456789abcdef";
+    return std::string{
+            '#',
+            HEX[(rgb.red >> 4U) & 0xFU],
+            HEX[rgb.red & 0xFU],
+            HEX[(rgb.green >> 4U) & 0xFU],
+            HEX[rgb.green & 0xFU],
+            HEX[(rgb.blue >> 4U) & 0xFU],
+            HEX[rgb.blue & 0xFU],
+    };
 }

@@ -24,6 +24,7 @@ class VorbisConsumer final {
 public:
     explicit VorbisConsumer(const Settings& settings, AudioQueue<float>& audioQueue):
             settings(settings), audioQueue(audioQueue) {}
+    ~VorbisConsumer();
 
 public:
     bool start(fs::path const& file);

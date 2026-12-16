@@ -18,7 +18,7 @@
 #include <gdk/gdkkeysyms.h>
 
 #include "gui/inputdevices/InputEvents.h"
-#include "util/gdk4_helper.h"
+#include <gdk/gdk.h>
 
 #include "TextEditor.h"
 

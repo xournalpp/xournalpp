@@ -1,70 +1,82 @@
 #include "XojSaveDlg.h"
 
+#include <memory>
 #include <optional>
+#include <utility>
 
 #include "control/settings/Settings.h"
 #include "util/PathUtil.h"            // for fromGFile, toGFile
 #include "util/PopupWindowWrapper.h"  // for PopupWindowWrapper
-#include "util/Util.h"
-#include "util/XojMsgBox.h"
-#include "util/gtk4_helper.h"         // for gtk_file_chooser_set_current_folder
 #include "util/i18n.h"                // for _
+#include "util/raii/GLibGuards.h"     // for GErrorGuard
 #include "util/raii/GObjectSPtr.h"    // for GObjectSPtr
-#include "util/raii/GtkWindowUPtr.h"  // for GtkWindowUPtr
 
 #include "FileChooserFiltersHelper.h"
 
-static GtkNativeDialog* makeWindow(Settings* settings, fs::path suggestedPath, const char* windowTitle,
-                                   const char* buttonLabel) {
-    auto* dialog =
-            gtk_file_chooser_native_new(windowTitle, nullptr, GTK_FILE_CHOOSER_ACTION_SAVE, buttonLabel, _("_Cancel"));
-
-#if GTK_MAJOR_VERSION == 3
-    // On GTK4, this is enabled by default and can no longer be configured.
-    gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(dialog), true);
-#endif
+static xoj::util::GObjectSPtr<GtkFileDialog> makeFileDialog(Settings* settings, const fs::path& suggestedPath,
+                                                            const char* windowTitle, const char* buttonLabel) {
+    xoj::util::GObjectSPtr<GtkFileDialog> dialog(gtk_file_dialog_new(), xoj::util::adopt);
+    gtk_file_dialog_set_title(dialog.get(), windowTitle);
+    if (buttonLabel) {
+        gtk_file_dialog_set_accept_label(dialog.get(), buttonLabel);
+    }
 
     if (!suggestedPath.empty()) {
-        gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(dialog), Util::toGFile(suggestedPath.parent_path()).get(),
-                                            nullptr);
-        gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog),
-                                          Util::toGFilename(suggestedPath.filename()).c_str());
-    }
-    if (settings) {
-        gtk_file_chooser_add_shortcut_folder(GTK_FILE_CHOOSER(dialog), Util::toGFile(settings->getLastOpenPath()).get(),
-                                             nullptr);
+        if (suggestedPath.has_parent_path()) {
+            gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(suggestedPath.parent_path()).get());
+        } else if (settings && !settings->getLastSavePath().empty()) {
+            gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(settings->getLastSavePath()).get());
+        }
+        gtk_file_dialog_set_initial_name(dialog.get(), Util::toGFilename(suggestedPath.filename()).c_str());
+    } else if (settings && !settings->getLastSavePath().empty()) {
+        gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(settings->getLastSavePath()).get());
     }
 
-    return GTK_NATIVE_DIALOG(dialog);
+    return dialog;
 }
 
 xoj::SaveExportDialog::SaveExportDialog(Settings* settings, fs::path suggestedPath, const char* windowTitle,
                                         const char* buttonLabel,
                                         xoj::util::move_only_function<void(std::optional<fs::path>)> callback):
-        window(makeWindow(settings, std::move(suggestedPath), windowTitle, buttonLabel)),
-        callback(std::move(callback)) {
-    this->signalId = g_signal_connect(
-            window.get(), "response", G_CALLBACK(+[](GtkNativeDialog* win, int response, gpointer data) {
-                auto* self = static_cast<SaveExportDialog*>(data);
-                auto* fc = GTK_FILE_CHOOSER(win);
-                if (response == GTK_RESPONSE_ACCEPT) {
-                    auto file = Util::fromGFile(
-                            xoj::util::GObjectSPtr<GFile>(gtk_file_chooser_get_file(fc), xoj::util::adopt).get());
-                    self->callback(file);
-                } else {
-                    self->callback(std::nullopt);
-                }
-                delete self;
-            }),
-            this);
-}
+        dialog(makeFileDialog(settings, suggestedPath, windowTitle, buttonLabel)),
+        filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt),
+        callback(std::move(callback)) {}
 
 xoj::SaveExportDialog::SaveExportDialog(Settings* settings, fs::path suggestedPath, const char* windowTitle,
                                         const char* buttonLabel, const FileType& filetype,
                                         xoj::util::move_only_function<void(std::optional<fs::path>)> callback):
         SaveExportDialog(settings, suggestedPath.replace_extension(filetype.extension), windowTitle, buttonLabel,
                          std::move(callback)) {
-    xoj::addFilterForFile(getFileChooser(), filetype);
+    xoj::addFilterForFile(filters.get(), filetype);
+}
+
+void xoj::SaveExportDialog::show(GtkWindow* parent, bool modal) {
+    gtk_file_dialog_set_modal(dialog.get(), modal);
+    if (g_list_model_get_n_items(G_LIST_MODEL(filters.get())) > 0) {
+        gtk_file_dialog_set_filters(dialog.get(), G_LIST_MODEL(filters.get()));
+        xoj::util::GObjectSPtr<GtkFileFilter> defaultFilter(
+                GTK_FILE_FILTER(g_list_model_get_item(G_LIST_MODEL(filters.get()), 0)), xoj::util::adopt);
+        gtk_file_dialog_set_default_filter(dialog.get(), defaultFilter.get());
+    }
+
+    gtk_file_dialog_save(
+            dialog.get(), parent, nullptr,
+            +[](GObject* source, GAsyncResult* res, gpointer data) {
+                std::unique_ptr<SaveExportDialog> self(static_cast<SaveExportDialog*>(data));
+                xoj::util::GErrorGuard err{};
+                xoj::util::GObjectSPtr<GFile> file(
+                        gtk_file_dialog_save_finish(GTK_FILE_DIALOG(source), res, xoj::util::out_ptr(err)),
+                        xoj::util::adopt);
+                if (file) {
+                    self->callback(Util::fromGFile(file.get()));
+                } else {
+                    if (err && !g_error_matches(err.get(), GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED)) {
+                        g_warning("Save file dialog error: %s", err->message);
+                    }
+                    self->callback(std::nullopt);
+                }
+            },
+            this);
 }
 
 void xoj::SaveExportDialog::showSaveFileDialog(GtkWindow* parent, Settings* settings, fs::path suggestedPath,

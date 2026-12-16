@@ -23,7 +23,8 @@ class GladeSearchpath;
 
 class LanguageConfigGui {
 public:
-    LanguageConfigGui(GtkBox* parent, Settings* settings);
+    /// @param comboRow The AdwComboRow listing the languages
+    LanguageConfigGui(GtkWidget* comboRow, Settings* settings);
 
 public:
     void saveSettings();
@@ -31,7 +32,7 @@ public:
 private:
     std::vector<std::string> availableLocales;
 
-    xoj::util::WidgetSPtr comboBox;
+    GtkWidget* comboBox;
 
     Settings* settings;
 };

@@ -30,18 +30,35 @@ ImagesDialog::ImagesDialog(GladeSearchpath* gladeSearchPath, Document* doc, Sett
         BackgroundSelectDialogBase(gladeSearchPath, doc, settings, _("Select Image")), callback(std::move(callback)) {
     loadImagesFromPages();
 
-    GtkWidget* lbl = gtk_label_new(_("<b>... or select already used Image:</b>"));
-    gtk_label_set_use_markup(GTK_LABEL(lbl), true);
-    gtk_box_prepend(vbox, lbl);
+    // Most of the time a new picture comes from a file: that is the first control, a plain list row
+    GtkWidget* fileList = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(fileList), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(fileList, "boxed-list");
+    GtkWidget* fileRow = adw_action_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(fileRow), _("Choose image from file…"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(fileRow), _("Pick a picture from your computer"));
+    adw_action_row_add_prefix(ADW_ACTION_ROW(fileRow), gtk_image_new_from_icon_name("document-open-symbolic"));
+    adw_action_row_add_suffix(ADW_ACTION_ROW(fileRow), gtk_image_new_from_icon_name("go-next-symbolic"));
+    gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(fileRow), true);
+    gtk_list_box_append(GTK_LIST_BOX(fileList), fileRow);
+    gtk_box_append(optionsBox, fileList);
+    fileChooserRow = fileRow;
 
-    fileChooserButton = GTK_BUTTON(gtk_button_new_with_label(_("Load file")));
-    gtk_box_prepend(vbox, GTK_WIDGET(fileChooserButton));
+    g_signal_connect(fileRow, "activated", G_CALLBACK(+[](AdwActionRow*, gpointer d) {
+                         static_cast<ImagesDialog*>(d)->chooseFile();
+                     }),
+                     this);
 
-#if GTK_MAJOR_VERSION == 3
-    gtk_widget_show_all(GTK_WIDGET(vbox));
-#endif
+    if (!entries.empty()) {
+        GtkWidget* lbl = gtk_label_new(_("Used in this document"));
+        gtk_widget_add_css_class(lbl, "heading");
+        gtk_label_set_xalign(GTK_LABEL(lbl), 0);
+        gtk_widget_set_margin_top(lbl, 6);
+        gtk_box_append(optionsBox, lbl);
+    }
 
-    g_signal_connect(fileChooserButton, "clicked", G_CALLBACK(filechooserButtonCallback), this);
+    setEmptyState("image-x-generic-symbolic", _("No images in this document yet"),
+                  _("Pictures you use as a page background are listed here so you can reuse them."));
 
     g_signal_connect_swapped(
             okButton, "clicked", G_CALLBACK(+[](ImagesDialog* self) {
@@ -56,9 +73,12 @@ ImagesDialog::ImagesDialog(GladeSearchpath* gladeSearchPath, Document* doc, Sett
             this);
 
     populate();
+    if (entries.empty()) {
+        gtk_window_set_focus(window.get(), fileChooserRow);
+    }
 }
 
-ImagesDialog::~ImagesDialog() = default;
+ImagesDialog::~ImagesDialog() { aliveFlag.invalidate(); }
 
 void ImagesDialog::loadImagesFromPages() {
     doc->lock_shared();
@@ -96,25 +116,32 @@ auto ImagesDialog::isImageAlreadyInTheList(BackgroundImage& image) -> bool {
     return false;
 }
 
-void ImagesDialog::filechooserButtonCallback(GtkButton*, ImagesDialog* dlg) {
-    xoj::OpenDlg::showOpenImageDialog(dlg->window.get(), dlg->settings, true, [dlg](fs::path p, bool attach) {
-        BackgroundImage img;
-        GError* err = nullptr;
-        img.loadFile(p, &err);
-        img.setAttach(attach);
-        if (err) {
-            XojMsgBox::showErrorToUser(dlg->window.get(),
-                                       FS(_F("This image could not be loaded. Error message: {1}") % err->message));
-            g_error_free(err);
-            return;
-        }
+void ImagesDialog::chooseFile() {
+    auto* dlg = this;
+    xoj::OpenDlg::showOpenImageDialog(
+            dlg->window.get(), dlg->settings, true,
+            [dlg, alive = aliveFlag.token()](fs::path p, bool attach) {
+                if (!alive) {
+                    return;
+                }
+                BackgroundImage img;
+                GError* err = nullptr;
+                img.loadFile(p, &err);
+                img.setAttach(attach);
+                if (err) {
+                    XojMsgBox::showErrorToUser(
+                            dlg->window.get(),
+                            FS(_F("This image could not be loaded. Error message: {1}") % err->message));
+                    g_error_free(err);
+                    return;
+                }
 
-        if (img.isEmpty()) {
-            XojMsgBox::showErrorToUser(dlg->window.get(), _("This image could not be loaded."));
-            return;
-        }
+                if (img.isEmpty()) {
+                    XojMsgBox::showErrorToUser(dlg->window.get(), _("This image could not be loaded."));
+                    return;
+                }
 
-        dlg->callback(std::move(img));
-        gtk_window_close(dlg->window.get());
-    });
+                dlg->callback(std::move(img));
+                gtk_window_close(dlg->window.get());
+            });
 }

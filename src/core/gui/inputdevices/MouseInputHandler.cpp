@@ -4,6 +4,8 @@
 
 #include "MouseInputHandler.h"
 
+#include <cmath>  // for abs
+
 #include "control/ToolHandler.h"               // for ToolHandler
 #include "control/settings/SettingsEnums.h"    // for Button, BUTTON_MOUSE_M...
 #include "gui/XournalView.h"                   // for XournalView
@@ -54,10 +56,26 @@ auto MouseInputHandler::handleImpl(InputEvent const& event) -> bool {
     // Trigger motion action when pen/mouse is pressed and moved
     if (event.type == MOTION_EVENT)  // mouse or pen moved
     {
-        this->actionMotion(event);
         XournalppCursor* cursor = xournal->view->getCursor();
-        cursor->setInvisible(false);
-        cursor->updateCursor();
+        if (!event.isBacklog) {
+            const bool moved =
+                    std::abs(event.absolute.x - lastMotionX) > 0.5 || std::abs(event.absolute.y - lastMotionY) > 0.5;
+            lastMotionX = event.absolute.x;
+            lastMotionY = event.absolute.y;
+            if (!moved && cursor->isInvisible() && pressedButton == BUTTON_NONE) {
+                // GTK synthesizes a motion event at the same position after each redraw (e.g. every keystroke while
+                // typing). It is not a real mouse move, so it must not bring back the pointer hidden by typing.
+                return true;
+            }
+        } else {
+            lastMotionX = event.absolute.x;
+            lastMotionY = event.absolute.y;
+        }
+        this->actionMotion(event);
+        if (!event.isBacklog) {
+            cursor->setInvisible(false);
+            cursor->updateCursor();
+        }
     }
 
     // Notify if mouse enters/leaves widget
@@ -79,9 +97,12 @@ auto MouseInputHandler::handleImpl(InputEvent const& event) -> bool {
         return true;
     }
 
-    // If we loose our Grab on the device end the current action
+    // A cancelled grab has no matching release to clear the button modifiers.
     if (event.type == GRAB_BROKEN_EVENT && this->deviceClassPressed) {
-        // TODO(fabian): We may need to update pressed state manually here
+        InputEvent release = event;
+        release.type = BUTTON_RELEASE_EVENT;
+        release.button = pressedButton;
+        setPressedState(release);
         pressedButton = BUTTON_NONE;
         this->actionEnd(event);
         return true;
@@ -91,9 +112,10 @@ auto MouseInputHandler::handleImpl(InputEvent const& event) -> bool {
 }
 
 void MouseInputHandler::setPressedState(InputEvent const& event) {
-    XojPageView* currentPage = getPageAtCurrentPosition(event);
-
-    this->inputContext->getXournal()->view->getCursor()->setInsidePage(currentPage != nullptr);
+    if (!event.isBacklog) {
+        XojPageView* currentPage = getPageAtCurrentPosition(event);
+        this->inputContext->getXournal()->view->getCursor()->setInsidePage(currentPage != nullptr);
+    }
 
     if (event.type == BUTTON_PRESS_EVENT)  // mouse button pressed or pen touching surface
     {
@@ -193,4 +215,7 @@ auto MouseInputHandler::changeTool(InputEvent const& event) -> bool {
     return true;
 }
 
-void MouseInputHandler::onBlock() {}
+void MouseInputHandler::onBlock() {
+    this->pressedButton = BUTTON_NONE;
+    this->cancelActiveInput();
+}

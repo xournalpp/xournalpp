@@ -1,6 +1,7 @@
 #include "MoveSelectionToLayerUndoAction.h"
 
 #include <memory>  // for __shared_ptr_access, __shared_pt...
+#include <mutex>   // for unique_lock
 
 #include <glib.h>  // for g_warning
 
@@ -24,42 +25,46 @@ MoveSelectionToLayerUndoAction::MoveSelectionToLayerUndoAction(const PageRef& pa
 }
 
 auto MoveSelectionToLayerUndoAction::getText() -> std::string {
-    return "Move selection to layer";
+    return _("Move selection to layer");
 }
 
 auto MoveSelectionToLayerUndoAction::undo(Control* control) -> bool {
     if (elements.empty()) {
-        this->undone = false;
         return false;
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const auto& elem: elements) {
-        this->oldLayer->addElement(elem.layer->removeElement(elem.element).e);
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const auto& elem: elements) {
+            this->oldLayer->addElement(elem.layer->removeElement(elem.element).e);
+        }
     }
 
-    doc->unlock();
-    this->layerController->switchToLay(oldLayerNo + 1);
-    this->undone = false;
+    if (this->layerController) {
+        this->layerController->switchToLay(oldLayerNo + 1);
+    }
+    this->undone = true;
     return true;
 }
 
 auto MoveSelectionToLayerUndoAction::redo(Control* control) -> bool {
     if (elements.empty()) {
-        this->undone = true;
         return false;
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const auto& elem: elements) {
-        elem.layer->insertElement(this->oldLayer->removeElement(elem.element).e, elem.pos);
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const auto& elem: elements) {
+            elem.layer->insertElement(this->oldLayer->removeElement(elem.element).e, elem.pos);
+        }
     }
 
-    doc->unlock();
-    this->layerController->switchToLay(newLayerNo + 1);
-    this->undone = true;
+    if (this->layerController) {
+        this->layerController->switchToLay(newLayerNo + 1);
+    }
+    this->undone = false;
     return true;
 }
 

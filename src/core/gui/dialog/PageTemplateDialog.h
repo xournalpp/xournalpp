@@ -13,6 +13,9 @@
 
 #include <memory>  // for unique_ptr
 
+#include <adwaita.h>
+#include <gtk/gtk.h>
+
 #include "control/settings/PageTemplateSettings.h"  // for PageTemplateSettings
 #include "util/raii/GtkWindowUPtr.h"
 
@@ -56,6 +59,9 @@ private:
     GladeSearchpath* gladeSearchPath;  // For opening subdialogs as needed
     xoj::util::GtkWindowUPtr window;
 
+    /// Lets asynchronous callbacks (file choosers, subdialogs) detect that this dialog has been deleted
+    std::shared_ptr<PageTemplateDialog*> selfRef = std::make_shared<PageTemplateDialog*>(this);
+
     Settings* settings;
     ToolMenuHandler* toolMenuHandler;
     PageTypeHandler* types;
@@ -71,10 +77,10 @@ private:
 
 private:
     // Sub-widgets, owned by this->window
-    GtkLabel* pageSizeLabel;
-    GtkLabel* backgroundTypeLabel;
-    GtkColorChooser* backgroundColorChooser;
-    GtkToggleButton* copyLastPageButton;
-    GtkToggleButton* copyLastPageSizeButton;
+    AdwActionRow* pageSizeRow;
+    GtkMenuButton* backgroundTypeButton;
+    GtkColorDialogButton* backgroundColorButton;
+    AdwSwitchRow* copyLastPageButton;
+    AdwSwitchRow* copyLastPageSizeButton;
 };
 };  // namespace xoj::popup

@@ -1,9 +1,10 @@
 #include "LayoutMapper.h"
 
-#include <algorithm>  // for max
+#include <algorithm>  // for max, clamp, min
 #include <map>        // for __alloc_traits<>::value_type
 
 #include "control/settings/Settings.h"  // for Settings
+#include "util/safe_casts.h"            // for as_signed, as_unsigned
 
 constexpr auto calc_default_grid_pos = [](size_t page_nr, GridPosition grid_size,
                                           LayoutSettings::Orientation orientation) {
@@ -127,25 +128,38 @@ void calculate(LayoutSettings& data, size_t numRows, size_t numCols, bool useRow
     }
 }
 
-void LayoutMapper::configureFromSettings(size_t numPages, Settings* settings) {
+void LayoutMapper::configureFromSettings(size_t numPages, Settings* settings, size_t activePage) {
     LayoutSettings data;
     // get from user settings:
     data.actualPages = numPages;
-    data.showPairedPages = settings->isShowPairedPages();
-    auto const& pairsOffset = data.showPairedPages ? static_cast<uint32_t>(settings->getPairsOffset()) : 0U;
+    data.presentationMode = settings->isPresentationMode();
 
-    auto const& isPresentationMode = settings->isPresentationMode();
-    auto const& fixRows = !isPresentationMode && settings->isViewFixedRows();
-    auto const& numCols = size_t(isPresentationMode ? 1 : settings->getViewColumns());
-    auto const& numRows = size_t(isPresentationMode ? 1 : settings->getViewRows());
+    if (data.presentationMode) {
+        data.cols = 1;
+        data.rows = 1;
+        data.offset = 0;
+        data.showPairedPages = false;
+        data.orientation = LayoutSettings::Vertical;
+        data.horizontalDir = LayoutSettings::LeftToRight;
+        data.verticalDir = LayoutSettings::TopToBottom;
+        data.activePage = numPages > 0 ? std::min(activePage, numPages - 1) : 0;
+    } else {
+        data.showPairedPages = settings->isShowPairedPages();
+        auto const& pairsOffset = data.showPairedPages ? static_cast<uint32_t>(settings->getPairsOffset()) : 0U;
 
-    // assemble bitflags for LayoutType
-    data.orientation = (isPresentationMode || settings->getViewLayoutVert()) ? LayoutSettings::Vertical :
-                                                                               LayoutSettings::Horizontal;
-    data.horizontalDir = settings->getViewLayoutR2L() ? LayoutSettings::RightToLeft : LayoutSettings::LeftToRight;
-    data.verticalDir = settings->getViewLayoutB2T() ? LayoutSettings::BottomToTop : LayoutSettings::TopToBottom;
+        auto const& fixRows = settings->isViewFixedRows();
+        auto const& numCols = size_t(settings->getViewColumns());
+        auto const& numRows = size_t(settings->getViewRows());
 
-    calculate(data, numRows, numCols, fixRows, pairsOffset);
+        // assemble bitflags for LayoutType
+        data.orientation = settings->getViewLayoutVert() ? LayoutSettings::Vertical : LayoutSettings::Horizontal;
+        data.horizontalDir = settings->getViewLayoutR2L() ? LayoutSettings::RightToLeft : LayoutSettings::LeftToRight;
+        data.verticalDir = settings->getViewLayoutB2T() ? LayoutSettings::BottomToTop : LayoutSettings::TopToBottom;
+        data.activePage = 0;
+
+        calculate(data, numRows, numCols, fixRows, pairsOffset);
+    }
+
     if (data == data_) {
         return;
     }
@@ -153,9 +167,29 @@ void LayoutMapper::configureFromSettings(size_t numPages, Settings* settings) {
     precalculateMappers();
 }
 
+bool LayoutMapper::setActivePage(size_t activePage) {
+    if (!data_.presentationMode) {
+        return false;
+    }
+    const size_t clamped = data_.actualPages > 0 ? std::min(activePage, data_.actualPages - 1) : 0;
+    if (data_.activePage == clamped) {
+        return false;
+    }
+    data_.activePage = clamped;
+    precalculateMappers();
+    return true;
+}
+
 void LayoutMapper::precalculateMappers() {
     this->pageToRaster.clear();
     this->rasterToPage.clear();
+    if (data_.presentationMode) {
+        this->rasterToPage.resize(1, size_t(-1));
+        if (data_.actualPages > 0) {
+            this->rasterToPage[0] = data_.activePage;
+        }
+        return;
+    }
     this->pageToRaster.resize(data_.actualPages);
     this->rasterToPage.resize(data_.rows * data_.cols, size_t(-1));
 
@@ -172,13 +206,63 @@ auto LayoutMapper::getRows() const -> size_t { return data_.rows; }
 
 auto LayoutMapper::isPairedPages() const -> bool { return data_.showPairedPages; }
 
-auto LayoutMapper::at(size_t page) const -> GridPosition { return pageToRaster.at(page); }
+auto LayoutMapper::isPresentationMode() const -> bool { return data_.presentationMode; }
+
+auto LayoutMapper::getActivePage() const -> std::optional<size_t> {
+    if (!data_.presentationMode || data_.actualPages == 0) {
+        return std::nullopt;
+    }
+    return data_.activePage;
+}
+
+auto LayoutMapper::at(size_t page) const -> std::optional<GridPosition> {
+    if (data_.presentationMode) {
+        if (data_.actualPages > 0 && page == data_.activePage) {
+            return GridPosition{0, 0};
+        }
+        return std::nullopt;
+    }
+    if (page >= pageToRaster.size()) {
+        return std::nullopt;
+    }
+    return pageToRaster[page];
+}
 
 auto LayoutMapper::at(GridPosition const& rasterXY) const -> std::optional<size_t> {
+    if (rasterXY.col >= data_.cols || rasterXY.row >= data_.rows) {
+        return std::nullopt;
+    }
     auto index = hash(data_, rasterXY);
     if (index >= rasterToPage.size()) {
         return std::nullopt;
     }
     auto val = rasterToPage[index];
-    return val >= data_.actualPages ? std::nullopt : std::optional<size_t>(val);  // Maybe optimize this
+    return val >= data_.actualPages ? std::nullopt : std::optional<size_t>(val);
+}
+
+auto LayoutMapper::getRelativePage(size_t referencePageNumber, int columnOffset, int rowOffset) const
+        -> std::optional<size_t> {
+    if (referencePageNumber >= data_.actualPages) {
+        return std::nullopt;
+    }
+    if (data_.presentationMode) {
+        if (columnOffset != 0) {
+            return std::nullopt;
+        }
+        const auto target = as_signed(referencePageNumber) + rowOffset;
+        if (target < 0 || target >= as_signed(data_.actualPages)) {
+            return std::nullopt;
+        }
+        return as_unsigned(target);
+    }
+    auto pos = at(referencePageNumber);
+    if (!pos) {
+        return std::nullopt;
+    }
+    const auto targetCol = as_signed(pos->col) + columnOffset;
+    const auto targetRow = as_signed(pos->row) + rowOffset;
+    if (targetCol < 0 || targetRow < 0) {
+        return std::nullopt;
+    }
+    return at(GridPosition{as_unsigned(targetCol), as_unsigned(targetRow)});
 }

@@ -16,7 +16,7 @@ XmlImageNode::~XmlImageNode() {
 }
 
 void XmlImageNode::setImage(cairo_surface_t* img) {
-    this->imageData.clear();
+    this->imageData.reset();
     if (this->img) {
         cairo_surface_destroy(this->img);
     }
@@ -24,6 +24,10 @@ void XmlImageNode::setImage(cairo_surface_t* img) {
 }
 
 void XmlImageNode::setImageData(std::string data) {
+    setImageData(std::make_shared<const std::string>(std::move(data)));
+}
+
+void XmlImageNode::setImageData(std::shared_ptr<const std::string> data) {
     if (this->img) {
         cairo_surface_destroy(this->img);
         this->img = nullptr;
@@ -39,8 +43,8 @@ void XmlImageNode::writeOut(OutputStream* out) {
     out->write(">");
 
     XmlBase64Writer b64(out);
-    if (!this->imageData.empty()) {
-        b64.write(reinterpret_cast<const unsigned char*>(this->imageData.data()), this->imageData.size());
+    if (this->imageData && !this->imageData->empty()) {
+        b64.write(reinterpret_cast<const unsigned char*>(this->imageData->data()), this->imageData->size());
     } else if (this->img != nullptr) {
         cairo_surface_write_to_png_stream(
                 this->img,

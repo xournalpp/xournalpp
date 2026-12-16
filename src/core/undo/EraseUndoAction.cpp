@@ -1,6 +1,7 @@
 #include "EraseUndoAction.h"
 
 #include <memory>  // for __shared_ptr_access, __shar...
+#include <mutex>   // for unique_lock
 #include <vector>  // for vector
 
 #include "control/Control.h"
@@ -65,14 +66,15 @@ auto EraseUndoAction::getText() -> std::string { return _("Erase stroke"); }
 
 auto EraseUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    for (auto const& entry: edited) {
-        entry.elementOwn = entry.layer->removeElement(entry.element).e;
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (auto const& entry: edited) {
+            entry.elementOwn = entry.layer->removeElement(entry.element).e;
+        }
+        for (auto const& entry: original) {
+            entry.layer->insertElement(std::move(entry.elementOwn), entry.pos);
+        }
     }
-    for (auto const& entry: original) {
-        entry.layer->insertElement(std::move(entry.elementOwn), entry.pos);
-    }
-    doc->unlock();
     for (auto const& entry: edited) {
         this->page->fireElementChanged(entry.element);
     }
@@ -86,14 +88,15 @@ auto EraseUndoAction::undo(Control* control) -> bool {
 
 auto EraseUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    for (auto const& entry: original) {
-        entry.elementOwn = entry.layer->removeElement(entry.element).e;
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (auto const& entry: original) {
+            entry.elementOwn = entry.layer->removeElement(entry.element).e;
+        }
+        for (auto const& entry: edited) {
+            entry.layer->insertElement(std::move(entry.elementOwn), entry.pos);
+        }
     }
-    for (auto const& entry: edited) {
-        entry.layer->insertElement(std::move(entry.elementOwn), entry.pos);
-    }
-    doc->unlock();
     for (auto const& entry: original) {
         this->page->fireElementChanged(entry.element);
     }

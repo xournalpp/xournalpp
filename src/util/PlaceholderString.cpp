@@ -27,7 +27,8 @@ auto PlaceholderString::formatPart(std::string_view format) const -> std::string
 
     auto res = std::from_chars(format.data(), format.data() + format.size(), index);
     if (res.ec != std::errc()) {
-        g_error("Could not parse \"%s\" as int, error: %i", format.data(), int(res.ec));
+        g_error("Could not parse \"%.*s\" as int, error: %i", static_cast<int>(format.size()),
+                format.empty() ? "" : format.data(), int(res.ec));
     }
 
     // Placeholder index starting at 1, vector at 0

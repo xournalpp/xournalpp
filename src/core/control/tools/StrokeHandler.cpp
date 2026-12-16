@@ -45,6 +45,8 @@ StrokeHandler::StrokeHandler(Control* control, const PageRef& page):
         snappingHandler(control->getSettings()),
         stabilizer(StrokeStabilizer::get(control->getSettings())),
         straightLineConstraint(&this->ownedStraightLineConstraint),
+        ownedShapeRecognizer(std::make_unique<ShapeRecognizer>()),
+        shapeRecognizer(this->ownedShapeRecognizer.get()),
         viewPool(std::make_shared<xoj::util::DispatchPool<xoj::view::StrokeToolView>>()) {
     snappingHandler.setPageRef(page);
 }
@@ -55,6 +57,19 @@ StrokeHandler::StrokeHandler(Control* control, const PageRef& page,
         snappingHandler(control->getSettings()),
         stabilizer(StrokeStabilizer::get(control->getSettings())),
         straightLineConstraint(&straightLineConstraint),
+        ownedShapeRecognizer(std::make_unique<ShapeRecognizer>()),
+        shapeRecognizer(this->ownedShapeRecognizer.get()),
+        viewPool(std::make_shared<xoj::util::DispatchPool<xoj::view::StrokeToolView>>()) {
+    snappingHandler.setPageRef(page);
+}
+
+StrokeHandler::StrokeHandler(Control* control, const PageRef& page,
+                             StraightLineConstraintState& straightLineConstraint, ShapeRecognizer& shapeRecognizer):
+        InputHandler(control, page),
+        snappingHandler(control->getSettings()),
+        stabilizer(StrokeStabilizer::get(control->getSettings())),
+        straightLineConstraint(&straightLineConstraint),
+        shapeRecognizer(&shapeRecognizer),
         viewPool(std::make_shared<xoj::util::DispatchPool<xoj::view::StrokeToolView>>()) {
     snappingHandler.setPageRef(page);
 }
@@ -231,15 +246,7 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
         replacementRange = replacementRange.unite(Range(stroke->getBoundingBox()));
         this->viewPool->dispatch(xoj::view::StrokeToolView::STROKE_REPLACEMENT_REQUEST, *stroke);
     }
-    straightLineConstraint->endpoint = stroke->getPointVector().back();
-    straightLineConstraint->endpointLayer = page->getSelectedLayer();
-    straightLineConstraint->endpointStroke = stroke.get();
-    straightLineConstraint->endpointTool = control->getToolHandler()->getToolType();
-
     Layer* layer = page->getSelectedLayer();
-
-    UndoRedoHandler* undo = control->getUndoRedoHandler();
-    undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, stroke.get()));
 
     Settings* settings = control->getSettings();
     if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
@@ -258,22 +265,29 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
 
     ToolHandler* h = control->getToolHandler();
     if (h->getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER) {
-        ShapeRecognizer reco;
-
-        auto recognized = reco.recognizePatterns(stroke.get(), control->getSettings()->getStrokeRecognizerMinSize());
+        auto recognized =
+                this->shapeRecognizer->recognizePatterns(stroke.get(), control->getSettings()->getStrokeRecognizerMinSize());
 
         if (recognized) {
-            // strokeRecognizerDetected handles the repainting and the deletion of the views.
+            // strokeRecognizerDetected handles straightLineConstraint, layer insertion, undo, and view cleanup.
             strokeRecognizerDetected(std::move(recognized), layer);
             return;
         }
     }
 
     auto ptr = stroke.get();
+    straightLineConstraint->endpoint = ptr->getPointVector().back();
+    straightLineConstraint->endpointLayer = layer;
+    straightLineConstraint->endpointStroke = ptr;
+    straightLineConstraint->endpointTool = h->getToolType();
+
     Document* doc = control->getDocument();
     doc->lock();
     layer->addElement(std::move(stroke));
     doc->unlock();
+
+    UndoRedoHandler* undo = control->getUndoRedoHandler();
+    undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, ptr));
 
     // Blitt the stroke to the page's buffer and delete all views.
     // Passing the empty Range() as no actual redrawing is necessary at this point
@@ -305,17 +319,22 @@ void StrokeHandler::strokeRecognizerDetected(std::unique_ptr<Stroke> recognized,
         recognized->scale(topLeftSnapped.x, topLeftSnapped.y, fx, fy, 0, false);
     }
 
-    UndoRedoHandler* undo = control->getUndoRedoHandler();
     auto recognizedPtr = recognized.get();
-    auto strokePtr = stroke.get();
-    undo->addUndoAction(std::make_unique<RecognizerUndoAction>(page, layer, std::move(stroke), recognizedPtr));
+    straightLineConstraint->endpoint = recognizedPtr->getPointVector().back();
+    straightLineConstraint->endpointLayer = layer;
+    straightLineConstraint->endpointStroke = recognizedPtr;
+    straightLineConstraint->endpointTool = control->getToolHandler()->getToolType();
+
+    Range range = Range(recognizedPtr->getBoundingBox()).unite(Range(stroke->getBoundingBox()));
+    this->stroke.reset();
 
     Document* doc = control->getDocument();
     doc->lock();
     layer->addElement(std::move(recognized));
     doc->unlock();
 
-    Range range = Range(recognizedPtr->getBoundingBox()).unite(Range(strokePtr->getBoundingBox()));
+    UndoRedoHandler* undo = control->getUndoRedoHandler();
+    undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, recognizedPtr));
 
     this->viewPool->dispatch(xoj::view::StrokeToolView::STROKE_REPLACEMENT_REQUEST, *recognizedPtr);
 

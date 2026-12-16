@@ -11,13 +11,12 @@
 
 #pragma once
 
-#include <cstddef>  // for size_t
+#include <cstddef>  // for byte, size_t
 #include <cstdint>  // for uint32_t
-#include <sstream>  // for istringstream
+#include <cstring>  // for memcpy
+#include <span>     // for span
 #include <string>   // for string
 #include <vector>   // for vector
-
-#include "util/safe_casts.h"  // for as_signed
 
 #include "InputStreamException.h"
 
@@ -28,8 +27,6 @@ public:
 
 public:
     bool read(const char* data, size_t len);
-    /// @param length of the stream
-    bool read(std::stringstream istream, size_t length);
 
     void readObject(const char* name);
     std::string readObject();
@@ -57,10 +54,11 @@ private:
     template <class T>
     T readType();
 
+    [[nodiscard]] size_t remaining() const noexcept { return buffer.size() - pos; }
+
 private:
-    std::stringstream istream;
-    size_t pos();
-    size_t len = 0;
+    std::span<const std::byte> buffer;
+    size_t pos = 0;
 };
 
 extern template size_t ObjectInputStream::readType<size_t>();
@@ -69,23 +67,28 @@ template <typename T>
 void ObjectInputStream::readData(std::vector<T>& data) {
     checkType('b');
 
-    if (istream.str().size() < 2 * sizeof(size_t)) {
+    if (remaining() < 2 * sizeof(size_t)) {
         throw InputStreamException("End reached, but try to read data len and width", __FILE__, __LINE__);
     }
 
-    size_t len = readType<size_t>();
-    size_t width = readType<size_t>();
+    const size_t len = readType<size_t>();
+    const size_t width = readType<size_t>();
 
     if (width != sizeof(T)) {
         throw InputStreamException("Data width mismatch requested type width", __FILE__, __LINE__);
     }
 
-    if (istream.str().size() < len * width) {
+    if (len == 0) {
+        data.clear();
+        return;
+    }
+
+    if (width == 0 || len > remaining() / width) {
         throw InputStreamException("End reached, but try to read data", __FILE__, __LINE__);
     }
 
-    if (len) {
-        data.resize(len);
-        istream.read((char*)data.data(), as_signed(len * width));
-    }
+    const size_t totalBytes = len * width;
+    data.resize(len);
+    std::memcpy(data.data(), buffer.data() + pos, totalBytes);
+    pos += totalBytes;
 }

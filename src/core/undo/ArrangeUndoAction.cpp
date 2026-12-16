@@ -1,6 +1,7 @@
 #include "ArrangeUndoAction.h"
 
 #include <memory>  // for allocator, __shared_ptr_access, __share...
+#include <mutex>   // for unique_lock
 #include <unordered_map>
 
 #include "control/Control.h"
@@ -43,15 +44,16 @@ void ArrangeUndoAction::applyRearrange(Control* control) {
     removedElements.reserve(srcOrder.size());
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const auto& [e, _]: srcOrder) {
-        removedElements.emplace(e, layer->removeElement(e).e);
-    }
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const auto& [e, _]: srcOrder) {
+            removedElements.emplace(e, layer->removeElement(e).e);
+        }
 
-    for (const auto& [e, i]: tgtOrder) {
-        layer->insertElement(std::move(removedElements[e]), i);
+        for (const auto& [e, i]: tgtOrder) {
+            layer->insertElement(std::move(removedElements[e]), i);
+        }
     }
-    doc->unlock();
 
     this->page->firePageChanged();
 }

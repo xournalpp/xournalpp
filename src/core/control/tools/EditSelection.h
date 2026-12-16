@@ -28,6 +28,7 @@
 #include "util/Color.h"                      // for Color
 #include "util/PointerContainerView.h"       // for PointerContainerView
 #include "util/Point.h"
+#include "util/Range.h"
 #include "util/Rectangle.h"                  // for Rectangle
 #include "util/raii/GSourceURef.h"           // for GSourceURef
 #include "util/serializing/Serializable.h"   // for Serializable
@@ -55,6 +56,9 @@ auto createFromFloatingElement(Control* ctrl, const PageRef& page, Layer* layer,
 auto createFromFloatingElements(Control* ctrl, const PageRef& page, Layer* layer, XojPageView* view,
                                 InsertionOrder elts)  //
         -> std::pair<std::unique_ptr<EditSelection>, Range>;
+auto createFromElementOnLayer(Control* ctrl, const PageRef& page, Layer* layer, XojPageView* view, const Element* e,
+                              Element::Index pos = Element::InvalidIndex)  //
+        -> std::unique_ptr<EditSelection>;
 auto createFromElementOnActiveLayer(Control* ctrl, const PageRef& page, XojPageView* view, const Element* e,
                                     Element::Index pos = Element::InvalidIndex)  //
         -> std::unique_ptr<EditSelection>;
@@ -150,6 +154,7 @@ public:
     Layer* getSourceLayer() const;
 
     inline XojPageView* getView() const { return view; }
+    XojPageView* getSourceView() const;
 
 public:
     /**
@@ -238,7 +243,7 @@ public:
     /**
      * Move the selection
      */
-    void moveSelection(double dx, double dy, bool addMoveUndo = false);
+    void moveSelection(double dx, double dy, bool addMoveUndo = false, bool repaint = true);
 
     /**
      * Scale the selection around its center and add an undo action.
@@ -258,12 +263,16 @@ public:
      */
     void paint(cairo_t* cr, double zoom);
     void invalidateRenderBuffer();
+    bool hasPendingRescale() const;
 
     /**
      * Gets the selection's bounding box in view coordinates. This takes document zoom
      * and selection rotation into account.
      */
     auto getBoundingBoxInView() const -> xoj::util::Rectangle<double>;
+
+    /// Selection bounding box including interactive handles and antialias padding, in layout pixel coordinates.
+    auto getPaintBoundsInView() const -> Range;
 
     /**
      * If the selection is outside the visible area correct the coordinates
@@ -350,7 +359,7 @@ private:
     /**
      * scales and shifts to update bounding boxes
      */
-    void scaleShift(double fx, double fy, bool changeLeft, bool changeTop);
+    void scaleShift(double fx, double fy, bool changeLeft, bool changeTop, bool repaint = true);
 
     /**
      * Set edge panning signal.

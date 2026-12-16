@@ -1,6 +1,7 @@
 #include "PageBackgroundChangedUndoAction.h"
 
 #include <memory>   // for __shared_ptr_access, allocator
+#include <mutex>    // for unique_lock
 #include <utility>  // for move
 
 #include "control/Control.h"  // for Control
@@ -28,32 +29,34 @@ PageBackgroundChangedUndoAction::~PageBackgroundChangedUndoAction() = default;
 
 auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    this->newType = this->page->getBackgroundType();
-    this->newPdfPage = this->page->getPdfPageNr();
-    this->newBackgroundImage = this->page->getBackgroundImage();
-    this->newW = this->page->getWidth();
-    this->newH = this->page->getHeight();
+    size_t pageNr = npos;
+    bool pageSizeChanged = false;
+    {
+        std::unique_lock<Document> lock(*doc);
+        this->newType = this->page->getBackgroundType();
+        this->newPdfPage = this->page->getPdfPageNr();
+        this->newBackgroundImage = this->page->getBackgroundImage();
+        this->newW = this->page->getWidth();
+        this->newH = this->page->getHeight();
 
-    auto pageNr = doc->indexOf(this->page);
-    if (pageNr == npos) {
-        doc->unlock();
-        return false;
+        pageNr = doc->indexOf(this->page);
+        if (pageNr == npos) {
+            return false;
+        }
+
+        pageSizeChanged = this->newW != this->origW || this->newH != this->origH;
+        if (pageSizeChanged) {
+            this->page->setSize(this->origW, this->origH);
+        }
+
+        this->page->setBackgroundType(this->origType);
+        if (this->origType.isPdfPage()) {
+            this->page->setBackgroundPdfPageNr(this->origPdfPage);
+        } else if (this->origType.isImagePage()) {
+            this->page->setBackgroundImage(this->origBackgroundImage);
+        }
     }
 
-    bool pageSizeChanged = this->newW != this->origW || this->newH != this->origH;
-    if (pageSizeChanged) {
-        this->page->setSize(this->origW, this->origH);
-    }
-
-    this->page->setBackgroundType(this->origType);
-    if (this->origType.isPdfPage()) {
-        this->page->setBackgroundPdfPageNr(this->origPdfPage);
-    } else if (this->origType.isImagePage()) {
-        this->page->setBackgroundImage(this->origBackgroundImage);
-    }
-
-    doc->unlock();
     if (pageSizeChanged) {
         control->firePageSizeChanged(pageNr);
     }
@@ -64,28 +67,30 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
 
 auto PageBackgroundChangedUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
+    size_t pageNr = npos;
+    bool pageSizeChanged = false;
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    auto pageNr = doc->indexOf(this->page);
+        pageNr = doc->indexOf(this->page);
 
-    if (pageNr == npos) {
-        doc->unlock();
-        return false;
+        if (pageNr == npos) {
+            return false;
+        }
+
+        pageSizeChanged = this->newW != this->origW || this->newH != this->origH;
+        if (pageSizeChanged) {
+            this->page->setSize(this->newW, this->newH);
+        }
+
+        this->page->setBackgroundType(this->newType);
+        if (this->newType.isPdfPage()) {
+            this->page->setBackgroundPdfPageNr(this->newPdfPage);
+        } else if (this->newType.isImagePage()) {
+            this->page->setBackgroundImage(this->newBackgroundImage);
+        }
     }
 
-    bool pageSizeChanged = this->newW != this->origW || this->newH != this->origH;
-    if (pageSizeChanged) {
-        this->page->setSize(this->newW, this->newH);
-    }
-
-    this->page->setBackgroundType(this->newType);
-    if (this->newType.isPdfPage()) {
-        this->page->setBackgroundPdfPageNr(this->newPdfPage);
-    } else if (this->newType.isImagePage()) {
-        this->page->setBackgroundImage(this->newBackgroundImage);
-    }
-
-    doc->unlock();
     if (pageSizeChanged) {
         control->firePageSizeChanged(pageNr);
     }

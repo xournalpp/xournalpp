@@ -1,0 +1,190 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwApplicationWindow" id="crashDialog">
+    <property name="title" translatable="1">Crash report</property>
+    <property name="default-width">680</property>
+    <property name="default-height">640</property>
+    <property name="default-widget">reportBtn</property>
+    <child>
+      <object class="GtkShortcutController">
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(window.close)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="title-widget">
+              <object class="AdwWindowTitle">
+                <property name="title" translatable="1">Crash report</property>
+              </object>
+            </property>
+            <child type="end">
+              <object class="GtkButton" id="reportBtn">
+                <property name="label" translatable="1">Report the problem</property>
+                <property name="tooltip-text" translatable="1">Open your web browser with a partially pre-filled bug report</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="AdwClamp">
+                <property name="maximum-size">640</property>
+                <property name="tightening-threshold">560</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">24</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">18</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">6</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">dialog-warning-symbolic</property>
+                            <property name="pixel-size">48</property>
+                            <property name="margin-bottom">6</property>
+                            <style>
+                              <class name="warning" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="1">Xournal++ encountered a fatal error</property>
+                            <property name="wrap">1</property>
+                            <property name="justify">center</property>
+                            <style>
+                              <class name="title-2" />
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="1">Please consider filing a bug report and attaching the log below.</property>
+                            <property name="wrap">1</property>
+                            <property name="justify">center</property>
+                            <style>
+                              <class name="dim-label" />
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup" id="groupSaved">
+                        <property name="title" translatable="1">Your work</property>
+                        <child>
+                          <object class="AdwActionRow" id="rowSaved">
+                            <property name="use-markup">0</property>
+                            <property name="subtitle-selectable">1</property>
+                            <child type="prefix">
+                              <object class="GtkImage" id="iconSaved">
+                                <property name="icon-name">object-select-symbolic</property>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkButton" id="showFolderBtn">
+                                <property name="icon-name">folder-open-symbolic</property>
+                                <property name="valign">center</property>
+                                <property name="tooltip-text" translatable="1">Show in folder</property>
+                                <accessibility>
+                                  <property name="label" translatable="1">Show in folder</property>
+                                </accessibility>
+                                <style>
+                                  <class name="flat" />
+                                </style>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkButton" id="copyPathBtn">
+                                <property name="icon-name">edit-copy-symbolic</property>
+                                <property name="valign">center</property>
+                                <property name="tooltip-text" translatable="1">Copy the path</property>
+                                <accessibility>
+                                  <property name="label" translatable="1">Copy the path</property>
+                                </accessibility>
+                                <style>
+                                  <class name="flat" />
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title" translatable="1">Execution log</property>
+                        <property name="header-suffix">
+                          <object class="GtkButton" id="copyLogBtn">
+                            <property name="label" translatable="1">Copy</property>
+                            <property name="tooltip-text" translatable="1">Copy the log to the clipboard</property>
+                            <style>
+                              <class name="flat" />
+                            </style>
+                          </object>
+                        </property>
+                        <child>
+                          <object class="GtkScrolledWindow">
+                            <property name="min-content-height">260</property>
+                            <property name="overflow">hidden</property>
+                            <style>
+                              <class name="card" />
+                            </style>
+                            <property name="child">
+                              <object class="GtkTextView" id="textViewLog">
+                                <property name="editable">0</property>
+                                <property name="monospace">1</property>
+                                <property name="wrap-mode">word-char</property>
+                                <property name="top-margin">12</property>
+                                <property name="bottom-margin">12</property>
+                                <property name="left-margin">12</property>
+                                <property name="right-margin">12</property>
+                                <accessibility>
+                                  <property name="label" translatable="1">Execution log</property>
+                                </accessibility>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="1" context="github is a name - do not try to translate it">The report form opens in your web browser (github).</property>
+                        <property name="wrap">1</property>
+                        <property name="xalign">0</property>
+                        <style>
+                          <class name="caption" />
+                          <class name="dim-label" />
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

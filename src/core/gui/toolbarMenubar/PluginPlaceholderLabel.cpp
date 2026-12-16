@@ -2,13 +2,19 @@
 
 #include <algorithm>  // for std::replace
 
+#include "gui/toolbarMenubar/ToolbarIcon.h"
 #include "plugin/Plugin.h"  // for ToolbarPlaceholderEntry
-#include "util/glib_casts.h"
-#include "util/gtk4_helper.h"  // for gtk_popover_new
 
 #include "config-features.h"
 
 #ifdef ENABLE_PLUGINS
+
+namespace {
+void onPlaceholderLabelFinalized(gpointer userData, GObject* whereTheObjectWas) {
+    auto* self = static_cast<PluginPlaceholderLabel*>(userData);
+    self->onLabelDestroyed(reinterpret_cast<GtkWidget*>(whereTheObjectWas));
+}
+}  // namespace
 
 PluginPlaceholderLabel::PluginPlaceholderLabel(ToolbarPlaceholderEntry* t):
         AbstractToolItem(t->toolbarId, Category::PLUGINS), t(t) {
@@ -18,10 +24,14 @@ PluginPlaceholderLabel::PluginPlaceholderLabel(ToolbarPlaceholderEntry* t):
 PluginPlaceholderLabel::~PluginPlaceholderLabel() {
     for (auto* label: labelWidgets) {
         if (GTK_IS_WIDGET(label)) {
-            g_signal_handlers_disconnect_by_data(label, this);
+            g_object_weak_unref(G_OBJECT(label), onPlaceholderLabelFinalized, this);
         }
     }
     labelWidgets.clear();
+}
+
+void PluginPlaceholderLabel::onLabelDestroyed(GtkWidget* widget) {
+    labelWidgets.erase(std::remove(labelWidgets.begin(), labelWidgets.end(), widget), labelWidgets.end());
 }
 
 auto PluginPlaceholderLabel::sanitizeText(const std::string& text) const -> std::string {
@@ -45,17 +55,11 @@ auto PluginPlaceholderLabel::createItem(bool) -> xoj::util::WidgetSPtr {
     xoj::util::WidgetSPtr item(gtk_label_new(labelText.c_str()), xoj::util::adopt);
     GtkWidget* rawLabel = item.get();
     labelWidgets.push_back(rawLabel);
-    gtk_widget_set_can_focus(rawLabel, false);
     gtk_widget_set_size_request(rawLabel, 200, -1);
     gtk_label_set_ellipsize(GTK_LABEL(rawLabel), PANGO_ELLIPSIZE_END);
 
-    // Remove label from vector when destroyed
-    g_signal_connect(rawLabel, "destroy", G_CALLBACK(+[](GtkWidget* widget, gpointer user_data) {
-                         auto self = static_cast<PluginPlaceholderLabel*>(user_data);
-                         auto& widgets = self->labelWidgets;
-                         widgets.erase(std::remove(widgets.begin(), widgets.end(), widget), widgets.end());
-                     }),
-                     this);
+    // Remove label from vector when finalized
+    g_object_weak_ref(G_OBJECT(rawLabel), onPlaceholderLabelFinalized, this);
     return item;
 }
 
@@ -74,7 +78,7 @@ void PluginPlaceholderLabel::setText(std::string text) {
 auto PluginPlaceholderLabel::getToolDisplayName() const -> std::string { return this->t->description; }
 
 auto PluginPlaceholderLabel::getNewToolIcon() const -> GtkWidget* {
-    return gtk_image_new_from_icon_name("dialog-information", GTK_ICON_SIZE_LARGE_TOOLBAR);
+    return xoj::toolbar::newToolbarIcon("dialog-information");
 }
 
 #endif /* ENABLE_PLUGINS */

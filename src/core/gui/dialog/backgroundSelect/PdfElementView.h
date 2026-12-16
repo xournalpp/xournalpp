@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include <string>  // for string
+
 #include <cairo.h>  // for cairo_t
 
 #include "pdf/base/XojPdfPage.h"  // for XojPdfPageSPtr
@@ -25,25 +27,15 @@ public:
     ~PdfElementView() override;
 
 protected:
-    /**
-     * Paint the contents (without border / selection)
-     */
     void paintContents(cairo_t* cr) override;
-
-    /**
-     * Get the width in pixel, without shadow / border
-     */
-    int getContentWidth() override;
-
-    /**
-     * Get the height in pixel, without shadow / border
-     */
-    int getContentHeight() override;
+    double getContentWidth() override;
+    double getContentHeight() override;
+    std::string getTitle() override;
+    std::string getSubtitle() override;
 
 public:
     bool isUsed() const;
     void setUsed(bool used);
-    void setHideIfUsed(bool hideIfUsed);
 
 private:
     XojPdfPageSPtr page;

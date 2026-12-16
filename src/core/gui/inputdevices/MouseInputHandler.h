@@ -48,4 +48,7 @@ private:
     // see button member in https://docs.gtk.org/gdk3/struct.EventButton.html
     static constexpr guint BUTTON_NONE = 0;
     guint pressedButton = BUTTON_NONE;
+    /// Last pointer position seen in a motion event (widget coordinates)
+    double lastMotionX = -1;
+    double lastMotionY = -1;
 };

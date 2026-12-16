@@ -10,51 +10,83 @@ Please file an issue or create a pull request if you require more precise depend
 
 Lua is needed for plugins; if it is missing, the plugins will be disabled.
 
+### Dependencies
+
+See [CMakeLists.txt](../CMakeLists.txt) for exact version checks enforced at configure time.
+
+| Component | Package / Version | Required? | CMake Toggle | Notes |
+| --- | --- | --- | --- | --- |
+| Compiler / Build | GCC 11+ or Clang 15+ (C++20), CMake `>= 3.18`, `ninja`, `pkg-config`, `gettext` | Yes | — | `ninja` is required because `cpptrace` uses C++20 modules |
+| Core & UI | `glib-2.0 >= 2.74.0`, `gtk4 >= 4.10.0`, `gtk4-unix-print >= 4.10.0`, `libadwaita-1 >= 1.4.0` | Yes | — | `gtk4-unix-print` is checked on Linux/BSD |
+| PDF / XML / SVG / Zip | `poppler-glib >= 0.41.0`, `libxml-2.0 >= 2.0.0`, `libzip >= 1.0.1`, `librsvg-2.0 >= 2.46`, `zlib`, `cairo` | Yes | — | `xournalpp-thumbnailer` uses only `glib-2.0`, `libzip`, `librsvg-2.0`, `cairo`, `zlib` |
+| X11 Tablet Input | `libXi`, `libXext` (`X11`) | Recommended | `-DENABLE_X11=ON/OFF` | Checked by `find_package(X11)` |
+| TeX Editor Highlighting | `gtksourceview-5 >= 5.0.0` | Optional | `-DENABLE_GTK_SOURCEVIEW=ON` | Default `ON` |
+| Audio Notes | `portaudiocpp >= 12`, `libsndfile >= 1.0.25` | Optional | `-DENABLE_AUDIO=ON` | Default `ON` |
+| PDF Export (QPDF) | `libqpdf >= 10.6.0` | Optional | `-DENABLE_QPDF=ON` | Default `ON` |
+| Plugins | Lua (`lua`) | Optional | `-DENABLE_PLUGINS=ON` | Default `ON`; disable if Lua is absent |
+| LaTeX Formula Tool | `pdflatex` + `standalone.cls` (`texlive-latexextra` / `texlive-latex-extra`) | Runtime optional | — | Needed at runtime for in-app LaTeX formulas |
+| Release LTO | Compiler/linker IPO | Optional | `-DENABLE_LTO=ON` | Default `OFF` for faster incremental dev builds |
+| Tests / E2E | GoogleTest (`-DENABLE_GTEST=ON`); E2E (`-DENABLE_E2E=ON`): `cage`, `grim`, `ffmpeg`, `dbus-daemon`, `wayland-scanner`, `wayland-client`, `xkbcommon`, `poppler` CLI, `uv` | Optional | `-DENABLE_GTEST=ON`, `-DENABLE_E2E=ON` | See [test/e2e/README.md](../test/e2e/README.md) |
+
 ### Install Dependencies
 
-The minimum required CMake version is 3.13, but we recommend using >=3.15. Also, `ninja` must be installed (the `cpptrace` dependency uses C++20 modules, which are not supported by the Unix Makefiles generator).
+The minimum required CMake version is `3.18`. Also, `ninja` must be installed (`cpptrace` uses C++20 modules, which are not supported by the Unix Makefiles generator).
 
-#### For Arch Linux:
+#### For Arch Linux / CachyOS:
 ```sh
-sudo pacman -S cmake ninja gtk3 base-devel libxml2 portaudio libsndfile \
-  poppler-glib texlive-bin texlive-pictures libzip lua \
-  gtksourceview4 help2man qpdf
+sudo pacman -S cmake ninja base-devel gtk4 libadwaita libxml2 portaudio libsndfile \
+  poppler-glib libzip librsvg lua gtksourceview5 help2man qpdf
+
+# Optional: LaTeX formula support + interactive Wayland E2E test suite
+sudo pacman -S texlive-bin texlive-latexextra \
+  cage grim ffmpeg dbus wayland wayland-protocols libxkbcommon poppler uv
 ```
 
 #### For Fedora:
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build gtk3-devel libxml2-devel portaudio-devel libsndfile-devel \
-  poppler-glib-devel texlive-scheme-basic 'tex(standalone.cls)' gettext libzip-devel \
-  librsvg2-devel lua-devel gtksourceview4-devel help2man qpdf-devel
+sudo dnf install gcc-c++ cmake ninja-build gtk4-devel libadwaita-devel libxml2-devel \
+  portaudio-devel libsndfile-devel poppler-glib-devel gettext libzip-devel \
+  librsvg2-devel lua-devel gtksourceview5-devel help2man qpdf-devel
+
+# Optional: LaTeX formula support + interactive Wayland E2E test suite
+sudo dnf install texlive-scheme-basic 'tex(standalone.cls)' \
+  cage grim ffmpeg wayland-devel libxkbcommon-devel poppler-utils
 ```
 
 #### For CentOS/RHEL:
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build gtk3-devel libxml2-devel cppunit-devel portaudio-devel libsndfile-devel \
-  poppler-glib-devel texlive-scheme-basic 'tex(standalone.cls)' gettext libzip-devel \
-  librsvg2-devel gtksourceview4-devel qpdf-devel
+sudo dnf install gcc-c++ cmake ninja-build gtk4-devel libadwaita-devel libxml2-devel \
+  portaudio-devel libsndfile-devel poppler-glib-devel texlive-scheme-basic 'tex(standalone.cls)' \
+  gettext libzip-devel librsvg2-devel gtksourceview5-devel qpdf-devel
 ```
 
-#### For Ubuntu/Debian and Raspberry Pi OS:
+#### For Ubuntu 24.04+ / Debian (trixie/sid):
 ```sh
-sudo apt-get install cmake ninja-build libgtk-3-dev libpoppler-glib-dev portaudio19-dev libsndfile-dev \
-  texlive libxml2-dev liblua5.4-dev libzip-dev librsvg2-dev gettext \
-  libgtksourceview-4-dev help2man libqpdf-dev
+sudo apt-get install cmake ninja-build build-essential libgtk-4-dev libadwaita-1-dev \
+  libpoppler-glib-dev portaudio19-dev libsndfile-dev libxml2-dev liblua5.4-dev \
+  libzip-dev librsvg2-dev gettext libgtksourceview-5-dev help2man libqpdf-dev
+
+# Optional: LaTeX formula support + interactive Wayland E2E test suite
+sudo apt-get install texlive-latex-base texlive-latex-extra \
+  cage grim ffmpeg wayland-scanner libwayland-dev libxkbcommon-dev poppler-utils
 ```
 
-#### For openSUSE:
+#### For openSUSE Tumbleweed:
 ```sh
-sudo zypper install gcc-c++ cmake ninja gtk3-devel portaudio-devel libsndfile-devel \
-  texlive libxml2-devel libpoppler-glib-devel libzip-devel librsvg-devel lua-devel \
-  gtksourceview4-devel lsb-release help2man qpdf-devel
+sudo zypper install gcc-c++ cmake ninja gtk4-devel libadwaita-devel portaudio-devel \
+  libsndfile-devel libxml2-devel libpoppler-glib-devel libzip-devel librsvg-devel \
+  lua-devel gtksourceview5-devel lsb-release help2man qpdf-devel
+
+# Optional: LaTeX formula support
+sudo zypper install texlive-latex texlive-standalone
 ```
 
 #### For Solus:
 ```sh
 sudo eopkg it -c system.devel
-sudo eopkg it cmake ninja libgtk-3-devel libxml2-devel poppler-devel libzip-devel \
-  portaudio-devel libsndfile-devel alsa-lib-devel lua-devel \
-  librsvg-devel gettext libgtksourceview-devel qpdf-devel
+sudo eopkg it cmake ninja libgtk-4-devel libadwaita-devel libxml2-devel poppler-devel \
+  libzip-devel portaudio-devel libsndfile-devel alsa-lib-devel lua-devel \
+  librsvg-devel gettext libgtksourceview5-devel qpdf-devel
 ```
 
 ## Building and Testing
@@ -144,18 +176,23 @@ upgrading to newer versions later on. Please think about creating a native
 package, an AppImage or Flatpak instead. Instructions are above.
 
 If you don't want to make a package, you can install Xournal++ into your user
-folder (or any other folder) by specifying `CMAKE_INSTALL_PREFIX`:
+folder (or any other folder) by specifying `--prefix` or `CMAKE_INSTALL_PREFIX`:
 
 ```sh
-cmake .. -DCMAKE_INSTALL_PREFIX="$HOME/.local" -G Ninja
-cmake --build . --target install
-./cmake/postinst configure
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+cmake --install build --prefix "$HOME/.local"
 ```
+
+Common CMake options:
+- `-DENABLE_AUDIO=OFF` / `-DENABLE_QPDF=OFF` / `-DENABLE_PLUGINS=OFF` / `-DENABLE_GTK_SOURCEVIEW=OFF` to drop optional dependencies.
+- `-DENABLE_LTO=ON` to enable compiler Link-Time Optimization (IPO) for release builds (`OFF` by default).
+- `-DENABLE_GTEST=ON` and/or `-DENABLE_E2E=ON` to enable the unit/GTK4 integration tests and interactive Wayland E2E runner.
 
 If you want to install Xournal++ system-wide directly from the build directory, run
 
 ```sh
-cmake .. -DCMAKE_INSTALL_PREFIX=/usr -G Ninja
-sudo cmake --build . --target install
-./cmake/postinst configure
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
 ```

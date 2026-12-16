@@ -81,9 +81,11 @@ auto StylusInputHandler::handleImpl(InputEvent const& event) -> bool {
         } else {
             this->actionMotion(event);
         }
-        XournalppCursor* cursor = xournal->view->getCursor();
-        cursor->setInvisible(false);
-        cursor->updateCursor();
+        if (!event.isBacklog) {
+            XournalppCursor* cursor = xournal->view->getCursor();
+            cursor->setInvisible(false);
+            cursor->updateCursor();
+        }
     }
 
 
@@ -111,7 +113,9 @@ auto StylusInputHandler::handleImpl(InputEvent const& event) -> bool {
     if (event.type == BUTTON_RELEASE_EVENT) {
         if (event.button == 1 || this->inputContext->getSettings()->getInputSystemTPCButtonEnabled()) {
             if (this->eventsToIgnore < 0) {
-                this->actionEnd(event);
+                if (this->inputRunning || this->sequenceStartPage || this->temporaryPan) {
+                    this->actionEnd(event);
+                }
             } else {
                 this->eventsToIgnore = -1;
             }
@@ -139,24 +143,38 @@ auto StylusInputHandler::handleImpl(InputEvent const& event) -> bool {
 }
 
 void StylusInputHandler::setPressedState(InputEvent const& event) {
-    XojPageView* currentPage = getPageAtCurrentPosition(event);
+    if (!event.isBacklog) {
+        XojPageView* currentPage = getPageAtCurrentPosition(event);
+        this->inputContext->getXournal()->view->getCursor()->setInsidePage(currentPage != nullptr);
+    }
 
-    this->inputContext->getXournal()->view->getCursor()->setInsidePage(currentPage != nullptr);
+    const bool tpcButtonEnabled = this->inputContext->getSettings()->getInputSystemTPCButtonEnabled();
+    const bool noIgnoredEvents = this->inputContext->getSettings()->getIgnoredStylusEvents() <= 0;
 
     if (event.type == BUTTON_PRESS_EVENT)  // mouse button pressed or pen touching surface
     {
         switch (event.button) {
             case 1:
-                if (this->inputContext->getSettings()->getIgnoredStylusEvents() <= 0) {
+                if (noIgnoredEvents) {
                     this->deviceClassPressed = true;
                 }
                 break;
             case 2:
                 this->modifier2 = true;
+                if (tpcButtonEnabled && noIgnoredEvents) {
+                    this->deviceClassPressed = true;
+                }
                 break;
             case 3:
                 this->modifier3 = true;
+                if (tpcButtonEnabled && noIgnoredEvents) {
+                    this->deviceClassPressed = true;
+                }
+                break;
             default:
+                if (tpcButtonEnabled && noIgnoredEvents) {
+                    this->deviceClassPressed = true;
+                }
                 break;
         }
     } else if (event.type == MOTION_EVENT) {
@@ -171,19 +189,28 @@ void StylusInputHandler::setPressedState(InputEvent const& event) {
                 break;
             case 2:
                 this->modifier2 = false;
-                if (this->inputContext->getSettings()->getInputSystemTPCButtonEnabled()) {
+                if (tpcButtonEnabled) {
                     this->deviceClassPressed = false;
                 }
                 break;
             case 3:
                 this->modifier3 = false;
-                if (this->inputContext->getSettings()->getInputSystemTPCButtonEnabled()) {
+                if (tpcButtonEnabled) {
                     this->deviceClassPressed = false;
                 }
+                break;
             default:
+                if (tpcButtonEnabled) {
+                    this->deviceClassPressed = false;
+                }
                 break;
         }
     }
+}
+
+void StylusInputHandler::onBlock() {
+    this->eventsToIgnore = -1;
+    this->cancelActiveInput();
 }
 
 auto StylusInputHandler::changeTool(InputEvent const& event) -> bool {

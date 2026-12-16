@@ -23,12 +23,16 @@
 #include <gdk/gdk.h>  // for GdkEventKey, GdkRGBA, GdkRectangle
 #include <gtk/gtk.h>  // for GtkWidget
 
+#include "control/ToolEnums.h"
 #include "gui/inputdevices/DeviceId.h"
 #include "gui/inputdevices/InputEvents.h"
 #include "model/PageListener.h"       // for PageListener
 #include "model/PageRef.h"            // for PageRef
+#include "util/Range.h"               // for Range
 #include "util/Rectangle.h"           // for Rectangle
+#include "util/Util.h"                // for npos
 #include "util/raii/CairoWrappers.h"  // for CairoSurfaceSPtr
+#include "util/raii/GObjectSPtr.h"    // for GObjectSPtr
 #include "view/Mask.h"                // for Mask
 #include "view/Repaintable.h"         // for Repaintable
 
@@ -39,6 +43,7 @@ class EraseHandler;
 class ImageSizeSelection;
 class InputHandler;
 class LaserPointerHandler;
+class Layer;
 class SearchControl;
 class Selector;
 class Settings;
@@ -52,7 +57,9 @@ class PositionInputData;
 class Range;
 class TexImage;
 class XojPdfRectangle;
+class LinkDestination;
 class XojPdfPage;
+class ShapeRecognizer;
 struct StraightLineConstraintState;
 
 namespace xoj::view {
@@ -69,7 +76,10 @@ public:
     void addOverlayView(std::unique_ptr<xoj::view::OverlayView>);
     void rerenderPage(bool sizeChanged = false) override;
     void rerenderPageForPreload(std::uint64_t generation);
+    void rerenderPageForTarget(double zoom, int dpiScale);
     void rerenderRect(double x, double y, double width, double height) override;
+    void clearCancelledPreload(std::uint64_t expectedGeneration);
+    void clearCancelledRender();
 
     void repaintPage() const override;
     void repaintArea(double x1, double y1, double x2, double y2) const override;
@@ -88,6 +98,7 @@ public:
     void deleteOverlayView(xoj::view::OverlayView* v, const Range& rg) override;
 
     double getZoom() const override;
+    int getDpiScaleFactor() const override;
     ZoomControl* getZoomControl() const override;
     Range getVisiblePart() const override;
 
@@ -114,6 +125,10 @@ public:
 
     void endSpline();
 
+    void cancelActiveToolInput();
+    void resetShapeRecognizer();
+    void finalizeEraser();
+
     bool searchTextOnPage(const std::string& text, size_t index, size_t* occurrences, XojPdfRectangle* matchRect);
 
     bool onKeyPressEvent(const KeyEvent& event);
@@ -136,6 +151,34 @@ public:
 
     GdkRGBA getSelectionColor() override;
     bool hasBuffer() const;
+    bool sampleBufferPixels(cairo_t* cr, double layoutRelX, double layoutRelY, double viewZoom) const;
+    bool hasOverlayViews() const { return !this->overlayViews.empty(); }
+
+    struct PageTextureTile {
+        double x = 0;
+        double y = 0;
+        double width = 0;
+        double height = 0;
+        GdkTexture* texture = nullptr;
+    };
+    struct TextureSyncInfo {
+        bool hasBuffer = false;
+        bool scaledPreview = false;
+        int bufferDpiScale = 1;
+        size_t tilesUpdated = 0;
+        gint64 pixelsCopied = 0;
+    };
+
+    uint64_t getBufferGeneration() const;
+    void clearTextureCache();
+    bool syncAndCollectTextureTiles(double zoom, int dpiScale, std::vector<PageTextureTile>& outTiles,
+                                    TextureSyncInfo& info);
+    void emitLoadingPlaceholderNodes(GtkSnapshot* snapshot, double posX, double posY, int displayWidth,
+                                     int displayHeight, double zoom, int scale, double viewportW, double viewportH,
+                                     gint64& outRasterPixels);
+    void emitHoverNodes(GtkSnapshot* snapshot, double posX, double posY, double zoom, double surfaceScale,
+                        gint64& outRasterPixels) const;
+    Range getOverlayBoundsInLayout(xoj::util::Point<int> pos, double zoom) const;
 
     TextEditor* getTextEditor();
 
@@ -213,31 +256,21 @@ private:
     void startLink();
 
     void drawLoadingPage(cairo_t* cr);
+    void paintHoverBounds(cairo_t* cr, double zoom) const;
+    void paintPdfLinkHover(cairo_t* cr, double zoom) const;
+    void markBufferFullDirtyLocked();
+    void markBufferRangeDirtyLocked(const Range& rg);
 
-    /**
-     * @brief Make and display a popover dialog near the given location.
-     *
-     * @param rect specifies the location of the dialog.
-     * @param child is added to the dialog before displaying.
-     * @returns a pointer to the popover dialog.
-     */
-    GtkWidget* makePopover(const XojPdfRectangle& rect, GtkWidget* child);
-
-    /**
-     * @brief Display a popover with link-related actions, if one
-     *  is at a given location on the page.
-     *
-     * @param page is the current page
-     * @param targetX
-     * @param targetY the link must contain (targetX, targetY)
-     * @returns true iff a URI link exists near/at (targetX, targetY) => a popover was shown
-     */
-    bool displayLinkPopover(std::shared_ptr<XojPdfPage> page, double targetX, double targetY);
-
-    /**
-     * Shows the floating toolbox at the location of an input event
-     */
-    void showFloatingToolbox(const PositionInputData& pos);
+    /// A link of the page's PDF background, in page coordinates.
+    struct PdfLinkHit {
+        double x1, y1, x2, y2;
+        std::shared_ptr<const LinkDestination> dest;
+    };
+    /// The PDF link under (x, y) (page coordinates), if any. The page's links are read once and cached.
+    std::optional<PdfLinkHit> pdfLinkAt(double x, double y);
+    /// Hover feedback for PDF links: link cursor and a tooltip naming the target.
+    void updatePdfLinkHover(const PositionInputData& pos);
+    void clearPdfLinkHover();
 
     /**
      * Shows the PDF toolbox at the location of an input event
@@ -252,6 +285,8 @@ private:
     Settings* settings = nullptr;
     std::unique_ptr<EraseHandler> eraser;
     std::unique_ptr<StraightLineConstraintState> straightLineConstraint;
+    std::unique_ptr<ShapeRecognizer> shapeRecognizer;
+    Layer* shapeRecognizerLayer = nullptr;
     std::unique_ptr<InputHandler> inputHandler;
 
     std::vector<std::unique_ptr<xoj::view::OverlayView>> overlayViews;
@@ -282,7 +317,29 @@ private:
     bool selected = false;
 
     xoj::view::Mask buffer;
-    std::mutex drawingMutex;
+    mutable std::mutex drawingMutex;
+    uint64_t bufferGeneration = 0;
+    bool bufferFullDirty = true;
+    Range bufferDirtyRange;
+    struct PageTextureCache {
+        uint64_t syncedGeneration = 0;
+        double zoom = 0.0;
+        int dpiScale = 0;
+        int imgW = 0;
+        int imgH = 0;
+        int tileDevSize = 0;
+        std::vector<xoj::util::GObjectSPtr<GdkTexture>> tiles;
+
+        void reset() {
+            syncedGeneration = 0;
+            zoom = 0.0;
+            dpiScale = 0;
+            imgW = 0;
+            imgH = 0;
+            tileDevSize = 0;
+            tiles.clear();
+        }
+    } textureCache;
 
     bool inEraser = false;
     bool startEditingOnButtonRelease = false;
@@ -303,12 +360,46 @@ private:
     std::vector<xoj::util::Rectangle<double>> rerenderRects;
     bool rerenderComplete = false;
     bool sizeChanged = false;
+    double requestedZoom = 1.0;
+    int requestedDpiScale = 1;
+    bool rerenderTargetScheduled = false;
+    std::optional<std::uint64_t> pendingPreloadGeneration;
 
     xoj::util::Point<int> gridCoordinates;  ///< Coordinates in the layout grid
 
 
     DeviceId currentSequenceDeviceId;
     std::optional<xoj::util::Rectangle<double>> hoverBounds;
+    struct HoverSampleCache {
+        double x = 0.0;
+        double y = 0.0;
+        double zoom = 0.0;
+        ToolType toolType = TOOL_NONE;
+        EraserType eraserType = ERASER_TYPE_NONE;
+        bool controlDown = false;
+        bool hasTextEditor = false;
+        bool hasSelection = false;
+        bool hasSequence = false;
+        size_t pdfPageNr = npos;
+    };
+    std::optional<HoverSampleCache> lastHoverSample;
+
+    std::vector<PdfLinkHit> pdfLinkCache;
+    size_t pdfLinkCachePage = static_cast<size_t>(-1);
+    bool pdfLinkCacheValid = false;
+    bool pdfLinkHovered = false;
+    /// The hovered PDF link's area (page coordinates), highlighted on the page
+    std::optional<xoj::util::Rectangle<double>> pdfLinkHoverRect;
+    void setPdfLinkHoverRect(std::optional<xoj::util::Rectangle<double>> rect);
+    /// A press that may follow a PDF link on release: a click (no drag, no scroll) with a link-friendly tool, or a
+    /// Ctrl+click with any tool (then the press is consumed and no stroke is started).
+    struct PdfLinkPress {
+        PdfLinkHit link;
+        double x, y;              ///< press position (widget-relative to this page)
+        double scrollX, scrollY;  ///< scroll position at the press: the Hand tool pans without moving the pointer
+        bool consumed;
+    };
+    std::optional<PdfLinkPress> pdfLinkPress;
     bool hoverPdfText = false;
     std::shared_ptr<XojPdfPage> hitTestPage;
     std::optional<size_t> hitTestPageNumber;

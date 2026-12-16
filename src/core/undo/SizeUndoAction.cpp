@@ -1,6 +1,7 @@
 #include "SizeUndoAction.h"
 
 #include <memory>   // for allocator, __shared_ptr_access, __share...
+#include <mutex>    // for unique_lock
 #include <utility>  // for move
 
 #include "control/Control.h"
@@ -71,19 +72,19 @@ auto SizeUndoAction::undo(Control* control) -> bool {
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-
     Range range;
-    for (SizeUndoActionEntry* e: this->data) {
-        range = range.unite(Range(e->s->getBoundingBox()));
+    {
+        std::unique_lock<Document> lock(*doc);
 
-        e->s->setWidth(e->originalWidth);
-        e->s->setPressure(e->originalPressure);
+        for (SizeUndoActionEntry* e: this->data) {
+            range = range.unite(Range(e->s->getBoundingBox()));
 
-        range = range.unite(Range(e->s->getBoundingBox()));
+            e->s->setWidth(e->originalWidth);
+            e->s->setPressure(e->originalPressure);
+
+            range = range.unite(Range(e->s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     this->page->fireRangeChanged(range);
 
@@ -96,19 +97,19 @@ auto SizeUndoAction::redo(Control* control) -> bool {
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-
     Range range;
-    for (SizeUndoActionEntry* e: this->data) {
-        range = range.unite(Range(e->s->getBoundingBox()));
+    {
+        std::unique_lock<Document> lock(*doc);
 
-        e->s->setWidth(e->newWidth);
-        e->s->setPressure(e->newPressure);
+        for (SizeUndoActionEntry* e: this->data) {
+            range = range.unite(Range(e->s->getBoundingBox()));
 
-        range = range.unite(Range(e->s->getBoundingBox()));
+            e->s->setWidth(e->newWidth);
+            e->s->setPressure(e->newPressure);
+
+            range = range.unite(Range(e->s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     this->page->fireRangeChanged(range);
 

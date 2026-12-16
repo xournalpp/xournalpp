@@ -28,6 +28,7 @@ class SetsquareInputHandler: public GeometryToolInputHandler {
 public:
     explicit SetsquareInputHandler(XournalView* xournalView, GeometryToolController* controller);
     ~SetsquareInputHandler() noexcept override;
+    void cancelActiveInput() override;
 
 private:
     /**

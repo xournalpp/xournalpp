@@ -11,13 +11,24 @@
 
 #pragma once
 
+#include <optional>
+
 #include <cairo.h>  // for cairo_surface_t, cairo_t
 
+#include "util/Recolor.h"
 #include "util/raii/CairoWrappers.h"
 
 #include "Job.h"  // for Job, JobType
 
 class SidebarPreviewBaseEntry;
+
+struct PreviewRenderParams {
+    int imageWidth = 1;
+    int imageHeight = 1;
+    int dpiScale = 1;
+    double zoom = 0.15;
+    std::optional<Recolor> recolor;
+};
 
 /**
  * @brief A Job which renders a SidebarPreviewPage
@@ -58,4 +69,9 @@ private:
      * Sidebar preview
      */
     SidebarPreviewBaseEntry* sidebarPreview = nullptr;
+
+    /**
+     * Immutable geometry and recolor snapshot captured on UI thread at job creation.
+     */
+    PreviewRenderParams params;
 };

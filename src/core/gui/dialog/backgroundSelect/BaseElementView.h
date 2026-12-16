@@ -1,7 +1,7 @@
 /*
  * Xournal++
  *
- * Base class for Background selection dialog entry
+ * Base class for Background selection dialog entry: a thumbnail with a caption, living in a GtkFlowBox
  *
  * @author Xournal++ Team
  * https://github.com/xournalpp/xournalpp
@@ -11,9 +11,9 @@
 
 #pragma once
 
+#include <string>  // for string
+
 #include <cairo.h>    // for cairo_t, cairo_surface_t
-#include <gdk/gdk.h>  // for GdkEventButton
-#include <glib.h>     // for gboolean
 #include <gtk/gtk.h>  // for GtkWidget
 
 #include "util/Util.h"  // for npos
@@ -26,62 +26,54 @@ public:
     virtual ~BaseElementView();
 
 public:
+    /// The GtkFlowBoxChild of this entry (created on first use, once the derived class has its data)
     GtkWidget* getWidget();
-    int getWidth();
-    int getHeight();
 
-    /**
-     * Select / unselect this entry
-     */
-    void setSelected(bool selected);
+    size_t getId() const;
 
-    /**
-     * Repaint this widget
-     */
-    void repaint();
+    /// Update the caption
+    void updateCaption();
 
 protected:
     /**
-     * Apply the size to the Widget
-     */
-    void updateSize();
-
-    /**
-     * Paint the whole widget
-     */
-    void paint(cairo_t* cr);
-
-    /**
-     * Paint the contents (without border / selection)
+     * Paint the contents. The cairo context is already scaled so that getContentWidth() x getContentHeight() fit
+     * into the thumbnail
      */
     virtual void paintContents(cairo_t* cr) = 0;
 
     /**
-     * Get the width in pixel, without shadow / border
+     * Get the natural width of the content (any unit, only the aspect ratio matters)
      */
-    virtual int getContentWidth() = 0;
+    virtual double getContentWidth() = 0;
 
     /**
-     * Get the height in pixel, without shadow / border
+     * Get the natural height of the content (same unit as getContentWidth())
      */
-    virtual int getContentHeight() = 0;
+    virtual double getContentHeight() = 0;
 
-    /**
-     * Will be called before getContentWidth() / getContentHeight(), can be overwritten
-     */
-    virtual void calcSize();
+    /// First caption line (e.g. "Page 3")
+    virtual std::string getTitle() = 0;
+
+    /// Second caption line, dimmed (e.g. "Already in use"). May be empty.
+    virtual std::string getSubtitle() = 0;
+
+    /// Call this when the content or the caption changed
+    void repaint();
 
 protected:
     BackgroundSelectDialogBase* dlg;
 
 private:
-    /**
-     * Element ID
-     */
+    void paint(cairo_t* cr, int width, int height);
+    void build();
+
     size_t id = npos;
 
-    bool selected = false;
+    GtkWidget* widget = nullptr;  ///< GtkFlowBoxChild, owned by the flow box
+    GtkWidget* drawingArea = nullptr;
+    GtkWidget* titleLabel = nullptr;
+    GtkWidget* subtitleLabel = nullptr;
 
-    GtkWidget* widget = nullptr;
+    double zoom = 1;
     cairo_surface_t* crBuffer = nullptr;
 };

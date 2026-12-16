@@ -19,6 +19,7 @@
 
 #include "model/DocumentChangeType.h"                  // for DocumentChange...
 #include "model/DocumentListener.h"                    // for DocumentListener
+#include "util/raii/GSourceURef.h"                     // for GSourceURef
 
 class AbstractSidebarPage;
 class Control;
@@ -126,6 +127,8 @@ private:
      * The sidebarContents widget
      */
     GtkWidget* sidebarContents = nullptr;
+
+    xoj::util::GSourceURef layoutIdle;
 };
 
 class SidebarTabButton {

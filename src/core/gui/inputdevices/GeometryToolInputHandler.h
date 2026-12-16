@@ -11,17 +11,16 @@
 
 #pragma once
 
-#include <map>     // for map
-#include <vector>  // for vector
+#include <map>      // for map
+#include <utility>  // for pair
+#include <vector>   // for vector
 
-#include <gdk/gdk.h>  // for GdkEventSequence
-
+#include "model/Point.h"        // for Point
 #include "util/DispatchPool.h"  // for xoj::util::Listener
 #include "util/Point.h"         // for Point
 
 #include "InputContext.h"  // for InputContext::DeviceType, InputContext
 
-class Stroke;
 class GeometryToolController;
 struct InputEvent;
 struct KeyEvent;
@@ -56,39 +55,22 @@ protected:
     std::map<InputContext::DeviceType, bool> isBlocked{};
 
     /**
-     * @brief the touch event sequence corresponding to the first finger touching the screen
+     * @brief The current position of the pointer/finger in page coordinates
      */
-    GdkEventSequence* primarySequence{};
-    /**
-     * @brief the touch event sequence corresponding to the second finger touching the screen
-     */
-    GdkEventSequence* secondarySequence{};
+    xoj::util::Point<double> priLastPageRel{-1.0, -1.0};
 
     /**
-     * @brief the distance between the two fingers touching the screen at the start of a zoom sequence
-     */
-    double startZoomDistance{0.0};
-
-    /**
-     * @brief the previous mid point between the two fingers in a zoom sequence
+     * @brief The previous mid point between the two fingers in a zoom sequence
      */
     xoj::util::Point<double> lastZoomScrollCenter{};
 
     /**
-     * @brief The current positions of the first (primary) finger and second (secondary) finger in page coordinates
+     * @brief Native GTK4 multi-touch gesture incremental state
      */
-    xoj::util::Point<double> priLastPageRel{-1.0, -1.0};
-    xoj::util::Point<double> secLastPageRel{-1.0, -1.0};
-
-    /**
-     * @brief The previous angle between the line through the positions of the two fingers and the x-axis
-     */
-    double lastAngle{0.0};
-
-    /**
-     * @brief The previous distance between the two fingers touching the screen
-     */
-    double lastDist{1.0};
+    double lastGestureScale{1.0};
+    double lastGestureAngleDelta{0.0};
+    bool touchPanning{false};
+    bool touchTransforming{false};
 
     /**
      * @brief whether resizing the geometry tool can be blocked, because the distance between the fingers hasn't changed
@@ -102,14 +84,13 @@ protected:
     bool handScrolling{false};
 
     /**
-     * @brief the line segments (strokes with two points) of the current layer, that are used for rotation snapping the
-     * geometry tool
+     * @brief the line segment endpoints (from 2-point strokes of the current layer) used for rotation snapping
      */
-    std::vector<const Stroke*> lines;
+    std::vector<std::pair<Point, Point>> lines;
 
 protected:
     /**
-     * @brief initializes an input sequence (right after the first or second finger is put onto the screen)
+     * @brief initializes an input sequence (for hand scrolling)
      * @param event the input event initializing the sequence
      */
     void sequenceStart(InputEvent const& event);
@@ -121,23 +102,6 @@ protected:
     void scrollMotion(InputEvent const& event);
 
     /**
-     * @brief start rotating and zooming (after the second finger is put onto the screen)
-     * only zooms, when zoom gestures are enabled
-     */
-    void rotateAndZoomStart();
-
-    /**
-     * @brief rotation and zooming method, only zooms when zoom gestures are enabled
-     * @param event the current input event
-     */
-    void rotateAndZoomMotion(InputEvent const& event);
-
-    /**
-     * @brief handles input from the touchscreen for the geometry tool
-     */
-    bool handleTouchscreen(InputEvent const& event);
-
-    /**
      * @brief handles input from mouse and stylus for the geometry tool
      */
     virtual bool handlePointer(InputEvent const& event) = 0;
@@ -146,7 +110,11 @@ protected:
      * @brief the document coordinates derived from an input event
      * @param event an input event
      */
-    xoj::util::Point<double> getCoords(InputEvent const& event);
+    xoj::util::Point<double> getCoords(InputEvent const& event) const;
+    xoj::util::Point<double> widgetToPageCoords(xoj::util::Point<double> widgetPos) const;
+    xoj::util::Point<double> layoutToPageCoords(xoj::util::Point<double> layoutPos) const;
+    void collectSnapLines();
+    void applyPanOffset(xoj::util::Point<double> offset);
 
     virtual double getMinHeight() const = 0;
     virtual double getMaxHeight() const = 0;
@@ -156,8 +124,21 @@ public:
     virtual ~GeometryToolInputHandler();
 
     bool handle(InputEvent const& event);
+    GeometryToolController* getController() const { return controller; }
+    virtual void cancelActiveInput();
     void blockDevice(InputContext::DeviceType deviceType);
     void unblockDevice(InputContext::DeviceType deviceType);
+
+    /// Native GTK4 capture-phase touch gesture entry points (widget-relative coordinates)
+    bool canHandleTouch() const;
+    bool isInsideTool(xoj::util::Point<double> widgetPos) const;
+    void onTouchPanBegin(xoj::util::Point<double> widgetPos);
+    void onTouchPanUpdate(xoj::util::Point<double> widgetPos);
+    void onTouchPanEnd();
+    void onTouchTransformBegin(xoj::util::Point<double> centerWidgetPos);
+    void onTouchScaleUpdate(double scale, xoj::util::Point<double> centerWidgetPos);
+    void onTouchRotateUpdate(double angleDelta, xoj::util::Point<double> centerWidgetPos, bool secondFingerInside);
+    void onTouchTransformEnd();
 
     bool keyPressed(KeyEvent const& event);
     // bool keyReleased(KeyEvent const& event); // Implement if needed

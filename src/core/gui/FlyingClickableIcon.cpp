@@ -2,10 +2,11 @@
 
 #include <gdk/gdk.h>      // for GdkRectangle
 #include <glib-object.h>  // for G_CALLBACK, g_signal_con...
+#include <graphene.h>     // for graphene_point_t
 
 #include "util/Assert.h"
 #include "util/glib_casts.h"
-#include "util/gtk4_helper.h"
+#include "util/safe_casts.h"  // for round_cast
 
 #include "MainWindow.h"  // for MainWindow
 #include "XournalView.h"
@@ -44,17 +45,7 @@ FlyingClickableIcon::FlyingClickableIcon(MainWindow* theMainWindow, const char* 
         anchor(anchorToPoint(a)) {
     gtk_widget_add_css_class(widget.get(), "flying-icon");
     gtk_widget_add_css_class(widget.get(), "background");
-
-#if GTK_MAJOR_VERSION == 3
-    // Wrap the GtkImage in a GtkEventBox so we receive events...
-    auto* w = gtk_event_box_new();
-    gtk_event_box_set_visible_window(GTK_EVENT_BOX(w), false);
-    gtk_container_add(GTK_CONTAINER(w), this->widget.get());
-    this->widget.reset(w, xoj::util::adopt);
-
     gtk_widget_set_can_focus(widget.get(), false);
-    gtk_widget_show_all(this->widget.get());
-#endif
 
     // position overlay widgets
     signals.emplace_back(std::make_pair(G_OBJECT(overlay),
@@ -99,8 +90,12 @@ auto FlyingClickableIcon::getOverlayPosition(GtkOverlay* overlay, GtkWidget* wid
     // Then translate into Overlay coordinates
     GtkWidget* scrolledWindow =
             gtk_widget_get_ancestor(self->mainWindow->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
-    gtk_widget_translate_coordinates(scrolledWindow, GTK_WIDGET(overlay), allocation->x, allocation->y, &allocation->x,
-                                     &allocation->y);
+    graphene_point_t src = GRAPHENE_POINT_INIT(static_cast<float>(allocation->x), static_cast<float>(allocation->y));
+    graphene_point_t dst{};
+    if (gtk_widget_compute_point(scrolledWindow, GTK_WIDGET(overlay), &src, &dst)) {
+        allocation->x = round_cast<int>(dst.x);
+        allocation->y = round_cast<int>(dst.y);
+    }
 
     return true;
 }

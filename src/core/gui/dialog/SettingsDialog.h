@@ -20,6 +20,8 @@
 #include "audio/DeviceInfo.h"                    // for DeviceInfo
 #include "control/tools/StrokeStabilizerEnum.h"  // for AveragingMethod, Pre...
 #include "gui/Builder.h"
+#include "util/raii/AliveFlag.h"
+#include "util/raii/GSourceURef.h"
 #include "util/raii/GtkWindowUPtr.h"
 
 #include "ButtonConfigGui.h"
@@ -67,6 +69,18 @@ private:
     void updatePressureSensitivityOptions();
 
 private:
+    /// Whether a change of the settings has to be applied when the window gets closed
+    bool changed = false;
+    /// Set by the destructor: the window is then torn down without applying anything
+    bool beingDeleted = false;
+    /// All the spin rows (their text is committed when the window gets closed)
+    std::vector<GtkWidget*> spinRows;
+    /// Connect the widgets so that changed is set when the user modifies a setting
+    void trackChanges(GtkWidget* widget);
+    /// Save the settings (if modified) and, if runCallback is set, run the callback. Applies at most once.
+    void applyOnClose(bool runCallback = true);
+    std::string pressureScaleDescription;
+
     void load();
     void loadCheckbox(const char* name, bool value);
     bool getCheckbox(const char* name);
@@ -107,4 +121,7 @@ private:
     SettingsDialogPaletteTab paletteTab;
 
     std::function<void()> callback;
+
+    xoj::util::GSourceURef mapIdle;
+    xoj::util::AliveFlag aliveFlag;
 };

@@ -12,7 +12,8 @@ public:
     void end();
     void reset();
     bool isActive() const { return active; }
-    bool blocksScroll(const GdkEventScroll* event) const;
+    bool blocksScroll(GdkEvent* event) const;
+    bool blocksScroll(GdkScrollDirection direction, GdkInputSource sourceType, const GdkDevice* source) const;
 
 private:
     bool active = false;

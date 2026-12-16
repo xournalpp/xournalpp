@@ -1,36 +1,43 @@
 #include "XojOpenDlg.h"
 
+#include <memory>
+#include <utility>
+
+#include <gio/gio.h>
+
 #include "control/settings/Settings.h"  // for Settings
 #include "util/PathUtil.h"              // for fromGFile, toGFile
-#include "util/PopupWindowWrapper.h"    // for PopupWindowWrapper
-#include "util/Util.h"
-#include "util/gtk4_helper.h"         // for gtk_file_chooser_set_current_folder
-#include "util/i18n.h"                // for _
-#include "util/raii/GObjectSPtr.h"    // for GObjectSPtr
-#include "util/raii/GtkWindowUPtr.h"  // for GtkWindowUPtr
+#include "util/XojMsgBox.h"             // for XojMsgBox
+#include "util/i18n.h"                  // for _
+#include "util/raii/GLibGuards.h"       // for GErrorGuard
+#include "util/raii/GObjectSPtr.h"      // for GObjectSPtr
 
 #include "FileChooserFiltersHelper.h"
 
-static void addlastSavePathShortcut(GtkFileChooser* fc, Settings* settings) {
-    auto lastSavePath = settings->getLastSavePath();
-    if (!lastSavePath.empty()) {
-        gtk_file_chooser_add_shortcut_folder(fc, Util::toGFile(lastSavePath).get(), nullptr);
-    }
-}
+namespace {
 
-static void setCurrentFolderToLastOpenPath(GtkFileChooser* fc, Settings* settings) {
+void setInitialFolderToLastOpenPath(GtkFileDialog* dialog, Settings* settings) {
     xoj::util::GObjectSPtr<GFile> currentFolder;
     if (settings && !settings->getLastOpenPath().empty()) {
         currentFolder = Util::toGFile(settings->getLastOpenPath());
     } else {
         currentFolder.reset(g_file_new_for_path(g_get_home_dir()), xoj::util::adopt);
     }
-    gtk_file_chooser_set_current_folder(fc, currentFolder.get(), nullptr);
+    gtk_file_dialog_set_initial_folder(dialog, currentFolder.get());
+}
+
+void attachFilters(GtkFileDialog* dialog, GListStore* filters) {
+    if (g_list_model_get_n_items(G_LIST_MODEL(filters)) > 0) {
+        gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filters));
+        xoj::util::GObjectSPtr<GtkFileFilter> defaultFilter(
+                GTK_FILE_FILTER(g_list_model_get_item(G_LIST_MODEL(filters), 0)), xoj::util::adopt);
+        gtk_file_dialog_set_default_filter(dialog, defaultFilter.get());
+    }
 }
 
 template <class... Args>
-static std::function<void(fs::path, Args...)> addSetLastSavePathToCallback(
-        std::function<void(fs::path, Args...)> callback, Settings* settings) {
+std::function<void(fs::path, Args...)> addSetLastOpenPathToCallback(std::function<void(fs::path, Args...)> callback,
+                                                                    Settings* settings) {
     return [cb = std::move(callback), settings](fs::path path, Args... args) {
         if (settings && !path.empty()) {
             settings->setLastOpenPath(path.parent_path());
@@ -39,195 +46,238 @@ static std::function<void(fs::path, Args...)> addSetLastSavePathToCallback(
     };
 }
 
-// Helper class, for a single open dialog
-class FileDlg {
-public:
-    enum class Type { FILE, FOLDER };
-    /**
-     * Creates an open file dialog. The callback is only called if a file is actually chosen
-     * @param callback(path, attachPdf)
-     */
-    FileDlg(Type type, const char* title, std::function<void(fs::path, bool)> callback);
-    /**
-     * Creates an open file dialog. The callback is only called if a file is actually chosen
-     * @param callback(path)
-     */
-    FileDlg(Type type, const char* title, std::function<void(fs::path)> callback);
-    ~FileDlg() = default;
-
-    inline GtkFileChooser* getFileChooser() const { return GTK_FILE_CHOOSER(window.get()); }
-    inline GtkNativeDialog* getNativeDialog() const { return GTK_NATIVE_DIALOG(window.get()); }
-
-
-    static constexpr auto ATTACH_CHOICE_ID = "attachPdfChoice";
-    inline void addAttachChoice() {
-        hasAttachChoice = true;
-        gtk_file_chooser_add_choice(getFileChooser(), ATTACH_CHOICE_ID, _("Attach file to the journal"), nullptr,
-                                    nullptr);
-        gtk_file_chooser_set_choice(getFileChooser(), ATTACH_CHOICE_ID, "false");
+struct OpenCallbackData {
+    OpenCallbackData(std::function<void(fs::path, bool)> callback, GtkWindow* parent, bool askAttach):
+            callback(std::move(callback)),
+            cancellable(g_cancellable_new(), xoj::util::adopt),
+            askAttach(askAttach) {
+        g_weak_ref_init(&parentRef, parent);
+        if (parent) {
+            destroyHandlerId = g_signal_connect(
+                    parent, "destroy",
+                    G_CALLBACK(+[](GtkWidget*, gpointer data) {
+                        auto* self = static_cast<OpenCallbackData*>(data);
+                        self->destroyHandlerId = 0;
+                        if (self->cancellable) {
+                            g_cancellable_cancel(self->cancellable.get());
+                        }
+                    }),
+                    this);
+        }
+    }
+    OpenCallbackData(const OpenCallbackData&) = delete;
+    OpenCallbackData& operator=(const OpenCallbackData&) = delete;
+    ~OpenCallbackData() {
+        if (destroyHandlerId != 0) {
+            xoj::util::GObjectSPtr<GtkWindow> parent(static_cast<GtkWindow*>(g_weak_ref_get(&parentRef)),
+                                                     xoj::util::adopt);
+            if (parent && g_signal_handler_is_connected(parent.get(), destroyHandlerId)) {
+                g_signal_handler_disconnect(parent.get(), destroyHandlerId);
+            }
+            destroyHandlerId = 0;
+        }
+        g_weak_ref_clear(&parentRef);
     }
 
-private:
-    xoj::util::GtkNativeDialogUPtr window;
-    bool hasAttachChoice = false;
-
     std::function<void(fs::path, bool)> callback;
-    gulong signalId{};
+    /// The parent may be destroyed while the (asynchronous) file chooser is open
+    GWeakRef parentRef{};
+    xoj::util::GObjectSPtr<GCancellable> cancellable;
+    gulong destroyHandlerId = 0;
+    bool askAttach = false;
 };
 
-static GtkNativeDialog* makeWindow(FileDlg::Type type, const char* title) {
-    return GTK_NATIVE_DIALOG(gtk_file_chooser_native_new(
-            title, nullptr,
-            type == FileDlg::Type::FILE ? GTK_FILE_CHOOSER_ACTION_OPEN : GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
-            type == FileDlg::Type::FILE ? _("_Open") : _("Select folder"), _("_Cancel")));
+void handleSelectedPath(std::unique_ptr<OpenCallbackData> cbData, fs::path path) {
+    if (cbData->askAttach) {
+        enum { NO_ATTACH = 0, ATTACH = 1 };
+        std::vector<XojMsgBox::Button> buttons = {
+                {_("Do not attach"), NO_ATTACH},
+                {_("Attach"), ATTACH},
+        };
+        // Null if the parent window got destroyed in the meantime: XojMsgBox then falls back to its default window
+        xoj::util::GObjectSPtr<GtkWindow> parent(static_cast<GtkWindow*>(g_weak_ref_get(&cbData->parentRef)),
+                                                 xoj::util::adopt);
+        XojMsgBox::askQuestion(
+                parent.get(), _("Attach file to the journal?"),
+                _("Attaching copies the file into the journal so it remains available even if the original file is "
+                  "moved or deleted."),
+                buttons,
+                [cb = std::move(cbData->callback), p = std::move(path)](int response) mutable {
+                    cb(std::move(p), response == ATTACH);
+                });
+    } else {
+        cbData->callback(std::move(path), false);
+    }
 }
 
-FileDlg::FileDlg(Type type, const char* title, std::function<void(fs::path, bool)> callback):
-        window(makeWindow(type, title)), callback(std::move(callback)) {
-    this->signalId = g_signal_connect(
-            window.get(), "response", G_CALLBACK(+[](GtkNativeDialog* win, int response, gpointer data) {
-                auto* self = static_cast<FileDlg*>(data);
-
-                if (response == GTK_RESPONSE_ACCEPT) {
-                    auto path =
-                            Util::fromGFile(xoj::util::GObjectSPtr<GFile>(
-                                                    gtk_file_chooser_get_file(GTK_FILE_CHOOSER(win)), xoj::util::adopt)
-                                                    .get());
-
-                    bool attach = false;
-                    if (self->hasAttachChoice) {
-                        const char* choice = gtk_file_chooser_get_choice(GTK_FILE_CHOOSER(win), ATTACH_CHOICE_ID);
-                        if (choice) {
-                            attach = std::strcmp(choice, "true") == 0;
-                        }
-                    }
-
-                    self->callback(std::move(path), attach);
-                }
-                delete self;  // Dropping the ref will destroy it all
-            }),
-            this);
+void onOpenFileFinish(GObject* source, GAsyncResult* result, gpointer userData) {
+    std::unique_ptr<OpenCallbackData> cbData(static_cast<OpenCallbackData*>(userData));
+    xoj::util::GErrorGuard err{};
+    xoj::util::GObjectSPtr<GFile> file(
+            gtk_file_dialog_open_finish(GTK_FILE_DIALOG(source), result, xoj::util::out_ptr(err)), xoj::util::adopt);
+    if (!file) {
+        if (err && !g_error_matches(err.get(), GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
+            !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+            g_warning("Open file dialog error: %s", err->message);
+        }
+        return;
+    }
+    handleSelectedPath(std::move(cbData), Util::fromGFile(file.get()));
 }
 
-FileDlg::FileDlg(Type type, const char* title, std::function<void(fs::path)> callback):
-        FileDlg(type, title, [cb = std::move(callback)](fs::path path, bool) { cb(std::move(path)); }) {}
+void onSelectFolderFinish(GObject* source, GAsyncResult* result, gpointer userData) {
+    std::unique_ptr<OpenCallbackData> cbData(static_cast<OpenCallbackData*>(userData));
+    xoj::util::GErrorGuard err{};
+    xoj::util::GObjectSPtr<GFile> folder(
+            gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG(source), result, xoj::util::out_ptr(err)),
+            xoj::util::adopt);
+    if (!folder) {
+        if (err && !g_error_matches(err.get(), GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
+            !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+            g_warning("Select folder dialog error: %s", err->message);
+        }
+        return;
+    }
+    cbData->callback(Util::fromGFile(folder.get()), false);
+}
 
+xoj::util::GObjectSPtr<GtkFileDialog> makeFileDialog(const char* title, const char* acceptLabel) {
+    xoj::util::GObjectSPtr<GtkFileDialog> dialog(gtk_file_dialog_new(), xoj::util::adopt);
+    gtk_file_dialog_set_title(dialog.get(), title);
+    gtk_file_dialog_set_modal(dialog.get(), true);
+    if (acceptLabel) {
+        gtk_file_dialog_set_accept_label(dialog.get(), acceptLabel);
+    }
+    return dialog;
+}
+
+GtkWindow* realizedParentOrNull(GtkWindow* parent) {
+    return (parent && gtk_widget_get_realized(GTK_WIDGET(parent))) ? parent : nullptr;
+}
+
+}  // namespace
 
 void xoj::OpenDlg::showOpenTemplateDialog(GtkWindow* parent, Settings* settings,
                                           std::function<void(fs::path)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Open template file"),
-                                                         addSetLastSavePathToCallback(std::move(callback), settings));
+    auto dialog = makeFileDialog(_("Open template file"), _("_Open"));
+    xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+    xoj::addFilterXopt(filters.get());
+    xoj::addFilterAllFiles(filters.get());
+    attachFilters(dialog.get(), filters.get());
+    setInitialFolderToLastOpenPath(dialog.get(), settings);
 
-    auto* fc = popup.getPopup()->getFileChooser();
-    xoj::addFilterAllFiles(fc);
-    xoj::addFilterXopt(fc);
-    setCurrentFolderToLastOpenPath(fc, settings);
-
-    popup.showNative(parent);
+    auto wrapped = addSetLastOpenPathToCallback(std::move(callback), settings);
+    auto* cbData = new OpenCallbackData{
+            [cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
-
 void xoj::OpenDlg::showOpenFileDialog(GtkWindow* parent, Settings* settings, std::function<void(fs::path)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Open file"),
-                                                         addSetLastSavePathToCallback(std::move(callback), settings));
+    auto dialog = makeFileDialog(_("Open file"), _("_Open"));
+    xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+    xoj::addFilterSupported(filters.get());
+    xoj::addFilterXoj(filters.get());
+    xoj::addFilterXopt(filters.get());
+    xoj::addFilterXopp(filters.get());
+    xoj::addFilterPdf(filters.get());
+    xoj::addFilterAllFiles(filters.get());
+    attachFilters(dialog.get(), filters.get());
+    setInitialFolderToLastOpenPath(dialog.get(), settings);
 
-    auto* fc = popup.getPopup()->getFileChooser();
-    xoj::addFilterSupported(fc);
-    xoj::addFilterXoj(fc);
-    xoj::addFilterXopt(fc);
-    xoj::addFilterXopp(fc);
-    xoj::addFilterPdf(fc);
-    xoj::addFilterAllFiles(fc);
-
-    addlastSavePathShortcut(fc, settings);
-    setCurrentFolderToLastOpenPath(fc, settings);
-
-    popup.showNative(parent);
+    auto wrapped = addSetLastOpenPathToCallback(std::move(callback), settings);
+    auto* cbData = new OpenCallbackData{
+            [cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
 void xoj::OpenDlg::showAnnotatePdfDialog(GtkWindow* parent, Settings* settings,
                                          std::function<void(fs::path, bool)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Annotate Pdf file"),
-                                                         addSetLastSavePathToCallback(std::move(callback), settings));
+    auto dialog = makeFileDialog(_("Annotate Pdf file"), _("_Open"));
+    xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+    xoj::addFilterPdf(filters.get());
+    xoj::addFilterAllFiles(filters.get());
+    attachFilters(dialog.get(), filters.get());
+    setInitialFolderToLastOpenPath(dialog.get(), settings);
 
-    auto* fc = popup.getPopup()->getFileChooser();
-
-    xoj::addFilterPdf(fc);
-    xoj::addFilterAllFiles(fc);
-
-    addlastSavePathShortcut(fc, settings);
-    setCurrentFolderToLastOpenPath(fc, settings);
-
-    popup.getPopup()->addAttachChoice();
-
-    popup.showNative(parent);
+    auto wrapped = addSetLastOpenPathToCallback(std::move(callback), settings);
+    auto* cbData = new OpenCallbackData{std::move(wrapped), parent, true};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
 void xoj::OpenDlg::showOpenImageDialog(GtkWindow* parent, Settings* settings, bool addAttachQuestion,
                                        std::function<void(fs::path, bool)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Choose image file"),
-                                                         [cb = std::move(callback), settings](fs::path p, bool attach) {
-                                                             if (auto folder = p.parent_path(); !folder.empty()) {
-                                                                 settings->setLastImagePath(folder);
-                                                             }
-                                                             cb(std::move(p), attach);
-                                                         });
+    auto dialog = makeFileDialog(_("Choose image file"), _("_Open"));
+    xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+    xoj::addFilterImages(filters.get());
+    xoj::addFilterAllFiles(filters.get());
+    attachFilters(dialog.get(), filters.get());
 
-    auto* fc = popup.getPopup()->getFileChooser();
-
-    xoj::addFilterImages(fc);
-    xoj::addFilterAllFiles(fc);
-
-    if (!settings->getLastImagePath().empty()) {
-        gtk_file_chooser_set_current_folder(fc, Util::toGFile(settings->getLastImagePath()).get(), nullptr);
+    if (settings && !settings->getLastImagePath().empty()) {
+        gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(settings->getLastImagePath()).get());
     }
 
-    if (addAttachQuestion) {
-        popup.getPopup()->addAttachChoice();
-    }
-
-    popup.showNative(parent);
+    auto wrapped = [cb = std::move(callback), settings](fs::path p, bool attach) {
+        if (settings) {
+            if (auto folder = p.parent_path(); !folder.empty()) {
+                settings->setLastImagePath(folder);
+            }
+        }
+        cb(std::move(p), attach);
+    };
+    auto* cbData = new OpenCallbackData{std::move(wrapped), parent, addAttachQuestion};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
 void xoj::OpenDlg::showMultiFormatDialog(GtkWindow* parent, std::vector<std::string> formats,
                                          std::function<void(fs::path)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Open file"), std::move(callback));
-
-    auto* fc = popup.getPopup()->getFileChooser();
-
-    if (formats.size() > 0) {
-        GtkFileFilter* filterSupported = gtk_file_filter_new();
-        gtk_file_filter_set_name(filterSupported, _("Supported files"));
-        for (std::string format: formats) {
-            gtk_file_filter_add_pattern(filterSupported, format.c_str());
+    auto dialog = makeFileDialog(_("Open file"), _("_Open"));
+    if (!formats.empty()) {
+        xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+        xoj::util::GObjectSPtr<GtkFileFilter> filterSupported(gtk_file_filter_new(), xoj::util::adopt);
+        gtk_file_filter_set_name(filterSupported.get(), _("Supported files"));
+        for (const std::string& format: formats) {
+            gtk_file_filter_add_pattern(filterSupported.get(), format.c_str());
         }
-        gtk_file_chooser_add_filter(fc, filterSupported);
+        g_list_store_append(filters.get(), filterSupported.get());
+        attachFilters(dialog.get(), filters.get());
     }
 
-    popup.showNative(parent);
+    auto* cbData = new OpenCallbackData{
+            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
 void xoj::OpenDlg::showOpenTexDialog(GtkWindow* parent, const fs::path& preset,
                                      std::function<void(fs::path)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FILE, _("Choose Latex template file"),
-                                                         std::move(callback));
+    auto dialog = makeFileDialog(_("Choose Latex template file"), _("_Open"));
+    xoj::util::GObjectSPtr<GListStore> filters(g_list_store_new(GTK_TYPE_FILE_FILTER), xoj::util::adopt);
+    xoj::addFilterTex(filters.get());
+    xoj::addFilterAllFiles(filters.get());
+    attachFilters(dialog.get(), filters.get());
+    if (!preset.empty() && preset.has_parent_path()) {
+        gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(preset.parent_path()).get());
+    }
 
-    auto* fc = popup.getPopup()->getFileChooser();
-    xoj::addFilterTex(fc);
-    xoj::addFilterAllFiles(fc);
-    gtk_file_chooser_set_current_folder(fc, Util::toGFile(preset.parent_path()).get(), nullptr);
-
-    popup.showNative(parent);
+    auto* cbData = new OpenCallbackData{
+            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
+                         cbData);
 }
 
 void xoj::OpenDlg::showSelectFolderDialog(GtkWindow* parent, const char* title, const fs::path& preset,
                                           std::function<void(fs::path)> callback) {
-    auto popup = xoj::popup::PopupWindowWrapper<FileDlg>(FileDlg::Type::FOLDER, title, std::move(callback));
-
-    auto* fc = popup.getPopup()->getFileChooser();
+    auto dialog = makeFileDialog(title, _("Select folder"));
     if (!preset.empty()) {
-        gtk_file_chooser_set_current_folder(fc, Util::toGFile(preset).get(), nullptr);
+        gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(preset).get());
     }
 
-    popup.showNative(parent);
+    auto* cbData = new OpenCallbackData{
+            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    gtk_file_dialog_select_folder(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(),
+                                  onSelectFolderFinish, cbData);
 }

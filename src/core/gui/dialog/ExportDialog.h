@@ -14,8 +14,11 @@
 #include <cstddef>  // for size_t
 #include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
-#include <gtk/gtk.h>  // for GtkComboBox, GtkWindow
+#include <adwaita.h>
+#include <gtk/gtk.h>  // for GtkWindow
 
 #include "gui/Builder.h"
 #include "util/raii/GtkWindowUPtr.h"
@@ -35,11 +38,16 @@ public:
 
 private:
     /**
-     * @brief Handler for changes in combobox cbQuality
+     * @brief Handler for changes in dropdown cbQuality
      */
-    static void selectQualityCriterion(GtkComboBox* comboBox, ExportDialog* self);
+    static void selectQualityCriterion(GObject* dropDown, GParamSpec*, ExportDialog* self);
 
     static void onSuccessCallback(ExportDialog* self);
+
+    /**
+     * @brief Check the custom range (if selected), show how many pages will be exported and enable/disable Export
+     */
+    void updateRange();
 
 private:
     xoj::util::GtkWindowUPtr window;
@@ -48,7 +56,9 @@ private:
     size_t pageCount = 0;
 
     bool confirmed = false;
+    bool hasPdfBackground = false;
     std::unique_ptr<ExportParameters> parameters;
+    std::vector<std::string> pdfBackendIds;
 
     Builder builder;
 

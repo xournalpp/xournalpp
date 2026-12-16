@@ -129,6 +129,11 @@ jobs:
           cmake --build . --target test-gtk-integration
           CI=true xvfb-run -a ./test/test-gtk-integration
         working-directory: ${{github.workspace}}/build
+      - name: 'Run display-dependent unit tests'
+        # These tests skip themselves without a GTK display, so the plain test-units runs above never exercise them.
+        run: |
+          GDK_BACKEND=x11 GSK_RENDERER=cairo CI=true xvfb-run -a ./test/test-units --gtest_filter='*CanvasHiDpiRenderingTest*'
+        working-directory: ${{github.workspace}}/build
   Windows:
     needs: ['prepare']
     strategy:

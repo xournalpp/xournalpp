@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.10"/>
+  <requires lib="libadwaita" version="1.4"/>
+  <object class="GtkAdjustment" id="adjHorizontal">
+    <property name="upper">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjVertical">
+    <property name="upper">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkApplicationWindow" id="mainWindow">
+    <property name="name">mainWindow</property>
+    <property name="icon-name">com.github.xournalpp.xournalpp</property>
+    <!-- Ctrl+Shift+M opens the primary menu. -->
+    <property name="handle-menubar-accel">False</property>
+    <child>
+      <object class="AdwBreakpointBin" id="mainBreakpointBin">
+        <property name="name">mainBreakpointBin</property>
+        <property name="width-request">360</property>
+        <property name="height-request">240</property>
+        <child>
+          <object class="AdwBreakpoint" id="mainBreakpoint">
+            <condition>max-width: 720sp</condition>
+            <setter object="splitView" property="collapsed">True</setter>
+          </object>
+        </child>
+        <property name="child">
+          <object class="AdwToolbarView" id="toolbarView">
+            <property name="name">toolbarView</property>
+            <child type="top">
+              <object class="AdwHeaderBar" id="headerBar">
+                <property name="name">headerBar</property>
+                <child type="start">
+                  <object class="GtkButton" id="headerUndoButton">
+                    <property name="name">headerUndoButton</property>
+                    <property name="icon-name">edit-undo-symbolic</property>
+                    <property name="action-name">win.undo</property>
+                    <property name="tooltip-text" translatable="yes">Undo (Ctrl+Z)</property>
+                  </object>
+                </child>
+                <child type="start">
+                  <object class="GtkButton" id="headerRedoButton">
+                    <property name="name">headerRedoButton</property>
+                    <property name="icon-name">edit-redo-symbolic</property>
+                    <property name="action-name">win.redo</property>
+                    <property name="tooltip-text" translatable="yes">Redo (Ctrl+Y)</property>
+                  </object>
+                </child>
+                <property name="title-widget">
+                  <!-- The tool strip (toolbarTop1 of the selected layout) lives here permanently; the document name
+                       is shown in the status line. -->
+                  <object class="GtkBox" id="headerToolSlot">
+                    <property name="name">headerToolSlot</property>
+                    <child>
+                      <object class="GtkScrolledWindow" id="tbTop1Scroller">
+                        <property name="visible" bind-source="tbTop1" bind-property="visible" bind-flags="sync-create"/>
+                        <property name="hexpand">True</property>
+                        <property name="hscrollbar-policy">automatic</property>
+                        <property name="vscrollbar-policy">never</property>
+                        <property name="propagate-natural-width">True</property>
+                        <property name="overlay-scrolling">True</property>
+                        <property name="child">
+                          <object class="GtkBox" id="tbTop1">
+                            <property name="name">tbTop1</property>
+                            <property name="orientation">horizontal</property>
+                            <property name="halign">center</property>
+                            <style>
+                              <class name="toolbar"/>
+                            </style>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+                <child type="end">
+                  <object class="GtkMenuButton" id="primaryMenuButton">
+                    <property name="name">primaryMenuButton</property>
+                    <property name="icon-name">open-menu-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Main Menu (Ctrl+Shift+M)</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkToggleButton" id="headerSidebarButton">
+                    <property name="name">headerSidebarButton</property>
+                    <property name="icon-name">sidebar-show-symbolic</property>
+                    <property name="action-name">win.show-sidebar</property>
+                    <property name="tooltip-text" translatable="yes">Sidebar (Ctrl+\)</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton" id="paletteButton">
+                    <property name="name">paletteButton</property>
+                    <property name="icon-name">system-search-symbolic</property>
+                    <property name="action-name">win.command-palette</property>
+                    <property name="tooltip-text" translatable="yes">Commands (Ctrl+K)</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <property name="content">
+              <object class="AdwToastOverlay" id="toastOverlay">
+                <property name="name">toastOverlay</property>
+                <property name="child">
+                  <object class="GtkOverlay" id="mainOverlay">
+                    <property name="name">mainOverlay</property>
+                    <property name="hexpand">True</property>
+                    <property name="vexpand">True</property>
+                    <property name="child">
+                      <object class="GtkBox" id="mainBox">
+                        <property name="name">mainBox</property>
+                        <property name="orientation">vertical</property>
+                        <property name="hexpand">True</property>
+                        <property name="vexpand">True</property>
+                        <child>
+                          <object class="GtkBox" id="mainContainerBox">
+                            <property name="name">mainContainerBox</property>
+                            <property name="orientation">horizontal</property>
+                            <property name="hexpand">True</property>
+                            <property name="vexpand">True</property>
+                            <child>
+                              <object class="AdwOverlaySplitView" id="splitView">
+                                <property name="name">splitView</property>
+                                <property name="show-sidebar">True</property>
+                                <!-- Collapsing/expanding at the width breakpoint must not override the user's
+                                     sidebar choice (unpinned, AdwOverlaySplitView re-shows it on every expand). -->
+                                <property name="pin-sidebar">True</property>
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">True</property>
+                                <property name="sidebar">
+                                  <object class="GtkBox" id="sidebar">
+                                    <property name="name">sidebar</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <style>
+                                          <class name="inline-toolbar"/>
+                                        </style>
+                                        <child>
+                                          <object class="GtkBox" id="bxSidebarTopActions">
+                                            <style>
+                                              <class name="linked"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkSeparator">
+                                            <property name="hexpand">True</property>
+                                            <property name="orientation">vertical</property>
+                                            <style>
+                                              <class name="spacer"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="buttonCloseSidebar">
+                                            <property name="name">buttonCloseSidebar</property>
+                                            <property name="focusable">True</property>
+                                            <property name="action-name">win.show-sidebar</property>
+                                            <property name="has-frame">False</property>
+                                            <child>
+                                              <object class="GtkImage" id="image8">
+                                                <property name="icon-name">window-close-symbolic</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox" id="sidebarContents">
+                                        <property name="name">sidebarContents</property>
+                                        <property name="orientation">vertical</property>
+                                        <property name="vexpand">True</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                                <property name="content">
+                                  <object class="GtkOverlay" id="canvasOverlay">
+                                    <property name="name">canvasOverlay</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="vexpand">True</property>
+                                    <property name="child">
+                                      <object class="GtkBox" id="boxContents">
+                                        <property name="name">boxContents</property>
+                                        <property name="orientation">vertical</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="vexpand">True</property>
+                                      </object>
+                                    </property>
+                                    <child type="overlay">
+                                      <!-- toolbarLeft1 floats over the canvas as a compact card -->
+                                      <object class="GtkScrolledWindow" id="floatingPalette">
+                                        <property name="name">floatingPalette</property>
+                                        <property name="visible" bind-source="tbLeft1" bind-property="visible" bind-flags="sync-create"/>
+                                        <property name="halign">start</property>
+                                        <property name="valign">center</property>
+                                        <property name="margin-start">10</property>
+                                        <property name="margin-top">10</property>
+                                        <property name="margin-bottom">10</property>
+                                        <property name="hscrollbar-policy">never</property>
+                                        <property name="vscrollbar-policy">automatic</property>
+                                        <property name="propagate-natural-height">True</property>
+                                        <property name="propagate-natural-width">True</property>
+                                        <property name="overlay-scrolling">True</property>
+                                        <style>
+                                          <class name="floating-palette"/>
+                                        </style>
+                                        <property name="child">
+                                          <object class="GtkBox" id="tbLeft1">
+                                            <property name="name">tbLeft1</property>
+                                            <property name="orientation">vertical</property>
+                                            <style>
+                                              <class name="toolbar"/>
+                                            </style>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkBox" id="searchBar">
+                            <property name="name">searchBar</property>
+                            <property name="visible">False</property>
+                            <property name="orientation">vertical</property>
+                            <child>
+                              <object class="GtkSeparator" id="separator1">
+                                <property name="name">separator1</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkBox" id="searchToolbar">
+                                <property name="name">searchToolbar</property>
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">6</property>
+                                <property name="margin-start">6</property>
+                                <property name="margin-end">6</property>
+                                <property name="margin-top">2</property>
+                                <property name="margin-bottom">2</property>
+                                <style>
+                                  <class name="toolbar"/>
+                                </style>
+                                <child>
+                                  <object class="GtkBox" id="box3">
+                                    <property name="margin-end">12</property>
+                                    <style>
+                                      <class name="linked"/>
+                                    </style>
+                                    <child>
+                                      <object class="GtkSearchEntry" id="searchTextField">
+                                        <property name="name">searchTextField</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="focusable">True</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="btSearchBack">
+                                        <property name="name">btSearchBack</property>
+                                        <property name="tooltip-text" translatable="yes">Find previous occurrence of the search string</property>
+                                        <child>
+                                          <object class="GtkImage" id="image3">
+                                            <property name="icon-name">go-up-symbolic</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="btSearchForward">
+                                        <property name="name">btSearchForward</property>
+                                        <property name="tooltip-text" translatable="yes">Find next occurrence of the search string</property>
+                                        <child>
+                                          <object class="GtkImage" id="image4">
+                                            <property name="icon-name">go-down-symbolic</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="lbSearchState">
+                                    <property name="name">lbSearchState</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="ellipsize">end</property>
+                                    <property name="xalign">0</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="buttonCloseSearch">
+                                    <property name="name">buttonCloseSearch</property>
+                                    <property name="has-frame">False</property>
+                                    <child>
+                                      <object class="GtkImage" id="image2">
+                                        <property name="icon-name">window-close-symbolic</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                    <child type="overlay">
+                      <!-- Always-present anchor for the command palette and shortcut sheet popovers (they must work
+                           with the header bar hidden, in fullscreen and presentation mode). -->
+                      <object class="GtkBox" id="popoverAnchor">
+                        <property name="name">popoverAnchor</property>
+                        <property name="halign">center</property>
+                        <property name="valign">start</property>
+                        <property name="width-request">1</property>
+                        <property name="height-request">1</property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+            <child type="bottom">
+              <object class="GtkBox" id="statusbar">
+                <property name="name">statusbar</property>
+                <property name="visible">False</property>
+                <property name="orientation">horizontal</property>
+                <property name="spacing">6</property>
+                <property name="margin-start">6</property>
+                <property name="margin-end">6</property>
+                <child>
+                  <object class="GtkLabel" id="lbState">
+                    <property name="name">lbState</property>
+                    <property name="margin-start">5</property>
+                    <property name="margin-end">5</property>
+                    <property name="label">State PLACEHOLDER</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkProgressBar" id="pgState">
+                    <property name="name">pgState</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="bottom">
+              <object class="GtkBox" id="statusLine">
+                <property name="height-request">28</property>
+                <property name="spacing">8</property>
+                <property name="margin-start">10</property>
+                <property name="margin-end">6</property>
+                <style><class name="status-line"/></style>
+                <child>
+                  <object class="GtkLabel" id="statusFile">
+                    <property name="ellipsize">middle</property>
+                    <property name="max-width-chars">40</property>
+                    <style><class name="caption-heading"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkSeparator">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-top">7</property>
+                    <property name="margin-bottom">7</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="statusTool">
+                    <style><class name="caption"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkDrawingArea" id="statusColor">
+                    <property name="content-width">10</property>
+                    <property name="content-height">10</property>
+                    <property name="valign">center</property>
+                    <property name="can-target">False</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="statusSize">
+                    <style><class name="caption"/><class name="dim-label"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="statusHint">
+                    <property name="hexpand">True</property>
+                    <property name="xalign">0</property>
+                    <property name="ellipsize">end</property>
+                    <property name="margin-start">6</property>
+                    <style><class name="caption"/><class name="dim-label"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="statusPage">
+                    <property name="focus-on-click">False</property>
+                    <property name="valign">center</property>
+                    <property name="action-name">win.goto-page</property>
+                    <property name="tooltip-text" translatable="yes">Go to page</property>
+                    <style><class name="flat"/><class name="caption"/><class name="dim-label"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="statusLayer">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="statusZoom">
+                    <property name="focus-on-click">False</property>
+                    <property name="valign">center</property>
+                    <property name="tooltip-text" translatable="yes">Fit page to window</property>
+                    <style><class name="flat"/><class name="caption"/><class name="dim-label"/></style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </object>
+  <object class="GtkRevealer" id="pdfFloatingToolbox">
+    <property name="name">pdfFloatingTool</property>
+    <property name="visible">False</property>
+    <property name="transition-type">none</property>
+    <property name="reveal-child">True</property>
+    <property name="child">
+      <object class="GtkBox" id="pdfFloatingToolPanel">
+        <property name="name">pdfFloatingToolGrid</property>
+        <property name="spacing">4</property>
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="GtkBox" id="pdfTbTextActions">
+            <property name="spacing">2</property>
+            <child>
+              <object class="GtkButton" id="pdfTbCopyText">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Copy selected text</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">edit-copy-symbolic</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSeparator">
+                <property name="orientation">vertical</property>
+                <property name="margin-start">4</property>
+                <property name="margin-end">4</property>
+                <property name="margin-top">7</property>
+                <property name="margin-bottom">7</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbHighlight">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Highlight selected text with the current color</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">xopp-tool-highlighter</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSeparator">
+                <property name="orientation">vertical</property>
+                <property name="margin-start">4</property>
+                <property name="margin-end">4</property>
+                <property name="margin-top">7</property>
+                <property name="margin-bottom">7</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbUnderline">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Underline selected text</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">format-text-underline-symbolic</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbStrikethrough">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Strikethrough selected text</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">format-text-strikethrough-symbolic</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkColorDialogButton" id="pdfTbTextColor">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Choose underline and strikethrough color</property>
+                <property name="dialog">
+                  <object class="GtkColorDialog">
+                    <property name="title" translatable="yes">Annotation text color</property>
+                    <property name="with-alpha">False</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSeparator">
+                <property name="orientation">vertical</property>
+                <property name="margin-start">4</property>
+                <property name="margin-end">4</property>
+                <property name="margin-top">7</property>
+                <property name="margin-bottom">7</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbChangeType">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Toggle standard / region text selection</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">view-list-symbolic</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="pdfTbPalette">
+            <property name="halign">center</property>
+            <property name="tooltip-text" translatable="yes">Highlight colors</property>
+            <property name="spacing">4</property>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetYellow">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Yellow highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-yellow"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetGreen">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Green highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-green"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetBlue">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Blue highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-blue"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetPink">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Pink highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-pink"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetOrange">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Orange highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-orange"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pdfTbPresetPurple">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">Purple highlight</property>
+                <style>
+                  <class name="pdf-highlight-swatch"/>
+                  <class name="pdf-highlight-purple"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkColorDialogButton" id="pdfTbHighlightColor">
+                <property name="focusable">True</property>
+                <property name="tooltip-text" translatable="yes">More highlight colors: apply to selected text or recolor a highlight</property>
+                <property name="dialog">
+                  <object class="GtkColorDialog">
+                    <property name="title" translatable="yes">Highlight color</property>
+                    <property name="with-alpha">False</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

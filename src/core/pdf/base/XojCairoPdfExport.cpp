@@ -24,7 +24,6 @@
 #include "util/Util.h"                      // for npos
 #include "util/i18n.h"                      // for _
 #include "util/serdesstream.h"              // for serdes_stream
-#include "view/DocumentView.h"              // for DocumentView
 
 #include "config.h"      // for PROJECT_STRING
 #include "filesystem.h"  // for path
@@ -72,52 +71,36 @@ void XojCairoPdfExport::configureCairoFontOptions() {
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 16, 0)
 void XojCairoPdfExport::populatePdfOutline() {
-    auto tocModel = doc->getContentsModel();
-    if (tocModel == nullptr)
+    const auto& toc = doc->getContents();
+    if (toc.empty()) {
         return;
+    }
 
     int idCounter = CAIRO_PDF_OUTLINE_ROOT;
-    std::stack<std::pair<GtkTreeIter, int>> nodeStack;
-
-    GtkTreeIter firstIter = {0};
-    if (!gtk_tree_model_get_iter_first(tocModel, &firstIter)) {
-        // Outline is empty, so do nothing.
-        return;
-    }
-
-    nodeStack.push(std::make_pair(firstIter, idCounter));
-    while (!nodeStack.empty()) {
-        auto [iter, parentId] = nodeStack.top();
-        nodeStack.pop();
-        const int currentId = ++idCounter;
-        XojLinkDest* link = nullptr;
-
-        gtk_tree_model_get(tocModel, &iter, DOCUMENT_LINKS_COLUMN_LINK, &link, -1);
-        auto dest = link->dest;
-        auto pdfBgPage = dest->getPdfPage();  // Link destination in original background PDF
-        auto pageDest = pdfBgPage == npos ? npos : doc->findPdfPage(pdfBgPage);  // Destination in document
-        if (pageDest != npos) {
-            auto linkAttrBuf = serdes_stream<std::ostringstream>();
-            linkAttrBuf << "page=" << pageDest + 1;
-            if (dest->shouldChangeLeft() && dest->shouldChangeTop()) {
-                linkAttrBuf << " pos=[" << dest->getLeft() << " " << dest->getTop() << "]";
+    auto addEntries = [&](auto& self, const std::vector<TocEntry>& entries, int parentId) -> void {
+        for (const auto& entry: entries) {
+            const int currentId = ++idCounter;
+            const auto& dest = entry.dest;
+            const auto pdfBgPage = dest.getPdfPage();  // Link destination in original background PDF
+            const auto pageDest = pdfBgPage == npos ? npos : doc->findPdfPage(pdfBgPage);  // Destination in document
+            if (pageDest != npos) {
+                auto linkAttrBuf = serdes_stream<std::ostringstream>();
+                linkAttrBuf << "page=" << pageDest + 1;
+                if (dest.shouldChangeLeft() && dest.shouldChangeTop()) {
+                    linkAttrBuf << " pos=[" << dest.getLeft() << " " << dest.getTop() << "]";
+                }
+                const auto linkAttr = linkAttrBuf.str();
+                const auto outlineFlags = dest.getExpand() ? CAIRO_PDF_OUTLINE_FLAG_OPEN : 0;
+                cairo_pdf_surface_add_outline(this->surface, parentId, dest.getName().data(), linkAttr.data(),
+                                              static_cast<cairo_pdf_outline_flags_t>(outlineFlags));
             }
-            const auto linkAttr = linkAttrBuf.str();
-            auto outlineFlags = dest->getExpand() ? CAIRO_PDF_OUTLINE_FLAG_OPEN : 0;
-            cairo_pdf_surface_add_outline(this->surface, parentId, link->dest->getName().data(), linkAttr.data(),
-                                          static_cast<cairo_pdf_outline_flags_t>(outlineFlags));
+            if (!entry.children.empty()) {
+                self(self, entry.children, currentId);
+            }
         }
-        g_object_unref(link);
+    };
 
-        GtkTreeIter childIter;
-        if (gtk_tree_model_iter_children(tocModel, &childIter, &iter)) {
-            nodeStack.push(std::make_pair(childIter, currentId));
-        }
-
-        if (gtk_tree_model_iter_next(tocModel, &iter)) {
-            nodeStack.push(std::make_pair(iter, parentId));
-        }
-    }
+    addEntries(addEntries, toc, CAIRO_PDF_OUTLINE_ROOT);
 }
 #endif
 
@@ -138,10 +121,12 @@ bool XojCairoPdfExport::endPdf() {
 
 void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
     PageRef p = doc->getPage(page);
+    if (!p) {
+        g_warning("XojCairoPdfExport::exportPage(): missing page %zu", page);
+        return;
+    }
 
     cairo_pdf_surface_set_size(this->surface, p->getWidth(), p->getHeight());
-
-    DocumentView view;
 
     cairo_save(this->cr);
 
@@ -149,8 +134,11 @@ void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
     if (exportPdfBackground && p->getBackgroundType().isPdfPage() && (exportBackground != EXPORT_BACKGROUND_NONE)) {
         auto pgNo = p->getPdfPageNr();
         XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
-
-        popplerPage->renderForPrinting(cr);
+        if (popplerPage) {
+            popplerPage->renderForPrinting(cr);
+        } else {
+            g_warning("XojCairoPdfExport::exportPage(): missing PDF page %zu", pgNo);
+        }
     }
 
     xoj::view::BackgroundFlags flags;
@@ -161,9 +149,9 @@ void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
                                                                        xoj::view::SHOW_RULING_BACKGROUND;
 
     if (layerRange) {
-        view.drawLayersOfPage(*layerRange, p, this->cr, true /* dont render eraseable */, flags);
+        this->documentView.drawLayersOfPage(*layerRange, p, this->cr, true /* dont render eraseable */, flags);
     } else {
-        view.drawPage(p, this->cr, true /* dont render eraseable */, flags);
+        this->documentView.drawPage(p, this->cr, true /* dont render eraseable */, flags);
     }
 
     // next page
@@ -174,6 +162,10 @@ void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
 // export layers one by one to produce as many PDF pages as there are layers.
 void XojCairoPdfExport::exportPageLayers(size_t page) {
     PageRef p = doc->getPage(page);
+    if (!p) {
+        g_warning("XojCairoPdfExport::exportPageLayers(): missing page %zu", page);
+        return;
+    }
 
     // We keep a copy of the layers initial Visible state
     std::map<Layer*, bool> initialVisibility;
@@ -194,14 +186,15 @@ void XojCairoPdfExport::exportPageLayers(size_t page) {
 }
 
 auto XojCairoPdfExport::createPdf(fs::path const& file, const PageRangeVector& range, bool progressiveMode) -> bool {
-    if (range.empty()) {
+    const size_t pageCount = doc->getPageCount();
+    if (range.empty() || pageCount == 0) {
         this->lastError = _("No pages to export!");
         return false;
     }
 
     // Only export the outline if we are exporting the entire document. otherwise, links may point to page numbers
     // greater than the total number of pages, leading to corrupt pdf files
-    bool outline = range.size() == 1 && range.front().first == 0 && range.front().last >= doc->getPageCount() - 1;
+    bool outline = range.size() == 1 && range.front().first == 0 && range.front().last >= pageCount - 1;
 
     if (!startPdf(file, outline)) {
         this->lastError = _("Failed to initialize PDF Cairo surface");
@@ -213,7 +206,9 @@ auto XojCairoPdfExport::createPdf(fs::path const& file, const PageRangeVector& r
     size_t count = 0;
     for (const auto& e: range) {
         xoj_assert(e.last >= e.first);  // Ok, when the PageRangeVector was the result of parsing
-        count += e.last - e.first + 1;  // Not accurate, if e.last is > doc->getPageCount()
+        if (e.first < pageCount) {
+            count += std::min(e.last, pageCount - 1) - e.first + 1;
+        }
     }
 
     if (this->progressListener) {
@@ -222,7 +217,10 @@ auto XojCairoPdfExport::createPdf(fs::path const& file, const PageRangeVector& r
 
     size_t c = 0;
     for (const auto& e: range) {
-        auto max = std::min(e.last, doc->getPageCount());  // Should be e.last for parsed PageRangeVector
+        if (e.first >= pageCount) {
+            continue;
+        }
+        auto max = std::min(e.last, pageCount - 1);  // Should be e.last for parsed PageRangeVector
         for (size_t i = e.first; i <= max; i++) {
             if (progressiveMode) {
                 exportPageLayers(i);

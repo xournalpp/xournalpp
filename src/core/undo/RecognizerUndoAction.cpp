@@ -1,6 +1,7 @@
 #include "RecognizerUndoAction.h"
 
-#include <memory>  // for __shared_ptr_access, __shared_ptr_acces...
+#include <memory>   // for __shared_ptr_access, __shared_ptr_acces...
+#include <mutex>    // for unique_lock
 #include <utility>
 
 #include <glib.h>  // for g_warning
@@ -27,12 +28,13 @@ RecognizerUndoAction::~RecognizerUndoAction() = default;
 
 auto RecognizerUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    auto [owned, pos] = this->layer->removeElement(this->recognized);
-    this->recognizedOwned = std::move(owned);
+    {
+        std::unique_lock<Document> lock(*doc);
+        auto [owned, pos] = this->layer->removeElement(this->recognized);
+        this->recognizedOwned = std::move(owned);
 
-    this->layer->insertElement(std::move(this->originalOwned), pos);
-    doc->unlock();
+        this->layer->insertElement(std::move(this->originalOwned), pos);
+    }
 
     this->page->fireElementChanged(this->recognized);
     this->page->fireElementChanged(original);
@@ -42,14 +44,13 @@ auto RecognizerUndoAction::undo(Control* control) -> bool {
 }
 
 auto RecognizerUndoAction::redo(Control* control) -> bool {
-    Element::Index pos = 0;
-
     Document* doc = control->getDocument();
-    doc->lock();
-    auto [owned, posi] = this->layer->removeElement(original);
-    this->originalOwned = std::move(owned);
-    this->layer->insertElement(std::move(this->recognizedOwned), pos);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        auto [owned, posi] = this->layer->removeElement(original);
+        this->originalOwned = std::move(owned);
+        this->layer->insertElement(std::move(this->recognizedOwned), posi);
+    }
 
     this->page->fireElementChanged(original);
     this->page->fireElementChanged(this->recognized);

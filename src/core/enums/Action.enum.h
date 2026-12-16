@@ -25,7 +25,7 @@
 
 RUN THE GENERATOR IF YOU CHANGE THIS FILE!
 
-php generateConvertNEW.php
+php generateConvert.php
 
 *******************************************************************************
 ******************************************************************************/
@@ -69,9 +69,6 @@ enum class Action : size_t {
     SET_LAYOUT_RIGHT_TO_LEFT,
     SET_LAYOUT_BOTTOM_TO_TOP,
     SET_COLUMNS_OR_ROWS,
-    MANAGE_TOOLBAR,
-    CUSTOMIZE_TOOLBAR,
-    SHOW_MENUBAR,
     ZOOM_IN,
     ZOOM_OUT,
     ZOOM_100,
@@ -163,6 +160,7 @@ enum class Action : size_t {
     TOOL_FILL_OPACITY,
     TOOL_COLOR,    ///< Action whose state is the current color with alpha set to 0xff (in ARGB as a uint32_t)
     SELECT_COLOR,  ///< Pops up a color chooser dialog
+    PICK_COLOR,    ///< Eyedropper: the next click on a page sets the tool color to the pixel under the pointer
 
     // Layer handling
     LAYER_SHOW_ALL,
@@ -182,6 +180,11 @@ enum class Action : size_t {
 
     // Miscellaneous
     POSITION_HIGHLIGHTING,
+
+    // Window chrome overlays
+    COMMAND_PALETTE,
+    SHOW_SHORTCUTS,
+    MAIN_MENU,
 
     // Keep this last value
     ENUMERATOR_COUNT

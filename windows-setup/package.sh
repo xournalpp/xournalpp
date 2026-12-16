@@ -45,8 +45,8 @@ for trans in "$build_dir"/po/*.gmo; do
     locale=$(basename -s .gmo $trans)
     locale_no_country=$(echo $locale | sed 's/_.*//')
 
-    # GTK / GLib Translation
-    for f in "glib20.mo" "gdk-pixbuf.mo" "gtk30.mo" "gtk30-properties.mo"; do
+    # GTK / GLib / Libadwaita / GtkSourceView Translation
+    for f in "glib20.mo" "gdk-pixbuf.mo" "gtk40.mo" "libadwaita.mo" "gtksourceview-5.mo"; do
         install -Dvm644 "$prefix/share/locale/$locale/LC_MESSAGES/$f" "$setup_dir/share/locale/$locale/LC_MESSAGES/$f" \
           || ([ "$locale" != "$locale_no_country" ] \
               && install -Dvm644 "$prefix/share/locale/$locale_no_country/LC_MESSAGES/$f" "$setup_dir/share/locale/$locale_no_country/LC_MESSAGES/$f")
@@ -86,7 +86,7 @@ echo "copy poppler shared"
 cp -r "$prefix"/share/poppler "$setup_dir"/share/
 
 echo "copy gtksourceview shared"
-cp -r "$prefix"/share/gtksourceview-4 "$setup_dir"/share
+cp -r "$prefix"/share/gtksourceview-5 "$setup_dir"/share
 
 echo "copy gspawn-win64-helper"
 cp "$prefix"/bin/gspawn-win64-helper{,-console}.exe "$setup_dir"/bin/
@@ -94,8 +94,8 @@ cp "$prefix"/bin/gspawn-win64-helper{,-console}.exe "$setup_dir"/bin/
 echo "copy gdbus"
 cp "$prefix"/bin/gdbus.exe "$setup_dir"/bin
 
-echo "copy gtk3-demo"
-cp "$prefix"/bin/gtk3-demo.exe "$setup_dir"/bin
+echo "copy gtk4-demo"
+cp "$prefix"/bin/gtk4-demo.exe "$setup_dir"/bin
 
 echo "copy lua-gobject and dependencies"
 cp "$prefix"/bin/libgirepository-2.0-0.dll "$setup_dir"/bin

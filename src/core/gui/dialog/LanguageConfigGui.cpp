@@ -4,26 +4,20 @@
 #include <cstdlib>    // for setenv
 #include <memory>     // for allocator, __alloc_traits<>::...
 
-#include <glib-object.h>  // for G_TYPE_STRING
-#include <glib.h>         // for g_warning, gint
+#include <adwaita.h>
+#include <glib.h>  // for g_warning, guint
 
 #include "control/settings/Settings.h"  // for Settings
 #include "util/PathUtil.h"              // for getGettextFilepath, getLocale...
 #include "util/StringUtils.h"           // for StringUtils
 #include "util/XojMsgBox.h"             // for XojMsgBox
 #include "util/i18n.h"                  // for _
-#include "util/safe_casts.h"            // for as_unsigned
+#include "util/raii/GObjectSPtr.h"
 
 #include "config.h"      // for GETTEXT_PACKAGE
 #include "filesystem.h"  // for directory_iterator, operator/
 
-LanguageConfigGui::LanguageConfigGui(GtkBox* parent, Settings* settings):
-        comboBox(gtk_combo_box_text_new(), xoj::util::adopt), settings(settings) {
-    gtk_box_append(parent, comboBox.get());
-#if GTK_MAJOR_VERSION == 3
-    gtk_widget_show_all(comboBox.get());
-#endif
-
+LanguageConfigGui::LanguageConfigGui(GtkWidget* comboRow, Settings* settings): comboBox(comboRow), settings(settings) {
     // Fetch available locales
     try {
         fs::path baseLocaleDir = Util::getGettextFilepath(Util::getLocalePath());
@@ -48,14 +42,11 @@ LanguageConfigGui::LanguageConfigGui(GtkBox* parent, Settings* settings):
     // Default
     availableLocales.insert(availableLocales.begin(), _("System Default"));
 
-    auto gtkAvailableLocales = gtk_list_store_new(1, G_TYPE_STRING);
+    xoj::util::GObjectSPtr<GtkStringList> gtkAvailableLocales(gtk_string_list_new(nullptr), xoj::util::adopt);
     for (auto const& i: availableLocales) {
-        GtkTreeIter iter;
-        gtk_list_store_append(gtkAvailableLocales, &iter);
-        gtk_list_store_set(gtkAvailableLocales, &iter, 0, i.c_str(), -1);
+        gtk_string_list_append(gtkAvailableLocales.get(), i.c_str());
     }
-    gtk_combo_box_set_model(GTK_COMBO_BOX(comboBox.get()), GTK_TREE_MODEL(gtkAvailableLocales));
-
+    adw_combo_row_set_model(ADW_COMBO_ROW(comboBox), G_LIST_MODEL(gtkAvailableLocales.get()));
 
     // Set the current locale if previously selected
     auto prefPos = [&]() {
@@ -69,14 +60,15 @@ LanguageConfigGui::LanguageConfigGui(GtkBox* parent, Settings* settings):
         // Use system default
         return availableLocales.begin();
     }();
-    gtk_combo_box_set_active(GTK_COMBO_BOX(comboBox.get()),
-                             static_cast<gint>(std::distance(availableLocales.begin(), prefPos)));
+    adw_combo_row_set_selected(ADW_COMBO_ROW(comboBox),
+                               static_cast<guint>(std::distance(availableLocales.begin(), prefPos)));
 }
 
 
 void LanguageConfigGui::saveSettings() {
-    gint pos = gtk_combo_box_get_active(GTK_COMBO_BOX(comboBox.get()));
-    auto pref = (pos == 0) ? "" : availableLocales[as_unsigned(pos)];
+    guint pos = adw_combo_row_get_selected(ADW_COMBO_ROW(comboBox));
+    auto pref = (pos == 0 || pos == GTK_INVALID_LIST_POSITION || pos >= availableLocales.size()) ? "" :
+                                                                                                   availableLocales[pos];
 
     settings->setPreferredLocale(pref);
     settings->customSettingsChanged();

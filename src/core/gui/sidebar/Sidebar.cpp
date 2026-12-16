@@ -14,6 +14,7 @@
 #include "gui/GladeGui.h"                            // for GladeGui
 #include "gui/sidebar/AbstractSidebarPage.h"         // for AbstractSidebar...
 #include "gui/sidebar/indextree/SidebarIndexPage.h"  // for SidebarIndexPage
+#include "gui/toolbarMenubar/ToolbarIcon.h"          // for setToolbarButtonIcon
 #include "model/Document.h"                          // for Document
 #include "model/XojPage.h"                           // for XojPage
 #include "pdf/base/XojPdfPage.h"                     // for XojPdfPageSPtr
@@ -21,7 +22,6 @@
 #include "previews/page/SidebarPreviewPages.h"       // for SidebarPreviewP...
 #include "util/Util.h"                               // for npos
 #include "util/glib_casts.h"                         // for closure_notify_cb
-#include "util/gtk4_helper.h"                        //
 #include "util/i18n.h"                               // for _, FC, _F
 
 Sidebar::Sidebar(GladeGui* gui, Control* control): control(control) {
@@ -48,7 +48,7 @@ void Sidebar::initTabs(GtkWidget* sidebarContents) {
         GtkWidget* btn = gtk_toggle_button_new();
         p->tabButton = btn;
 
-        gtk_button_set_icon_name(GTK_BUTTON(btn), p->getIconName().c_str());
+        xoj::toolbar::setToolbarButtonIcon(GTK_BUTTON(btn), p->getIconName().c_str());
         g_signal_connect_data(btn, "clicked", G_CALLBACK(&buttonClicked), new SidebarTabButton(this, i, p.get()),
                               xoj::util::closure_notify_cb<SidebarTabButton>, GConnectFlags(0));
         gtk_widget_set_tooltip_text(btn, p->getName().c_str());
@@ -90,27 +90,30 @@ void Sidebar::setSelectedTab(size_t tab) {
     size_t i = 0;
     for (auto&& t: this->tabs) {
         if (tab == i) {
-            gtk_widget_show(t->getWidget());
+            gtk_widget_set_visible(t->getWidget(), true);
             gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(t->tabButton), true);
             this->visibleTab = t->getWidget();
             this->currentTabIdx = i;
             t->enableSidebar();
         } else {
             t->disableSidebar();
-            gtk_widget_hide(t->getWidget());
+            gtk_widget_set_visible(t->getWidget(), false);
             gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(t->tabButton), false);
         }
 
         i++;
     }
     if (this->visibleTab) {
-        g_idle_add(
+        this->layoutIdle = g_idle_add(
                 [](gpointer data) -> gboolean {
-                    Sidebar* sidebar = static_cast<Sidebar*>(data);
+                    auto* sidebar = static_cast<Sidebar*>(data);
+                    sidebar->layoutIdle.consume();
                     sidebar->layout();
                     return G_SOURCE_REMOVE;
                 },
                 this);
+    } else {
+        this->layoutIdle.cancel();
     }
 }
 
@@ -138,15 +141,13 @@ void Sidebar::setTmpDisabled(bool disabled) {
     for (auto&& t: this->tabs) {
         t->setTmpDisabled(disabled);
     }
-
-    gdk_display_sync(gdk_display_get_default());
 }
 
 void Sidebar::saveSize() {
-    GtkAllocation alloc;
-    gtk_widget_get_allocation(this->sidebarContents, &alloc);
-
-    this->control->getSettings()->setSidebarWidth(alloc.width);
+    const int width = gtk_widget_get_width(this->sidebarContents);
+    if (width > 0) {
+        this->control->getSettings()->setSidebarWidth(width);
+    }
 }
 
 size_t Sidebar::getNumberOfTabs() const { return this->tabs.size(); }

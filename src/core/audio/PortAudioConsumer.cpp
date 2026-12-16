@@ -1,9 +1,8 @@
 #include "PortAudioConsumer.h"
 
 #include <algorithm>  // for for_each, transform, max
-#include <deque>      // for _Deque_iterator
+#include <cmath>      // for isfinite
 #include <iterator>   // for next, prev
-#include <string>     // for to_string, string
 
 #include <glib.h>  // for g_warning
 
@@ -54,7 +53,7 @@ auto PortAudioConsumer::startPlaying() -> bool {
 
     auto [sampleRate, channels] = this->audioQueue.getAudioAttributes();
 
-    if (sampleRate == -1) {
+    if (!std::isfinite(sampleRate) || sampleRate <= 0.0 || channels <= 0) {
         g_warning("PortAudioConsumer: Timing issue - Sample rate requested before known");
         return false;
     }
@@ -75,6 +74,9 @@ auto PortAudioConsumer::startPlaying() -> bool {
     }
 
     this->outputChannels = channels;
+    this->rtStatusFlags.store(0, std::memory_order_relaxed);
+    this->rtUnderflowCount.store(0, std::memory_order_relaxed);
+    this->endNotified.store(false, std::memory_order_relaxed);
     portaudio::DirectionSpecificStreamParameters outParams(*device, channels, portaudio::FLOAT32, true,
                                                            device->defaultLowOutputLatency(), nullptr);
     portaudio::StreamParameters params(portaudio::DirectionSpecificStreamParameters::null(), outParams, sampleRate,
@@ -103,44 +105,47 @@ auto PortAudioConsumer::startPlaying() -> bool {
 auto PortAudioConsumer::playCallback(const void* /*inputBuffer*/, void* outputBuffer, unsigned long framesPerBuffer,
                                      const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags statusFlags) -> int {
     if (statusFlags) {
-        g_warning("PortAudioConsumer: PortAudio reported a stream warning: %s", std::to_string(statusFlags).c_str());
+        this->rtStatusFlags.fetch_or(statusFlags, std::memory_order_relaxed);
     }
 
     if (outputBuffer != nullptr) {
         auto begI = static_cast<float*>(outputBuffer);
-        auto midI = this->audioQueue.pop(begI, framesPerBuffer * as_unsigned(this->outputChannels));
+        auto [midI, endedAndEmpty] =
+                this->audioQueue.popAndCheckEnded(begI, framesPerBuffer * as_unsigned(this->outputChannels));
         auto endI = std::next(begI, as_signed(framesPerBuffer) * this->outputChannels);
         // Fill buffer to requested length if necessary
 
         if (midI != endI) {
-            // Show underflow warning if there are not enough samples and the stream is not yet finished
-            if (!this->audioQueue.hasStreamEnded()) {
-                g_warning("PortAudioConsumer: Not enough audio samples available to fill requested frame");
+            if (!endedAndEmpty) {
+                this->rtUnderflowCount.fetch_add(1, std::memory_order_relaxed);
             }
 
             if (midI > std::next(begI, this->outputChannels)) {
                 // If there is previous audio data use this data to ramp down the audio samples
                 std::transform(std::prev(midI, this->outputChannels), std::prev(endI, this->outputChannels), midI,
-                               [](auto&& ampl) { return ampl / 2.0; });
+                               [](float ampl) { return ampl * 0.5f; });
             } else {
                 // If there is no data that could be used to ramp down just output silence
-                std::for_each(midI, endI, [](auto& ampl) { ampl = 0; });
+                std::for_each(midI, endI, [](float& ampl) { ampl = 0.0f; });
             }
         }
 
         // Continue playback if there is still data available
-        if (this->audioQueue.hasStreamEnded() && this->audioQueue.empty()) {
-            this->audioPlayer.disableAudioPlaybackButtons();
+        if (endedAndEmpty) {
+            if (!this->endNotified.exchange(true, std::memory_order_relaxed)) {
+                this->audioPlayer.scheduleDisableAudioPlaybackButtons();
+            }
             return paComplete;
         }
-
 
         return paContinue;
     }
 
     // The output buffer is no longer available - Abort!
     this->audioQueue.signalEndOfStream();
-    this->audioPlayer.disableAudioPlaybackButtons();
+    if (!this->endNotified.exchange(true, std::memory_order_relaxed)) {
+        this->audioPlayer.scheduleDisableAudioPlaybackButtons();
+    }
     return paAbort;
 }
 
@@ -159,4 +164,11 @@ void PortAudioConsumer::stopPlaying() {
         }
     }
     this->outputStream.reset();
+
+    if (const auto flags = this->rtStatusFlags.exchange(0, std::memory_order_relaxed); flags != 0) {
+        g_warning("PortAudioConsumer: PortAudio reported a stream warning: %lu", static_cast<unsigned long>(flags));
+    }
+    if (const auto underflows = this->rtUnderflowCount.exchange(0, std::memory_order_relaxed); underflows > 0) {
+        g_warning("PortAudioConsumer: Audio underflow occurred (%zu callback(s))", underflows);
+    }
 }

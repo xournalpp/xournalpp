@@ -1,6 +1,7 @@
 #include "AddUndoAction.h"
 
 #include <memory>  // for __shared_ptr_access, __shared_pt...
+#include <mutex>   // for unique_lock
 
 #include <glib.h>  // for g_warning
 
@@ -28,11 +29,12 @@ auto AddUndoAction::redo(Control* control) -> bool {
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const auto& elem: elements) {
-        elem.layer->insertElement(std::move(elem.elementOwn), elem.pos);
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const auto& elem: elements) {
+            elem.layer->insertElement(std::move(elem.elementOwn), elem.pos);
+        }
     }
-    doc->unlock();
     for (const auto& elem: elements) {
         this->page->fireElementChanged(elem.element);
     }
@@ -50,11 +52,12 @@ auto AddUndoAction::undo(Control* control) -> bool {
     }
 
     Document* doc = control->getDocument();
-    doc->lock();
-    for (const auto& elem: elements) {
-        elem.elementOwn = elem.layer->removeElement(elem.element).e;
+    {
+        std::unique_lock<Document> lock(*doc);
+        for (const auto& elem: elements) {
+            elem.elementOwn = elem.layer->removeElement(elem.element).e;
+        }
     }
-    doc->unlock();
     for (const auto& elem: elements) {
         this->page->fireElementChanged(elem.element);
     }

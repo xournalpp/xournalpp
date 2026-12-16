@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include "filesystem.h"
+
 class Log {
 private:
     Log();
@@ -20,6 +22,7 @@ private:
 
 public:
     static void initlog();
+    static void initlog(const fs::path& logFile);
     static void closelog();
 
     static void trace(const char* callType, const char* clazz, const char* function, long obj);

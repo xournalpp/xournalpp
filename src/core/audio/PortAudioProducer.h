@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <atomic>  // for atomic
 #include <memory>  // for unique_ptr
 #include <vector>  // for vector
 
@@ -50,4 +51,5 @@ private:
     std::unique_ptr<portaudio::MemFunCallbackStream<PortAudioProducer>> inputStream;
 
     int inputChannels = 0;
+    std::atomic<PaStreamCallbackFlags> rtStatusFlags{0};
 };

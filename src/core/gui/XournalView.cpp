@@ -13,9 +13,9 @@
 
 #include "control/Control.h"                            // for Control
 #include "control/PdfCache.h"                           // for PdfCache
-#include "control/ScrollHandler.h"                      // for ScrollHandler
+#include "control/ScrollHandler.h"
+#include "control/actions/ActionDatabase.h"                      // for ScrollHandler
 #include "control/ToolHandler.h"                        // for ToolHandler
-#include "control/actions/ActionDatabase.h"             // for ActionDatabase
 #include "control/jobs/XournalScheduler.h"              // for XournalScheduler
 #include "control/settings/MetadataManager.h"           // for MetadataManager
 #include "control/settings/Settings.h"                  // for Settings
@@ -23,13 +23,13 @@
 #include "control/tools/EditSelection.h"                // for EditSelection
 #include "control/zoom/ZoomControl.h"                   // for ZoomControl
 #include "gui/MainWindow.h"                             // for MainWindow
+#include "gui/MediaAnimationController.h"               // for MediaAnimationController
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
+#include "gui/inputdevices/BareKeyShortcuts.h"                   // for handleBareKey
 #include "gui/inputdevices/GeometryToolInputHandler.h"  // for GeometryToolInputHandler
 #include "gui/inputdevices/HandRecognition.h"           // for HandRecognition
 #include "gui/inputdevices/InputContext.h"              // for InputContext
 #include "gui/scroll/ScrollHandling.h"                  // for ScrollHandling
-#include "gui/toolbarMenubar/ColorToolItem.h"           // for ColorToolItem
-#include "gui/toolbarMenubar/ToolMenuHandler.h"         // for ToolMenuHandler
 #include "gui/widgets/XournalWidget.h"                  // for gtk_xournal_get_layout
 #include "model/Document.h"                             // for Document
 #include "model/Element.h"                              // for Element, ELEMENT_STROKE
@@ -45,8 +45,10 @@
 #include "util/Point.h"                                 // for Point
 #include "util/Rectangle.h"                             // for Rectangle
 #include "util/Util.h"                                  // for npos
+#include "util/raii/CairoWrappers.h"                     // for CairoSurfaceSPtr, CairoSPtr
+#include "view/DocumentView.h"                         // for DocumentView
 #include "util/glib_casts.h"                            // for wrap_v
-#include "util/gtk4_helper.h"                           // for gtk_scrolled_window_set_child
+#include <gtk/gtk.h>
 #include "util/i18n.h"
 #include "util/safe_casts.h"  // for round_cast
 
@@ -62,7 +64,6 @@ constexpr int SMALL_MOVE_AMOUNT = 1;
 constexpr int LARGE_MOVE_AMOUNT = 10;
 constexpr double KEYBOARD_SCALE_STEP = 1.1;
 constexpr guint PRELOAD_DEBOUNCE_MILLISECONDS = 150;
-constexpr guint MIN_ANIMATION_FRAME_INTERVAL_MILLISECONDS = 33;
 
 std::pair<size_t, size_t> XournalView::preloadPageBounds(size_t page, size_t maxPage) {
     const size_t preloadBefore = this->control->getSettings()->getPreloadPagesBefore();
@@ -88,29 +89,11 @@ XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHand
             gtk_xournal_new(this, inputContext, scrollHandling->getVertical(), scrollHandling->getHorizontal()),
             xoj::util::adopt);
 
-    g_signal_connect(this->widget.get(), "map", G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                         static_cast<XournalView*>(data)->refreshAnimatedImages(true);
-                     }),
-                     this);
-    g_signal_connect(this->widget.get(), "unmap", G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                         auto* view = static_cast<XournalView*>(data);
-                         view->stopAnimatedImages();
-                         view->animatedImages.clear();
-                         view->animationPageIndices.clear();
-                     }),
-                     this);
+    this->mediaAnimationController = std::make_unique<xoj::gui::MediaAnimationController>(this);
+    this->mediaAnimationController->attachWidget(this->widget.get());
+
     gtk_scrolled_window_set_child(parent, this->widget.get());
-
-
-    g_signal_connect(getWidget(), "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-                         // Disable event compression
-                         if (gtk_widget_get_realized(widget)) {
-                             gdk_window_set_event_compression(gtk_widget_get_window(widget), false);
-                         } else {
-                             g_warning("could not disable event compression");
-                         }
-                     }),
-                     nullptr);
+    inputContext->connect(this->widget.get());
 
     this->repaintHandler = std::make_unique<RepaintHandler>(this);
 
@@ -122,29 +105,45 @@ XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHand
 }
 
 XournalView::~XournalView() {
-    this->stopAnimatedImages();
-    if (widthPopoverTimeout) {
-        g_source_remove(widthPopoverTimeout);
+    if (this->mediaAnimationController) {
+        this->mediaAnimationController->shutdown();
     }
-    if (widthPopover) {
-        gtk_widget_destroy(widthPopover);
+    // GtkScrolledWindow can keep the canvas alive until the window is destroyed.
+    // The widget may already have been disposed (its input then is gone).
+    auto* xournalWidget = GTK_XOURNAL(this->widget.get());
+    if (xournalWidget->input) {
+        xournalWidget->input->disconnect();
     }
-    if (this->preloadTimeout != 0) {
-        g_source_remove(this->preloadTimeout);
-        this->preloadTimeout = 0;
-    }
+    // The widget can outlive this view: do not leave it with a dangling pointer to it
+    xournalWidget->view = nullptr;
+    g_signal_handlers_disconnect_by_data(this->widget.get(), this);
+    // Destroy page views (joining any in-flight RenderJob via Scheduler::removePage) before freeing the controller.
+    this->viewPages.clear();
+    this->mediaAnimationController.reset();
+    this->preloadTimeout.cancel();
+    this->preloadDeadlineUs = 0;
 }
 
 auto XournalView::clearMemoryTimer(XournalView* widget) -> gboolean {
     // Let the scroll-settle timer own cleanup while an adjustment burst is active.
-    if (widget->preloadTimeout == 0) {
+    if (!widget->preloadTimeout) {
         widget->cleanupBufferCache();
     }
     return G_SOURCE_CONTINUE;
 }
 
 auto XournalView::preloadPagesTimer(XournalView* widget) -> gboolean {
-    widget->preloadTimeout = 0;
+    const gint64 now = g_get_monotonic_time();
+    if (now < widget->preloadDeadlineUs) {
+        const gint64 remainingMs = (widget->preloadDeadlineUs - now + 999) / 1000;
+        const guint delayMs = static_cast<guint>(std::max<gint64>(1, remainingMs));
+        widget->preloadTimeout.consume();
+        widget->preloadTimeout = g_timeout_add(delayMs, xoj::util::wrap_v<preloadPagesTimer>, widget);
+        return G_SOURCE_REMOVE;
+    }
+
+    widget->preloadTimeout.consume();
+    widget->preloadDeadlineUs = 0;
     const auto generation = widget->preloadGeneration.load(std::memory_order_acquire);
     widget->preloadSurroundingPages(generation);
     if (widget->currentPage != npos && widget->currentPage < widget->viewPages.size() &&
@@ -154,164 +153,10 @@ auto XournalView::preloadPagesTimer(XournalView* widget) -> gboolean {
     return G_SOURCE_REMOVE;
 }
 
-auto XournalView::animatedImagesTimer(XournalView* widget) -> void { widget->advanceVisibleAnimatedImages(); }
-
-void XournalView::stopAnimatedImages() {
-    if (this->animationTimeout != 0) {
-        g_source_remove(this->animationTimeout);
-        this->animationTimeout = 0;
+void XournalView::syncMediaAnimations() {
+    if (this->mediaAnimationController) {
+        this->mediaAnimationController->sync();
     }
-    this->animationTimeoutDeadlineUs = 0;
-}
-
-void XournalView::refreshAnimatedImages(bool rescanPages) {
-    if (!this->widget || !gtk_widget_get_mapped(this->widget.get())) {
-        this->stopAnimatedImages();
-        this->animatedImages.clear();
-        this->animationPageIndices.clear();
-        return;
-    }
-
-    const auto visiblePages = this->getLayout()->getVisiblePages();
-    if (rescanPages || visiblePages != this->animationPageIndices) {
-        std::vector<AnimatedImage> images;
-        std::shared_lock<Document> lock(*this->control->getDocument());
-
-        for (const size_t pageIndex: visiblePages) {
-            if (pageIndex >= this->viewPages.size()) {
-                continue;
-            }
-
-            XojPageView* view = this->viewPages[pageIndex].get();
-            PageRef page = view->getPage();
-            for (const Layer* layer: page->getLayersView()) {
-                if (!layer->isVisible()) {
-                    continue;
-                }
-                for (const Element* element: layer->getElementsView()) {
-                    if (element->getType() != ELEMENT_IMAGE) {
-                        continue;
-                    }
-
-                    auto* image = static_cast<const Image*>(element);
-                    if (image->isAnimated()) {
-                        images.push_back({view, image});
-                    }
-                }
-            }
-        }
-
-        this->animationPageIndices = visiblePages;
-        this->animatedImages = std::move(images);
-    }
-
-    this->animatedImages.erase(std::remove_if(this->animatedImages.begin(), this->animatedImages.end(),
-                                              [](const AnimatedImage& image) { return image.selection != nullptr; }),
-                               this->animatedImages.end());
-    if (EditSelection* selection = this->getSelection()) {
-        XojPageView* view = selection->getView();
-        for (const Element* element: selection->getElementsView()) {
-            if (element->getType() == ELEMENT_IMAGE) {
-                auto* image = static_cast<const Image*>(element);
-                if (image->isAnimated()) {
-                    this->animatedImages.push_back({view, image, selection});
-                }
-            }
-        }
-    }
-
-    this->scheduleAnimatedImagesTimer();
-}
-
-xoj::util::Rectangle<double> XournalView::animatedImageBounds(const AnimatedImage& animatedImage) const {
-    if (!animatedImage.selection) {
-        return animatedImage.image->getBoundingBox();
-    }
-
-    const auto bounds = animatedImage.selection->getBoundingBoxInView();
-    const auto position = animatedImage.view->getPixelPosition();
-    const double zoom = this->getZoom();
-    return {(bounds.x - position.x) / zoom, (bounds.y - position.y) / zoom, bounds.width / zoom, bounds.height / zoom};
-}
-
-void XournalView::scheduleAnimatedImagesTimer() {
-    if (!gtk_widget_get_mapped(this->widget.get()) || this->animatedImages.empty()) {
-        this->stopAnimatedImages();
-        return;
-    }
-
-    int nextDelay = std::numeric_limits<int>::max();
-    const XojPageView* lastView = nullptr;
-    std::unique_ptr<Rectangle<double>> visibleRect;
-    for (const auto& animatedImage: this->animatedImages) {
-        if (lastView != animatedImage.view) {
-            lastView = animatedImage.view;
-            visibleRect.reset(this->getVisibleRect(lastView));
-        }
-        if (!visibleRect || !this->animatedImageBounds(animatedImage).intersects(*visibleRect)) {
-            continue;
-        }
-
-        const int delay = animatedImage.image->getAnimationDelay();
-        if (delay >= 0) {
-            nextDelay = std::min(nextDelay, delay);
-        }
-    }
-
-    if (nextDelay == std::numeric_limits<int>::max()) {
-        this->stopAnimatedImages();
-        return;
-    }
-
-    const guint interval = static_cast<guint>(std::max<int>(nextDelay, MIN_ANIMATION_FRAME_INTERVAL_MILLISECONDS));
-    const gint64 deadline = g_get_monotonic_time() + static_cast<gint64>(interval) * 1000;
-    if (this->animationTimeout != 0 && this->animationTimeoutDeadlineUs <= deadline) {
-        return;
-    }
-
-    this->stopAnimatedImages();
-    this->animationTimeout = g_timeout_add_full(G_PRIORITY_LOW, interval,
-                                                xoj::util::wrap_for_once_v<animatedImagesTimer>, this, nullptr);
-    this->animationTimeoutDeadlineUs = deadline;
-}
-
-void XournalView::advanceVisibleAnimatedImages() {
-    this->animationTimeout = 0;
-    this->animationTimeoutDeadlineUs = 0;
-    if (!this->widget || !gtk_widget_get_mapped(this->widget.get())) {
-        this->animatedImages.clear();
-        this->animationPageIndices.clear();
-        return;
-    }
-
-    std::shared_lock<Document> lock(*this->control->getDocument());
-    const XojPageView* lastView = nullptr;
-    std::unique_ptr<Rectangle<double>> visibleRect;
-    for (const auto& animatedImage: this->animatedImages) {
-        if (lastView != animatedImage.view) {
-            lastView = animatedImage.view;
-            visibleRect.reset(this->getVisibleRect(lastView));
-        }
-        if (!visibleRect) {
-            continue;
-        }
-
-        const auto bounds = this->animatedImageBounds(animatedImage);
-        const bool changed = animatedImage.image->advanceAnimation().first;
-        if (changed) {
-            if (auto damage = bounds.intersects(*visibleRect); damage.has_value()) {
-                if (animatedImage.selection) {
-                    animatedImage.selection->invalidateRenderBuffer();
-                    animatedImage.view->repaintArea(damage->x, damage->y, damage->x + damage->width,
-                                                    damage->y + damage->height);
-                } else {
-                    animatedImage.view->rerenderRect(damage->x, damage->y, damage->width, damage->height);
-                }
-            }
-        }
-    }
-
-    this->scheduleAnimatedImagesTimer();
 }
 
 auto XournalView::preloadVisiblePages(std::uint64_t generation) -> void {
@@ -366,12 +211,14 @@ auto XournalView::preloadSurroundingPages(std::uint64_t generation) -> void {
 }
 
 auto XournalView::schedulePreloadPages() -> void {
-    if (this->preloadTimeout != 0) {
-        g_source_remove(this->preloadTimeout);
-        this->preloadTimeout = 0;
+    if (this->currentPage == npos || this->currentPage >= this->viewPages.size()) {
+        this->preloadTimeout.cancel();
+        this->preloadDeadlineUs = 0;
+        return;
     }
 
-    if (this->currentPage != npos && this->currentPage < this->viewPages.size()) {
+    this->preloadDeadlineUs = g_get_monotonic_time() + static_cast<gint64>(PRELOAD_DEBOUNCE_MILLISECONDS) * 1000;
+    if (!this->preloadTimeout) {
         this->preloadTimeout = g_timeout_add(PRELOAD_DEBOUNCE_MILLISECONDS, xoj::util::wrap_v<preloadPagesTimer>, this);
     }
 }
@@ -379,9 +226,9 @@ auto XournalView::schedulePreloadPages() -> void {
 auto XournalView::scrollChanged() -> void {
     const auto generation = this->preloadGeneration.fetch_add(1, std::memory_order_release) + 1;
     this->control->getScheduler()->cancelStalePreloadPages(generation);
+    this->syncMediaAnimations();
     this->preloadVisiblePages(generation);
     this->schedulePreloadPages();
-    this->refreshAnimatedImages();
 }
 
 auto XournalView::cleanupBufferCache() -> void {
@@ -419,7 +266,162 @@ auto XournalView::getCurrentPage() const -> size_t { return currentPage; }
 
 const int scrollKeySize = 30;
 
+void XournalView::beginColorPick() {
+    this->pickingColor = true;
+    getCursor()->setPickingColor(true);
+}
+
+void XournalView::releaseAltColorPick() {
+    if (pickingWithAlt) {
+        pickingWithAlt = false;
+        cancelColorPick();
+    }
+}
+
+void XournalView::cancelColorPick() {
+    this->pickingColor = false;
+    getCursor()->setPickingColor(false);
+    if (pickLoupe) {
+        pickLoupe->hide();
+    }
+}
+
+xoj::util::CairoSurfaceSPtr XournalView::renderPixels(const xoj::util::Point<double>& layoutPos, int n) const {
+    XojPageView* page = getLayout()->getPageViewAt(round_cast<int>(layoutPos.x), round_cast<int>(layoutPos.y));
+    if (!page) {
+        return nullptr;
+    }
+    const auto origin = page->getPixelPosition();
+    const double relX = std::floor(layoutPos.x) - origin.x - n / 2;
+    const double relY = std::floor(layoutPos.y) - origin.y - n / 2;
+    const double zoom = getZoom();
+
+    // Sample directly from the cached page buffer when available; fall back to DocumentView only when unbuffered.
+    xoj::util::CairoSurfaceSPtr surface(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, n, n), xoj::util::adopt);
+    xoj::util::CairoSPtr cr(cairo_create(surface.get()), xoj::util::adopt);
+    if (!page->sampleBufferPixels(cr.get(), relX, relY, zoom)) {
+        cairo_translate(cr.get(), -relX, -relY);
+        cairo_scale(cr.get(), zoom, zoom);
+        DocumentView view;
+        view.setPdfCache(getCache());
+        std::shared_lock<Document> lock(*getDocument());
+        view.drawPage(page->getPage(), cr.get(), false);
+    } else if (this->mediaAnimationController) {
+        cairo_save(cr.get());
+        cairo_translate(cr.get(), -relX, -relY);
+        cairo_scale(cr.get(), zoom, zoom);
+        const bool fadeOut = getControl()->getToolHandler()->getToolType() == TOOL_PLAY_OBJECT;
+        this->mediaAnimationController->paintPageOverlays(page, cr.get(), fadeOut);
+        cairo_restore(cr.get());
+    }
+    cairo_surface_flush(surface.get());
+    return surface;
+}
+
+void XournalView::updateColorPickLoupe(const xoj::util::Point<double>& widgetPos,
+                                       const xoj::util::Point<double>& layoutPos) {
+    GtkWidget* overlay = gtk_widget_get_ancestor(getWidget(), GTK_TYPE_OVERLAY);
+    if (!overlay) {
+        return;
+    }
+    auto pixels = renderPixels(layoutPos, ColorPickLoupe::GRID);
+    if (!pixels) {
+        if (pickLoupe) {
+            pickLoupe->hide();
+        }
+        return;
+    }
+    if (!pickLoupe) {
+        pickLoupe = std::make_unique<ColorPickLoupe>(GTK_OVERLAY(overlay));
+    }
+    graphene_point_t in = GRAPHENE_POINT_INIT(static_cast<float>(widgetPos.x), static_cast<float>(widgetPos.y));
+    graphene_point_t out;
+    if (!gtk_widget_compute_point(getWidget(), overlay, &in, &out)) {
+        return;
+    }
+    pickLoupe->show({double(out.x), double(out.y)}, std::move(pixels));
+}
+
+std::optional<Color> XournalView::sampleColorAt(const xoj::util::Point<double>& layoutPos) const {
+    auto surface = renderPixels(layoutPos, 1);
+    if (!surface) {
+        return std::nullopt;
+    }
+    const auto* px = reinterpret_cast<const uint32_t*>(cairo_image_surface_get_data(surface.get()));
+    const uint32_t argb = *px;
+    const uint32_t a = argb >> 24;
+    if (a == 0) {
+        return std::nullopt;
+    }
+    // Un-premultiply (the page background is opaque, so this is normally the identity)
+    auto un = [a](uint32_t c) { return std::min<uint32_t>(255, (c * 255 + a / 2) / a); };
+    return Color(static_cast<uint8_t>(un((argb >> 16) & 0xFF)), static_cast<uint8_t>(un((argb >> 8) & 0xFF)),
+                 static_cast<uint8_t>(un(argb & 0xFF)));
+}
+
+void XournalView::finishColorPick(const xoj::util::Point<double>& layoutPos) {
+    cancelColorPick();
+    if (pickingWithAlt) {
+        beginColorPick();  // Alt is still held: keep picking until it is released
+    }
+    auto picked = sampleColorAt(layoutPos);
+    if (!picked) {
+        return;
+    }
+    Control* ctrl = getControl();
+    auto* actions = ctrl->getActionDatabase();
+    if (!actions->isActionEnabled(Action::TOOL_COLOR)) {
+        ctrl->selectTool(TOOL_PEN);  // The current tool has no color: pick it up with the pen
+    }
+    actions->fireChangeActionState(Action::TOOL_COLOR, *picked);
+    if (auto* overlay = ctrl->getWindow()->getToastOverlay()) {
+        char text[32];
+        g_snprintf(text, sizeof text, "#%02X%02X%02X", picked->red, picked->green, picked->blue);
+        std::string msg = std::string(_("Color picked")) + " " + text;
+        AdwToast* toast = adw_toast_new(msg.c_str());
+        adw_toast_set_timeout(toast, 2);
+        adw_toast_overlay_add_toast(overlay, toast);
+    }
+}
+
+bool XournalView::canArmAltColorPick(const KeyEvent& event) const {
+    if ((event.keyval != GDK_KEY_Alt_L && event.keyval != GDK_KEY_Alt_R) || this->pickingColor ||
+        (event.state & (GDK_CONTROL_MASK | GDK_SHIFT_MASK)) || control->getTextEditor() || getSelection() != nullptr) {
+        return false;
+    }
+    if (this->widget && GTK_XOURNAL(this->widget.get())->input &&
+        GTK_XOURNAL(this->widget.get())->input->hasActiveInput()) {
+        return false;
+    }
+    const ToolHandler* toolHandler = control->getToolHandler();
+    if (!toolHandler->hasCapability(TOOL_CAP_COLOR)) {
+        return false;
+    }
+    const ToolType tt = toolHandler->getToolType();
+    if (tt == TOOL_ERASER || tt == TOOL_SMART_SELECT) {
+        return false;
+    }
+    if (tt == TOOL_PEN || tt == TOOL_HIGHLIGHTER) {
+        const DrawingType dt = toolHandler->getDrawingType();
+        if (dt != DRAWING_TYPE_DEFAULT && dt != DRAWING_TYPE_SHAPE_RECOGNIZER) {
+            return false;
+        }
+    }
+    return true;
+}
+
 auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
+    if (canArmAltColorPick(event)) {
+        // Like Photoshop: Alt turns a drawing tool into the eyedropper for as long as it is held
+        pickingWithAlt = true;
+        beginColorPick();
+        return false;
+    }
+    if (this->pickingColor && event.keyval == GDK_KEY_Escape) {
+        pickingWithAlt = false;
+        cancelColorPick();
+        return true;
+    }
     size_t p = getCurrentPage();
     if (p != npos && p < this->viewPages.size()) {
         auto& v = this->viewPages[p];
@@ -469,7 +471,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         }
 
         int d = REGULAR_MOVE_AMOUNT;
-        if (state == GDK_MOD1_MASK) {
+        if (state == GDK_ALT_MASK) {
             d = SMALL_MOVE_AMOUNT;
         } else if (state == GDK_SHIFT_MASK) {
             d = LARGE_MOVE_AMOUNT;
@@ -497,6 +499,13 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         return true;
     }
 
+    // Use the physical modifiers here so a consumed Shift/AltGr cannot trigger bare tool keys.
+    const auto modifiers = event.sourceEvent ? gdk_event_get_modifier_state(event.sourceEvent) : state;
+    if (xoj::keys::handleBareKey(control, keyval, modifiers, false,
+                                 event.sourceEvent ? gdk_key_event_get_keycode(event.sourceEvent) : 0)) {
+        return true;
+    }
+
     Layout* layout = this->getLayout();
 
     if (!state) {
@@ -510,24 +519,10 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         }
     }
 
-    if (keyval == GDK_KEY_space && !(state & (GDK_CONTROL_MASK | GDK_MOD1_MASK))) {
+    if (keyval == GDK_KEY_space && !(state & (GDK_CONTROL_MASK | GDK_ALT_MASK))) {
         this->spacePanHeld = true;
         getCursor()->setTemporaryHand(true);
         return true;
-    }
-
-    if ((keyval == GDK_KEY_bracketleft || keyval == GDK_KEY_bracketright) &&
-        !(state & (GDK_CONTROL_MASK | GDK_MOD1_MASK | GDK_SHIFT_MASK))) {
-        auto* tools = control->getToolHandler();
-        if (tools->isDrawingTool() && tools->hasCapability(TOOL_CAP_SIZE)) {
-            const int step = keyval == GDK_KEY_bracketright ? 1 : -1;
-            const auto size = static_cast<ToolSize>(std::clamp(static_cast<int>(tools->getSize()) + step,
-                                                               static_cast<int>(TOOL_SIZE_VERY_FINE),
-                                                               static_cast<int>(TOOL_SIZE_VERY_THICK)));
-            tools->setSize(size);
-            showWidthIndicator(tools->getThickness());
-            return true;
-        }
     }
 
     // Numeric keypad always navigates by page
@@ -553,7 +548,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
 
 
     if (keyval == GDK_KEY_Up || keyval == GDK_KEY_k || keyval == GDK_KEY_K) {
-        if (control->getSettings()->isPresentationMode()) {
+        if (layout->isPresentationMode()) {
             control->getScrollHandler()->goToPreviousPage();
             return true;
         }
@@ -569,7 +564,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
     }
 
     if (keyval == GDK_KEY_Down || keyval == GDK_KEY_j || keyval == GDK_KEY_J) {
-        if (control->getSettings()->isPresentationMode()) {
+        if (layout->isPresentationMode()) {
             control->getScrollHandler()->goToNextPage();
             return true;
         }
@@ -590,7 +585,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
             return true;
         }
         if (!state) {
-            if (control->getSettings()->isPresentationMode()) {
+            if (layout->isPresentationMode()) {
                 control->getScrollHandler()->goToPreviousPage();
             } else {
                 layout->scrollRelative(-scrollKeySize, 0);
@@ -606,7 +601,7 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         }
 
         if (!state) {
-            if (control->getSettings()->isPresentationMode()) {
+            if (layout->isPresentationMode()) {
                 control->getScrollHandler()->goToNextPage();
             } else {
                 layout->scrollRelative(scrollKeySize, 0);
@@ -625,60 +620,10 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         return true;
     }
 
-    // Switch color on number key
-    auto& colors = control->getWindow()->getToolMenuHandler()->getColorToolItems();
-    if (!state && (keyval >= GDK_KEY_0) && (keyval < GDK_KEY_0 + std::min((std::size_t)10, colors.size()))) {
-        std::size_t index = std::min(colors.size() - 1, (std::size_t)(9 + (keyval - GDK_KEY_0)) % 10);
-        const auto& colorToolItem = colors.at(index);
-        if (auto* db = control->getActionDatabase(); db->isActionEnabled(Action::TOOL_COLOR)) {
-            control->getActionDatabase()->fireChangeActionState(Action::TOOL_COLOR, colorToolItem->getColor());
-        }
-        return true;
-    }
     return false;
 }
 
 auto XournalView::getRepaintHandler() const -> RepaintHandler* { return this->repaintHandler.get(); }
-
-void XournalView::showWidthIndicator(double width) {
-    if (widthPopoverTimeout) {
-        g_source_remove(widthPopoverTimeout);
-        widthPopoverTimeout = 0;
-    }
-    if (widthPopover) {
-        gtk_widget_destroy(widthPopover);
-    }
-    widthPopover = gtk_popover_new(widget.get());
-    gtk_popover_set_modal(GTK_POPOVER(widthPopover), false);
-    gtk_widget_set_can_focus(widthPopover, false);
-    auto* text = g_strdup_printf(_("Stroke width: %.2f"), width);
-    auto* label = gtk_label_new(text);
-    g_free(text);
-    gtk_widget_set_margin_start(label, 10);
-    gtk_widget_set_margin_end(label, 10);
-    gtk_widget_set_margin_top(label, 6);
-    gtk_widget_set_margin_bottom(label, 6);
-    gtk_container_add(GTK_CONTAINER(widthPopover), label);
-    gint x = 20, y = 20;
-    if (auto* window = gtk_widget_get_window(widget.get())) {
-        auto* pointer = gdk_seat_get_pointer(gdk_display_get_default_seat(gtk_widget_get_display(widget.get())));
-        gdk_window_get_device_position(window, pointer, &x, &y, nullptr);
-    }
-    GdkRectangle anchor{x, y, 1, 1};
-    gtk_popover_set_pointing_to(GTK_POPOVER(widthPopover), &anchor);
-    gtk_widget_show_all(widthPopover);
-    gtk_popover_popup(GTK_POPOVER(widthPopover));
-    widthPopoverTimeout = g_timeout_add(
-            900,
-            +[](gpointer data) -> gboolean {
-                auto* self = static_cast<XournalView*>(data);
-                gtk_widget_destroy(self->widthPopover);
-                self->widthPopover = nullptr;
-                self->widthPopoverTimeout = 0;
-                return G_SOURCE_REMOVE;
-            },
-            this);
-}
 
 void XournalView::releaseSpacePan() {
     this->spacePanHeld = false;
@@ -686,6 +631,9 @@ void XournalView::releaseSpacePan() {
 }
 
 auto XournalView::onKeyReleaseEvent(const KeyEvent& event) -> bool {
+    if (event.keyval == GDK_KEY_Alt_L || event.keyval == GDK_KEY_Alt_R) {
+        releaseAltColorPick();
+    }
     if (event.keyval == GDK_KEY_space && this->spacePanHeld) {
         releaseSpacePan();
         return true;
@@ -709,6 +657,10 @@ void XournalView::onSettingsChanged() {
     if (this->cache) {
         this->cache->updateSettings(control->getSettings());
     }
+    if (this->widget && GTK_XOURNAL(this->widget.get())->input) {
+        GTK_XOURNAL(this->widget.get())->input->invalidateDeviceCache();
+    }
+    this->syncMediaAnimations();
 }
 
 // send the focus back to the appropriate widget
@@ -736,6 +688,18 @@ auto XournalView::getViewFor(size_t pageNr) const -> XojPageView* {
         return nullptr;
     }
     return this->viewPages[pageNr].get();
+}
+
+auto XournalView::getViewFor(const PageRef& page) const -> XojPageView* {
+    if (!page) {
+        return nullptr;
+    }
+    for (const auto& vp: this->viewPages) {
+        if (vp && vp->getPage() == page) {
+            return vp.get();
+        }
+    }
+    return nullptr;
 }
 
 void XournalView::pageSelected(size_t page) {
@@ -770,6 +734,14 @@ void XournalView::pageSelected(size_t page) {
 
     control->updateBackgroundSizeButton();
 
+    if (auto* layout = this->getLayout(); layout && layout->isPresentationMode() && page != npos &&
+        page < viewPages.size() && layout->getPresentedPage() != page) {
+        layout->setPresentedPage(page);
+        if (auto* zoom = control->getZoomControl(); zoom && zoom->isZoomPresentationMode()) {
+            zoom->updateZoomPresentationValue(page);
+        }
+    }
+
     // Keep pages entering the viewport responsive. Defer surrounding preloads until scrolling settles so the
     // background renderer does not spend the scroll burst on pages which are already stale.
     this->scrollChanged();
@@ -778,13 +750,20 @@ void XournalView::pageSelected(size_t page) {
 auto XournalView::getControl() const -> Control* { return control; }
 
 void XournalView::scrollTo(size_t pageNo, XojPdfRectangle rect) {
-    double zoom = getZoom();
     if (pageNo >= this->viewPages.size()) {
         return;
     }
 
-    // Make sure it is visible
     Layout* layout = this->getLayout();
+    const bool presentationMode = layout->isPresentationMode();
+    if (presentationMode) {
+        // Update the single-page LayoutMapper and presentation zoom to pageNo before reading geometry.
+        control->firePageSelected(pageNo);
+    }
+
+    double zoom = getZoom();
+
+    // Make sure it is visible
     auto p = layout->getPixelCoordinatesOfEntry(pageNo);
 
     int x = p.x + round_cast<int>(rect.x1 * zoom);
@@ -800,7 +779,12 @@ void XournalView::scrollTo(size_t pageNo, XojPdfRectangle rect) {
         height = round_cast<int>((rect.y2 - rect.y1) * zoom);
     }
 
-    layout->ensureRectIsVisible(x, y, width, height);
+    if (presentationMode && rect.x2 == -1 && rect.y2 == -1) {
+        // Presentation: the page sits in the exact center of the window, never glued to the top or bottom edge
+        layout->centerRectInView(x, y, width, height);
+    } else {
+        layout->ensureRectIsVisible(x, y, width, height);
+    }
 
     // Select the page
     control->firePageSelected(pageNo);
@@ -838,11 +822,26 @@ void XournalView::endSplineAllPages() const {
     }
 }
 
+void XournalView::cancelActiveToolInput() const {
+    if (this->widget && GTK_XOURNAL(this->widget.get())->input) {
+        GTK_XOURNAL(this->widget.get())->input->cancelActiveToolInput();
+    }
+    for (auto& v: this->viewPages) {
+        v->cancelActiveToolInput();
+    }
+}
+
+void XournalView::resetShapeRecognizers() const {
+    for (auto& v: this->viewPages) {
+        v->resetShapeRecognizer();
+    }
+}
+
 void XournalView::layerChanged(size_t page) {
+    this->syncMediaAnimations();
     if (page != npos && page < this->viewPages.size()) {
         this->viewPages[page]->rerenderPage();
     }
-    this->refreshAnimatedImages(true);
 }
 
 void XournalView::getPasteTarget(double& x, double& y) const {
@@ -851,25 +850,22 @@ void XournalView::getPasteTarget(double& x, double& y) const {
         return;
     }
 
-    Rectangle<double>* rect = getVisibleRect(pageNo);
-
-    if (rect) {
+    if (auto rect = getVisibleRect(pageNo)) {
         x = rect->x + rect->width / 2;
         y = rect->y + rect->height / 2;
-        delete rect;
     }
 }
 
-auto XournalView::getVisibleRect(size_t page) const -> Rectangle<double>* {
+auto XournalView::getVisibleRect(size_t page) const -> std::optional<Rectangle<double>> {
     if (page == npos || page >= this->viewPages.size()) {
-        return nullptr;
+        return std::nullopt;
     }
     auto& p = this->viewPages[page];
 
     return getVisibleRect(p.get());
 }
 
-auto XournalView::getVisibleRect(const XojPageView* redrawable) const -> Rectangle<double>* {
+auto XournalView::getVisibleRect(const XojPageView* redrawable) const -> std::optional<Rectangle<double>> {
     return gtk_xournal_get_visible_area(this->widget.get(), redrawable);
 }
 
@@ -905,14 +901,19 @@ void XournalView::ensureRectIsVisible(int x, int y, int width, int height) {
 
 void XournalView::zoomChanged() {
     ZoomControl* zoom = control->getZoomControl();
-    this->getLayout()->recomputeCenteringPadding();
+    {
+        Layout::DelayUpdateGuard guard(*this->getLayout(), /*fullRepaint=*/true);
+        this->getLayout()->recomputeCenteringPadding();
 
-    if (zoom->isZoomPresentationMode()) {
-        scrollTo(this->getCurrentPage());
-    } else if (zoom->isZoomSequenceActive()) {
-        auto pos = zoom->getScrollPositionAfterZoom();
-        Layout* layout = this->getLayout();
-        layout->scrollAbs(pos.x, pos.y);
+        if (zoom->isZoomPresentationMode()) {
+            scrollTo(this->getCurrentPage());
+        } else if (zoom->isZoomSequenceActive()) {
+            auto pos = zoom->getScrollPositionAfterZoom();
+            Layout* layout = this->getLayout();
+            layout->scrollAbs(pos.x, pos.y);
+        }
+
+        this->lastSelectionPaintBounds.reset();
     }
 
     // Updates the Eraser's cursor icon in order to make it as big as the erasing area
@@ -924,38 +925,54 @@ void XournalView::zoomChanged() {
 
     this->control->getScheduler()->blockRerenderZoom();
 
-    gtk_widget_queue_draw(getWidget());
-    this->refreshAnimatedImages(true);
+    this->syncMediaAnimations();
 }
 
 void XournalView::pageSizeChanged(size_t page) {
     layoutPages();
+    this->syncMediaAnimations();
     if (page != npos && page < this->viewPages.size()) {
         this->viewPages[page]->rerenderPage(/* sizeChanged */ true);
     }
-    this->refreshAnimatedImages();
 }
 
 void XournalView::pageChanged(size_t page) {
+    this->syncMediaAnimations();
     if (page != npos && page < this->viewPages.size()) {
         this->viewPages[page]->rerenderPage();
     }
-    this->refreshAnimatedImages(true);
 }
 
 void XournalView::pageDeleted(size_t page) {
     const size_t currentPageNo = control->getCurrentPageNo();
 
-    viewPages.erase(begin(viewPages) + static_cast<long>(page));
+    if (page < viewPages.size()) {
+        // Hold off the scheduler render/bg lanes while viewPages shifts and Layout::recalculate() rebuilds pc.mapper
+        // so background RenderJobs never read a partially shifted or null slot in viewPages.
+        XournalScheduler* scheduler = this->control->getScheduler();
+        scheduler->lock();
 
-    layoutPages();
+        if (EditSelection* sel = getSelection();
+            sel && (sel->getView() == viewPages[page].get() || sel->getSourceView() == viewPages[page].get())) {
+            clearSelection();
+        }
+        if (this->mediaAnimationController) {
+            this->mediaAnimationController->onPageViewRemoved(viewPages[page].get());
+        }
+        viewPages.erase(begin(viewPages) + static_cast<long>(page));
+        layoutPages();
+
+        scheduler->unlock();
+    } else {
+        layoutPages();
+    }
 
     if (currentPageNo > page) {
         control->getScrollHandler()->scrollToPage(currentPageNo - 1);
     } else {
         control->getScrollHandler()->scrollToPage(currentPageNo);
     }
-    this->refreshAnimatedImages(true);
+    this->syncMediaAnimations();
 }
 
 auto XournalView::getTextEditor() const -> TextEditor* {
@@ -976,13 +993,16 @@ void XournalView::pageInserted(size_t page) {
     auto pageView = std::make_unique<XojPageView>(this, doc->getPage(page));
     doc->unlock_shared();
 
+    XournalScheduler* scheduler = this->control->getScheduler();
+    scheduler->lock();
     viewPages.insert(begin(viewPages) + as_signed(page), std::move(pageView));
 
     layoutPages();
     // check which pages are visible and select the most visible page
     Layout* layout = this->getLayout();
     layout->updateVisibility();
-    this->refreshAnimatedImages(true);
+    this->syncMediaAnimations();
+    scheduler->unlock();
 }
 
 auto XournalView::getZoom() const -> double { return control->getZoomControl()->getZoom(); }
@@ -997,6 +1017,11 @@ void XournalView::clearSelection() {
         }
     }
     EditSelection* sel = GTK_XOURNAL(widget.get())->selection;
+    if (sel) {
+        const Range oldBounds = sel->getPaintBoundsInView();
+        this->lastSelectionPaintBounds =
+                this->lastSelectionPaintBounds ? this->lastSelectionPaintBounds->unite(oldBounds) : oldBounds;
+    }
     GTK_XOURNAL(widget.get())->selection = nullptr;
     delete sel;
 
@@ -1004,7 +1029,7 @@ void XournalView::clearSelection() {
 
     getCursor()->setMouseSelectionType(CURSOR_SELECTION_NONE);
     control->getToolHandler()->setSelectionEditTools(false, false, false, false);
-    this->refreshAnimatedImages(true);
+    this->syncMediaAnimations();
 }
 
 void XournalView::deleteSelection(EditSelection* sel) {
@@ -1031,6 +1056,17 @@ void XournalView::setSelection(EditSelection* selection) {
 
     GTK_XOURNAL(this->widget.get())->selection = selection;
     control->setClipboardHandlerSelection(getSelection());
+    syncSelectionEditTools();
+    repaintSelection();
+    this->syncMediaAnimations();
+}
+
+void XournalView::syncSelectionEditTools() {
+    EditSelection* selection = getSelection();
+    if (!selection) {
+        control->getToolHandler()->setSelectionEditTools(false, false, false, false);
+        return;
+    }
 
     bool canChangeSize = false;
     bool canChangeColor = false;
@@ -1068,48 +1104,49 @@ void XournalView::setSelection(EditSelection* selection) {
     }
 
     control->getToolHandler()->setSelectionEditTools(canChangeColor, canChangeSize, canChangeFill, canChangeLineStyle);
-
-    repaintSelection();
-    this->refreshAnimatedImages(true);
 }
 
 void XournalView::repaintSelection(bool evenWithoutSelection) {
-    if (evenWithoutSelection) {
-        gtk_widget_queue_draw(this->widget.get());
-        return;
-    }
-
     EditSelection* selection = getSelection();
-    if (selection == nullptr) {
+    if (!evenWithoutSelection && selection == nullptr) {
         return;
     }
 
-    // repaint always the whole widget
-    gtk_widget_queue_draw(this->widget.get());
+    Range dirty;
+    if (this->lastSelectionPaintBounds) {
+        dirty = *this->lastSelectionPaintBounds;
+    }
+    if (selection) {
+        const Range current = selection->getPaintBoundsInView();
+        dirty = dirty.isValid() ? dirty.unite(current) : current;
+        this->lastSelectionPaintBounds = current;
+    } else {
+        this->lastSelectionPaintBounds.reset();
+    }
+
+    if (dirty.isValid() && !dirty.empty()) {
+        gtk_xournal_repaint_area(this->widget.get(), floor_cast<int>(dirty.minX), floor_cast<int>(dirty.minY),
+                                 ceil_cast<int>(dirty.maxX), ceil_cast<int>(dirty.maxY));
+    } else if (evenWithoutSelection) {
+        gtk_xournal_repaint(this->widget.get());
+    }
 }
 
-void XournalView::layoutPages() { this->getLayout()->recalculate(); }
-
-auto XournalView::getDisplayHeight() const -> int {
-    GtkAllocation allocation = {0};
-    gtk_widget_get_allocation(this->widget.get(), &allocation);
-    return allocation.height;
+void XournalView::layoutPages() {
+    this->lastSelectionPaintBounds.reset();
+    this->getLayout()->recalculate();
+    this->syncMediaAnimations();
 }
 
-auto XournalView::getDisplayWidth() const -> int {
-    GtkAllocation allocation = {0};
-    gtk_widget_get_allocation(this->widget.get(), &allocation);
-    return allocation.width;
-}
+auto XournalView::getDisplayHeight() const -> int { return gtk_widget_get_height(this->widget.get()); }
+
+auto XournalView::getDisplayWidth() const -> int { return gtk_widget_get_width(this->widget.get()); }
 
 auto XournalView::isPageVisible(size_t page, int* visibleHeight) const -> bool {
-    Rectangle<double>* rect = getVisibleRect(page);
-    if (rect) {
+    if (auto rect = getVisibleRect(page)) {
         if (visibleHeight) {
             *visibleHeight = round_cast<int>(rect->height);
         }
-
-        delete rect;
         return true;
     }
     if (visibleHeight) {
@@ -1128,9 +1165,9 @@ void XournalView::documentChanged(DocumentChangeType type) {
     scheduler->lock();
     scheduler->removeAllJobs();
 
-    this->stopAnimatedImages();
-    this->animatedImages.clear();
-    this->animationPageIndices.clear();
+    if (this->mediaAnimationController) {
+        this->mediaAnimationController->clear();
+    }
 
     clearSelection();
 
@@ -1150,7 +1187,7 @@ void XournalView::documentChanged(DocumentChangeType type) {
 
     layoutPages();
     scrollTo(0);
-    this->refreshAnimatedImages(true);
+    this->syncMediaAnimations();
 
     scheduler->unlock();
 }
@@ -1171,8 +1208,16 @@ auto XournalView::copy() -> bool {
         return false;
     }
 
-    auto& page = viewPages[p];
-    return page->copy();
+    if (viewPages[p]->copy()) {
+        return true;
+    }
+
+    auto* toolbox = control->getWindow()->getPdfToolbox();
+    if (toolbox->hasSelection()) {
+        toolbox->copyTextToClipboard();
+        return true;
+    }
+    return false;
 }
 
 auto XournalView::paste() -> bool {

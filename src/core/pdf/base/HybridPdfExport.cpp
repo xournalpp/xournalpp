@@ -42,7 +42,8 @@ auto HybridPdfExport::createPdf(fs::path const& file, const PageRangeVector& ran
         // For progressive mode or without any background, cairo export seems enough.
         return XojCairoPdfExport::createPdf(file, range, progressiveMode);
     }
-    if (range.empty()) {
+    const size_t pageCount = doc->getPageCount();
+    if (range.empty() || pageCount == 0) {
         this->lastError = _("No pages to export!");
         return false;
     }
@@ -60,7 +61,9 @@ auto HybridPdfExport::createPdf(fs::path const& file, const PageRangeVector& ran
     size_t count = 0;
     for (const auto& e: range) {
         xoj_assert(e.last >= e.first);  // Ok, when the PageRangeVector was the result of parsing
-        count += e.last - e.first + 1;  // Not accurate, if e.last is > doc->getPageCount()
+        if (e.first < pageCount) {
+            count += std::min(e.last, pageCount - 1) - e.first + 1;
+        }
     }
 
     if (this->progressListener) {
@@ -71,16 +74,21 @@ auto HybridPdfExport::createPdf(fs::path const& file, const PageRangeVector& ran
     std::vector<OutputPageInfo> overlayToBackgroundIndex;
     overlayToBackgroundIndex.reserve(count);
     for (const auto& e: range) {
-        auto max = std::min(e.last, doc->getPageCount() - 1);  // Should be e.last for parsed PageRangeVector
+        if (e.first >= pageCount) {
+            continue;
+        }
+        auto max = std::min(e.last, pageCount - 1);  // Should be e.last for parsed PageRangeVector
         for (size_t i = e.first; i <= max; i++) {
-
             PageRef p = doc->getPage(i);
+            if (!p) {
+                continue;
+            }
             if (p->isAnnotated() || p->getPdfPageNr() == npos) {
                 // Pages with only a PDF background and no annotations will be copied directly
                 exportPage(i, false /* omit background if PDF */);
-                overlayToBackgroundIndex.push_back({true, doc->getPage(i)->getPdfPageNr()});
+                overlayToBackgroundIndex.push_back({true, p->getPdfPageNr()});
             } else {
-                overlayToBackgroundIndex.push_back({false, doc->getPage(i)->getPdfPageNr()});
+                overlayToBackgroundIndex.push_back({false, p->getPdfPageNr()});
             }
 
             if (this->progressListener) {
@@ -97,7 +105,12 @@ auto HybridPdfExport::createPdf(fs::path const& file, const PageRangeVector& ran
 }
 
 auto HybridPdfExport::createPdf(fs::path const& file, bool progressiveMode) -> bool {
-    PageRangeVector range = {{0, doc->getPageCount() - 1}};
+    const size_t pageCount = doc->getPageCount();
+    if (pageCount == 0) {
+        this->lastError = _("No pages to export!");
+        return false;
+    }
+    PageRangeVector range = {{0, pageCount - 1}};
     return createPdf(file, range, progressiveMode);
 }
 

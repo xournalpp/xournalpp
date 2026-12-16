@@ -6,9 +6,9 @@
 
 #include <gtk/gtk.h>
 
+#include "gui/toolbarMenubar/ToolbarIcon.h"
 #include "util/GtkUtil.h"  // for setToggleButtonUnreleasable
 #include "util/glib_casts.h"
-#include "util/gtk4_helper.h"  // for gtk_popover_new
 
 /// Returns a floating ref
 static GtkWidget* createEmptyButton(GSimpleAction* a, const ComboToolButton::Entry& e) {
@@ -17,7 +17,7 @@ static GtkWidget* createEmptyButton(GSimpleAction* a, const ComboToolButton::Ent
     gtk_actionable_set_action_target_value(GTK_ACTIONABLE(btn), e.target.get());
     xoj::util::gtk::setToggleButtonUnreleasable(GTK_TOGGLE_BUTTON(btn));
     gtk_widget_set_tooltip_text(btn, e.name.c_str());
-    gtk_widget_set_can_focus(btn, false);  // todo(gtk4) not necessary anymore
+    gtk_widget_set_focus_on_click(btn, false);  // keep keyboard focus on the canvas
     return btn;
 }
 /// Returns a floating ref
@@ -25,7 +25,7 @@ static GtkWidget* createPopoverEntry(GSimpleAction* a, const ComboToolButton::En
     GtkWidget* entry = createEmptyButton(a, e);
 
     GtkBox* box = GTK_BOX(gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6));
-    gtk_box_append(box, gtk_image_new_from_icon_name(e.icon.c_str(), GTK_ICON_SIZE_SMALL_TOOLBAR));
+    gtk_box_append(box, gtk_image_new_from_icon_name(e.icon.c_str()));
     gtk_box_append(box, gtk_label_new(e.name.c_str()));
     gtk_button_set_child(GTK_BUTTON(entry), GTK_WIDGET(box));
 
@@ -54,7 +54,7 @@ static void setProminentIconCallback(GObject* a, GParamSpec*, ComboToolInstanceD
     auto it = std::find_if(data->entries->begin(), data->entries->end(),
                            [s = state.get()](const auto& e) { return g_variant_equal(e.target.get(), s); });
     if (it != data->entries->end()) {
-        gtk_button_set_icon_name(data->btn, it->icon.c_str());
+        xoj::toolbar::setToolbarButtonIcon(data->btn, it->icon.c_str());
         gtk_widget_set_tooltip_text(GTK_WIDGET(data->btn), it->name.c_str());
         gtk_actionable_set_action_target_value(GTK_ACTIONABLE(data->btn), state.get());
         gtk_popover_popdown(data->popover);
@@ -77,20 +77,18 @@ auto ComboToolButton::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
         for (const Entry& t: this->entries) {
             gtk_box_append(box, createPopoverEntry(gAction.get(), t));
         }
-
-        gtk_widget_show_all(GTK_WIDGET(box));
     }
 
     {                                      // Create prominent button
         const Entry& e = entries.front();  // Select the first entry by default
         data->btn = GTK_BUTTON(createEmptyButton(gAction.get(), e));
-        gtk_button_set_icon_name(data->btn, e.icon.c_str());
+        xoj::toolbar::setToolbarButtonIcon(data->btn, e.icon.c_str());
     }
 
     // Create item
     GtkMenuButton* menubutton = GTK_MENU_BUTTON(gtk_menu_button_new());
-    gtk_widget_set_can_focus(GTK_WIDGET(menubutton), false);  // todo(gtk4) not necessary anymore
     gtk_menu_button_set_popover(menubutton, GTK_WIDGET(data->popover));
+    gtk_widget_set_focus_on_click(GTK_WIDGET(menubutton), false);
     gtk_menu_button_set_direction(menubutton,
                                   horizontal ? GTK_ARROW_DOWN : GTK_ARROW_RIGHT);  // TODO: fix directions
 
@@ -121,6 +119,4 @@ auto ComboToolButton::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
 
 auto ComboToolButton::getToolDisplayName() const -> std::string { return this->description; }
 
-auto ComboToolButton::getNewToolIcon() const -> GtkWidget* {
-    return gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_SMALL_TOOLBAR);
-}
+auto ComboToolButton::getNewToolIcon() const -> GtkWidget* { return xoj::toolbar::newToolbarIcon(iconName.c_str()); }

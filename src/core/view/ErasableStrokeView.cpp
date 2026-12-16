@@ -200,7 +200,7 @@ void ErasableStrokeView::drawFilling(cairo_t* cr) const {
     }
 }
 
-void ErasableStrokeView::paintFilledHighlighter(cairo_t* cr, cairo_operator_t op) const {
+void ErasableStrokeView::paintFilledHighlighter(cairo_t* cr, cairo_operator_t op, int dpiScale) const {
     const Stroke& stroke = erasableStroke.stroke;
     std::vector<ErasableStroke::SubSection> sections = erasableStroke.getRemainingSubSectionsVector();
 
@@ -247,7 +247,7 @@ void ErasableStrokeView::paintFilledHighlighter(cairo_t* cr, cairo_operator_t op
          */
         Range box = erasableStroke.getSubSectionBoundingBox(first).unite(erasableStroke.getSubSectionBoundingBox(last));
 
-        Mask mask = createMask(cr, box, matrix.xx);
+        Mask mask = createMask(cr, box, matrix.xx, dpiScale);
         cairo_t* crMask = mask.get();
         cairo_set_line_cap(crMask, linecap);
 
@@ -279,7 +279,7 @@ void ErasableStrokeView::paintFilledHighlighter(cairo_t* cr, cairo_operator_t op
 
     for (; sectionIt != sectionEndIt; ++sectionIt) {
         // Create a mask
-        Mask mask = createMask(cr, erasableStroke.getSubSectionBoundingBox(*sectionIt), matrix.xx);
+        Mask mask = createMask(cr, erasableStroke.getSubSectionBoundingBox(*sectionIt), matrix.xx, dpiScale);
         cairo_t* crMask = mask.get();
         cairo_set_line_cap(crMask, linecap);
 
@@ -302,8 +302,8 @@ void ErasableStrokeView::paintFilledHighlighter(cairo_t* cr, cairo_operator_t op
     }
 }
 
-auto ErasableStrokeView::createMask(cairo_t* target, const Range& box, double zoom) const -> Mask {
-    Mask mask(cairo_get_target(target), box, zoom);
+auto ErasableStrokeView::createMask(cairo_t* target, const Range& box, double zoom, int dpiScale) const -> Mask {
+    Mask mask = Mask::createForTarget(cairo_get_target(target), dpiScale, box, zoom);
 
     cairo_t* crMask = mask.get();
     cairo_set_line_join(crMask, CAIRO_LINE_JOIN_ROUND);

@@ -14,6 +14,7 @@
 #include <gtk/gtk.h>  // for GtkButton, GtkWindow
 
 #include "BackgroundSelectDialogBase.h"  // for BackgroundSelectDialogBase
+#include "util/raii/AliveFlag.h"         // for AliveFlag
 
 struct BackgroundImage;
 class Document;
@@ -37,11 +38,12 @@ private:
      */
     bool isImageAlreadyInTheList(BackgroundImage& image);
 
-    static void okButtonCallback(GtkButton* button, ImagesDialog* dlg);
-    static void filechooserButtonCallback(GtkButton* button, ImagesDialog* dlg);
+    /// Let the user pick a new picture from disk and use it right away
+    void chooseFile();
 
 private:
-    GtkButton* fileChooserButton = nullptr;
+    GtkWidget* fileChooserRow = nullptr;
 
     std::function<void(BackgroundImage)> callback;
+    xoj::util::AliveFlag aliveFlag;
 };

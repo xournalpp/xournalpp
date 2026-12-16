@@ -18,10 +18,56 @@ CompassInputHandler::CompassInputHandler(XournalView* xournal, GeometryToolContr
 
 CompassInputHandler::~CompassInputHandler() noexcept = default;
 
+void CompassInputHandler::cancelActiveInput() {
+    GeometryToolInputHandler::cancelActiveInput();
+    auto* compassController = static_cast<CompassController*>(controller);
+    if (compassController->existsOutlineStroke()) {
+        compassController->finalizeOutlineStroke();
+        lastProj = NAN;
+    } else if (compassController->existsRadialStroke()) {
+        compassController->finalizeRadialStroke();
+    }
+}
+
 auto CompassInputHandler::handlePointer(InputEvent const& event) -> bool {
     const auto coords = getCoords(event);
     CompassController* compassController = static_cast<CompassController*>(controller);
     const auto p = compassController->posRelToSide(coords.x, coords.y);
+
+    // Handle active strokes/scrolling regardless of mid-drag tool changes.
+    if (this->handScrolling) {
+        if (event.type == MOTION_EVENT) {
+            scrollMotion(event);
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            this->handScrolling = false;
+            return true;
+        }
+    }
+    if (compassController->existsOutlineStroke()) {
+        if (event.type == MOTION_EVENT) {
+            auto proj = std::atan2(-p.y, p.x);
+            proj = lastProj + std::remainder(proj - lastProj, 2 * M_PI);
+            compassController->updateOutlineStroke(proj);
+            lastProj = proj;
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            compassController->finalizeOutlineStroke();
+            lastProj = NAN;
+            return true;
+        }
+    } else if (compassController->existsRadialStroke()) {
+        if (event.type == MOTION_EVENT) {
+            compassController->updateRadialStroke(std::hypot(p.x, p.y));
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            compassController->finalizeRadialStroke();
+            return true;
+        }
+    }
 
     const auto toolHandler = xournal->getControl()->getToolHandler();
     switch (toolHandler->getToolType()) {
@@ -42,45 +88,18 @@ auto CompassInputHandler::handlePointer(InputEvent const& event) -> bool {
                     return true;
                 }
                 return false;
-            } else if (event.type == MOTION_EVENT) {
-                // update range and paint
-                if (compassController->existsOutlineStroke()) {
-                    auto proj = std::atan2(-p.y, p.x);
-                    proj = lastProj + std::remainder(proj - lastProj, 2 * M_PI);
-                    compassController->updateOutlineStroke(proj);
-                    lastProj = proj;
-                    return true;
-                } else if (compassController->existsRadialStroke()) {
-                    compassController->updateRadialStroke(std::hypot(p.x, p.y));
-                }
-                return false;
-            } else if (event.type == BUTTON_RELEASE_EVENT) {
-                // add stroke to layer and reset
-                if (compassController->existsOutlineStroke()) {
-                    compassController->finalizeOutlineStroke();
-                    lastProj = NAN;
-                    return true;
-                } else if (compassController->existsRadialStroke()) {
-                    compassController->finalizeRadialStroke();
-                    return true;
-                }
             }
             return false;
         case TOOL_HAND:
             if (event.type == BUTTON_PRESS_EVENT) {
                 if (!controller->isInsideGeometryTool(coords.x, coords.y, 0)) {
                     return false;
-                } else {
-                    sequenceStart(event);
-                    this->handScrolling = true;
-                    return true;
                 }
-            } else if (event.type == MOTION_EVENT && this->handScrolling) {
-                scrollMotion(event);
+                sequenceStart(event);
+                this->handScrolling = true;
                 return true;
-            } else if (event.type == BUTTON_RELEASE_EVENT && this->handScrolling) {
-                this->handScrolling = false;
             }
+            return false;
         default:
             return false;
     }

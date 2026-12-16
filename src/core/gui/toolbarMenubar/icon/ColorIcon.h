@@ -13,8 +13,8 @@
 
 #include <optional>
 
-#include <gdk-pixbuf/gdk-pixbuf.h>  // for GdkPixbuf
-#include <gtk/gtk.h>                // for GtkWidget
+#include <gdk/gdk.h>  // for GdkTexture
+#include <gtk/gtk.h>  // for GtkWidget
 
 #include "util/Color.h"  // for Color
 #include "util/raii/GObjectSPtr.h"
@@ -28,8 +28,8 @@ GtkWidget* newGtkImage(Color color, int size = 22, bool circle = true,
                        std::optional<Color> secondaryColor = std::nullopt);
 
 /**
- * @brief Create a new GdkPixbuf* with preview color
+ * @brief Create a new GdkTexture* with preview color
  */
-xoj::util::GObjectSPtr<GdkPixbuf> newGdkPixbuf(Color color, int size = 22, bool circle = true,
-                                               std::optional<Color> secondaryColor = std::nullopt);
+xoj::util::GObjectSPtr<GdkTexture> newGdkTexture(Color color, int size = 22, bool circle = true,
+                                                 std::optional<Color> secondaryColor = std::nullopt);
 };  // namespace ColorIcon

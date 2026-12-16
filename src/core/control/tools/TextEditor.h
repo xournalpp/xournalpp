@@ -29,6 +29,7 @@
 #include "model/PageRef.h"  // for PageRef
 #include "model/Text.h"
 #include "util/Color.h"     // for Color
+#include "util/Point.h"
 #include "util/Range.h"
 #include "util/raii/CStringWrapper.h"
 #include "util/raii/GObjectSPtr.h"
@@ -36,6 +37,7 @@
 #include "util/raii/PangoSPtr.h"
 
 class Control;
+class Layer;
 class TextEditorCallbacks;
 struct KeyEvent;
 class FlyingClickableIcon;
@@ -62,6 +64,7 @@ public:
 
     bool onKeyPressEvent(const KeyEvent& event);
     bool onKeyReleaseEvent(const KeyEvent& event);
+    void setIMFocus(bool focused);
     void mousePressed(double x, double y);  ///< Coordinates are in Page coordinates
     void mouseMoved(double x, double y);    ///< Coordinates are in Page coordinates
     void mouseReleased();
@@ -74,6 +77,8 @@ public:
      * Use `updateTextElementContent` to sync them
      */
     Text* getTextElement() const;
+    const PageRef& getPage() const { return this->page; }
+    Layer* getLayer() const { return this->layer; }
 
     bool bufferEmpty() const;
 
@@ -159,6 +164,7 @@ private:
         std::optional<uint32_t> typingAttributes;
         size_t cursorOffset = 0;
         size_t selectionBoundOffset = 0;
+        xoj::util::Point<double> origin{0., 0.};
     };
 
     TextEditState captureTextEditState() const;
@@ -198,7 +204,8 @@ private:
     void repaintCursorAfterChange();
     void resetImContext();
 
-    static void bufferPasteDoneCallback(GtkTextBuffer* buffer, GtkClipboard* clipboard, TextEditor* te);
+    /// Insert the text read from the clipboard (replacing the selection) as a single undoable edit
+    void insertPastedText(const char* text);
 
     static void iMCommitCallback(GtkIMContext* context, const gchar* str, TextEditor* te);
     static void iMPreeditChangedCallback(GtkIMContext* context, TextEditor* te);
@@ -224,6 +231,7 @@ private:
 private:
     Control* control;
     PageRef page;
+    Layer* layer = nullptr;
 
     /**
      * @brief Pointer to the main window's widget. Used for fetching settings and clipboards, and ringing the bell.
@@ -237,7 +245,10 @@ private:
     Text* originalTextElement;
 
     xoj::util::GObjectSPtr<GtkIMContext> imContext;
+    bool imFocused = false;
     xoj::util::GObjectSPtr<GtkTextBuffer> buffer;
+    /// Cancelled when the editor is deleted, to ignore the result of pending asynchronous clipboard reads
+    xoj::util::GObjectSPtr<GCancellable> pasteCancellable{g_cancellable_new(), xoj::util::adopt};
     xoj::util::GObjectSPtr<PangoLayout> layout;
 
     std::unordered_map<std::string, GtkTextTag*> fontTags;
@@ -297,6 +308,13 @@ private:
 
     bool needImReset = false;
     bool mouseDown = false;
+    /// After a double/triple click, a drag extends the selection by whole words/paragraphs from the clicked one.
+    struct MultiClickAnchor {
+        SelectType type;
+        int start;  ///< char offsets of the word/paragraph that was clicked
+        int end;
+    };
+    std::optional<MultiClickAnchor> multiClickAnchor;
     bool cursorOverwrite = false;
     bool cursorVisible = false;
 
@@ -307,4 +325,5 @@ private:
 
     struct KeyBindings;
     static const KeyBindings keyBindings;
+    friend struct TextEditorTestPeer;
 };

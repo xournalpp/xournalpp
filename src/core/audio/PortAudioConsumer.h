@@ -11,8 +11,10 @@
 
 #pragma once
 
-#include <memory>  // for unique_ptr
-#include <vector>  // for vector
+#include <atomic>   // for atomic
+#include <cstddef>  // for size_t
+#include <memory>   // for unique_ptr
+#include <vector>   // for vector
 
 #include <portaudiocpp/PortAudioCpp.hxx>  // for MemFunCallbackStream, System
 
@@ -43,4 +45,7 @@ private:
     std::unique_ptr<portaudio::MemFunCallbackStream<PortAudioConsumer>> outputStream;
 
     int outputChannels = 0;
+    std::atomic<PaStreamCallbackFlags> rtStatusFlags{0};
+    std::atomic<size_t> rtUnderflowCount{0};
+    std::atomic<bool> endNotified{false};
 };

@@ -97,7 +97,11 @@ void PageBackgroundChangeController::applyPageSizeToAllPages(const PaperSize& pa
 }
 
 void PageBackgroundChangeController::applyCurrentPageBackgroundToAll() {
-    PageType pt = control->getCurrentPage()->getBackgroundType();
+    PageRef current = control->getCurrentPage();
+    if (!current) {
+        return;
+    }
+    PageType pt = current->getBackgroundType();
     applyBackgroundToAllPages(pt);
 }
 
@@ -186,11 +190,15 @@ static void setPageImageBackground(const PageRef& page, BackgroundImage img) {
 
 static void setPagePdfBackground(const PageRef& page, size_t pdfPageNr, Document* doc) {
     if (pdfPageNr < doc->getPdfPageCount()) {
-        // no need to set a type, if we set the page number the type is also set
-        page->setBackgroundPdfPageNr(pdfPageNr);
-
         XojPdfPageSPtr p = doc->getPdfPage(pdfPageNr);
-        page->setSize(p->getWidth(), p->getHeight());
+        if (p) {
+            // no need to set a type, if we set the page number the type is also set
+            page->setBackgroundPdfPageNr(pdfPageNr);
+            page->setSize(p->getWidth(), p->getHeight());
+        } else {
+            g_warning("PageBackgroundChangeController::setPagePdfBackground(): failed to load PDF page %zu",
+                      pdfPageNr);
+        }
     } else {
         g_warning("PageBackgroundChangeController::setPagePdfBackground() with past-the-end PDF page number");
     }

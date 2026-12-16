@@ -14,8 +14,8 @@
 #include <functional>  // for std::function
 #include <string>      // for String
 
-#include <gdk/gdk.h>  // for GdkEventKey
-#include <gtk/gtk.h>  // for GtkIMContext, GtkTextIter, GtkWidget
+#include <adwaita.h>
+#include <gtk/gtk.h>  // for GtkTextView, GtkEntry, GtkFontDialogButton, GtkDropDown
 
 #include "model/Font.h"  // for XojFont
 #include "model/TextAlignment.h"
@@ -41,14 +41,14 @@ public:
 
 public:
     void okButtonPressed();
-    void cancelButtonPressed();
     void layoutToggled(TextAlignment l);
-    void urlPrefixChanged(GtkComboBoxText* source);
+    void urlPrefixChanged(AdwComboRow* source);
 
 private:
     bool isTextValid(const std::string& text);
     bool isUrlValid(const std::string& url);
     URLPrefix identifyAndShortenURL(std::string& url);
+    void updateStyleSummary();
 
 private:
     xoj::util::GtkWindowUPtr linkDialog;
@@ -56,19 +56,25 @@ private:
     std::function<void()> callbackCancel;
 
     GtkTextView* textInput = nullptr;
-    GtkEntry* urlInput = nullptr;
+    AdwEntryRow* urlInput = nullptr;
+    AdwPreferencesGroup* destinationGroup = nullptr;
+    AdwExpanderRow* styleRow = nullptr;
+    AdwWindowTitle* windowTitle = nullptr;
+    GtkButton* okButton = nullptr;
 
-    GtkFontChooser* fontChooser = nullptr;
+    GtkFontDialogButton* fontButton = nullptr;
 
     GtkToggleButton* layoutLeft = nullptr;
     GtkToggleButton* layoutCenter = nullptr;
     GtkToggleButton* layoutRight = nullptr;
 
-    GtkComboBoxText* linkTypeChooser = nullptr;
+    AdwComboRow* linkTypeChooser = nullptr;
 
     std::string linkText;
     std::string linkURL;
     TextAlignment layout = TextAlignment::LEFT;
+    bool confirmed = false;
+    bool updatingUrl = false;
 
 public:
     inline GtkWindow* getWindow() const { return linkDialog.get(); }

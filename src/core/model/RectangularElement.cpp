@@ -58,9 +58,7 @@ auto RectangularElement::isInSelection(ShapeContainer* container) const -> bool 
 }
 
 auto RectangularElement::getNaturalSize() const -> const xoj::util::Size<double>& {
-    if (!sizeCalculated) {
-        calcSize();
-    }
+    this->ensureSizeCalculated();
     return naturalSize;
 }
 

@@ -13,10 +13,11 @@
 
 #include <optional>
 
-#include <gtk/gtk.h>  // for GtkWindow
+#include <gio/gio.h>
+#include <gtk/gtk.h>  // for GtkWindow, GtkFileDialog
 
 #include "util/move_only_function.h"
-#include "util/raii/GtkWindowUPtr.h"
+#include "util/raii/GObjectSPtr.h"
 
 #include "FileChooserFiltersHelper.h"
 #include "filesystem.h"  // for path
@@ -33,7 +34,7 @@ public:
     static void showSaveFileDialog(GtkWindow* parent, Settings* settings, fs::path suggestedPath,
                                    xoj::util::move_only_function<void(std::optional<fs::path>)> callback);
     /**
-     * Shows an save file dialog for exporting. The callback is called with std::nullopt if no path were selected
+     * Shows a save file dialog for exporting. The callback is called with std::nullopt if no path were selected
      */
     static void showExportFileDialog(GtkWindow* parent, Settings* settings, fs::path suggestedPath,
                                      const FileType& filetype,
@@ -49,15 +50,12 @@ public:
                      xoj::util::move_only_function<void(std::optional<fs::path>)> callback);
     ~SaveExportDialog() = default;
 
-    inline GtkNativeDialog* getNativeDialog() const { return window.get(); }
-    inline GtkFileChooser* getFileChooser() const { return GTK_FILE_CHOOSER(window.get()); }
+    /// Launches the GtkFileDialog asynchronously and deletes `this` when finished.
+    void show(GtkWindow* parent, bool modal = true);
 
 private:
-    /// Closes the dialog and calls the callback on `path`
-    void close(std::optional<fs::path> path);
-
-    xoj::util::GtkNativeDialogUPtr window;
+    xoj::util::GObjectSPtr<GtkFileDialog> dialog;
+    xoj::util::GObjectSPtr<GListStore> filters;
     xoj::util::move_only_function<void(std::optional<fs::path>)> callback;
-    gulong signalId{};
 };
 };  // namespace xoj

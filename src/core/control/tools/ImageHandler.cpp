@@ -1,14 +1,13 @@
 #include "ImageHandler.h"
 
 #include <algorithm>  // for min
-#include <fstream>
-#include <memory>  // for __shared_ptr_access, make...
+#include <memory>     // for __shared_ptr_access, make...
 #include <sstream>
 #include <string>   // for string
 #include <utility>  // for operator==, pair
 
 #include <glib-object.h>  // for g_object_unref
-#include <glib.h>         // for g_error_free, g_free, GError
+#include <glib.h>         // for g_error_free, g_free, GError, g_file_get_contents
 
 #include "control/Control.h"              // for Control
 #include "control/tools/EditSelection.h"  // for EditSelection
@@ -17,14 +16,15 @@
 #include "gui/XournalView.h"              // for XournalView
 #include "gui/dialog/XojOpenDlg.h"        // for showOpenImageDialog
 #include "model/Image.h"
-#include "model/Layer.h"            // for Layer
-#include "model/PageRef.h"          // for PageRef
-#include "model/XojPage.h"          // for XojPage
-#include "undo/InsertUndoAction.h"  // for InsertUndoAction
-#include "undo/UndoRedoHandler.h"   // for UndoRedoHandler
-#include "util/XojMsgBox.h"         // for XojMsgBox
-#include "util/i18n.h"              // for _
-#include "util/raii/GObjectSPtr.h"  // for GObjectSPtr.h
+#include "model/Layer.h"               // for Layer
+#include "model/PageRef.h"             // for PageRef
+#include "model/XojPage.h"             // for XojPage
+#include "undo/InsertUndoAction.h"     // for InsertUndoAction
+#include "undo/UndoRedoHandler.h"      // for UndoRedoHandler
+#include "util/XojMsgBox.h"            // for XojMsgBox
+#include "util/i18n.h"                 // for _
+#include "util/raii/CStringWrapper.h"  // for OwnedCString
+#include "util/raii/GObjectSPtr.h"     // for GObjectSPtr.h
 
 ImageHandler::ImageHandler(Control* control): control(control) {}
 
@@ -46,32 +46,23 @@ void ImageHandler::chooseAndCreateImage(std::function<void(std::unique_ptr<Image
 }
 
 auto ImageHandler::createImageFromFile(const fs::path& p) -> std::unique_ptr<Image> {
-
-    auto fileToString = [](const fs::path& p) {
-        // This is the faster file dump I could come up with. Faster by 20% than g_file_load_contents (with -O3)
-        std::ifstream stream(p, std::ios::binary);
-
-        auto pos = stream.tellg();
-        stream.seekg(0, std::ios_base::end);  // Go to the end
-        auto size = stream.tellg() - pos;     // Get the size
-        stream.seekg(pos);                    // Go back
-
-        std::string s(as_unsigned(size), 0);  // Allocate
-        stream.read(&s[0], size);             // Dump
-        return s;
-    };
-
-    auto img = std::make_unique<Image>();
-    try {
-        img->setImage(fileToString(p));
-    } catch (const std::ios_base::failure& e) {
+    xoj::util::OwnedCString rawContents;
+    gsize size = 0;
+    GError* err = nullptr;
+    if (!g_file_get_contents(p.string().c_str(), rawContents.contentReplacer(), &size, &err)) {
         std::stringstream msg;
-        msg << _("Error while opening image file: ") << p.string() << '\n'
-            << "Error code: " << e.code() << '\n'
-            << "Explanatory string: " << e.what();
+        msg << _("Error while opening image file: ") << p.string();
+        if (err) {
+            msg << '\n' << err->message;
+            g_error_free(err);
+        }
         XojMsgBox::showErrorToUser(nullptr, msg.str());
         return nullptr;
     }
+
+    auto img = std::make_unique<Image>();
+    img->setImage(std::string(rawContents.get(), size));
+
     // Render the image.
     if (auto opt = img->renderBuffer(); opt.has_value()) {
         // An error occurred
@@ -83,23 +74,29 @@ auto ImageHandler::createImageFromFile(const fs::path& p) -> std::unique_ptr<Ima
 }
 
 bool ImageHandler::addImageToDocument(std::unique_ptr<Image> img, PageRef page, Control* control, bool addUndoAction) {
-    Layer* layer = page->getSelectedLayer();
-
-    if (addUndoAction) {
-        control->getUndoRedoHandler()->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, img.get()));
+    if (!img || !page || !control || !control->getWindow()) {
+        return false;
     }
 
     XournalView* xournal = control->getWindow()->getXournal();
+    if (!xournal) {
+        return false;
+    }
     auto pageNr = xournal->getCurrentPage();
     auto* view = xournal->getViewFor(pageNr);
 
-    if (view->getPage() != page) {
+    if (!view || view->getPage() != page) {
         g_warning("Active page changed while you selected the image. Aborting.");
         return false;
     }
 
+    Layer* layer = page->getSelectedLayer();
+    Image* imgPtr = img.get();
     auto sel = SelectionFactory::createFromFloatingElement(control, page, layer, view, std::move(img));
-    control->getWindow()->getXournal()->setSelection(sel.release());
+    if (addUndoAction) {
+        control->getUndoRedoHandler()->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, imgPtr));
+    }
+    xournal->setSelection(sel.release());
     return true;
 }
 

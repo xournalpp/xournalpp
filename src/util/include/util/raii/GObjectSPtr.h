@@ -13,8 +13,13 @@
 
 #include <utility>
 
+#include <gio/gio.h>
 #include <glib-object.h>
+#if __has_include(<gtk/gtk.h>)
 #include <gtk/gtk.h>
+#else
+typedef struct _GtkWidget GtkWidget;
+#endif
 
 #include "CLibrariesSPtr.h"
 

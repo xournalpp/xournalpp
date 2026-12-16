@@ -181,16 +181,13 @@ static inline bool isMatrixPositiveScaling(const RectangularElement& e) {
     return nearEnough(m.yx, 0.) && nearEnough(m.xy, 0.) && m.xx > 0.;
 }
 
-static bool isBmp(const Image& i) {
-    const auto* data = i.getRawData();
-    return i.getRawDataLength() >= 2 && data[0] == 'B' && data[1] == 'M';
-}
+static bool isBmp(const Image& i) { return i.getProbeInfo().format == xoj::media::ImageFormat::Bmp; }
 
 void SaveHandler::visitImage(XmlImageNode* image, const Image* i) {
     if (i->hasData() && !isBmp(*i)) {
-        image->setImageData(std::string(i->getBinaryData()));
+        image->setImageData(i->getSharedData());
     } else {
-        auto surface = i->getImage();
+        auto surface = i->getStaticImage();
         image->setImage(surface.get());
     }
 }
@@ -263,6 +260,10 @@ void SaveHandler::visitLayer(XmlNode* page, const Layer* l) {
                 image->setAttrib(xoj::xml_attrs::NATURAL_SIZE_STR, std::vector<double>{s.width, s.height});
             } else {
                 image->setAttrib(xoj::xml_attrs::MATRIX_STR, makeMatrixVector(*i));
+                if (i->hasNaturalSize()) {
+                    const auto& s = i->getNaturalSize();
+                    image->setAttrib(xoj::xml_attrs::NATURAL_SIZE_STR, std::vector<double>{s.width, s.height});
+                }
             }
         } else if (e->getType() == ELEMENT_TEXIMAGE) {
             auto* i = dynamic_cast<const TexImage*>(e);

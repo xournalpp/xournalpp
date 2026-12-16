@@ -13,7 +13,6 @@
 
 #include <string>  // for string
 
-#include <gdk/gdk.h>  // for GdkWindow
 #include <gtk/gtk.h>  // for GtkWidget, GtkWindow, GtkBuilder
 
 #include "util/raii/GObjectSPtr.h"

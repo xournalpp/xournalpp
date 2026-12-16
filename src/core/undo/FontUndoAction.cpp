@@ -2,11 +2,14 @@
 
 #include <algorithm>  // for max, min
 #include <memory>     // for __shared_ptr_access, __shared_ptr_acces...
+#include <mutex>      // for unique_lock
+#include <optional>   // for optional
+#include <vector>     // for vector
 
 #include "control/Control.h"
 #include "model/Document.h"
 #include "model/Font.h"       // for XojFont
-#include "model/Text.h"       // for Text
+#include "model/Text.h"       // for Text, Text::StyleRun
 #include "model/XojPage.h"    // for XojPage
 #include "undo/UndoAction.h"  // for UndoAction
 #include "util/Rectangle.h"   // for Rectangle
@@ -16,15 +19,14 @@ using xoj::util::Rectangle;
 
 class FontUndoActionEntry {
 public:
-    FontUndoActionEntry(Text* e, const XojFont& oldFont, const XojFont& newFont) {
-        this->e = e;
-        this->oldFont = oldFont;
-        this->newFont = newFont;
-    }
+    FontUndoActionEntry(Text* e, const XojFont& oldFont, const XojFont& newFont):
+            e(e), oldFont(oldFont), newFont(newFont), oldStyleRuns(e->getStyleRuns()) {}
 
     Text* e;
     XojFont oldFont;
     XojFont newFont;
+    std::vector<Text::StyleRun> oldStyleRuns;
+    std::optional<std::vector<Text::StyleRun>> newStyleRuns;
 };
 
 FontUndoAction::FontUndoAction(const PageRef& page, Layer* layer): UndoAction("FontUndoAction") {
@@ -48,18 +50,23 @@ auto FontUndoAction::undo(Control* control) -> bool {
 
     Range r;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (FontUndoActionEntry* e: this->data) {
-        r = r.unite(Range(e->e->getBoundingBox()));
-        e->e->setFont(e->oldFont);
-        r = r.unite(Range(e->e->getBoundingBox()));
+        for (FontUndoActionEntry* e: this->data) {
+            r = r.unite(Range(e->e->getBoundingBox()));
+            if (!e->newStyleRuns) {
+                e->newStyleRuns = e->e->getStyleRuns();
+            }
+            e->e->setFont(e->oldFont);
+            e->e->setStyleRuns(e->oldStyleRuns);
+            r = r.unite(Range(e->e->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!r.empty());
     this->page->fireRangeChanged(r);
+    this->undone = true;
 
     return true;
 }
@@ -71,18 +78,22 @@ auto FontUndoAction::redo(Control* control) -> bool {
 
     Range r;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (FontUndoActionEntry* e: this->data) {
-        r = r.unite(Range(e->e->getBoundingBox()));
-        e->e->setFont(e->newFont);
-        r = r.unite(Range(e->e->getBoundingBox()));
+        for (FontUndoActionEntry* e: this->data) {
+            r = r.unite(Range(e->e->getBoundingBox()));
+            e->e->setFont(e->newFont);
+            if (e->newStyleRuns) {
+                e->e->setStyleRuns(*e->newStyleRuns);
+            }
+            r = r.unite(Range(e->e->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!r.empty());
     this->page->fireRangeChanged(r);
+    this->undone = false;
 
     return true;
 }

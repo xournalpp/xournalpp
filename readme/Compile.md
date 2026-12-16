@@ -14,45 +14,36 @@ cd xournalpp
 ```
 
 ## Compile
-For testing purposes, install in a subdirectory:
+For local development or user installation:
 
 ```sh
-mkdir build
-cd build
-
-cmake .. -DCMAKE_INSTALL_PREFIX=install -G Ninja
-
-cmake --build . # For a faster build, set the flag -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build . --target install
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+cmake --install build --prefix "$HOME/.local"
 ```
 
-- Use `cmake-gui ..` to graphically configure CMake
-- Running without building the `install` target will most likely not work, as
-some resources need to be generated and located in the right directories.
+- Pass `-DENABLE_LTO=ON` to enable Link-Time Optimization (IPO) for release builds (`OFF` by default).
+- Use `cmake-gui` if you prefer configuring CMake options graphically.
 
 ## Run
 
 ```sh
-# Before running this command, ensure you're in the './build' directory
-./install/bin/xournalpp
+~/.local/bin/xournalpp
 ```
+
+*(Note: running `build/xournalpp` directly from the build tree also stages local runtime resources; installing ensures `.desktop` icons, locales, and `xournalpp-thumbnailer` are placed under `$CMAKE_INSTALL_PREFIX`.)*
 
 ## Test
 
-The unit tests can be enabled by setting `-DENABLE_GTEST=on` when running the
-CMake command. This requires having `googletest` available, either through your
-system's package manager or by setting `-DDOWNLOAD_GTEST=on` to automatically
-download and build `googletest`.
+Unit and GTK4 integration tests are enabled via `-DENABLE_GTEST=ON` (requires system `googletest` or `-DDOWNLOAD_GTEST=ON`). Interactive Wayland E2E tests are enabled via `-DENABLE_E2E=ON` (see [test/e2e/README.md](../test/e2e/README.md)):
 
 ```sh
-mkdir build
-cd build
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_GTEST=ON -DENABLE_E2E=ON
 
-cmake .. -DENABLE_GTEST=on -G Ninja
+# Build and run unit + live GTK4 integration tests (cage gives isolated Wayland runs)
+cmake --build build --target xournalpp xournalpp-wrapper test-units test-gtk-integration
+cage -- ctest --test-dir build --output-on-failure -E e2e
 
-# Build unit test executables
-cmake --build . --target test-units
-
-# Run unit tests
-cmake --build . --target test
+# Run the interactive Wayland E2E suite
+scripts/e2e/run-e2e.sh build
 ```

@@ -36,7 +36,7 @@ launch_binary=${benchmark_binary}
 # Build-tree resources are staged beside the binary, while Xournal++ searches
 # one directory above it. Put a hard link in a temporary child directory so the
 # normal installed-layout lookup also works for an uninstalled build.
-if [[ -f ${binary_dir}/ui/about.glade ]]; then
+if [[ -f ${binary_dir}/ui/about.ui ]]; then
     launcher_dir=$(mktemp -d "${binary_dir}/.xopp-gui-load.XXXXXX")
     launch_binary=${launcher_dir}/xournalpp
     ln "${benchmark_binary}" "${launch_binary}"

@@ -1,9 +1,10 @@
 #include "RecentManager.h"
 
-#include <algorithm>   // for sort, max
+#include <algorithm>   // for sort, max, min
 #include <ctime>       // for time_t
 #include <functional>  // for greater, less
 #include <string>      // for string, allocator, operator+
+#include <vector>      // for vector
 
 #include "util/GListView.h"          // for GListView, GListView<>::GListVie...
 #include "util/PathUtil.h"           // for fromUri, toUri, hasPdfFileExt
@@ -15,9 +16,11 @@
 template <template <class> class Comp>
 inline auto compareGtkRecentInfo(GtkRecentInfo const& a, GtkRecentInfo const& b) -> bool {
     auto deconstify = [](auto&& ref) { return const_cast<GtkRecentInfo*>(&ref); };  // NOLINT
-    auto a_time = gtk_recent_info_get_modified(deconstify(a));                      // actually const
-    auto b_time = gtk_recent_info_get_modified(deconstify(b));
-    return Comp<time_t>{}(a_time, b_time);
+    GDateTime* a_dt = gtk_recent_info_get_modified(deconstify(a));                  // actually const
+    GDateTime* b_dt = gtk_recent_info_get_modified(deconstify(b));
+    gint64 a_time = a_dt ? g_date_time_to_unix(a_dt) : -1;
+    gint64 b_time = b_dt ? g_date_time_to_unix(b_dt) : -1;
+    return Comp<gint64>{}(a_time, b_time);
 }
 
 inline auto operator<(GtkRecentInfo const& a, GtkRecentInfo const& b) -> bool {
@@ -69,8 +72,10 @@ void RecentManager::addRecentFileFilename(const fs::path& filepath) {
 
     std::string group_name = GROUP;
     std::array<gchar*, 2> groups = {group_name.data(), nullptr};
-    std::string app_name = g_get_application_name();
-    std::string app_exec = std::string(g_get_prgname()) + " %u";
+    const char* appNamePtr = g_get_application_name();
+    const char* prgNamePtr = g_get_prgname();
+    std::string app_name = appNamePtr ? appNamePtr : "xournalpp";
+    std::string app_exec = std::string(prgNamePtr ? prgNamePtr : "xournalpp") + " %u";
     std::string mime_type = Util::hasPdfFileExt(filepath) ? std::string(MIME_PDF) : std::string(MIME);
 
     GtkRecentData recentData{};
@@ -106,8 +111,8 @@ auto RecentManager::getMostRecent() -> GtkRecentInfoSPtr {
     }
     GtkRecentInfo* mostRecent = nullptr;
     for (auto& recent: GListView<GtkRecentInfo>(recent_items)) {
-        auto time = gtk_recent_info_get_modified(&recent);
-        if (as_signed(time) < 0) {
+        GDateTime* time = gtk_recent_info_get_modified(&recent);
+        if (time == nullptr || g_date_time_to_unix(time) < 0) {
             continue;
         }
         if (getFileType(recent) != XOURNAL_FILE_TYPE) {
@@ -129,22 +134,32 @@ auto RecentManager::getRecentFiles() -> RecentFiles {
     GtkRecentManager* recentManager = gtk_recent_manager_get_default();
     GList* items = gtk_recent_manager_get_items(recentManager);
 
-    RecentFiles res;
+    std::vector<GtkRecentInfoSPtr> pdfFiles;
+    std::vector<GtkRecentInfoSPtr> xoppFiles;
     for (auto& recent: GListView<GtkRecentInfo>(items)) {
         auto fileType = getFileType(recent);
-        if (fileType == PDF_FILE_TYPE && res.recentPdfFiles.size() < MAX_RECENT) {
-            res.recentPdfFiles.emplace_back(&recent, xoj::util::ref);
-        }
-        if (fileType == XOURNAL_FILE_TYPE && res.recentXoppFiles.size() < MAX_RECENT) {
-            res.recentXoppFiles.emplace_back(&recent, xoj::util::ref);
+        if (fileType == PDF_FILE_TYPE) {
+            pdfFiles.emplace_back(&recent, xoj::util::ref);
+        } else if (fileType == XOURNAL_FILE_TYPE) {
+            xoppFiles.emplace_back(&recent, xoj::util::ref);
         }
     }
     g_list_free_full(items, GDestroyNotify(gtk_recent_info_unref));
 
     auto comp = [](const GtkRecentInfoSPtr& p1, const GtkRecentInfoSPtr& p2) { return *p1.get() > *p2.get(); };
 
-    std::sort(res.recentPdfFiles.begin(), res.recentPdfFiles.end(), comp);
-    std::sort(res.recentXoppFiles.begin(), res.recentXoppFiles.end(), comp);
+    std::sort(pdfFiles.begin(), pdfFiles.end(), comp);
+    std::sort(xoppFiles.begin(), xoppFiles.end(), comp);
+
+    RecentFiles res;
+    const size_t pdfLimit = std::min<size_t>(pdfFiles.size(), MAX_RECENT);
+    for (size_t i = 0; i < pdfLimit; ++i) {
+        res.recentPdfFiles.emplace_back(std::move(pdfFiles[i]));
+    }
+    const size_t xoppLimit = std::min<size_t>(xoppFiles.size(), MAX_RECENT);
+    for (size_t i = 0; i < xoppLimit; ++i) {
+        res.recentXoppFiles.emplace_back(std::move(xoppFiles[i]));
+    }
 
     return res;
 }

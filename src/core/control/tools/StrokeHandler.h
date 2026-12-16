@@ -26,6 +26,7 @@
 class Control;
 class Layer;
 class PositionInputData;
+class ShapeRecognizer;
 class Stroke;
 
 namespace xoj::util {
@@ -75,6 +76,8 @@ class StrokeHandler: public InputHandler {
 public:
     StrokeHandler(Control* control, const PageRef& page);
     StrokeHandler(Control* control, const PageRef& page, StraightLineConstraintState& straightLineConstraint);
+    StrokeHandler(Control* control, const PageRef& page, StraightLineConstraintState& straightLineConstraint,
+                  ShapeRecognizer& shapeRecognizer);
     ~StrokeHandler() override;
 
     void onSequenceCancelEvent() override;
@@ -128,6 +131,8 @@ private:
     std::unique_ptr<StrokeStabilizer::Base> stabilizer;
     StraightLineConstraintState ownedStraightLineConstraint;
     StraightLineConstraintState* straightLineConstraint;
+    std::unique_ptr<ShapeRecognizer> ownedShapeRecognizer;
+    ShapeRecognizer* shapeRecognizer;
 
     std::shared_ptr<xoj::util::DispatchPool<xoj::view::StrokeToolView>> viewPool;
 

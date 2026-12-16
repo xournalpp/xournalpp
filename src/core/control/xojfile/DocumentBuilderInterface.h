@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "util/Color.h"
+#include "util/Size.h"
 
 #include "filesystem.h"
 
@@ -31,8 +32,6 @@ class TextAlignment;
 
 namespace xoj::util {
 struct Matrix;
-template <typename T>
-struct Size;
 }  // namespace xoj::util
 
 class DocumentBuilderInterface {
@@ -64,7 +63,8 @@ public:
     virtual void finalizeText() = 0;
     virtual void addImageLegacy(double left, double top, double right, double bottom,
                                 std::optional<xoj::util::Size<double>> size) = 0;
-    virtual void addImage(xoj::util::Matrix matrix) = 0;
+    virtual void addImage(xoj::util::Matrix matrix,
+                          std::optional<xoj::util::Size<double>> size = std::nullopt) = 0;
     virtual void setImageData(std::string data) = 0;
     virtual void setImageAttachment(const fs::path& filename) = 0;
     virtual void finalizeImage() = 0;

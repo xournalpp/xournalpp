@@ -7,6 +7,7 @@
 #include "control/Control.h"                 // for Control
 #include "control/actions/ActionDatabase.h"  // for ActionDatabase
 #include "gui/MainWindow.h"                  // for MainWindow
+#include "util/Util.h"                       // for execInUiThread
 
 class Settings;
 
@@ -17,7 +18,10 @@ AudioPlayer::AudioPlayer(Control& control, const Settings& settings):
         portAudioConsumer(std::make_unique<PortAudioConsumer>(*this, *audioQueue)),
         vorbisProducer(std::make_unique<VorbisProducer>(*audioQueue)) {}
 
-AudioPlayer::~AudioPlayer() { this->stop(); }
+AudioPlayer::~AudioPlayer() {
+    this->alive.invalidate();
+    this->stop();
+}
 
 auto AudioPlayer::start(fs::path const& file, unsigned int timestamp) -> bool {
     // Start the producer for reading the data
@@ -51,6 +55,9 @@ auto AudioPlayer::play() -> bool {
 }
 
 void AudioPlayer::disableAudioPlaybackButtons() {
+    if (!this->alive.isAlive()) {
+        return;
+    }
     if (this->audioQueue->hasStreamEnded()) {
         auto* actionDB = this->control.getActionDatabase();
         actionDB->enableAction(Action::AUDIO_PAUSE_PLAYBACK, false);
@@ -61,14 +68,22 @@ void AudioPlayer::disableAudioPlaybackButtons() {
     }
 }
 
+void AudioPlayer::scheduleDisableAudioPlaybackButtons() {
+    Util::execInUiThread([this, token = this->alive.token()]() {
+        if (token.isAlive()) {
+            this->disableAudioPlaybackButtons();
+        }
+    });
+}
+
 void AudioPlayer::stop() {
-    disableAudioPlaybackButtons();
-    // Stop playing audio
+    // Stop playing audio first so RT callback is no longer active
     this->portAudioConsumer->stopPlaying();
 
     this->audioQueue->signalEndOfStream();
+    disableAudioPlaybackButtons();
 
-    // Abort libsox
+    // Abort libsndfile producer
     this->vorbisProducer->abort();
 
     // Reset the queue for the next playback

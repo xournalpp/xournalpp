@@ -2,6 +2,7 @@
 
 #include <algorithm>  // for max, min
 #include <memory>     // for __shared_ptr_access, __shared_ptr_acces...
+#include <mutex>      // for unique_lock
 
 #include "control/Control.h"
 #include "model/Document.h"
@@ -30,14 +31,14 @@ auto LineStyleUndoAction::undo(Control* control) -> bool {
 
     Range r;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (LineStyleUndoActionEntry& e: this->data) {
-        e.s->setLineStyle(e.oldStyle);
-        r = r.unite(Range(e.s->getBoundingBox()));
+        for (LineStyleUndoActionEntry& e: this->data) {
+            e.s->setLineStyle(e.oldStyle);
+            r = r.unite(Range(e.s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!r.empty());
     this->page->fireRangeChanged(r);
@@ -52,14 +53,14 @@ auto LineStyleUndoAction::redo(Control* control) -> bool {
 
     Range r;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (LineStyleUndoActionEntry& e: this->data) {
-        e.s->setLineStyle(e.newStyle);
-        r = r.unite(Range(e.s->getBoundingBox()));
+        for (LineStyleUndoActionEntry& e: this->data) {
+            e.s->setLineStyle(e.newStyle);
+            r = r.unite(Range(e.s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!r.empty());
     this->page->fireRangeChanged(r);

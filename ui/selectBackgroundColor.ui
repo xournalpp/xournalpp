@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwWindow" id="colorDialog">
+    <property name="name">selectBackgroundColorDialog</property>
+    <property name="title" translatable="1">Select background color</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">480</property>
+    <property name="default-widget">btOk</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle">
+                <property name="title" translatable="1">Select background color</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="tooltip-text" translatable="1">Keep the current color (Esc)</property>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">Escape</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Apply</property>
+                <property name="tooltip-text" translatable="1">Use this color for the page (Ctrl+Enter)</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">1</property>
+            <property name="child">
+              <object class="AdwClamp">
+                <property name="maximum-size">460</property>
+                <property name="tightening-threshold">400</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+                <property name="margin-top">6</property>
+                <property name="margin-bottom">24</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">18</property>
+                    <child>
+                      <!-- Sample page in the chosen color -->
+                      <object class="GtkDrawingArea" id="preview">
+                        <property name="content-height">96</property>
+                        <property name="hexpand">1</property>
+                        <accessibility>
+                          <property name="label" translatable="1">Preview of the page color</property>
+                        </accessibility>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title" translatable="1">Colors</property>
+                        <child>
+                          <object class="GtkFlowBox" id="presetBox">
+                            <property name="selection-mode">single</property>
+                            <property name="activate-on-single-click">0</property>
+                            <property name="homogeneous">1</property>
+                            <property name="min-children-per-line">4</property>
+                            <property name="max-children-per-line">8</property>
+                            <property name="row-spacing">6</property>
+                            <property name="column-spacing">6</property>
+                            <property name="halign">start</property>
+                            <accessibility>
+                              <property name="label" translatable="1">Colors</property>
+                            </accessibility>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup" id="recentGroup">
+                        <property name="title" translatable="1">Recently used</property>
+                        <child>
+                          <object class="GtkFlowBox" id="recentBox">
+                            <property name="selection-mode">single</property>
+                            <property name="activate-on-single-click">0</property>
+                            <property name="homogeneous">1</property>
+                            <property name="min-children-per-line">4</property>
+                            <property name="max-children-per-line">8</property>
+                            <property name="row-spacing">6</property>
+                            <property name="column-spacing">6</property>
+                            <property name="halign">start</property>
+                            <accessibility>
+                              <property name="label" translatable="1">Recently used colors</property>
+                            </accessibility>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup">
+                        <property name="title" translatable="1">Other color</property>
+                        <child>
+                          <object class="AdwEntryRow" id="hexRow">
+                            <property name="title" translatable="1">Hex code</property>
+                            <property name="input-purpose">free-form</property>
+                            <child type="suffix">
+                              <object class="GtkButton" id="btPick">
+                                <property name="icon-name">color-select-symbolic</property>
+                                <property name="valign">center</property>
+                                <property name="tooltip-text" translatable="1">Choose a color…</property>
+                                <accessibility>
+                                  <property name="label" translatable="1">Choose a color…</property>
+                                </accessibility>
+                                <style>
+                                  <class name="flat" />
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

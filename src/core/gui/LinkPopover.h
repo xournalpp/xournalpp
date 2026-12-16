@@ -16,7 +16,8 @@
 
 #include <gtk/gtk.h>  // for GtkIMContext, GtkTextIter, GtkWidget
 
-#include "model/Link.h"  // for Link
+#include "model/Link.h"             // for Link
+#include "util/raii/GObjectSPtr.h"  // for GObjectSPtr
 
 class XournalView;
 class XojPageView;
@@ -44,7 +45,7 @@ private:
     XournalView* view;
     bool markup;
 
-    GtkPopover* popover;
+    xoj::util::GObjectSPtr<GtkPopover> popover;
     GtkLabel* label = nullptr;
     Link* link = nullptr;
     std::optional<xoj::util::Rectangle<double>> rect = std::nullopt;

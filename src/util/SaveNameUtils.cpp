@@ -5,7 +5,7 @@
 
 auto SaveNameUtils::parseFilenameFromWildcardString(std::u8string_view wildcardString, const fs::path& PdfPath,
                                                     const fs::path& FilePath) -> std::u8string {
-    std::u8string saveString = wildcardString.data();
+    std::u8string saveString(wildcardString);
     size_t pos = saveString.find(DEFAULT_WILDCARD_START);
 
     // parse all wildcards until none are left

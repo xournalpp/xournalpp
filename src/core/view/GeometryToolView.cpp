@@ -22,8 +22,9 @@ void GeometryToolView::draw(cairo_t* cr) const {
     xoj::util::CairoSaveGuard saveGuard(cr);
     cairo_save(cr);
 
-    if (!mask.isInitialized()) {
-        // Initialize the mask on first call, when the geometry tool changes size and when zooming
+    if (!mask.isInitialized() ||
+        mask.getDpiScale() != Mask::targetDpiScale(cairo_get_target(cr), this->parent->getDpiScaleFactor())) {
+        // Initialize the mask on first call, when the geometry tool changes size, when zooming, or on HiDPI scale change
         mask = createMask(cr);
         this->drawGeometryTool(mask.get());
     }
@@ -37,9 +38,11 @@ void GeometryToolView::draw(cairo_t* cr) const {
 
 bool GeometryToolView::isViewOf(const OverlayBase* overlay) const { return overlay == this->geometryTool; }
 
+Range GeometryToolView::getOverlayBounds() const { return geometryTool->getToolRange(true); }
+
 void GeometryToolView::drawTemporaryStroke(cairo_t* cr) const {
     if (geometryTool->getStroke()) {
-        auto context = xoj::view::Context::createDefault(cr);
+        auto context = xoj::view::Context::createDefault(cr, this->parent->getDpiScaleFactor());
         xoj::view::StrokeView strokeView(geometryTool->getStroke());
         strokeView.draw(context);
     }
@@ -48,7 +51,8 @@ void GeometryToolView::drawTemporaryStroke(cairo_t* cr) const {
 auto GeometryToolView::createMask(cairo_t* targetCr) const -> Mask {
     const double zoom = this->parent->getZoom();
     Range rg = geometryTool->getToolRange(false);
-    return Mask(cairo_get_target(targetCr), rg, zoom, CAIRO_CONTENT_COLOR_ALPHA);
+    return Mask::createForTarget(cairo_get_target(targetCr), this->parent->getDpiScaleFactor(), rg, zoom,
+                                 CAIRO_CONTENT_COLOR_ALPHA);
 }
 
 void GeometryToolView::on(ResetMaskRequest) { mask.reset(); }

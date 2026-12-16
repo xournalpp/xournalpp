@@ -12,17 +12,18 @@
 #pragma once
 
 #include <cstddef>      // for size_t
+#include <memory>       // for shared_ptr, unique_ptr
 #include <mutex>        // for mutex
 #include <optional>     // for optional
 #include <string>       // for string
 #include <string_view>  // for string_view
-#include <utility>      // for pair, make_pair
+#include <utility>      // for pair
 
-#include <cairo.h>                  // for cairo_surface_t, cairo_status_t
 #include <gdk-pixbuf/gdk-pixbuf.h>  // for GdkPixbufFormat, GdkPixbuf
+#include <glib.h>                   // for gint64
 
+#include "model/ImageCodec.h"
 #include "util/raii/CairoWrappers.h"
-#include "util/raii/GObjectSPtr.h"
 
 #include "RectangularElement.h"
 
@@ -49,33 +50,52 @@ public:
     /// Set the image data by copying the data from the provided pixbuf.
     ///
     /// \deprecated Pass the raw image data instead.
-    ///
-    /// FIXME: remove this method. Currently, it is used by Control::clipboardPasteImage.
     [[deprecated]] void setImage(GdkPixbuf* img);
 
-    /// The image is rendered lazily by default; call this method to render it.
-    /// Returns std::nullopt on success, an error message on failure
-    std::optional<std::string> renderBuffer() const;
+    /// Set known natural pixel dimensions from document metadata without decoding pixels.
+    void setNaturalSize(xoj::util::Size<double> size);
+    bool hasNaturalSize() const;
 
-    /// Returns a reference to the rendered image surface.
+    /// The image is rendered lazily by default; call this method to render it.
+    /// Returns std::nullopt on success, an error message on failure.
+    std::optional<std::string> renderBuffer(
+            size_t maxSingleFramePixels = xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+            size_t maxAnimationBytes = xoj::media::DEFAULT_MAX_ANIMATION_BYTES) const;
+
+    /// Returns true if a decoded pixel surface is currently cached.
+    bool isDecoded() const;
+
+    /// Returns a reference to the current rendered image surface (advances with animation playback).
     xoj::util::raii::CairoSurfaceSPtr getImage() const;
+
+    /// Returns a deterministic reference to frame 0 / static image surface (never modified by playback).
+    xoj::util::raii::CairoSurfaceSPtr getStaticImage() const;
 
     bool isAnimated() const;
     int getAnimationDelay() const;
+    int getAnimationDelayAt(gint64 nowMonotonicUs) const;
     std::pair<bool, int> advanceAnimation() const;
+    std::pair<bool, int> advanceAnimationAt(gint64 nowMonotonicUs) const;
 
     auto clone() const -> ElementPtr override;
 
     bool hasData() const;
 
-    /// Return a pointer to the raw data. Note that the pointer will be invalidated if the data is changed.
+    /// Return a pointer to the raw data. Immutable for the lifetime of the shared payload.
     const unsigned char* getRawData() const;
 
     /// Return the length of the raw data.
     size_t getRawDataLength() const;
 
-    /// Returns the raw data
-    inline const std::string& getBinaryData() const { return data; }
+    /// Returns the raw data.
+    inline const std::string& getBinaryData() const { return *data; }
+
+    /// Returns a shared handle to the immutable encoded bytes (zero-copy sharing with clones/SaveHandler).
+    inline const std::shared_ptr<const std::string>& getSharedData() const { return data; }
+
+    const xoj::media::ImageProbeInfo& getProbeInfo() const { return probeInfo; }
+    std::string_view getImageFormatName() const { return probeInfo.formatName; }
+    std::string_view getMimeType() const { return probeInfo.mimeType; }
 
     [[maybe_unused]] GdkPixbufFormat* getImageFormat() const;
 
@@ -86,22 +106,24 @@ public:
 
 private:
     void calcSize() const override;
+    std::optional<std::string> renderBufferLocked(size_t maxSingleFramePixels, size_t maxAnimationBytes,
+                                                  gint64 startMonotonicUs = g_get_monotonic_time()) const;
 
 private:
-    /// Temporary surface used as a render buffer.
-    mutable xoj::util::raii::CairoSurfaceSPtr image;
+    mutable std::mutex stateMutex;
 
-    mutable std::mutex frameMutex;
+    /// Deterministic static / first-frame surface.
+    mutable xoj::util::raii::CairoSurfaceSPtr staticImage;
 
-    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-    mutable xoj::util::GObjectSPtr<GdkPixbufAnimation> animation;
-    mutable xoj::util::GObjectSPtr<GdkPixbufAnimationIter> animationIter;
-    G_GNUC_END_IGNORE_DEPRECATIONS
+    /// Per-instance animated playback session (never shared across clones).
+    mutable std::unique_ptr<xoj::media::AnimatedMediaSession> animationSession;
 
-    mutable gint64 animationDeadlineUs = 0;
+    mutable bool hasAttemptedDecode = false;
+    mutable bool naturalSizeKnown = false;
 
-    /// Image format information.
+    /// Lazily resolved GdkPixbufFormat cache for legacy callers.
     mutable GdkPixbufFormat* format = nullptr;
 
-    std::string data;
+    xoj::media::ImageProbeInfo probeInfo{};
+    std::shared_ptr<const std::string> data;
 };

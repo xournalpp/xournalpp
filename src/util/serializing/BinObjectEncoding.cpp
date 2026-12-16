@@ -9,5 +9,7 @@ BinObjectEncoding::BinObjectEncoding() = default;
 BinObjectEncoding::~BinObjectEncoding() = default;
 
 void BinObjectEncoding::addData(const void* data, size_t len) {
-    g_string_append_len(this->data, static_cast<const char*>(data), as_signed(len));
+    if (this->data && data && len > 0) {
+        g_string_append_len(this->data, static_cast<const char*>(data), as_signed(len));
+    }
 }

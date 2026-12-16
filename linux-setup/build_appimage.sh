@@ -62,6 +62,8 @@ fi
 
 export UPD_INFO="gh-releases-zsync|xournalpp|xournalpp|$gh_tag|$filename_pattern"
 export VERBOSE=1
+# The linuxdeploy GTK plugin defaults to GTK 3; Xournal++ is built against GTK 4 (+ libadwaita, GtkSourceView 5).
+export DEPLOY_GTK_VERSION=4
 
 # call through linuxdeploy
 ./"$LINUXDEPLOY" --appimage-extract-and-run --appdir="$APPDIR" --plugin gtk --plugin gettext --output appimage --icon-file="$ICON_FILE" --desktop-file="$DESKTOP_FILE"

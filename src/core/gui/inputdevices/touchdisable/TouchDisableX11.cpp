@@ -7,9 +7,9 @@
 
 #include <X11/Xatom.h>          // for XA_INTEGER
 #include <X11/extensions/XI.h>  // for XI_TOUCHSCREEN
-#include <gdk/gdk.h>            // for gdk_display_get_default
-#include <gdk/gdkx.h>           // for gdk_x11_display_get_xdisplay
-#include <glib.h>               // for g_message, g_warning, g_error
+#include <gdk/gdk.h>      // for gdk_display_get_default
+#include <gdk/x11/gdkx.h>  // for GDK_IS_X11_DISPLAY, gdk_x11_display_get_xdisplay
+#include <glib.h>         // for g_message, g_warning
 
 TouchDisableX11::TouchDisableX11() = default;
 
@@ -23,10 +23,18 @@ TouchDisableX11::~TouchDisableX11() {
 }
 
 void TouchDisableX11::init() {
-    // Get display from GTK
-    display = gdk_x11_display_get_xdisplay(gdk_display_get_default());
+    // Get display from GTK, verifying X11 backend at runtime (safe on Wayland)
+    GdkDisplay* gdkDisplay = gdk_display_get_default();
+    if (!gdkDisplay || !GDK_IS_X11_DISPLAY(gdkDisplay)) {
+        g_warning("X11 Touch disabler requested, but active GDK display is not X11");
+        return;
+    }
+
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+    display = gdk_x11_display_get_xdisplay(gdkDisplay);
+    G_GNUC_END_IGNORE_DEPRECATIONS
     if (display == nullptr) {
-        g_error("Could not open X11 display");
+        g_warning("Could not open X11 display");
         return;
     }
 

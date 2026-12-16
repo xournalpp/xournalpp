@@ -57,10 +57,14 @@ struct LayoutSettings {
     HorizontalDirection horizontalDir = LeftToRight;
     VerticalDirection verticalDir = TopToBottom;
 
+    bool presentationMode = false;
+    size_t activePage = 0;
+
     constexpr friend auto operator==(LayoutSettings const& lhs, LayoutSettings const& rhs) {
         auto tier = [](auto&& other) {
             return std::tie(other.cols, other.rows, other.actualPages, other.offset, other.showPairedPages,
-                            other.orientation, other.horizontalDir, other.verticalDir);
+                            other.orientation, other.horizontalDir, other.verticalDir, other.presentationMode,
+                            other.activePage);
         };
         return tier(lhs) == tier(rhs);
     }
@@ -78,19 +82,24 @@ public:
      * configureFromSettings
      * Obtain user settings to determine arguments to configure().
      *
-     * @param  pages  The number of pages in the document
+     * @param  numPages  The number of pages in the document
      * @param  settings  The Settings from which users settings are obtained
+     * @param  activePage  Currently presented page index when presentation mode is enabled
      */
 
-    void configureFromSettings(size_t numPages, Settings* settings);
+    void configureFromSettings(size_t numPages, Settings* settings, size_t activePage = 0);
+    bool setActivePage(size_t activePage);
 
-    auto at(size_t) const -> GridPosition;
+    auto at(size_t) const -> std::optional<GridPosition>;
     auto at(GridPosition const&) const -> std::optional<size_t>;
+    auto getRelativePage(size_t referencePageNumber, int columnOffset, int rowOffset) const -> std::optional<size_t>;
 
     size_t getColumns() const;
     size_t getRows() const;
 
     bool isPairedPages() const;
+    bool isPresentationMode() const;
+    std::optional<size_t> getActivePage() const;
 
 private:
     void precalculateMappers();

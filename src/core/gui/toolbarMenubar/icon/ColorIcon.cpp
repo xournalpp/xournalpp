@@ -2,6 +2,7 @@
 
 #include <cmath>  // for M_PI
 
+#include "util/GtkUtil.h"
 #include "util/raii/CairoWrappers.h"
 #include "util/raii/GObjectSPtr.h"
 
@@ -10,17 +11,17 @@ namespace ColorIcon {
  * Create a new GtkImage with preview color
  */
 auto newGtkImage(Color color, int size, bool circle, std::optional<Color> secondaryColor) -> GtkWidget* {
-    xoj::util::GObjectSPtr<GdkPixbuf> img(newGdkPixbuf(color, size, circle, secondaryColor));
-    GtkWidget* w = gtk_image_new_from_pixbuf(img.get());
-    gtk_widget_show(w);
+    xoj::util::GObjectSPtr<GdkTexture> tex = newGdkTexture(color, size, circle, secondaryColor);
+    GtkWidget* w = gtk_image_new_from_paintable(GDK_PAINTABLE(tex.get()));
+    gtk_image_set_pixel_size(GTK_IMAGE(w), size);
     return w;
 }
 
 /**
- * Create a new GdkPixbuf* with preview color
+ * Create a new GdkTexture* with preview color
  */
-auto newGdkPixbuf(Color color, int size, bool circle, std::optional<Color> secondaryColor)
-        -> xoj::util::GObjectSPtr<GdkPixbuf> {
+auto newGdkTexture(Color color, int size, bool circle, std::optional<Color> secondaryColor)
+        -> xoj::util::GObjectSPtr<GdkTexture> {
     xoj::util::CairoSurfaceSPtr buf(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, size, size), xoj::util::adopt);
     xoj::util::CairoSPtr cr(cairo_create(buf.get()), xoj::util::adopt);
 
@@ -56,7 +57,6 @@ auto newGdkPixbuf(Color color, int size, bool circle, std::optional<Color> secon
         cairo_stroke(cr.get());
     }
 
-    return xoj::util::GObjectSPtr<GdkPixbuf>(gdk_pixbuf_get_from_surface(buf.get(), 0, 0, size, size),
-                                             xoj::util::adopt);
+    return xoj::util::gtk::cairoSurfaceToGdkTexture(buf.get());
 }
 };  // namespace ColorIcon

@@ -1,6 +1,7 @@
 #include "FillUndoAction.h"
 
 #include <memory>  // for allocator, __shared_ptr_access, __share...
+#include <mutex>   // for unique_lock
 
 #include "control/Control.h"
 #include "model/Document.h"
@@ -46,14 +47,14 @@ auto FillUndoAction::undo(Control* control) -> bool {
 
     Range range;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (FillUndoActionEntry* e: this->data) {
-        e->s->setFill(e->originalFill);
-        range = range.unite(Range(e->s->getBoundingBox()));
+        for (FillUndoActionEntry* e: this->data) {
+            e->s->setFill(e->originalFill);
+            range = range.unite(Range(e->s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!range.empty());
     this->page->fireRangeChanged(range);
@@ -68,14 +69,14 @@ auto FillUndoAction::redo(Control* control) -> bool {
 
     Range range;
     Document* doc = control->getDocument();
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (FillUndoActionEntry* e: this->data) {
-        e->s->setFill(e->newFill);
-        range = range.unite(Range(e->s->getBoundingBox()));
+        for (FillUndoActionEntry* e: this->data) {
+            e->s->setFill(e->newFill);
+            range = range.unite(Range(e->s->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!range.empty());
     this->page->fireRangeChanged(range);

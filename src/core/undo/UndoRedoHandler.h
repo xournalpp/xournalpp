@@ -11,8 +11,9 @@
 
 #pragma once
 
-#include <string>  // for string
-#include <vector>  // for vector
+#include <cstdint>  // for uint64_t
+#include <string>   // for string
+#include <vector>   // for vector
 
 #include "model/PageRef.h"  // for PageRef
 
@@ -57,14 +58,20 @@ public:
 private:
     void clearRedo();
     void printContents();
+    uint64_t currentUndoActionId() const;
 
 private:
     /// A circular buffer, with an extra head indicating undone operations
     struct UndoStack {
+        struct Entry {
+            UndoActionPtr action;
+            uint64_t id = 0;
+        };
+
         UndoStack();
 
     private:
-        std::vector<UndoActionPtr> operations;
+        std::vector<Entry> operations;
 
     public:
         using iterator = decltype(operations)::iterator;
@@ -76,11 +83,13 @@ private:
 
         iterator next(iterator it);  ///< next, going back to operations.begin() if end() is reached
         iterator prev(iterator it);  ///< prev, going back to std::prev(operations.end()) if at begin()
+        std::vector<Entry>::const_iterator prev(std::vector<Entry>::const_iterator it) const;
     };
     UndoStack stack;
 
-    UndoAction* savedUndo = nullptr;
-    UndoAction* autosavedUndo = nullptr;
+    uint64_t nextActionId = 1;
+    uint64_t savedUndoId = 0;
+    uint64_t autosavedUndoId = 0;
 
     std::vector<UndoRedoListener*> listener;
 

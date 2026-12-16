@@ -12,6 +12,7 @@
 #pragma once
 
 #include <cstddef>  // for size_t
+#include <memory>   // for unique_ptr
 #include <string>   // for string
 
 #include <glib.h>  // for GError, gpointer, gsize
@@ -27,6 +28,7 @@ public:
     virtual ~XojPdfDocumentInterface();
 
 public:
+    virtual std::unique_ptr<XojPdfDocumentInterface> clone() const { return nullptr; }
     virtual void assign(XojPdfDocumentInterface* doc) = 0;
     virtual bool equals(XojPdfDocumentInterface* doc) const = 0;
 

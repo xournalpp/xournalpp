@@ -1,70 +1,95 @@
 #include "BaseElementView.h"
 
-#include <glib-object.h>  // for G_CALLBACK, g_signal_connect
+#include <algorithm>  // for min
+#include <cmath>      // for ceil
 
-#include "control/settings/Settings.h"  // for Settings
-#include "gui/Shadow.h"                 // for Shadow
-#include "util/Color.h"                 // for cairo_set_source_rgbi
-#include "util/gtk4_helper.h"
+#include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 
 #include "BackgroundSelectDialogBase.h"  // for BackgroundSelectDialogBase
 
-constexpr int BORDER_WIDTH = 2;
+/// A thumbnail never exceeds this box; the cell is always as large so that the grid stays regular
+constexpr int THUMB_WIDTH = 132;
+constexpr int THUMB_HEIGHT = 168;
 
-BaseElementView::BaseElementView(size_t id, BackgroundSelectDialogBase* dlg): dlg(dlg), id(id) {
-    this->widget = gtk_drawing_area_new();
-    gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(widget),
-                                   GtkDrawingAreaDrawFunc(+[](GtkWidget*, cairo_t* cr, int, int, gpointer element) {
-                                       static_cast<BaseElementView*>(element)->paint(cr);
-                                   }),
-                                   this, nullptr);
-
-#if GTK_MAJOR_VERSION == 3
-    gtk_widget_show(this->widget);
-    gtk_widget_add_events(widget, GDK_BUTTON_PRESS_MASK);
-    g_signal_connect(this->widget, "button-press-event", G_CALLBACK(+[](GtkWidget*, GdkEventButton* e, gpointer d) {
-                         auto* element = static_cast<BaseElementView*>(d);
-                         if (e->type == GDK_BUTTON_PRESS) {
-                             element->dlg->setSelected(element->id);
-                         } else if (e->type == GDK_2BUTTON_PRESS) {
-                             element->dlg->ok();
-                         }
-                         return true;
-                     }),
-                     this);
-#else
-    auto* ctrl = gtk_gesture_click_new();
-    gtk_widget_add_controller(widget, GTK_EVENT_CONTROLLER(ctrl));
-    gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(ctrl), GDK_BUTTON_PRIMARY);
-    g_signal_connect(ctrl, "pressed",
-                     G_CALLBACK(+[](GtkGestureClick* g, gint n_press, gdouble x, gdouble y, gpointer d) {
-                         auto* element = static_cast<BaseElementView*>(d);
-                         if (n_press == 1) {
-                             element->dlg->setSelected(element->id);
-                         } else if (n_press == 2) {
-                             element->dlg->ok();
-                         }
-                     }),
-                     this);
-#endif
-}
+BaseElementView::BaseElementView(size_t id, BackgroundSelectDialogBase* dlg): dlg(dlg), id(id) {}
 
 BaseElementView::~BaseElementView() {
-    gtk_widget_destroy(this->widget);
-
+    if (this->drawingArea) {
+        gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(this->drawingArea), nullptr, nullptr, nullptr);
+    }
     if (this->crBuffer) {
         cairo_surface_destroy(this->crBuffer);
         this->crBuffer = nullptr;
     }
 }
 
-void BaseElementView::setSelected(bool selected) {
-    if (this->selected == selected) {
+void BaseElementView::build() {
+    this->widget = gtk_flow_box_child_new();
+
+    GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+    gtk_widget_set_margin_top(vbox, 6);
+    gtk_widget_set_margin_bottom(vbox, 6);
+    gtk_widget_set_margin_start(vbox, 6);
+    gtk_widget_set_margin_end(vbox, 6);
+    gtk_flow_box_child_set_child(GTK_FLOW_BOX_CHILD(widget), vbox);
+
+    // Fixed size cell with the thumbnail centered in it
+    GtkWidget* cell = gtk_center_box_new();
+    gtk_widget_set_size_request(cell, THUMB_WIDTH + 8, THUMB_HEIGHT + 8);
+    gtk_box_append(GTK_BOX(vbox), cell);
+
+    double cw = std::max(1.0, getContentWidth());
+    double ch = std::max(1.0, getContentHeight());
+    this->zoom = std::min(static_cast<double>(THUMB_WIDTH) / cw, static_cast<double>(THUMB_HEIGHT) / ch);
+    int w = std::max(1, static_cast<int>(std::lround(cw * zoom)));
+    int h = std::max(1, static_cast<int>(std::lround(ch * zoom)));
+
+    GtkWidget* card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_add_css_class(card, "card");
+    gtk_widget_set_overflow(card, GTK_OVERFLOW_HIDDEN);
+    gtk_widget_set_halign(card, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(card, GTK_ALIGN_END);
+    gtk_center_box_set_center_widget(GTK_CENTER_BOX(cell), card);
+
+    this->drawingArea = gtk_drawing_area_new();
+    gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(drawingArea), w);
+    gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(drawingArea), h);
+    gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(drawingArea),
+                                   GtkDrawingAreaDrawFunc(+[](GtkDrawingArea*, cairo_t* cr, int width, int height,
+                                                              gpointer element) {
+                                       static_cast<BaseElementView*>(element)->paint(cr, width, height);
+                                   }),
+                                   this, nullptr);
+    gtk_box_append(GTK_BOX(card), drawingArea);
+
+    this->titleLabel = gtk_label_new(nullptr);
+    gtk_label_set_ellipsize(GTK_LABEL(titleLabel), PANGO_ELLIPSIZE_MIDDLE);
+    gtk_label_set_max_width_chars(GTK_LABEL(titleLabel), 16);
+    gtk_widget_add_css_class(titleLabel, "caption-heading");
+    gtk_box_append(GTK_BOX(vbox), titleLabel);
+
+    this->subtitleLabel = gtk_label_new(nullptr);
+    gtk_label_set_ellipsize(GTK_LABEL(subtitleLabel), PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(GTK_LABEL(subtitleLabel), 16);
+    gtk_widget_add_css_class(subtitleLabel, "caption");
+    gtk_widget_add_css_class(subtitleLabel, "dim-label");
+    gtk_box_append(GTK_BOX(vbox), subtitleLabel);
+
+    updateCaption();
+}
+
+void BaseElementView::updateCaption() {
+    if (!widget) {
         return;
     }
-    this->selected = selected;
+    std::string title = getTitle();
+    std::string subtitle = getSubtitle();
+    gtk_label_set_text(GTK_LABEL(titleLabel), title.c_str());
+    gtk_label_set_text(GTK_LABEL(subtitleLabel), subtitle.c_str());
+    gtk_widget_set_visible(subtitleLabel, !subtitle.empty());
 
-    repaint();
+    std::string description = subtitle.empty() ? title : title + ", " + subtitle;
+    gtk_accessible_update_property(GTK_ACCESSIBLE(widget), GTK_ACCESSIBLE_PROPERTY_LABEL, description.c_str(), -1);
 }
 
 void BaseElementView::repaint() {
@@ -72,49 +97,21 @@ void BaseElementView::repaint() {
         cairo_surface_destroy(this->crBuffer);
         this->crBuffer = nullptr;
     }
-    gtk_widget_queue_draw(this->widget);
+    if (drawingArea) {
+        gtk_widget_queue_draw(drawingArea);
+    }
 }
 
-void BaseElementView::paint(cairo_t* cr) {
-    GtkAllocation alloc;
-    gtk_widget_get_allocation(this->widget, &alloc);
-
+void BaseElementView::paint(cairo_t* cr, int width, int height) {
     if (this->crBuffer == nullptr) {
-        this->crBuffer = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, alloc.width, alloc.height);
-
-        int width = getContentWidth();
-        int height = getContentHeight();
+        // The content is rendered once (PDF pages are expensive) at the screen's resolution
+        int scale = gtk_widget_get_scale_factor(this->drawingArea);
+        this->crBuffer = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width * scale, height * scale);
+        cairo_surface_set_device_scale(this->crBuffer, scale, scale);
 
         cairo_t* cr2 = cairo_create(this->crBuffer);
-
-        cairo_save(cr2);
-        cairo_translate(cr2, Shadow::getShadowTopLeftSize() + BORDER_WIDTH,
-                        Shadow::getShadowTopLeftSize() + BORDER_WIDTH);
+        cairo_scale(cr2, this->zoom, this->zoom);
         paintContents(cr2);
-        cairo_restore(cr2);
-
-        cairo_set_operator(cr2, CAIRO_OPERATOR_OVER);
-
-        if (this->selected) {
-            // Draw border
-            Util::cairo_set_source_rgbi(cr2, dlg->getSettings()->getBorderColor());
-            cairo_set_line_width(cr2, BORDER_WIDTH);
-            cairo_set_line_cap(cr2, CAIRO_LINE_CAP_BUTT);
-            cairo_set_line_join(cr2, CAIRO_LINE_JOIN_BEVEL);
-
-            cairo_rectangle(cr2, Shadow::getShadowTopLeftSize() + BORDER_WIDTH / 2,
-                            Shadow::getShadowTopLeftSize() + BORDER_WIDTH / 2, width + BORDER_WIDTH,
-                            height + BORDER_WIDTH);
-
-            cairo_stroke(cr2);
-
-            Shadow::drawShadow(cr2, Shadow::getShadowTopLeftSize(), Shadow::getShadowTopLeftSize(),
-                               width + 2 * BORDER_WIDTH, height + 2 * BORDER_WIDTH);
-        } else {
-            Shadow::drawShadow(cr2, Shadow::getShadowTopLeftSize() + BORDER_WIDTH,
-                               Shadow::getShadowTopLeftSize() + BORDER_WIDTH, width, height);
-        }
-
         cairo_destroy(cr2);
     }
 
@@ -124,22 +121,10 @@ void BaseElementView::paint(cairo_t* cr) {
 }
 
 auto BaseElementView::getWidget() -> GtkWidget* {
-    updateSize();
+    if (!this->widget) {
+        build();
+    }
     return this->widget;
 }
 
-auto BaseElementView::getWidth() -> int {
-    calcSize();
-    return getContentWidth() + Shadow::getShadowBottomRightSize() + Shadow::getShadowTopLeftSize() + 2 * BORDER_WIDTH;
-}
-
-auto BaseElementView::getHeight() -> int {
-    calcSize();
-    return getContentHeight() + Shadow::getShadowBottomRightSize() + Shadow::getShadowTopLeftSize() + 2 * BORDER_WIDTH;
-}
-
-void BaseElementView::calcSize() {
-    // Not implemented in the base class
-}
-
-void BaseElementView::updateSize() { gtk_widget_set_size_request(this->widget, this->getWidth(), this->getHeight()); }
+auto BaseElementView::getId() const -> size_t { return id; }

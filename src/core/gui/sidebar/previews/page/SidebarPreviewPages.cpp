@@ -13,7 +13,7 @@
 #include "model/PageRef.h"                                      // for PageRef
 #include "util/Assert.h"                                        // for xoj_assert
 #include "util/Util.h"                                          // for npos
-#include "util/gtk4_helper.h"
+#include <gtk/gtk.h>
 #include "util/i18n.h"        // for _
 #include "util/safe_casts.h"  // for as_signed
 
@@ -127,7 +127,7 @@ void SidebarPreviewPages::pageSelected(size_t page) {
     if (this->selectedEntry != npos && this->selectedEntry < this->previews.size()) {
         auto& p = this->previews[this->selectedEntry];
         p->setSelected(true);
-        scrollToPreview(this);
+        requestScrollToPreview();
     }
 }
 

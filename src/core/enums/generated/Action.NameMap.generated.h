@@ -38,9 +38,6 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "set-layout-right-to-left",
         "set-layout-bottom-to-top",
         "set-columns-or-rows",
-        "manage-toolbar",
-        "customize-toolbar",
-        "show-menubar",
         "zoom-in",
         "zoom-out",
         "zoom-100",
@@ -113,6 +110,7 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "tool-fill-opacity",
         "tool-color",
         "select-color",
+        "pick-color",
         "layer-show-all",
         "layer-hide-all",
         "layer-new-above-current",
@@ -127,4 +125,7 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "layer-goto-previous",
         "layer-goto-top",
         "layer-active",
-        "position-highlighting"};
+        "position-highlighting",
+        "command-palette",
+        "show-shortcuts",
+        "main-menu"};

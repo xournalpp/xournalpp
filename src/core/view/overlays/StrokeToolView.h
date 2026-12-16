@@ -15,6 +15,7 @@
 #include <cairo.h>
 
 #include "util/DispatchPool.h"
+#include "util/Range.h"
 #include "view/Mask.h"
 
 #include "BaseStrokeToolView.h"
@@ -37,6 +38,13 @@ public:
 
     void draw(cairo_t* cr) const override;
 
+    const Color& getStrokeColor() const { return strokeColor; }
+    const LineStyle& getLineStyle() const { return lineStyle; }
+    double getStrokeWidth() const { return strokeWidth; }
+    cairo_operator_t getCairoOp() const { return cairoOp; }
+    bool isSingleDot() const { return singleDot; }
+    std::vector<Point> collectAllPoints() const;
+
     /**
      * Listener interface
      */
@@ -46,7 +54,7 @@ public:
 
     static constexpr struct ThickenFirstPointRequest {
     } THICKEN_FIRST_POINT_REQUEST = {};
-    void on(ThickenFirstPointRequest, double newPressure);
+    virtual void on(ThickenFirstPointRequest, double newPressure);
 
     static constexpr struct StrokeReplacementRequest {
     } STROKE_REPLACEMENT_REQUEST = {};
@@ -79,6 +87,13 @@ protected:
     // Nothing in the base class
     virtual void drawFilling(cairo_t*, const std::vector<Point>&) const {}
 
+    void appendReplayPoints(const std::vector<Point>& pts) const;
+    void drawSegmentsToMask(cairo_t* maskCr, const std::vector<Point>& pts, double& dashOffsetRef) const;
+    bool maskNeedsRecreate(const Mask& m, cairo_t* cr) const;
+    void blitMaskClipped(cairo_t* cr, const Mask& m) const;
+    void updateStrokeBoundsForPoints(const std::vector<Point>& pts);
+    void recordSegmentBounds(const Point& lastPoint, const Point& addedPoint);
+
 protected:
     const StrokeHandler* strokeHandler;
 
@@ -96,6 +111,9 @@ protected:
      *      Those are in the same thread. Add mutex protection if this changes
      */
     mutable std::vector<Point> pointBuffer;  // Todo: implement a lock-free fifo?
+    mutable std::vector<Point> replayPoints;
+    Range strokeBounds;
+    mutable bool needsFullMaskRedraw = false;
 
     /**
      * @brief Drawing mask.

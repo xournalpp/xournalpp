@@ -65,7 +65,7 @@ public:
     static constexpr double NO_WRAP = -1;
 
 public:
-    void setColor(Color color);
+    void setColor(Color color) override;
     void setFont(const XojFont& font);
     XojFont& getFont();
     const XojFont& getFont() const;

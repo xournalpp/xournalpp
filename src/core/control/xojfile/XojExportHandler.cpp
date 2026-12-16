@@ -25,7 +25,7 @@ XojExportHandler::XojExportHandler() = default;
 XojExportHandler::~XojExportHandler() = default;
 
 void XojExportHandler::visitImage(XmlImageNode* image, const Image* i) {
-    auto surface = i->getImage();
+    auto surface = i->getStaticImage();
     image->setImage(surface.get());
 }
 

@@ -1,5 +1,6 @@
 #include "BaseStrokeToolView.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <cairo.h>
@@ -44,11 +45,11 @@ auto BaseStrokeToolView::createMask(cairo_t* tgtcr) const -> Mask {
         return Mask();
     }
 
-    // Add a small padding, to avoid visual artefacts if scrolling right after finishing a stroke touching the visible
-    // area's border
-    visibleRange.addPadding(0.5 * this->strokeWidth);
+    // Add padding for stroke width and anti-aliasing fringes, and to avoid visual artefacts if scrolling right after
+    // finishing a stroke touching the visible area's border
+    visibleRange.addPadding(0.5 * this->strokeWidth + 2.0 / std::max(0.1, zoom));
 
-    Mask mask(cairo_get_target(tgtcr), visibleRange, zoom);
+    Mask mask = Mask::createForTarget(cairo_get_target(tgtcr), this->parent->getDpiScaleFactor(), visibleRange, zoom);
     cairo_t* cr = mask.get();
 
     cairo_set_source_rgba(cr, 1, 1, 1, 1);

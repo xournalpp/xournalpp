@@ -1,7 +1,6 @@
 #include "RepaintHandler.h"
 
-#include <gtk/gtk.h>  // for gtk_widget_queue_draw
-
+#include "gui/Shadow.h"                 // for Shadow
 #include "gui/widgets/XournalWidget.h"  // for gtk_xournal_repaint_area
 
 #include "PageView.h"     // for XojPageView
@@ -23,4 +22,18 @@ void RepaintHandler::repaintPageArea(const XojPageView* view, int x1, int y1, in
     gtk_xournal_repaint_area(this->xournal->getWidget(), p.x + x1, p.y + y1, p.x + x2, p.y + y2);
 }
 
-void RepaintHandler::repaintPageBorder(const XojPageView* view) { gtk_widget_queue_draw(this->xournal->getWidget()); }
+void RepaintHandler::repaintPageBorder(const XojPageView* view) {
+    if (!view) {
+        return;
+    }
+    const auto p = view->getPixelPosition();
+    const int w = view->getDisplayWidth();
+    const int h = view->getDisplayHeight();
+    const int padTL = 2 + Shadow::getShadowTopLeftSize();
+    const int padBR = 2 + Shadow::getShadowBottomRightSize();
+    GtkWidget* widget = this->xournal->getWidget();
+    gtk_xournal_repaint_area(widget, p.x - padTL, p.y - padTL, p.x + w + padBR, p.y);
+    gtk_xournal_repaint_area(widget, p.x - padTL, p.y + h, p.x + w + padBR, p.y + h + padBR);
+    gtk_xournal_repaint_area(widget, p.x - padTL, p.y, p.x, p.y + h);
+    gtk_xournal_repaint_area(widget, p.x + w, p.y, p.x + w + padBR, p.y + h);
+}

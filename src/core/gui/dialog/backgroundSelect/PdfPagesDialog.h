@@ -11,7 +11,9 @@
 
 #pragma once
 
-#include <gtk/gtk.h>  // for GtkButton, GtkToggleButton
+#include <functional>  // for function
+
+#include <gtk/gtk.h>
 
 #include "BackgroundSelectDialogBase.h"  // for BackgroundSelectDialogBase
 
@@ -26,15 +28,12 @@ public:
                    std::function<void(size_t)> callback);
     ~PdfPagesDialog();
 
-public:
-    void updateOkButton();
-
-    static constexpr double ZOOM_VALUE = 0.25;
+protected:
+    bool isEntryVisible(size_t index) const override;
 
 private:
-    static void onlyNotUsedCallback(GtkToggleButton* tb, PdfPagesDialog* dlg);
-
-    GtkCheckButton* cbUnusedOnly;
+    /// Hide the pages that already are the background of some page
+    bool hideUsed = false;
 
     /// Takes parameter the pdf page number
     std::function<void(size_t)> callback;

@@ -1,6 +1,7 @@
 #include "GroupUndoAction.h"
 
 #include <algorithm>  // for none_of
+#include <ranges>     // for reverse
 #include <utility>    // for move
 
 #include "undo/UndoAction.h"  // for UndoAction
@@ -31,14 +32,18 @@ auto GroupUndoAction::getPages() -> std::vector<PageRef> {
 
 auto GroupUndoAction::redo(Control* control) -> bool {
     bool result = true;
-    for (auto& action: actions) { result = result && action->redo(control); }
+    for (auto& action: actions) {
+        result = action->redo(control) && result;
+    }
 
     return result;
 }
 
 auto GroupUndoAction::undo(Control* control) -> bool {
     bool result = true;
-    for (auto& action: actions) { result = result && action->undo(control); }
+    for (auto& action: actions | std::views::reverse) {
+        result = action->undo(control) && result;
+    }
 
     return result;
 }

@@ -21,6 +21,10 @@ void DocumentView::setMarkAudioStroke(bool markAudioStroke) { this->markAudioStr
 
 void DocumentView::setPdfCache(PdfCache* cache) { pdfCache = cache; }
 
+void DocumentView::setMediaOverrides(const std::vector<xoj::view::MediaRenderOverride>* overrides) {
+    this->mediaOverrides = overrides;
+}
+
 /**
  * Drawing first step
  * @param page The page to draw
@@ -62,8 +66,7 @@ void DocumentView::finializeDrawing() {
  * Draw the background
  */
 void DocumentView::drawBackground(xoj::view::BackgroundFlags bgFlags) const {
-    auto bgView = xoj::view::BackgroundView::createForPage(page, bgFlags, pdfCache);
-    bgView->draw(cr);
+    xoj::view::BackgroundView::drawForPage(cr, page, bgFlags, pdfCache);
 }
 
 void DocumentView::drawPage(ConstPageRef page, cairo_t* cr, bool dontRenderEditingStroke,
@@ -74,7 +77,7 @@ void DocumentView::drawPage(ConstPageRef page, cairo_t* cr, bool dontRenderEditi
 
     xoj::view::Context context{cr, (xoj::view::NonAudioTreatment)this->markAudioStroke,
                                (xoj::view::EditionTreatment) !this->dontRenderEditingStroke, xoj::view::NORMAL_COLOR,
-                               page->getHighlighterOperator()};
+                               page->getHighlighterOperator(), 1, this->mediaOverrides};
     for (const Layer* layer: page->getLayersView()) {
         if (layer->isVisible()) {
             xoj::view::LayerView layerView(layer);
@@ -107,7 +110,7 @@ void DocumentView::drawLayersOfPage(const LayerRangeVector& layerRange, ConstPag
 
     xoj::view::Context context{cr, (xoj::view::NonAudioTreatment)this->markAudioStroke,
                                (xoj::view::EditionTreatment) !this->dontRenderEditingStroke, xoj::view::NORMAL_COLOR,
-                               page->getHighlighterOperator()};
+                               page->getHighlighterOperator(), 1, this->mediaOverrides};
     for (auto&& [_, l]: visibleLayers) {
         xoj::view::LayerView layerView(l);
         layerView.draw(context);

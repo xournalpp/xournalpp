@@ -30,8 +30,9 @@ BuildRequires:  libappstream-glib
 %{?_gtest:
 BuildRequires:  pkgconfig(gtest)
 }
-BuildRequires:  pkgconfig(glib-2.0) >= 2.32.0
-BuildRequires:  pkgconfig(gtk+-3.0) >= 3.18.9
+BuildRequires:  pkgconfig(glib-2.0) >= 2.74.0
+BuildRequires:  pkgconfig(gtk4) >= 4.10
+BuildRequires:  pkgconfig(libadwaita-1) >= 1.4
 BuildRequires:  pkgconfig(librsvg-2.0)
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.0.0
 BuildRequires:  pkgconfig(libqpdf) >= 11.0.0
@@ -41,7 +42,7 @@ BuildRequires:  pkgconfig(poppler-glib) >= 0.41.0
 BuildRequires:  pkgconfig(portaudiocpp) >= 12
 BuildRequires:  pkgconfig(sndfile) >= 1.0.25
 BuildRequires:  pkgconfig(zlib)
-BuildRequires:  pkgconfig(gtksourceview-4) >= 4.0
+BuildRequires:  pkgconfig(gtksourceview-5) >= 5.0
 Recommends:     texlive-scheme-basic
 Recommends:     texlive-standalone
 Requires:       hicolor-icon-theme

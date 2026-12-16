@@ -27,6 +27,10 @@ class PluginController;
 class Settings;
 class GladeSearchpath;
 
+/**
+ * Lists the plugins with an on/off switch each. Nothing is changed until "Apply" is pressed (plugins only load at
+ * startup, so the choice is deliberate and Cancel / Escape must be able to back out of it).
+ */
 class PluginDialog {
 public:
     PluginDialog(GladeSearchpath* gladeSearchPath, Settings* settings,
@@ -37,11 +41,13 @@ public:
 
 private:
     void saveSettings();
+    void updateApplyButton();
 
 private:
     Settings* settings;
 
     std::vector<std::unique_ptr<PluginDialogEntry>> plugins;
+    GtkWidget* applyButton = nullptr;
     xoj::util::GtkWindowUPtr window;
 };
 

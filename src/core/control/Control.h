@@ -37,6 +37,8 @@
 #include "ClipboardHandler.h"  // for ClipboardListener
 #include "ToolHandler.h"       // for ToolListener
 #include "filesystem.h"        // for path
+#include "util/raii/AliveFlag.h"
+#include "util/raii/GObjectSPtr.h"
 
 class LoadHandler;
 class GeometryToolController;
@@ -46,7 +48,6 @@ class Sidebar;
 class GladeSearchpath;
 class MetadataManager;
 class XournalppCursor;
-class ToolbarDragDropHandler;
 class MetadataEntry;
 class MetadataCallbackData;
 class PageBackgroundChangeController;
@@ -64,6 +65,7 @@ class ObjectInputStream;
 class ScrollHandler;
 class SearchBar;
 class Settings;
+class StatusLine;
 class TextEditor;
 class XournalScheduler;
 class ZoomControl;
@@ -72,6 +74,10 @@ class XojFont;
 class XojPdfRectangle;
 class ActionDatabase;
 class NavigationHistory;
+
+namespace PrintHandler {
+class PrintSession;
+}
 
 class Control:
         public ToolListener,
@@ -88,6 +94,14 @@ public:
     ~Control() override;
 
     void initWindow(MainWindow* win, bool disableAudio);
+    void detachWindow();
+    void detachStatusLine();
+    void setStatusTextEditing(bool editing);
+
+    [[nodiscard]] xoj::util::AliveToken getAliveToken() const noexcept { return aliveFlag.token(); }
+    void finishEmergencySaveRestore(const fs::path& file, bool loaded);
+    void cancelPrintSession();
+    [[nodiscard]] bool hasActivePrintSession() const;
 
 public:
     /// Asymchronously closes the current document and replaces it by a new file
@@ -173,6 +187,8 @@ public:
     void eraserTypeChanged() override;
 
     void selectTool(ToolType type);
+    /// Eyedropper: the next click on a page sets the tool color to the color rendered under the pointer
+    void beginColorPick();
     void selectDefaultTool();
 
     void fontChanged(const XojFont& font);  ///< Set the font after the user selected a font
@@ -195,12 +211,9 @@ public:
     void setViewLayoutR2L(bool r2l);
     void setViewLayoutB2T(bool b2t);
 
-    void manageToolbars();
-    void customizeToolbars();
     void setFullscreen(bool enabled);
     void setShowSidebar(bool enabled);
     void setShowToolbar(bool enabled);
-    void setShowMenubar(bool enabled);
 
     void gotoPage();
 
@@ -326,13 +339,6 @@ public:
     LayerController* getLayerController() const;
     PluginController* getPluginController() const;
     const Palette& getPalette() const;
-
-    /**
-     * Show floating toolbox at specified coordinates
-     * @param x x coordinate relative to main window
-     * @param y y coordinate relative to main window
-     */
-    void showFloatingToolbox(int x, int y);
 
     bool copy();
     bool cut();
@@ -501,12 +507,12 @@ private:
 
     Sidebar* sidebar = nullptr;
     SearchBar* searchBar = nullptr;
+    std::unique_ptr<StatusLine> statusLine;
 
     ToolHandler* toolHandler;
 
     ScrollHandler* scrollHandler;
 
-    ToolbarDragDropHandler* dragDropHandler = nullptr;
 
     GApplication* gtkApp = nullptr;
 
@@ -579,4 +585,9 @@ private:
 
     // Keep after the ActionDatabase so it is destroyed first: ~AudioController refers to the ActionDatabase
     std::unique_ptr<AudioController> audioController;
+
+    std::unique_ptr<PrintHandler::PrintSession> printSession;
+    xoj::util::GObjectSPtr<GCancellable> fontDialogCancellable;
+    xoj::util::GObjectSPtr<GCancellable> colorDialogCancellable;
+    xoj::util::AliveFlag aliveFlag;
 };

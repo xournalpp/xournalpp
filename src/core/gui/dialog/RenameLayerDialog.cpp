@@ -9,12 +9,12 @@
 #include "gui/Builder.h"
 #include "undo/LayerRenameUndoAction.h"  // for LayerRenameUndoAction
 #include "undo/UndoRedoHandler.h"        // for UndoRedoHandler
-#include "util/gtk4_helper.h"
+#include <gtk/gtk.h>
 
 class GladeSearchpath;
 class Layer;
 
-constexpr auto UI_FILE = "renameLayerDialog.glade";
+constexpr auto UI_FILE = "renameLayerDialog.ui";
 constexpr auto UI_DIALOG_NAME = "renameLayerDialog";
 
 RenameLayerDialog::RenameLayerDialog(GladeSearchpath* gladeSearchPath, UndoRedoHandler* undo, LayerController* lc,
@@ -22,11 +22,13 @@ RenameLayerDialog::RenameLayerDialog(GladeSearchpath* gladeSearchPath, UndoRedoH
         lc(lc), undo(undo), l(l) {
     Builder builder(gladeSearchPath, UI_FILE);
     window.reset(GTK_WINDOW(builder.get(UI_DIALOG_NAME)));
-    layerNameEntry = GTK_ENTRY(builder.get("layerNameEntry"));
+    layerNameEntry = ADW_ENTRY_ROW(builder.get("layerNameEntry"));
 
     gtk_editable_set_text(GTK_EDITABLE(layerNameEntry), lc->getCurrentLayerName().c_str());
 
-    g_signal_connect_swapped(builder.get("btCancel"), "clicked", G_CALLBACK(gtk_window_close), this->window.get());
+    gtk_window_set_focus(this->window.get(), GTK_WIDGET(layerNameEntry));
+    gtk_editable_select_region(GTK_EDITABLE(layerNameEntry), 0, -1);
+
     g_signal_connect_swapped(builder.get("btOk"), "clicked", G_CALLBACK(+[](RenameLayerDialog* self) {
                                  std::string newName = gtk_editable_get_text(GTK_EDITABLE(self->layerNameEntry));
 

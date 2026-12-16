@@ -10,7 +10,6 @@
 #include "control/settings/Settings.h"               // for Settings
 #include "gui/GladeGui.h"                            // for GladeGui
 #include "gui/GladeSearchpath.h"
-#include "gui/ToolitemDragDrop.h"  // for ToolitemDragDrop
 #include "gui/menus/popoverMenus/PageTypeSelectionPopover.h"
 #include "gui/toolbarMenubar/model/ColorPalette.h"  // for Palette
 #include "gui/toolbarMenubar/model/ToolbarData.h"   // for ToolbarData
@@ -24,14 +23,15 @@
 #include "util/PathUtil.h"
 #include "util/StringUtils.h"  // for StringUtils
 #include "util/XojMsgBox.h"
-#include "util/gtk4_helper.h"
+#include <gtk/gtk.h>
 #include "util/i18n.h"  // for _
 
 #include "AbstractToolItem.h"            // for AbstractToolItem
 #include "ColorSelectorToolItem.h"       // for ColorSelectorToolItem
 #include "ColorToolItem.h"               // for ColorToolItem
 #include "DrawingTypeComboToolButton.h"  // for DrawingTypeComboToolButton
-#include "FontButton.h"                  // for FontButton
+#include "FontButton.h"
+#include "SizeOrFontItem.h"  // for SizeOrFontItem
 #include "PluginPlaceholderLabel.h"      // for PluginPlaceholderLabel
 #include "PluginToolButton.h"            // for PluginToolButton
 #include "SeparatorItem.h"
@@ -90,12 +90,11 @@ ToolMenuHandler::~ToolMenuHandler() = default;
 void ToolMenuHandler::freeDynamicToolbarItems() { this->toolbarColorItems.clear(); }
 
 void ToolMenuHandler::unloadToolbar(GtkWidget* toolbar) {
-    for (int i = gtk_toolbar_get_n_items(GTK_TOOLBAR(toolbar)) - 1; i >= 0; i--) {
-        GtkToolItem* tbItem = gtk_toolbar_get_nth_item(GTK_TOOLBAR(toolbar), i);
-        gtk_container_remove(GTK_CONTAINER(toolbar), GTK_WIDGET(tbItem));
+    while (GtkWidget* child = gtk_widget_get_first_child(toolbar)) {
+        gtk_box_remove(GTK_BOX(toolbar), child);
     }
 
-    gtk_widget_hide(toolbar);
+    gtk_widget_set_visible(toolbar, false);
 }
 
 void ToolMenuHandler::load(const ToolbarData* d, GtkWidget* toolbar, const char* toolbarName, bool horizontal) {
@@ -133,9 +132,7 @@ void ToolMenuHandler::load(const ToolbarData* d, GtkWidget* toolbar, const char*
                             this->toolbarColorItems.emplace_back(std::make_unique<ColorToolItem>(namedColor, recolor));
 
                     auto it = item->createToolItem(horizontal);
-                    gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(it.get()), -1);
-
-                    ToolitemDragDrop::attachMetadataColor(it.get(), dataItem.getId(), paletteIndex, item.get());
+                    gtk_box_append(GTK_BOX(toolbar), it.get());
 
                     continue;
                 }
@@ -145,9 +142,7 @@ void ToolMenuHandler::load(const ToolbarData* d, GtkWidget* toolbar, const char*
                     if (name == item->getId()) {
                         count++;
                         auto it = item->createToolItem(horizontal);
-                        gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(it.get()), -1);
-
-                        ToolitemDragDrop::attachMetadata(it.get(), dataItem.getId(), item.get());
+                        gtk_box_append(GTK_BOX(toolbar), it.get());
 
                         found = true;
                         break;
@@ -162,23 +157,10 @@ void ToolMenuHandler::load(const ToolbarData* d, GtkWidget* toolbar, const char*
         }
     }
 
-    if (count == 0) {
-        gtk_widget_hide(toolbar);
-    } else {
-        gtk_widget_show(toolbar);
-    }
+    gtk_widget_set_visible(toolbar, count != 0);
 }
 
-void ToolMenuHandler::removeColorToolItem(AbstractToolItem* it) {
-    g_return_if_fail(it != nullptr);
-    this->toolbarColorItems.erase(std::find_if(this->toolbarColorItems.begin(), this->toolbarColorItems.end(),
-                                               [it](const auto& p) { return p.get() == it; }));
-}
 
-void ToolMenuHandler::addColorToolItem(std::unique_ptr<ColorToolItem> it) {
-    g_return_if_fail(it != nullptr);
-    this->toolbarColorItems.emplace_back(std::move(it));
-}
 
 template <class tool_item, class... Args>
 tool_item& ToolMenuHandler::emplaceItem(Args&&... args) {
@@ -320,9 +302,6 @@ void ToolMenuHandler::initToolItems() {
     emplaceCustomItemTgl("FULLSCREEN", Cat::NAVIGATION, Action::FULLSCREEN, "fullscreen", _("Toggle fullscreen"));
     emplaceCustomItemTgl("SHOW_SIDEBAR", Cat::NAVIGATION, Action::SHOW_SIDEBAR, "sidebar-show", _("Toggle sidebar"));
 
-    emplaceCustomItem("MANAGE_TOOLBAR", Cat::MISC, Action::MANAGE_TOOLBAR, "toolbars-manage", _("Manage Toolbars"));
-    emplaceCustomItem("CUSTOMIZE_TOOLBAR", Cat::MISC, Action::CUSTOMIZE_TOOLBAR, "toolbars-customize",
-                      _("Customize Toolbars"));
 
     emplaceStockItem("ZOOM_OUT", Cat::NAVIGATION, Action::ZOOM_OUT, "zoom-out", _("Zoom out"));
     emplaceStockItem("ZOOM_IN", Cat::NAVIGATION, Action::ZOOM_IN, "zoom-in", _("Zoom in"));
@@ -405,7 +384,7 @@ void ToolMenuHandler::initToolItems() {
     emplaceCustomItemWithTarget("SELECT_PDF_TEXT_RECT", Cat::SELECTION, Action::SELECT_TOOL, TOOL_SELECT_PDF_TEXT_RECT,
                                 "select-pdf-text-area", _("Select PDF Text in Rectangle"));
     emplaceCustomItemWithTarget("SMART_SELECT", Cat::SELECTION, Action::SELECT_TOOL, TOOL_SMART_SELECT,
-                                "combo-selection", _("Smart Select"));
+                                "object-select", _("Smart Select"));
 
     emplaceCustomItemTgl("SETSQUARE", Cat::MISC, Action::SETSQUARE, "setsquare", _("Setsquare"));
     emplaceCustomItemTgl("COMPASS", Cat::MISC, Action::COMPASS, "compass", _("Compass"));
@@ -523,6 +502,21 @@ void ToolMenuHandler::initToolItems() {
     emplaceCustomItemWithTarget("VERY_THICK", Cat::TOOLS, Action::TOOL_SIZE, TOOL_SIZE_VERY_THICK, "thickness-thicker",
                                 _("Very Thick"));
 
+    {  // The five sizes, swapped for a font control while the Text tool is active.
+        std::vector<std::unique_ptr<AbstractToolItem>> sizes;
+        auto size = [&](const char* name, ToolSize target, const char* icon, std::string description) {
+            sizes.push_back(std::make_unique<ToolButton>(name, Cat::TOOLS, Action::TOOL_SIZE, makeGVariant(target),
+                                                         iconName(icon), std::move(description)));
+        };
+        size("VERY_FINE", TOOL_SIZE_VERY_FINE, "thickness-finer", _("Very Fine"));
+        size("FINE", TOOL_SIZE_FINE, "thickness-fine", _("Fine"));
+        size("MEDIUM", TOOL_SIZE_MEDIUM, "thickness-medium", _("Medium"));
+        size("THICK", TOOL_SIZE_THICK, "thickness-thick", _("Thick"));
+        size("VERY_THICK", TOOL_SIZE_VERY_THICK, "thickness-thicker", _("Very Thick"));
+        emplaceItem<SizeOrFontItem>("SIZE_OR_FONT", *control->getActionDatabase(), std::move(sizes),
+                                    std::make_unique<FontButton>("SELECT_FONT", *control->getActionDatabase()));
+    }
+
     emplaceItem<SeparatorItem>("SEPARATOR");
     emplaceItem<SpacerItem>("SPACER");
 }
@@ -541,9 +535,6 @@ auto ToolMenuHandler::getToolItems() const -> const std::vector<std::unique_ptr<
     return this->toolItems;
 }
 
-auto ToolMenuHandler::getColorToolItems() const -> const std::vector<std::unique_ptr<ColorToolItem>>& {
-    return this->toolbarColorItems;
-}
 
 auto ToolMenuHandler::iconName(const char* icon) -> std::string { return iconNameHelper.iconName(icon); }
 

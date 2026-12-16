@@ -2,17 +2,20 @@
 
 #include <array>    // for array
 #include <cstring>  // for strlen, strncmp
+#include <limits>   // for numeric_limits
+#include <memory>   // for unique_ptr
 #include <string>   // for allocator, string
+#include <utility>  // for move
 
-#include <glib.h>     // for g_free, g_base64_decode, g_malloc, gsize
+#include <glib.h>     // for g_free, g_base64_decode, gsize
 #include <zip.h>      // for zip_close, zip_fclose, zip_stat_t, zip_fopen
 #include <zipconf.h>  // for zip_int64_t, zip_uint64_t
 #include <zlib.h>     // for gzclose, gzread, gzFile
 
-#include "util/GzUtil.h"      // for GzUtil
-#include "util/PathUtil.h"    // for hasXournalFileExt
+#include "util/GzUtil.h"       // for GzUtil
+#include "util/PathUtil.h"     // for hasXournalFileExt
 #include "util/StringUtils.h"  // for char_cast
-#include "util/safe_casts.h"  // for as_signed
+#include "util/safe_casts.h"   // for as_signed
 
 #include "filesystem.h"  // for path
 
@@ -28,21 +31,19 @@ const size_t TAG_PREVIEW_END_NAME_LEN = strlen(TAG_PREVIEW_END_NAME);
 // see https://stackoverflow.com/a/4715480/2907484
 // round it up a bit
 constexpr auto BUF_SIZE = 68000;
+// Reject corrupted or maliciously huge zip thumbnail entries (32 MiB cap)
+constexpr zip_uint64_t MAX_PREVIEW_BYTES = 32ULL * 1024 * 1024;
 
 XojPreviewExtractor::XojPreviewExtractor() = default;
 
-XojPreviewExtractor::~XojPreviewExtractor() {
-    g_free(data);
-    data = nullptr;
-    dataLen = 0;
-}
+XojPreviewExtractor::~XojPreviewExtractor() = default;
 
 /**
  * @return The preview data, should be a binary PNG
  */
 auto XojPreviewExtractor::getData(gsize& dataLen) -> unsigned char* {
-    dataLen = this->dataLen;
-    return this->data;
+    dataLen = this->data.size();
+    return this->data.empty() ? nullptr : this->data.data();
 }
 
 /**
@@ -52,6 +53,11 @@ auto XojPreviewExtractor::getData(gsize& dataLen) -> unsigned char* {
  * @return If an image was read, or the error
  */
 auto XojPreviewExtractor::readPreview(char* buffer, int len) -> PreviewExtractResult {
+    this->data.clear();
+    if (!buffer || len <= 0) {
+        return PREVIEW_RESULT_ERROR_READING_PREVIEW;
+    }
+
     bool inTag = false;
     int startTag = 0;
     int startPreview = -1;
@@ -88,8 +94,16 @@ auto XojPreviewExtractor::readPreview(char* buffer, int len) -> PreviewExtractRe
     }
 
     if (startPreview != -1 && endPreview != -1) {
-        buffer[endPreview] = 0;
-        this->data = g_base64_decode(buffer + startPreview, &dataLen);
+        if (endPreview < startPreview || endPreview >= len) {
+            return PREVIEW_RESULT_ERROR_READING_PREVIEW;
+        }
+        std::string encoded(buffer + startPreview, static_cast<size_t>(endPreview - startPreview));
+        gsize decodedLen = 0;
+        std::unique_ptr<guchar, decltype(&g_free)> decoded(g_base64_decode(encoded.c_str(), &decodedLen), g_free);
+        if (!decoded) {
+            return PREVIEW_RESULT_ERROR_READING_PREVIEW;
+        }
+        this->data.assign(decoded.get(), decoded.get() + decodedLen);
         return PREVIEW_RESULT_IMAGE_READ;
     }
 
@@ -106,13 +120,16 @@ auto XojPreviewExtractor::readPreview(char* buffer, int len) -> PreviewExtractRe
  * @return true if a preview was read, false if not
  */
 auto XojPreviewExtractor::readFile(const fs::path& file) -> PreviewExtractResult {
+    this->data.clear();
+
     // check file extensions
     if (!Util::hasXournalFileExt(file)) {
         return PREVIEW_RESULT_BAD_FILE_EXTENSION;
     }
     // read the new file format
     int zipError = 0;
-    zip_t* zipFp = zip_open(char_cast(file.u8string().c_str()), ZIP_RDONLY, &zipError);
+    std::unique_ptr<zip_t, decltype(&zip_close)> zipFp(
+            zip_open(char_cast(file.u8string().c_str()), ZIP_RDONLY, &zipError), zip_close);
 
     if (!zipFp && zipError == ZIP_ER_NOZIP) {
         gzFile fp = GzUtil::openPath(file, "r");
@@ -134,41 +151,34 @@ auto XojPreviewExtractor::readFile(const fs::path& file) -> PreviewExtractResult
         return PREVIEW_RESULT_COULD_NOT_OPEN_FILE;
     }
 
-    zip_stat_t thumbStat;
-    int statStatus = zip_stat(zipFp, "thumbnails/thumbnail.png", 0, &thumbStat);
+    zip_stat_t thumbStat{};
+    int statStatus = zip_stat(zipFp.get(), "thumbnails/thumbnail.png", 0, &thumbStat);
     if (statStatus != 0) {
-        zip_close(zipFp);
         return PREVIEW_RESULT_NO_PREVIEW;
     }
 
-    if (thumbStat.valid & ZIP_STAT_SIZE) {
-        dataLen = thumbStat.size;
-    } else {
-        zip_close(zipFp);
+    if (!(thumbStat.valid & ZIP_STAT_SIZE) || thumbStat.size == 0 || thumbStat.size > MAX_PREVIEW_BYTES ||
+        thumbStat.size > std::numeric_limits<size_t>::max()) {
         return PREVIEW_RESULT_ERROR_READING_PREVIEW;
     }
 
-    zip_file_t* thumb = zip_fopen(zipFp, "thumbnails/thumbnail.png", 0);
-
+    std::unique_ptr<zip_file_t, decltype(&zip_fclose)> thumb(
+            zip_fopen(zipFp.get(), "thumbnails/thumbnail.png", 0), zip_fclose);
     if (!thumb) {
-        zip_close(zipFp);
         return PREVIEW_RESULT_ERROR_READING_PREVIEW;
     }
 
-    data = static_cast<unsigned char*>(g_malloc(thumbStat.size));
-    zip_uint64_t readBytes = 0;
-    while (readBytes < dataLen) {
-        zip_int64_t read = zip_fread(thumb, data, thumbStat.size);
-        if (read == -1) {
-            g_free(data);
-            zip_fclose(thumb);
-            zip_close(zipFp);
+    const auto targetLen = static_cast<size_t>(thumbStat.size);
+    std::vector<unsigned char> buf(targetLen);
+    size_t readBytes = 0;
+    while (readBytes < targetLen) {
+        const zip_int64_t read = zip_fread(thumb.get(), buf.data() + readBytes, targetLen - readBytes);
+        if (read <= 0) {
             return PREVIEW_RESULT_ERROR_READING_PREVIEW;
         }
-        readBytes += static_cast<zip_uint64_t>(read);
+        readBytes += static_cast<size_t>(read);
     }
 
-    zip_fclose(thumb);
-    zip_close(zipFp);
+    this->data = std::move(buf);
     return PREVIEW_RESULT_IMAGE_READ;
 }

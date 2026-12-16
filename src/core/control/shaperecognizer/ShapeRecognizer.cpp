@@ -381,10 +381,12 @@ auto ShapeRecognizer::recognizePatterns(Stroke* stroke, double strokeMinSize) ->
 
         if (auto result = tryTriangle(); result != nullptr) {
             RDEBUG("return triangle");
+            resetRecognizer();
             return result;
         }
         if (auto result = tryRectangle(); result != nullptr) {
             RDEBUG("return rectangle");
+            resetRecognizer();
             return result;
         }
 

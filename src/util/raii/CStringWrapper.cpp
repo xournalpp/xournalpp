@@ -8,6 +8,9 @@ namespace xoj::util {
 inline namespace raii {
 OwnedCString::OwnedCString(OwnedCString&& s): data(std::exchange(s.data, nullptr)) {}
 OwnedCString& OwnedCString::operator=(OwnedCString&& s) {
+    if (this == &s) {
+        return *this;
+    }
     g_free(data);
     data = std::exchange(s.data, nullptr);
     return *this;

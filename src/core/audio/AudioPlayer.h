@@ -14,6 +14,8 @@
 #include <memory>  // for make_unique, unique_ptr
 #include <vector>  // for vector
 
+#include "util/raii/AliveFlag.h"
+
 #include "filesystem.h"  // for path
 
 template <typename T>
@@ -45,6 +47,7 @@ public:
 
     const Settings& getSettings() const;
     void disableAudioPlaybackButtons();
+    void scheduleDisableAudioPlaybackButtons();
 
 private:
     Control& control;
@@ -53,4 +56,6 @@ private:
     std::unique_ptr<AudioQueue<float>> audioQueue;
     std::unique_ptr<PortAudioConsumer> portAudioConsumer;
     std::unique_ptr<VorbisProducer> vorbisProducer;
+
+    xoj::util::AliveFlag alive;
 };

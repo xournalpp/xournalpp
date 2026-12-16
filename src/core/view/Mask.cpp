@@ -1,5 +1,7 @@
 #include "Mask.h"
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 
 #include <cairo.h>
@@ -23,21 +25,47 @@ std::string getSurfaceTypeName(cairo_surface_t*);
 #endif
 
 Mask::Mask(cairo_surface_t* target, const Range& extent, double zoom, cairo_content_t contentType):
-        xOffset(floor_cast<int>(extent.minX * zoom)), yOffset(floor_cast<int>(extent.minY * zoom)), zoom(zoom) {
+        extent(extent),
+        xOffset(floor_cast<int>(extent.minX * zoom)),
+        yOffset(floor_cast<int>(extent.minY * zoom)),
+        zoom(zoom) {
     constructorImpl(target, extent, zoom, contentType);
     const auto width = static_cast<size_t>(ceil_cast<int>(extent.getWidth() * zoom));
     const auto height = static_cast<size_t>(ceil_cast<int>(extent.getHeight() * zoom));
-    this->estimatedMemoryBytes = width * height * (contentType == CAIRO_CONTENT_ALPHA ? 1U : 4U);
+    const auto scale = static_cast<size_t>(std::max(1.0, std::ceil(this->dpiScale)));
+    this->estimatedMemoryBytes = width * height * scale * scale * (contentType == CAIRO_CONTENT_ALPHA ? 1U : 4U);
 }
 
 Mask::Mask(int DPIScaling, const Range& extent, double zoom, cairo_content_t contentType):
-        xOffset(floor_cast<int>(extent.minX * zoom)), yOffset(floor_cast<int>(extent.minY * zoom)), zoom(zoom) {
+        extent(extent),
+        xOffset(floor_cast<int>(extent.minX * zoom)),
+        yOffset(floor_cast<int>(extent.minY * zoom)),
+        zoom(zoom) {
+    DPIScaling = std::max(1, DPIScaling);
     constructorImpl(DPIScaling, extent, zoom, contentType);
     const auto width = static_cast<size_t>(ceil_cast<int>(extent.getWidth() * zoom));
     const auto height = static_cast<size_t>(ceil_cast<int>(extent.getHeight() * zoom));
     const auto scale = static_cast<size_t>(DPIScaling);
     this->estimatedMemoryBytes = width * height * scale * scale *
                                  (contentType == CAIRO_CONTENT_ALPHA ? 1U : 4U);
+}
+
+Mask Mask::createForTarget(cairo_surface_t* target, int fallbackDpiScale, const Range& extent, double zoom,
+                           cairo_content_t contentType) {
+    if (target && cairo_surface_get_type(target) == CAIRO_SURFACE_TYPE_RECORDING) {
+        return Mask(fallbackDpiScale, extent, zoom, contentType);
+    }
+    return Mask(target, extent, zoom, contentType);
+}
+
+double Mask::targetDpiScale(cairo_surface_t* target, int fallbackDpiScale) {
+    if (!target || cairo_surface_get_type(target) == CAIRO_SURFACE_TYPE_RECORDING) {
+        return static_cast<double>(std::max(1, fallbackDpiScale));
+    }
+    double scaleX = 1.0;
+    double scaleY = 1.0;
+    cairo_surface_get_device_scale(target, &scaleX, &scaleY);
+    return std::max(scaleX, scaleY);
 }
 
 template <typename DPIInfoType>
@@ -82,6 +110,11 @@ void Mask::constructorImpl(DPIInfoType dpiInfo, const Range& extent, double zoom
      * accordingly, and the scaling is applied to the new surface.
      */
     cairo_surface_t* surf = SurfaceCreator<DPIInfoType>::create(dpiInfo, contentType, width, height);
+
+    double scaleX = 1.0;
+    double scaleY = 1.0;
+    cairo_surface_get_device_scale(surf, &scaleX, &scaleY);
+    this->dpiScale = std::max(scaleX, scaleY);
 
     IF_DBG_MASKS({
         std::cout << "Creating mask of type: " << getSurfaceTypeName(surf) << std::endl;
@@ -156,6 +189,8 @@ void Mask::wipeRange(const Range& rg) {
 
 void Mask::reset() {
     cr.reset();
+    extent = Range();
+    dpiScale = 1.0;
     estimatedMemoryBytes = 0;
 }
 

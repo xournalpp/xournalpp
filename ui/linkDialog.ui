@@ -1,0 +1,180 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwWindow" id="linkDialog">
+    <property name="default-widget">btOk</property>
+    <property name="title" translatable="1">Insert link</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">540</property>
+    <property name="default-height">540</property>
+    <child>
+      <object class="GtkShortcutController">
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(window.close)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle" id="windowTitle">
+                <property name="title" translatable="1">Insert link</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="action-name">window.close</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Insert</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <property name="title" translatable="1">Text</property>
+                <child>
+                  <object class="GtkScrolledWindow" id="scrLinkEditText">
+                    <property name="min-content-height">72</property>
+                    <property name="max-content-height">200</property>
+                    <property name="propagate-natural-height">1</property>
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="overflow">hidden</property>
+                    <style>
+                      <class name="card" />
+                    </style>
+                    <property name="child">
+                      <object class="GtkTextView" id="inpLinkEditText">
+                        <property name="wrap-mode">word-char</property>
+                        <property name="accepts-tab">0</property>
+                        <property name="left-margin">12</property>
+                        <property name="right-margin">12</property>
+                        <property name="top-margin">10</property>
+                        <property name="bottom-margin">10</property>
+                        <accessibility>
+                          <property name="label" translatable="1">Link text</property>
+                        </accessibility>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="groupDestination">
+                <property name="title" translatable="1">Destination</property>
+                <child>
+                  <object class="AdwEntryRow" id="inpLinkEditURL">
+                    <property name="title" translatable="1">Address</property>
+                    <property name="activates-default">1</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="cbLinkPrefix">
+                    <property name="title" translatable="1">Link type</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item translatable="yes">http://</item>
+                          <item translatable="yes">https://</item>
+                          <item translatable="yes">mailto:</item>
+                          <item translatable="yes">file://</item>
+                          <item translatable="yes">&lt;custom&gt;</item>
+                        </items>
+                      </object>
+                    </property>
+                    <property name="selected">1</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwExpanderRow" id="rowTextStyle">
+                    <property name="title" translatable="1">Text style</property>
+                    <child>
+                      <object class="AdwActionRow">
+                        <property name="title" translatable="1">Font</property>
+                        <child type="suffix">
+                          <object class="GtkFontDialogButton" id="btnFontChooser">
+                            <property name="valign">center</property>
+                            <property name="font-desc">Sans 12</property>
+                            <property name="dialog">
+                              <object class="GtkFontDialog" />
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwActionRow">
+                        <property name="title" translatable="1">Alignment</property>
+                        <child type="suffix">
+                          <object class="GtkBox">
+                            <property name="valign">center</property>
+                            <style>
+                              <class name="linked" />
+                            </style>
+                            <child>
+                              <object class="GtkToggleButton" id="btnLeftLayout">
+                                <property name="icon-name">format-justify-left</property>
+                                <property name="tooltip-text" translatable="1">Align left</property>
+                                <property name="active">1</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkToggleButton" id="btnCenterLayout">
+                                <property name="icon-name">format-justify-center</property>
+                                <property name="tooltip-text" translatable="1">Center</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkToggleButton" id="btnRightLayout">
+                                <property name="icon-name">format-justify-right</property>
+                                <property name="tooltip-text" translatable="1">Align right</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

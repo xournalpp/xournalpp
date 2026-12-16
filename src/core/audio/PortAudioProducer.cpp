@@ -3,7 +3,6 @@
 #include <algorithm>  // for min, max
 #include <cstddef>    // for size_t
 #include <iterator>   // for next
-#include <string>     // for to_string, string
 
 #include <glib.h>  // for g_message
 
@@ -69,6 +68,7 @@ auto PortAudioProducer::startRecording() -> bool {
     portaudio::StreamParameters params(inParams, portaudio::DirectionSpecificStreamParameters::null(),
                                        this->settings.getAudioSampleRate(), FRAMES_PER_BUFFER, paNoFlag);
 
+    this->rtStatusFlags.store(0, std::memory_order_relaxed);
     this->audioQueue.setAudioAttributes(this->settings.getAudioSampleRate(),
                                         static_cast<unsigned int>(this->inputChannels));
 
@@ -96,7 +96,7 @@ auto PortAudioProducer::startRecording() -> bool {
 auto PortAudioProducer::recordCallback(const void* inputBuffer, void* /*outputBuffer*/, unsigned long framesPerBuffer,
                                        const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags statusFlags) -> int {
     if (statusFlags) {
-        g_message("PortAudioProducer: statusFlag: %s", std::to_string(statusFlags).c_str());
+        this->rtStatusFlags.fetch_or(statusFlags, std::memory_order_relaxed);
     }
 
     if (inputBuffer != nullptr) {
@@ -124,4 +124,8 @@ void PortAudioProducer::stopRecording() {
 
     // Allow new recording by removing the old one
     this->inputStream.reset();
+
+    if (const auto flags = this->rtStatusFlags.exchange(0, std::memory_order_relaxed); flags != 0) {
+        g_message("PortAudioProducer: statusFlag: %lu", static_cast<unsigned long>(flags));
+    }
 }

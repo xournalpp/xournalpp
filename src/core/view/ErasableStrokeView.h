@@ -44,7 +44,7 @@ public:
      * the highlighter tool
      * @param cr The cairo context
      */
-    void paintFilledHighlighter(cairo_t* cr, cairo_operator_t op = CAIRO_OPERATOR_MULTIPLY) const;
+    void paintFilledHighlighter(cairo_t* cr, cairo_operator_t op = CAIRO_OPERATOR_MULTIPLY, int dpiScale = 1) const;
 
 private:
     /**
@@ -53,7 +53,7 @@ private:
      * @param box The range delimiting the mask
      * @param zoom A zoom ratio to apply to the mask
      */
-    xoj::view::Mask createMask(cairo_t* target, const Range& box, double zoom) const;
+    xoj::view::Mask createMask(cairo_t* target, const Range& box, double zoom, int dpiScale = 1) const;
 
 private:
     const ErasableStroke& erasableStroke;

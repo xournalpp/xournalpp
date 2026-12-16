@@ -1,5 +1,7 @@
 #include "LayerRenameUndoAction.h"
 
+#include <mutex>  // for unique_lock
+
 #include "control/Control.h"
 #include "control/layer/LayerController.h"  // for LayerController
 #include "model/Document.h"
@@ -21,18 +23,20 @@ auto LayerRenameUndoAction::getText() -> std::string { return _("Rename layer");
 
 auto LayerRenameUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    layer->setName(oldName);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        layer->setName(oldName);
+    }
     layerController->fireRebuildLayerMenu();
     return true;
 }
 
 auto LayerRenameUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    layer->setName(newName);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        layer->setName(newName);
+    }
     layerController->fireRebuildLayerMenu();
     return true;
 }

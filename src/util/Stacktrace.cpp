@@ -19,3 +19,11 @@ void Stacktrace::printStacktrace(std::ostream& stream) {
 }
 
 void Stacktrace::printStacktrace() { printStacktrace(std::cerr); }
+
+std::string Stacktrace::demangle(const char* mangledName) {
+#ifdef ENABLE_CPPTRACE
+    return cpptrace::demangle(mangledName);
+#else
+    return mangledName ? mangledName : "";
+#endif
+}

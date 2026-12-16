@@ -14,14 +14,30 @@
 
 using std::string;
 
-PopplerGlibAction::PopplerGlibAction(PopplerAction* action, PopplerDocument* document):
-        document(document, xoj::util::ref) {
+PopplerGlibAction::PopplerGlibAction(PopplerAction* action, PopplerDocument* document,
+                                     std::shared_ptr<std::mutex> mutex, bool lockAlreadyHeld):
+        document(document), mutex(std::move(mutex)) {
+    std::unique_lock<std::mutex> lock;
+    if (!lockAlreadyHeld && this->mutex) {
+        lock = std::unique_lock<std::mutex>(*this->mutex);
+    }
+    if (this->document) {
+        g_object_ref(this->document);
+    }
     if (gchar* title_cstr = reinterpret_cast<PopplerActionAny*>(action)->title) {
         title = std::string{title_cstr};
     }
 
     destination = getDestination(action);
+
+    if (this->document) {
+        g_object_unref(this->document);
+        this->document = nullptr;
+    }
 }
+
+PopplerGlibAction::PopplerGlibAction(std::shared_ptr<const LinkDestination> destination, std::string title):
+        destination(std::move(destination)), title(std::move(title)) {}
 
 PopplerGlibAction::~PopplerGlibAction() = default;
 
@@ -55,7 +71,7 @@ void PopplerGlibAction::linkFromDest(LinkDestination& link, PopplerDest* pDest) 
             g_warning("PDF Contains unknown link destination");
             break;
         case POPPLER_DEST_XYZ: {
-            PopplerPage* page = poppler_document_get_page(document.get(), pDest->page_num - 1);
+            PopplerPage* page = poppler_document_get_page(document, pDest->page_num - 1);
             if (page == nullptr) {
                 return;
             }
@@ -82,7 +98,7 @@ void PopplerGlibAction::linkFromDest(LinkDestination& link, PopplerDest* pDest) 
             g_object_unref(page);
         } break;
         case POPPLER_DEST_NAMED: {
-            PopplerDest* pDest2 = poppler_document_find_dest(document.get(), pDest->named_dest);
+            PopplerDest* pDest2 = poppler_document_find_dest(document, pDest->named_dest);
             if (pDest2 != nullptr) {
                 linkFromDest(link, pDest2);
                 poppler_dest_free(pDest2);

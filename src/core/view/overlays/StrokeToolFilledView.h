@@ -35,9 +35,12 @@ public:
     void drawFilling(cairo_t* cr, const std::vector<Point>& pts) const override;
 
     void on(AddPointRequest, const Point& p) override;
+    void on(ThickenFirstPointRequest, double newWidth) override;
     void on(StrokeReplacementRequest, const Stroke& newStroke) override;
 
 protected:
+    Range computePaddedWipeRange(const std::vector<Point>& pts, double maskZoom) const;
+
     class FillingData {
     public:
         FillingData(double alpha, const Point& p): alpha(alpha), firstPoint(p.x, p.y), contour{p} {}
@@ -55,5 +58,6 @@ protected:
     };
 
     mutable FillingData filling;
+    mutable Mask fillMask;
 };
 };  // namespace xoj::view

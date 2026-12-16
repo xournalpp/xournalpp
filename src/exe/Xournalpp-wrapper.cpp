@@ -10,10 +10,12 @@
  */
 
 #include <iostream>
+#include <memory>
 #include <regex>
 #include <sstream>
 #include <string>
 
+#include <adwaita.h>
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 
@@ -27,15 +29,15 @@
 #include "util/PathUtil.h"
 #include "util/VersionInfo.h"
 #include "util/XojMsgBox.h"
+#include "util/i18n.h"
 #include "util/glib_casts.h"
-#include "util/gtk4_helper.h"
 #include "util/raii/CStringWrapper.h"
 #include "util/raii/GObjectSPtr.h"
 
 #include "config.h"
 #include "filesystem.h"
 
-static constexpr const char* UI_RESOURCE = "/org/xournalpp/wrapper/ui/crashDialog.glade";
+static constexpr const char* UI_RESOURCE = "/org/xournalpp/wrapper/ui/crashDialog.ui";
 
 // See CrashHandler::emergencySave()
 static constexpr const char* EMERGENCY_SAVE_MSG_REGEX = "Successfully saved document to \"(.*)\"";
@@ -67,41 +69,83 @@ static std::string makeCrashReportURL() {
         }
     };
     str << "&desktop=" << escape(getEnvTruncated("DESKTOP_SESSION") + " " + getEnvTruncated("XDG_SESSION_TYPE")).get();
-    str << "&displayserver=" << escape(xoj::util::getGdkBackend()).get();
+    const char* backend = xoj::util::getGdkBackend();
+    str << "&displayserver=" << escape(backend ? backend : "unknown").get();
 #endif
 
     str << "&version=" << escape(xoj::util::getXournalppVersion()).get();
-    str << "&gtk=" << gtk_major_version << "." << gtk_minor_version << "." << gtk_micro_version;
+    str << "&gtk=" << gtk_get_major_version() << "." << gtk_get_minor_version() << "." << gtk_get_micro_version();
 
     return str.str();
 }
 
 static void activate(GtkApplication* app, std::string* str) {
+    // The builder finds these through the type system, which only knows them once they were used
+    g_type_ensure(ADW_TYPE_APPLICATION_WINDOW);
+    g_type_ensure(ADW_TYPE_TOOLBAR_VIEW);
+    g_type_ensure(ADW_TYPE_HEADER_BAR);
+    g_type_ensure(ADW_TYPE_WINDOW_TITLE);
+    g_type_ensure(ADW_TYPE_CLAMP);
+    g_type_ensure(ADW_TYPE_PREFERENCES_GROUP);
+    g_type_ensure(ADW_TYPE_ACTION_ROW);
+
     xoj::util::GObjectSPtr<GtkBuilder> builder(gtk_builder_new_from_resource(UI_RESOURCE), xoj::util::adopt);
     auto* window = GTK_WIDGET(gtk_builder_get_object(builder.get(), "crashDialog"));
     gtk_application_add_window(app, GTK_WINDOW(window));
     auto* view = GTK_TEXT_VIEW(gtk_builder_get_object(builder.get(), "textViewLog"));
     gtk_text_buffer_set_text(gtk_text_view_get_buffer(view), str->data(), -1);
 
-    auto* entry = GTK_ENTRY(gtk_builder_get_object(builder.get(), "entryPathEmergencySave"));
+    // The first thing a user wants to know after a crash: is my work gone?
+    auto* row = ADW_ACTION_ROW(gtk_builder_get_object(builder.get(), "rowSaved"));
+    auto* icon = GTK_WIDGET(gtk_builder_get_object(builder.get(), "iconSaved"));
+    auto* copyPathBtn = GTK_WIDGET(gtk_builder_get_object(builder.get(), "copyPathBtn"));
+    auto* showFolderBtn = GTK_WIDGET(gtk_builder_get_object(builder.get(), "showFolderBtn"));
     std::smatch res;
     std::regex_search(*str, res, std::regex(EMERGENCY_SAVE_MSG_REGEX));
     if (res.empty()) {
-        gtk_editable_set_text(GTK_EDITABLE(entry), "FAILED");
-        gtk_widget_add_css_class(GTK_WIDGET(entry), "error");
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Your document could not be saved"));
+        adw_action_row_set_subtitle(row, _("No emergency copy was written. The log below may tell why."));
+        gtk_image_set_from_icon_name(GTK_IMAGE(icon), "dialog-error-symbolic");
+        gtk_widget_add_css_class(icon, "error");
+        gtk_widget_set_visible(copyPathBtn, false);
+        gtk_widget_set_visible(showFolderBtn, false);
     } else {
-        gtk_editable_set_text(GTK_EDITABLE(entry), res[1].str().c_str());
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Your document was saved"));
+        adw_action_row_set_subtitle(row, res[1].str().c_str());
+        gtk_widget_add_css_class(icon, "success");
+
+        g_signal_connect_data(
+                copyPathBtn, "clicked",
+                G_CALLBACK(+[](GtkButton* btn, gpointer path) {
+                    gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(btn)),
+                                           static_cast<std::string*>(path)->c_str());
+                }),
+                new std::string(res[1].str()), xoj::util::closure_notify_cb<std::string>, GConnectFlags(0));
+        g_signal_connect_data(
+                showFolderBtn, "clicked",
+                G_CALLBACK(+[](GtkButton* btn, gpointer path) {
+                    // Show the folder; the file manager of the system decides how
+                    auto folder = fs::path(static_cast<std::string*>(path)->c_str()).parent_path();
+                    if (auto uri = Util::toUri(folder); uri) {
+                        XojMsgBox::openTrustedURL(GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(btn))), uri->c_str());
+                    }
+                }),
+                new std::string(res[1].str()), xoj::util::closure_notify_cb<std::string>, GConnectFlags(0));
     }
 
-    g_signal_connect_object(gtk_builder_get_object(builder.get(), "closeBtn"), "clicked",
-                            G_CALLBACK(+[](GtkButton* btn, gpointer w) { gtk_window_close(GTK_WINDOW(w)); }), window,
-                            GConnectFlags(0));
+    g_signal_connect_data(gtk_builder_get_object(builder.get(), "copyLogBtn"), "clicked",
+                          G_CALLBACK(+[](GtkButton* btn, gpointer log) {
+                              gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(btn)),
+                                                     static_cast<std::string*>(log)->c_str());
+                          }),
+                          new std::string(*str), xoj::util::closure_notify_cb<std::string>, GConnectFlags(0));
     g_signal_connect_object(gtk_builder_get_object(builder.get(), "reportBtn"), "clicked",
                             G_CALLBACK(+[](GtkButton* btn, gpointer w) {
                                 XojMsgBox::openURL(GTK_WINDOW(w), makeCrashReportURL().c_str());
                             }),
                             window, GConnectFlags(0));
     gtk_window_present(GTK_WINDOW(window));
+    gtk_window_set_focus(GTK_WINDOW(window), GTK_WIDGET(gtk_builder_get_object(builder.get(), "reportBtn")));
 }
 
 auto main(int argc, char* argv[]) -> int {
@@ -119,7 +163,6 @@ auto main(int argc, char* argv[]) -> int {
         );
 
         std::vector<const char*> subargv;
-        std::cout << Util::getExePath() << std::endl;
 
         const std::u8string path = (Util::getExePath() / "xournalpp").u8string();
         subargv.emplace_back(char_cast(path.c_str()));  // Data is owned by `path` - Do not delete it
@@ -182,21 +225,26 @@ auto main(int argc, char* argv[]) -> int {
         g_error_free(err);
         err = nullptr;
     } else {
-        xoj::util::OwnedCString stdoutBuffer;
+        GBytes* rawStdout = nullptr;
 #ifdef _WIN32  // On Windows, STDERR_MERGE does not work. See https://gitlab.gnome.org/GNOME/glib/-/issues/3723
-        xoj::util::OwnedCString stderrBuffer;
+        GBytes* rawStderr = nullptr;
 #endif
 
         std::cout << "Xournal++ started with PID: " << g_subprocess_get_identifier(p.get()) << std::endl;
         errorlog << "Xournal++ started with PID: " << g_subprocess_get_identifier(p.get()) << std::endl;
 
-        g_subprocess_communicate_utf8(p.get(), nullptr, nullptr, stdoutBuffer.contentReplacer(),
+        g_subprocess_communicate(p.get(), nullptr, nullptr, &rawStdout,
 #ifdef _WIN32  // On Windows, STDERR_MERGE does not work. See https://gitlab.gnome.org/GNOME/glib/-/issues/3723
-                                      stderrBuffer.contentReplacer(),
+                                 &rawStderr,
 #else
-                                      nullptr,
+                                 nullptr,
 #endif
-                                      &err);
+                                 &err);
+
+        std::unique_ptr<GBytes, decltype(&g_bytes_unref)> stdoutBytes(rawStdout, g_bytes_unref);
+#ifdef _WIN32
+        std::unique_ptr<GBytes, decltype(&g_bytes_unref)> stderrBytes(rawStderr, g_bytes_unref);
+#endif
 
         if (g_subprocess_get_if_exited(p.get())) {
             exitstatus = g_subprocess_get_exit_status(p.get());
@@ -226,14 +274,28 @@ auto main(int argc, char* argv[]) -> int {
         errorlog << xoj::util::getVersionInfo();
         errorlog << "  (The GDK backend is probably printed out below)\n";
 
-        errorlog << "\n*** Output: ***\n\n" << stdoutBuffer.get();
+        auto bytesToValidUtf8 = [](GBytes* bytes) -> std::string {
+            if (!bytes) {
+                return {};
+            }
+            gsize size = 0;
+            const char* raw = static_cast<const char*>(g_bytes_get_data(bytes, &size));
+            if (!raw || size == 0) {
+                return {};
+            }
+            auto valid = xoj::util::OwnedCString::assumeOwnership(g_utf8_make_valid(raw, static_cast<gssize>(size)));
+            return valid ? std::string(valid.get()) : std::string{};
+        };
+
+        errorlog << "\n*** Output: ***\n\n" << bytesToValidUtf8(stdoutBytes.get());
 
 #ifdef _WIN32
-        errorlog << "\n\n*** Cerr: ***\n\n" << stderrBuffer.get();
+        errorlog << "\n\n*** Cerr: ***\n\n" << bytesToValidUtf8(stderrBytes.get());
 #endif
     }
 
-    GtkApplication* app = gtk_application_new("com.github.xournalpp.xournalpp", G_APPLICATION_FLAGS_NONE);
+    GtkApplication* app =
+            GTK_APPLICATION(adw_application_new("com.github.xournalpp.xournalpp", G_APPLICATION_NON_UNIQUE));
     g_signal_connect_data(app, "activate", xoj::util::wrap_for_g_callback_v<activate>, new std::string(errorlog.str()),
                           xoj::util::closure_notify_cb<std::string>, GConnectFlags(0));
 

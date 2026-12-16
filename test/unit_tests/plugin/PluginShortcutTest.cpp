@@ -6,7 +6,7 @@
  * @license GNU GPLv2 or later
  */
 
-#include <gdk/gdkkeysyms.h>
+#include <gdk/gdk.h>
 #include <gtest/gtest.h>
 
 #include "plugin/PluginShortcut.h"

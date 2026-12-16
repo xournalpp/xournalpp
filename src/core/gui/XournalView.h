@@ -16,6 +16,7 @@
 #include <cstdint>  // for uint64_t
 #include <limits>   // for numeric_limits
 #include <memory>   // for unique_ptr
+#include <optional>  // for optional
 #include <string>   // for string
 #include <utility>  // for pair
 #include <vector>   // for vector
@@ -28,7 +29,14 @@
 #include "gui/inputdevices/InputEvents.h"  // for KeyEvent
 #include "model/DocumentChangeType.h"      // for DocumentChangeType
 #include "model/DocumentListener.h"        // for DocumentListener
+#include "model/PageRef.h"                 // for PageRef
 #include "pdf/base/XojPdfPage.h"           // for XojPdfRectangle
+#include "util/Color.h"                    // for Color
+#include "util/Point.h"                    // for Point
+#include "util/Range.h"                    // for Range
+#include "util/Rectangle.h"                // for Rectangle
+#include "gui/widgets/ColorPickLoupe.h"      // for ColorPickLoupe
+#include "util/raii/CairoWrappers.h"          // for CairoSurfaceSPtr
 #include "util/Util.h"                     // for npos
 #include "util/raii/GObjectSPtr.h"
 #include "util/raii/GSourceURef.h"
@@ -37,7 +45,6 @@ class Control;
 class XournalppCursor;
 class Document;
 class EditSelection;
-class Image;
 class XojPageView;
 class XojPdfRectangle;
 class PdfCache;
@@ -46,10 +53,9 @@ class ScrollHandling;
 class TextEditor;
 class HandRecognition;
 class Layout;
-namespace xoj::util {
-template <class T>
-class Rectangle;
-}  // namespace xoj::util
+namespace xoj::gui {
+class MediaAnimationController;
+}  // namespace xoj::gui
 
 class XournalView: public DocumentListener, public ZoomListener {
 public:
@@ -76,6 +82,7 @@ public:
     void forceUpdatePagenumbers();
 
     XojPageView* getViewFor(size_t pageNr) const;
+    XojPageView* getViewFor(const PageRef& page) const;
 
     bool searchTextOnPage(const std::string& text, size_t pageNumber, size_t index, size_t* occurrences,
                           XojPdfRectangle* matchRect);
@@ -93,6 +100,8 @@ public:
     void endLinkAllPages(XojPageView* except = nullptr) const;
 
     void endSplineAllPages() const;
+    void cancelActiveToolInput() const;
+    void resetShapeRecognizers() const;
 
     int getDisplayWidth() const;
     int getDisplayHeight() const;
@@ -102,6 +111,7 @@ public:
     void ensureRectIsVisible(int x, int y, int width, int height);
 
     void setSelection(EditSelection* selection);
+    void syncSelectionEditTools();
     EditSelection* getSelection() const;
     void deleteSelection(EditSelection* sel = nullptr);
     void repaintSelection(bool evenWithoutSelection = false);
@@ -120,12 +130,17 @@ public:
     Layout* getLayout() const;
 
     bool isPreloadGenerationCurrent(std::uint64_t generation) const;
+    [[nodiscard]] std::uint64_t getPreloadGeneration() const {
+        return this->preloadGeneration.load(std::memory_order_acquire);
+    }
+    [[nodiscard]] unsigned int getPreloadTimerId() const { return this->preloadTimeout.getId(); }
+    [[nodiscard]] gint64 getPreloadDeadlineUs() const { return this->preloadDeadlineUs; }
 
 
     /// Return the rectangle (if any) which is visible on screen in page cooordinates
-    xoj::util::Rectangle<double>* getVisibleRect(size_t page) const;
+    std::optional<xoj::util::Rectangle<double>> getVisibleRect(size_t page) const;
     /// Return the rectangle (if any) which is visible on screen in page cooordinates
-    xoj::util::Rectangle<double>* getVisibleRect(const XojPageView* redrawable) const;
+    std::optional<xoj::util::Rectangle<double>> getVisibleRect(const XojPageView* redrawable) const;
 
     /**
      * Recreate the PDF cache, for example after the underlying PDF file has changed
@@ -165,10 +180,28 @@ public:
     bool onKeyPressEvent(const KeyEvent& event);
     bool onKeyReleaseEvent(const KeyEvent& event);
 
+    /// Eyedropper mode: while active, the next press on a page picks its color instead of drawing
+    void beginColorPick();
+    void cancelColorPick();
+    /// Drops an eyedropper that is only armed while Alt is held (the window lost focus, Alt was released)
+    void releaseAltColorPick();
+    bool isPickingColor() const { return pickingColor; }
+    bool canArmAltColorPick(const KeyEvent& event) const;
+    /// Ends the eyedropper mode. A press on a page (position in layout pixels) sets the tool color.
+    /// Follows the pointer while picking: moves the magnifier (position in widget coordinates, layout pixels)
+    void updateColorPickLoupe(const xoj::util::Point<double>& widgetPos, const xoj::util::Point<double>& layoutPos);
+    void finishColorPick(const xoj::util::Point<double>& layoutPos);
+    /// The color the page renders at `layoutPos` (layout pixels), nullopt outside any page
+    /// n x n pixels of the page rendering around `layoutPos` (nullptr outside any page)
+    xoj::util::CairoSurfaceSPtr renderPixels(const xoj::util::Point<double>& layoutPos, int n) const;
+    std::optional<Color> sampleColorAt(const xoj::util::Point<double>& layoutPos) const;
+
     void onSettingsChanged();
     bool isSpacePanHeld() const { return spacePanHeld; }
     void releaseSpacePan();
-    void showWidthIndicator(double width);
+
+    xoj::gui::MediaAnimationController* getMediaAnimationController() const { return mediaAnimationController.get(); }
+    void syncMediaAnimations();
 
 private:
     void fireZoomChanged();
@@ -177,13 +210,8 @@ private:
 
     static auto clearMemoryTimer(XournalView* widget) -> gboolean;
     static auto preloadPagesTimer(XournalView* widget) -> gboolean;
-    static auto animatedImagesTimer(XournalView* widget) -> void;
 
     void cleanupBufferCache();
-    void refreshAnimatedImages(bool rescanPages = false);
-    void stopAnimatedImages();
-    void scheduleAnimatedImagesTimer();
-    void advanceVisibleAnimatedImages();
     void preloadVisiblePages(std::uint64_t generation);
     void preloadSurroundingPages(std::uint64_t generation);
     void schedulePreloadPages();
@@ -197,21 +225,13 @@ private:
 
     xoj::util::WidgetSPtr widget;
     bool spacePanHeld = false;
-    GtkWidget* widthPopover = nullptr;
-    guint widthPopoverTimeout = 0;
+    bool pickingColor = false;
+    bool pickingWithAlt = false;  ///< the eyedropper is armed by holding Alt (Photoshop style) and ends with it
+    std::unique_ptr<ColorPickLoupe> pickLoupe;
 
     std::vector<std::unique_ptr<XojPageView>> viewPages;
 
-    struct AnimatedImage {
-        XojPageView* view;
-        const Image* image;
-        EditSelection* selection = nullptr;
-    };
-    xoj::util::Rectangle<double> animatedImageBounds(const AnimatedImage& animatedImage) const;
-    std::vector<size_t> animationPageIndices;
-    std::vector<AnimatedImage> animatedImages;
-    guint animationTimeout = 0;
-    gint64 animationTimeoutDeadlineUs = 0;
+    std::unique_ptr<xoj::gui::MediaAnimationController> mediaAnimationController;
 
     Control* control = nullptr;
 
@@ -234,7 +254,8 @@ private:
      * Debounced preload timeout. Surrounding pages are rendered after scrolling settles so that
      * the render worker does not compete with the pages currently entering the viewport.
      */
-    guint preloadTimeout = 0;
+    xoj::util::GSourceURef preloadTimeout;
+    gint64 preloadDeadlineUs = 0;
 
     /**
      * Generation of the latest scroll/preload request. Jobs from an older generation are speculative and can be
@@ -246,6 +267,7 @@ private:
      * Direction of the latest page transition: 1 for forward/downward, -1 for backward/upward.
      */
     int preloadDirection = 1;
+    std::optional<Range> lastSelectionPaintBounds;
 
     friend class Layout;
 };

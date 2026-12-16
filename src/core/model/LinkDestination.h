@@ -15,19 +15,15 @@
 #include <optional>  // for optional
 #include <string>    // for string
 #include <variant>   // for variant
-
-#include <glib-object.h>  // for G_TYPE_CHECK_INSTANCE_CAST, GObject, GType
-#include <glib.h>         // for G_GNUC_CONST
-
-struct _LinkDest;
-
-
-typedef struct _LinkDest XojLinkDest;
-typedef struct _LinkDestClass XojLinkDestClass;
+#include <vector>    // for vector
 
 class LinkDestination {
 public:
     LinkDestination();
+    LinkDestination(const LinkDestination&) = default;
+    LinkDestination(LinkDestination&&) = default;
+    LinkDestination& operator=(const LinkDestination&) = default;
+    LinkDestination& operator=(LinkDestination&&) = default;
     virtual ~LinkDestination();
 
     /// A link to a URI.
@@ -85,24 +81,9 @@ private:
     Type contents;
 };
 
-struct _LinkDest {
-    GObject base_instance;
-    LinkDestination* dest;
+struct TocEntry {
+    std::string title;
+    LinkDestination dest;
+    std::string pageNumber;
+    std::vector<TocEntry> children;
 };
-
-enum {
-    DOCUMENT_LINKS_COLUMN_NAME,
-    DOCUMENT_LINKS_COLUMN_LINK,
-    DOCUMENT_LINKS_COLUMN_EXPAND,
-    DOCUMENT_LINKS_COLUMN_PAGE_NUMBER
-};
-
-#define TYPE_LINK_DEST (link_dest_get_type())
-#define LINK_DEST(object) (G_TYPE_CHECK_INSTANCE_CAST((object), TYPE_LINK_DEST, XojLinkDest))
-#define LINK_DEST_CLASS(klass) (G_TYPE_CHECK_CLASS_CAST((klass), TYPE_LINK_DEST, XojLinkDestClass))
-#define IS_LINK_DEST(object) (G_TYPE_CHECK_INSTANCE_TYPE((object), TYPE_LINK_DEST))
-#define IS_LINK_DEST_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE((klass), TYPE_LINK_DEST))
-#define LINK_DEST_GET_CLASS(object) (G_TYPE_INSTANCE_GET_CLASS((object), TYPE_LINK_DEST, XojLinkDestClass))
-
-GType link_dest_get_type(void);
-XojLinkDest* link_dest_new();

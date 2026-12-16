@@ -36,6 +36,8 @@ public:
 
     GtkWidget* getNewToolIcon() const override;
 
+    static xoj::util::WidgetSPtr createCompactItem(LayerController* lc);
+
 private:
     LayerController* lc = nullptr;
     std::string iconName;

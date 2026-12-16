@@ -1,30 +1,31 @@
 #include "Image.h"
 
 #include <algorithm>  // for min
-#include <array>      // for array
-#include <cmath>      // for sqrt
 #include <memory>
 #include <utility>  // for move, pair
 
-#include <cairo.h>    // for cairo_surface_destroy
-#include <gdk/gdk.h>  // for gdk_cairo_set_sourc...
-#include <glib.h>     // for guchar
+#include <cairo.h>
+#include <gdk/gdk.h>
+#include <glib.h>
 
-#include "model/Element.h"   // for Element, ELEMENT_IMAGE
-#include "util/Assert.h"     // for xoj_assert
-#include "util/Rectangle.h"  // for Rectangle
+#include "model/Element.h"  // for Element, ELEMENT_IMAGE
+#include "util/Rectangle.h"
 #include "util/i18n.h"
 #include "util/matrix/RectangleMultiply.h"
-#include "util/raii/GObjectSPtr.h"  // for GObjectSPtr
-#include "util/safe_casts.h"
-#include "util/serializing/ObjectInputStream.h"   // for ObjectInputStream
-#include "util/serializing/ObjectOutputStream.h"  // for ObjectOutputStream
+#include "util/raii/GObjectSPtr.h"
+#include "util/serializing/ObjectInputStream.h"
+#include "util/serializing/ObjectOutputStream.h"
 
-using xoj::util::Rectangle;
+namespace {
 
-static xoj::util::CairoSurfaceSPtr bufferFromPixbuf(GdkPixbuf* img);
+const std::shared_ptr<const std::string>& emptyPayload() {
+    static const auto empty = std::make_shared<const std::string>();
+    return empty;
+}
 
-Image::Image(): RectangularElement(ELEMENT_IMAGE) {}
+}  // namespace
+
+Image::Image(): RectangularElement(ELEMENT_IMAGE), data(emptyPayload()) {}
 
 Image::~Image() {
     if (this->format) {
@@ -35,22 +36,15 @@ Image::~Image() {
 
 auto Image::clone() const -> ElementPtr {
     auto img = std::make_unique<Image>();
-    static_cast<RectangularElement&>(*img) = *this;
+    img->copyTransformAndBoundsFrom(*this);
 
     {
-        std::lock_guard lock(this->frameMutex);
+        std::lock_guard lock(this->stateMutex);
+        img->naturalSize = this->naturalSize;
+        img->naturalSizeKnown = this->naturalSizeKnown;
         img->data = this->data;
-        img->image = this->image;
-        img->animation = this->animation;
-        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-        if (img->animation) {
-            img->animationIter.reset(gdk_pixbuf_animation_get_iter(img->animation.get(), nullptr), xoj::util::adopt);
-            GdkPixbuf* pixbuf = gdk_pixbuf_animation_iter_get_pixbuf(img->animationIter.get());
-            img->image = bufferFromPixbuf(pixbuf);
-            const int delay = gdk_pixbuf_animation_iter_get_delay_time(img->animationIter.get());
-            img->animationDeadlineUs = delay >= 0 ? g_get_monotonic_time() + delay * 1000LL : 0;
-        }
-        G_GNUC_END_IGNORE_DEPRECATIONS
+        img->probeInfo = this->probeInfo;
+        // Decoded surfaces and animation sessions stay lazy and independent per Image instance.
     }
 
     return img;
@@ -59,207 +53,183 @@ auto Image::clone() const -> ElementPtr {
 void Image::setImage(std::string_view data) { setImage(std::string(data)); }
 
 void Image::setImage(std::string&& data) {
-    std::lock_guard lock(this->frameMutex);
-    this->image.reset();
-    this->animation.reset();
-    this->animationIter.reset();
-    this->animationDeadlineUs = 0;
-    this->data = std::move(data);
+    auto sharedData = data.empty() ? emptyPayload() : std::make_shared<const std::string>(std::move(data));
+    const auto probe = xoj::media::probeEncodedImage(*sharedData);
+
+    std::lock_guard lock(this->stateMutex);
+    this->staticImage.reset();
+    this->animationSession.reset();
+    this->hasAttemptedDecode = false;
+    this->naturalSize = {};
+    this->naturalSizeKnown = false;
+    this->sizeCalculated.store(false, std::memory_order_release);
 
     if (this->format) {
         gdk_pixbuf_format_free(this->format);
         this->format = nullptr;
     }
 
-    // FIXME: awful hack to try to parse the format
-    std::array<char*, 4096> buffer{};
-    xoj::util::GObjectSPtr<GdkPixbufLoader> loader(gdk_pixbuf_loader_new(), xoj::util::adopt);
-    size_t remaining = this->data.size();
-    while (remaining > 0) {
-        size_t readLen = std::min(remaining, buffer.size());
-        if (!gdk_pixbuf_loader_write(loader.get(), reinterpret_cast<const guchar*>(this->data.c_str()), readLen,
-                                     nullptr))
-            break;
-        remaining -= readLen;
-
-        // Try to determine the format early, if possible
-        this->format = gdk_pixbuf_loader_get_format(loader.get());
-        if (this->format) {
-            break;
-        }
-    }
-    gdk_pixbuf_loader_close(loader.get(), nullptr);
-    // if the format was not determined early, it can probably be determined now
-    if (!this->format) {
-        this->format = gdk_pixbuf_loader_get_format(loader.get());
-    }
-    if (!this->format) {
-        return;
-    }
-
-    // the format is owned by the pixbuf, so create a copy
-    this->format = gdk_pixbuf_format_copy(this->format);
-}
-
-static xoj::util::CairoSurfaceSPtr bufferFromPixbuf(GdkPixbuf* img) {
-    xoj::util::CairoSurfaceSPtr res(
-            cairo_image_surface_create(CAIRO_FORMAT_ARGB32, gdk_pixbuf_get_width(img), gdk_pixbuf_get_height(img)),
-            xoj::util::adopt);
-    xoj_assert(res);
-
-    // Paint the pixbuf on to the surface
-    // NOTE: we do this manually instead of using gdk_cairo_surface_create_from_pixbuf
-    // since this does not work in CLI mode.
-    cairo_t* cr = cairo_create(res.get());
-    gdk_cairo_set_source_pixbuf(cr, img, 0, 0);
-    cairo_paint(cr);
-    cairo_destroy(cr);
-    return res;
+    this->data = std::move(sharedData);
+    this->probeInfo = probe;
 }
 
 void Image::setImage(GdkPixbuf* img) {
-    std::lock_guard lock(this->frameMutex);
-    this->animation.reset();
-    this->animationIter.reset();
-    this->animationDeadlineUs = 0;
-    this->naturalSize = xoj::util::Size<double>(gdk_pixbuf_get_width(img), gdk_pixbuf_get_height(img));
-    this->image = bufferFromPixbuf(img);
+    if (!img) {
+        setImage(std::string{});
+        return;
+    }
 
-    const cairo_write_func_t writeFunc = [](void* bufferPtr, const unsigned char* data,
+    auto surface = xoj::media::surfaceFromPixbuf(img);
+    std::string pngBytes;
+    const cairo_write_func_t writeFunc = [](void* bufferPtr, const unsigned char* bytes,
                                             unsigned int length) -> cairo_status_t {
-        reinterpret_cast<decltype(Image::data)*>(bufferPtr)->append(reinterpret_cast<const char*>(data), length);
+        static_cast<std::string*>(bufferPtr)->append(reinterpret_cast<const char*>(bytes), length);
         return CAIRO_STATUS_SUCCESS;
     };
-    cairo_surface_write_to_png_stream(image.get(), writeFunc, &data);
+    cairo_surface_write_to_png_stream(surface.get(), writeFunc, &pngBytes);
+
+    auto sharedData = pngBytes.empty() ? emptyPayload() : std::make_shared<const std::string>(std::move(pngBytes));
+    const auto probe = xoj::media::probeEncodedImage(*sharedData);
+
+    std::lock_guard lock(this->stateMutex);
+    if (this->format) {
+        gdk_pixbuf_format_free(this->format);
+        this->format = nullptr;
+    }
+    this->animationSession.reset();
+    this->staticImage = std::move(surface);
+    this->hasAttemptedDecode = true;
+    this->data = std::move(sharedData);
+    this->probeInfo = probe;
+    this->naturalSize = xoj::util::Size<double>(gdk_pixbuf_get_width(img), gdk_pixbuf_get_height(img));
+    this->naturalSizeKnown = (this->naturalSize.width > 0.0 && this->naturalSize.height > 0.0);
+    this->sizeCalculated.store(false, std::memory_order_release);
 }
 
-auto Image::renderBuffer() const -> std::optional<std::string> {
-    std::lock_guard lock(this->frameMutex);
-    xoj_assert_message(data.length() > 0, "image has no data, cannot render it!");
-    if (this->image) {
-        // Already rendered
+void Image::setNaturalSize(xoj::util::Size<double> size) {
+    std::lock_guard lock(this->stateMutex);
+    this->naturalSize = size;
+    this->naturalSizeKnown = (size.width > 0.0 && size.height > 0.0);
+    this->sizeCalculated.store(false, std::memory_order_release);
+}
+
+bool Image::hasNaturalSize() const {
+    std::lock_guard lock(this->stateMutex);
+    return this->naturalSizeKnown;
+}
+
+auto Image::renderBufferLocked(size_t maxSingleFramePixels, size_t maxAnimationBytes,
+                                 gint64 startMonotonicUs) const -> std::optional<std::string> {
+    if (this->staticImage) {
         return std::nullopt;
     }
-    xoj::util::GObjectSPtr<GdkPixbufLoader> loader(gdk_pixbuf_loader_new(), xoj::util::adopt);
-    g_signal_connect(loader.get(), "size-prepared",
-                     G_CALLBACK(+[](GdkPixbufLoader* self, gint width, gint height, gpointer) {
-                         static constexpr uint64_t MAX_SIZE =
-                                 1 << 25;  ///< Max number of pixels: 32M = more than enough for A4 in 72pp
-                         if (width <= 0 || height <= 0) {
-                             g_warning("Image::renderBuffer(): non-positive width/height");
-                             return;
-                         }
-                         if (static_cast<uint64_t>(width) * static_cast<uint64_t>(height) > MAX_SIZE) {
-                             double ratio = static_cast<double>(width) / static_cast<double>(height);
-                             gint maxHeight = floor_cast<gint>(std::sqrt(MAX_SIZE / ratio));
-                             gint maxWidth = floor_cast<gint>(maxHeight * ratio);
-                             g_warning("Trying to open an image too big %d x %d. Resizing it to %d x %d", width, height,
-                                       maxWidth, maxHeight);
-                             gdk_pixbuf_loader_set_size(self, maxWidth, maxHeight);
-                         }
-                     }),
-                     nullptr);
-    GError* err = nullptr;
-    bool success = gdk_pixbuf_loader_write(loader.get(), reinterpret_cast<const guchar*>(this->data.c_str()),
-                                           this->data.length(), &err);
-    if (!success) {
-        if (err != nullptr) {
-            std::string msg = std::string(_("Failed to load image")) + "\n" + _("Error: ") + err->message;
-            g_error_free(err);
-            return msg;
-        } else {
-            return std::string(_("Failed to load image")) + "\n" + _("Unrecoverable error");
-        }
-    }
-    success = gdk_pixbuf_loader_close(loader.get(), &err);
-    if (!success) {
-        if (err != nullptr) {
-            std::string msg = std::string(_("Failed to close image stream")) + "\n" + _("Error: ") + err->message;
-            g_error_free(err);
-            return msg;
-        } else {
-            return std::string(_("Failed to close image stream")) + "\n" + _("Unrecoverable error");
-        }
+    if (!this->data || this->data->empty()) {
+        this->hasAttemptedDecode = true;
+        return std::string(_("Failed to load image")) + "\n" + _("Image has no data");
     }
 
-    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-    GdkPixbufAnimation* loadedAnimation = gdk_pixbuf_loader_get_animation(loader.get());
-    if (loadedAnimation && !gdk_pixbuf_animation_is_static_image(loadedAnimation)) {
-        this->animation.reset(loadedAnimation, xoj::util::ref);
-        this->animationIter.reset(gdk_pixbuf_animation_get_iter(this->animation.get(), nullptr), xoj::util::adopt);
-        GdkPixbuf* pixbuf = gdk_pixbuf_animation_iter_get_pixbuf(this->animationIter.get());
-        this->naturalSize = xoj::util::Size<double>(gdk_pixbuf_animation_get_width(this->animation.get()),
-                                                    gdk_pixbuf_animation_get_height(this->animation.get()));
-        this->image = bufferFromPixbuf(pixbuf);
-        const int delay = gdk_pixbuf_animation_iter_get_delay_time(this->animationIter.get());
-        this->animationDeadlineUs = delay >= 0 ? g_get_monotonic_time() + delay * 1000LL : 0;
-    } else {
-        GdkPixbuf* tmp = gdk_pixbuf_loader_get_pixbuf(loader.get());  // Owned by the GdkPixbufLoader
-        xoj_assert(tmp != nullptr);
-        xoj::util::GObjectSPtr<GdkPixbuf> pixbuf(gdk_pixbuf_apply_embedded_orientation(tmp), xoj::util::adopt);
+    auto decoded = xoj::media::decodeEncodedImage(this->data, this->probeInfo, maxSingleFramePixels, maxAnimationBytes,
+                                                  startMonotonicUs);
+    this->hasAttemptedDecode = true;
 
-        this->naturalSize =
-                xoj::util::Size<double>(gdk_pixbuf_get_width(pixbuf.get()), gdk_pixbuf_get_height(pixbuf.get()));
-        this->image = bufferFromPixbuf(pixbuf.get());
+    if (decoded.error.has_value()) {
+        return decoded.error;
     }
-    G_GNUC_END_IGNORE_DEPRECATIONS
+
+    this->staticImage = std::move(decoded.firstFrame);
+    this->animationSession = std::move(decoded.animationSession);
+    if (!this->naturalSizeKnown && decoded.naturalSize.width > 0.0 && decoded.naturalSize.height > 0.0) {
+        this->naturalSize = decoded.naturalSize;
+        this->naturalSizeKnown = true;
+    }
     return std::nullopt;
 }
 
+auto Image::renderBuffer(size_t maxSingleFramePixels, size_t maxAnimationBytes) const -> std::optional<std::string> {
+    std::lock_guard lock(this->stateMutex);
+    return renderBufferLocked(maxSingleFramePixels, maxAnimationBytes);
+}
+
+bool Image::isDecoded() const {
+    std::lock_guard lock(this->stateMutex);
+    return this->staticImage != nullptr;
+}
+
 auto Image::getImage() const -> xoj::util::raii::CairoSurfaceSPtr {
-    if (auto opt = renderBuffer(); opt.has_value()) {
-        // An error occurred
-        g_warning("%s", opt->c_str());
+    std::lock_guard lock(this->stateMutex);
+    if (!this->staticImage) {
+        if (auto opt = renderBufferLocked(xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+                                          xoj::media::DEFAULT_MAX_ANIMATION_BYTES);
+            opt.has_value()) {
+            g_warning("%s", opt->c_str());
+        }
     }
-    std::lock_guard lock(this->frameMutex);
-    return this->image;
+    if (this->animationSession) {
+        return this->animationSession->getCurrentFrame();
+    }
+    return this->staticImage;
+}
+
+auto Image::getStaticImage() const -> xoj::util::raii::CairoSurfaceSPtr {
+    std::lock_guard lock(this->stateMutex);
+    if (!this->staticImage) {
+        if (auto opt = renderBufferLocked(xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+                                          xoj::media::DEFAULT_MAX_ANIMATION_BYTES);
+            opt.has_value()) {
+            g_warning("%s", opt->c_str());
+        }
+    }
+    return this->staticImage;
 }
 
 bool Image::isAnimated() const {
-    std::lock_guard lock(this->frameMutex);
-    return this->animationIter != nullptr;
+    std::lock_guard lock(this->stateMutex);
+    if (this->hasAttemptedDecode) {
+        return this->animationSession != nullptr;
+    }
+    return this->probeInfo.isAnimated;
 }
 
-int Image::getAnimationDelay() const {
-    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-    std::lock_guard lock(this->frameMutex);
-    if (!this->animationIter) {
+int Image::getAnimationDelay() const { return getAnimationDelayAt(g_get_monotonic_time()); }
+
+int Image::getAnimationDelayAt(gint64 nowMonotonicUs) const {
+    std::lock_guard lock(this->stateMutex);
+    if (!this->probeInfo.isAnimated) {
         return -1;
     }
-    const int delay = gdk_pixbuf_animation_iter_get_delay_time(this->animationIter.get());
-    if (delay < 0) {
-        return delay;
+    if (!this->hasAttemptedDecode) {
+        if (auto opt = renderBufferLocked(xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+                                          xoj::media::DEFAULT_MAX_ANIMATION_BYTES, nowMonotonicUs);
+            opt.has_value()) {
+            g_warning("%s", opt->c_str());
+            return -1;
+        }
     }
-    if (this->animationDeadlineUs == 0) {
-        this->animationDeadlineUs = g_get_monotonic_time() + delay * 1000LL;
+    if (!this->animationSession) {
+        return -1;
     }
-    const gint64 remainingUs = this->animationDeadlineUs - g_get_monotonic_time();
-    return remainingUs <= 0 ? 0 : static_cast<int>((remainingUs + 999) / 1000);
-    G_GNUC_END_IGNORE_DEPRECATIONS
+    return this->animationSession->getDelayMs(nowMonotonicUs);
 }
 
-auto Image::advanceAnimation() const -> std::pair<bool, int> {
-    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-    std::lock_guard lock(this->frameMutex);
-    if (!this->animationIter) {
+auto Image::advanceAnimation() const -> std::pair<bool, int> { return advanceAnimationAt(g_get_monotonic_time()); }
+
+auto Image::advanceAnimationAt(gint64 nowMonotonicUs) const -> std::pair<bool, int> {
+    std::lock_guard lock(this->stateMutex);
+    if (!this->probeInfo.isAnimated) {
         return {false, -1};
     }
-
-    const bool changed = gdk_pixbuf_animation_iter_advance(this->animationIter.get(), nullptr);
-    const int delay = gdk_pixbuf_animation_iter_get_delay_time(this->animationIter.get());
-    if (changed) {
-        this->image = bufferFromPixbuf(gdk_pixbuf_animation_iter_get_pixbuf(this->animationIter.get()));
-        this->animationDeadlineUs = delay >= 0 ? g_get_monotonic_time() + delay * 1000LL : 0;
+    if (!this->hasAttemptedDecode) {
+        if (auto opt = renderBufferLocked(xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+                                          xoj::media::DEFAULT_MAX_ANIMATION_BYTES, nowMonotonicUs);
+            opt.has_value()) {
+            g_warning("%s", opt->c_str());
+            return {false, -1};
+        }
     }
-    if (delay < 0) {
-        return {changed, delay};
+    if (!this->animationSession) {
+        return {false, -1};
     }
-    if (this->animationDeadlineUs == 0) {
-        this->animationDeadlineUs = g_get_monotonic_time() + delay * 1000LL;
-    }
-    const gint64 remainingUs = this->animationDeadlineUs - g_get_monotonic_time();
-    return {changed, remainingUs <= 0 ? 0 : static_cast<int>((remainingUs + 999) / 1000)};
-    G_GNUC_END_IGNORE_DEPRECATIONS
+    return this->animationSession->advance(nowMonotonicUs);
 }
 
 void Image::serialize(ObjectOutputStream& out) const {
@@ -267,7 +237,7 @@ void Image::serialize(ObjectOutputStream& out) const {
 
     this->RectangularElement::serialize(out);
 
-    out.writeImage(this->data);
+    out.writeImage(*this->data);
 
     out.endObject();
 }
@@ -277,34 +247,102 @@ void Image::readSerialized(ObjectInputStream& in) {
 
     this->RectangularElement::readSerialized(in);
 
+    std::string bytes = in.readImage();
+    auto sharedData = bytes.empty() ? emptyPayload() : std::make_shared<const std::string>(std::move(bytes));
+    const auto probe = xoj::media::probeEncodedImage(*sharedData);
+
     {
-        std::lock_guard lock(this->frameMutex);
-        this->image.reset();
-        this->animation.reset();
-        this->animationIter.reset();
-        this->animationDeadlineUs = 0;
-        this->data = in.readImage();
+        std::lock_guard lock(this->stateMutex);
+        this->staticImage.reset();
+        this->animationSession.reset();
+        this->hasAttemptedDecode = false;
+        if (this->format) {
+            gdk_pixbuf_format_free(this->format);
+            this->format = nullptr;
+        }
+        this->data = std::move(sharedData);
+        this->probeInfo = probe;
+        this->naturalSizeKnown = (this->naturalSize.width > 0.0 && this->naturalSize.height > 0.0);
+        this->sizeCalculated.store(false, std::memory_order_release);
     }
 
     in.endObject();
-    this->calcSize();
+    this->ensureSizeCalculated();
 }
 
 void Image::calcSize() const {
-    if (auto opt = renderBuffer(); opt.has_value()) {
-        // An error occurred
-        g_warning("%s", opt->c_str());
-        return;
+    bool needDecode = false;
+    {
+        std::lock_guard lock(this->stateMutex);
+        needDecode = !this->naturalSizeKnown;
+    }
+    if (needDecode) {
+        if (auto opt = renderBuffer(); opt.has_value()) {
+            g_warning("%s", opt->c_str());
+            return;
+        }
     }
     this->snappedBounds = transformationMatrix * xoj::util::Rectangle<double>({0, 0}, naturalSize);
     this->boundingBox = this->snappedBounds;
-    this->sizeCalculated = true;
 }
 
-bool Image::hasData() const { return !this->data.empty(); }
+bool Image::hasData() const { return this->data && !this->data->empty(); }
 
-const unsigned char* Image::getRawData() const { return reinterpret_cast<const unsigned char*>(this->data.data()); }
+const unsigned char* Image::getRawData() const { return reinterpret_cast<const unsigned char*>(this->data->data()); }
 
-size_t Image::getRawDataLength() const { return this->data.size(); }
+size_t Image::getRawDataLength() const { return this->data->size(); }
 
-GdkPixbufFormat* Image::getImageFormat() const { return this->format; }
+GdkPixbufFormat* Image::getImageFormat() const {
+    std::lock_guard lock(this->stateMutex);
+    if (this->format) {
+        return this->format;
+    }
+
+    if (!this->probeInfo.formatName.empty()) {
+        GSList* formats = gdk_pixbuf_get_formats();
+        const std::string targetName(this->probeInfo.formatName);
+        for (GSList* l = formats; l != nullptr; l = l->next) {
+            auto* fmt = static_cast<GdkPixbufFormat*>(l->data);
+            if (!fmt) {
+                continue;
+            }
+            gchar* name = gdk_pixbuf_format_get_name(fmt);
+            const bool match = name && g_ascii_strcasecmp(name, targetName.c_str()) == 0;
+            g_free(name);
+            if (match) {
+                this->format = gdk_pixbuf_format_copy(fmt);
+                break;
+            }
+        }
+        g_slist_free(formats);
+        if (this->format) {
+            return this->format;
+        }
+    }
+
+    if (this->data && !this->data->empty()) {
+        xoj::util::GObjectSPtr<GdkPixbufLoader> loader(gdk_pixbuf_loader_new(), xoj::util::adopt);
+        const auto* ptr = reinterpret_cast<const guchar*>(this->data->data());
+        const size_t total = this->data->size();
+        size_t offset = 0;
+        while (offset < total) {
+            const size_t chunk = std::min<size_t>(4096, total - offset);
+            if (!gdk_pixbuf_loader_write(loader.get(), ptr + offset, chunk, nullptr)) {
+                break;
+            }
+            offset += chunk;
+            if (GdkPixbufFormat* fmt = gdk_pixbuf_loader_get_format(loader.get())) {
+                this->format = gdk_pixbuf_format_copy(fmt);
+                break;
+            }
+        }
+        gdk_pixbuf_loader_close(loader.get(), nullptr);
+        if (!this->format) {
+            if (GdkPixbufFormat* fmt = gdk_pixbuf_loader_get_format(loader.get())) {
+                this->format = gdk_pixbuf_format_copy(fmt);
+            }
+        }
+    }
+
+    return this->format;
+}

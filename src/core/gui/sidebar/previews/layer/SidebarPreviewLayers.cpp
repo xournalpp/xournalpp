@@ -11,7 +11,6 @@
 #include "model/PageRef.h"                                      // for Pag...
 #include "model/XojPage.h"                                      // for Xoj...
 #include "util/Util.h"                                          // for npos
-#include "util/gtk4_helper.h"
 #include "util/i18n.h"  // for _
 
 #include "SidebarPreviewLayerEntry.h"  // for Sid...
@@ -124,7 +123,7 @@ void SidebarPreviewLayers::updateSelectedLayer() {
     if (this->selectedEntry != npos && this->selectedEntry < this->previews.size()) {
         auto& p = this->previews[this->selectedEntry];
         p->setSelected(true);
-        scrollToPreview(this);
+        requestScrollToPreview();
     }
 }
 

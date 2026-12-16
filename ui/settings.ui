@@ -1,0 +1,1663 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="GtkAdjustment" id="adjustmentAudioGain">
+    <property name="upper">10</property>
+    <property name="value">1</property>
+    <property name="step-increment">0.10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentCursorHighlightBorderWidth">
+    <property name="upper">30</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentCursorHighlightRadius">
+    <property name="upper">30</property>
+    <property name="value">30</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">5</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentDrawDirModRadius">
+    <property name="lower">2</property>
+    <property name="upper">1000</property>
+    <property name="value">50</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentEdgePanMaxMult">
+    <property name="lower">0.10</property>
+    <property name="upper">10</property>
+    <property name="step-increment">0.5</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentEdgePanSpeed">
+    <property name="upper">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentHorizontalSpaceLeft">
+    <property name="upper">2000</property>
+    <property name="value">150</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentHorizontalSpaceRight">
+    <property name="upper">2000</property>
+    <property name="value">150</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentIgnoreStylusEvents">
+    <property name="lower">1</property>
+    <property name="upper">1000</property>
+    <property name="value">1</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentLaserFadeOutTime">
+    <property name="upper">4000</property>
+    <property name="value">500</property>
+    <property name="step-increment">10</property>
+    <property name="page-increment">100</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentMinimumPressure">
+    <property name="lower">0.01</property>
+    <property name="upper">1</property>
+    <property name="step-increment">0.01</property>
+    <property name="page-increment">0.5</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentNumberOfSpacesForTab">
+    <property name="lower">1</property>
+    <property name="upper">8</property>
+    <property name="value">4</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentPairsOffset">
+    <property name="upper">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentPreloadPagesAfter">
+    <property name="upper">99</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentPreloadPagesBefore">
+    <property name="upper">99</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentPressureMultiplier">
+    <property name="lower">0.5</property>
+    <property name="upper">4</property>
+    <property name="value">1</property>
+    <property name="step-increment">0.05</property>
+    <property name="page-increment">0.5</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentReRenderThreshold">
+    <property name="upper">900</property>
+    <property name="value">10</property>
+    <property name="step-increment">5</property>
+    <property name="page-increment">100</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentSeekTime">
+    <property name="lower">1</property>
+    <property name="upper">90</property>
+    <property name="value">5</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentSnapGridSize">
+    <property name="lower">0.01</property>
+    <property name="upper">20</property>
+    <property name="value">1</property>
+    <property name="step-increment">0.01</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentSnapGridTolerance">
+    <property name="lower">0.10</property>
+    <property name="upper">1</property>
+    <property name="value">0.5</property>
+    <property name="step-increment">0.05</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentSnapRotationTolerance">
+    <property name="lower">0.10</property>
+    <property name="upper">1</property>
+    <property name="value">0.29999999999999999</property>
+    <property name="step-increment">0.05</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStabilizerDeadzoneRadius">
+    <property name="lower">0.10</property>
+    <property name="upper">50</property>
+    <property name="value">1.3</property>
+    <property name="step-increment">0.10</property>
+    <property name="page-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStabilizerDrag">
+    <property name="upper">1</property>
+    <property name="value">0.40</property>
+    <property name="step-increment">0.05</property>
+    <property name="page-increment">0.20</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStabilizerMass">
+    <property name="lower">1</property>
+    <property name="upper">30</property>
+    <property name="value">5</property>
+    <property name="step-increment">0.10</property>
+    <property name="page-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStabilizerSigma">
+    <property name="lower">0.05</property>
+    <property name="upper">5</property>
+    <property name="value">0.5</property>
+    <property name="step-increment">0.05</property>
+    <property name="page-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStabilizingBuffersize">
+    <property name="lower">2</property>
+    <property name="upper">100</property>
+    <property name="value">20</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStrokeIgnoreLength">
+    <property name="lower">0.01000000000000001</property>
+    <property name="upper">100</property>
+    <property name="value">1</property>
+    <property name="step-increment">0.10</property>
+    <property name="page-increment">2</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStrokeIgnoreTime">
+    <property name="upper">1000</property>
+    <property name="value">150</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStrokeRecognizerMinSize">
+    <property name="lower">1</property>
+    <property name="upper">200</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentStrokeSuccessiveTime">
+    <property name="upper">1000</property>
+    <property name="value">500</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentTimeout">
+    <property name="lower">1</property>
+    <property name="upper">100</property>
+    <property name="value">1</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentTouchTImeout">
+    <property name="lower">0.5</property>
+    <property name="upper">10</property>
+    <property name="value">1</property>
+    <property name="step-increment">0.10</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentVerticalSpaceAbove">
+    <property name="upper">2000</property>
+    <property name="value">150</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentVerticalSpaceBelow">
+    <property name="upper">2000</property>
+    <property name="value">150</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentZoom">
+    <property name="lower">50</property>
+    <property name="upper">400</property>
+    <property name="value">72</property>
+    <property name="step-increment">1</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentZoomStartThreshold">
+    <property name="upper">100</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentZoomStep">
+    <property name="lower">0.10</property>
+    <property name="upper">50</property>
+    <property name="value">10</property>
+    <property name="step-increment">0.5</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentZoomStepScroll">
+    <property name="lower">0.10</property>
+    <property name="upper">50</property>
+    <property name="value">2</property>
+    <property name="step-increment">0.5</property>
+    <property name="page-increment">10</property>
+  </object>
+  <!-- Generated layout: one AdwPreferencesPage per section. LaTeX and Palette pages live in latexSettings.ui / paletteSettings.ui -->
+  <object class="GtkPopover" id="popPlaceholdersSave">
+    <property name="child">
+      <object class="GtkScrolledWindow">
+        <property name="hscrollbar-policy">never</property>
+        <property name="propagate-natural-height">True</property>
+        <property name="max-content-height">320</property>
+        <property name="min-content-width">420</property>
+        <property name="child">
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">%a		Abbreviated weekday name (e.g. Thu)
+%A		Full weekday name (e.g. Thursday)
+%b		Abbreviated month name (e.g. Aug)
+%B		Full month name (e.g. August)
+%c		Date and time representation (e.g. Thu Aug 23 14:55:02 2001)
+%d		Day of the month (01-31)
+%F		Date representation (e.g. 2001-08-23)
+%H		Hour in 24h format (00-23)
+%I		Hour in 12h format (01-12)
+%j		Day of the year (001-366)
+%m		Month as a decimal number (01-12)
+%M		Minute (00-59)
+%p		AM or PM designation (e.g. PM)
+%S		Second (00-61)
+%U		Week number with the first Sunday as the first day of week one (00-53)
+%w		Weekday as a decimal number with Sunday as 0 (0-6)
+%W		Week number with the first Monday as the first day of week one (00-53)
+%x		Date representation (e.g. 08/23/01)
+%X		Time representation (e.g. 14:55:02)
+%y		Year, last two digits (00-99)
+%Y		Year (e.g. 2001)
+%Z		Timezone name or abbreviation (e.g. CDT)
+%%		%
+Illegal characters are replaced with "_"</property>
+            <property name="xalign">0</property>
+            <property name="selectable">True</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">6</property>
+            <property name="margin-start">6</property>
+            <property name="margin-end">6</property>
+            <style>
+              <class name="monospace" />
+            </style>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+  <object class="GtkPopover" id="popPlaceholdersPdf">
+    <property name="child">
+      <object class="GtkScrolledWindow">
+        <property name="hscrollbar-policy">never</property>
+        <property name="propagate-natural-height">True</property>
+        <property name="max-content-height">320</property>
+        <property name="min-content-width">420</property>
+        <property name="child">
+          <object class="GtkLabel">
+            <property name="label" translatable="yes">%{name}	The filename (if any) of the PDF background
+%{file}		The saved filename of the file
+%a			Abbreviated weekday name (e.g. Thu)
+%A			Full weekday name (e.g. Thursday)
+%b			Abbreviated month name (e.g. Aug)
+%B			Full month name (e.g. August)
+%c			Date and time representation (e.g. Thu Aug 23 14:55:02 2001)
+%d			Day of the month (01-31)
+%F			Date representation (e.g. 2001-08-23)
+%H			Hour in 24h format (00-23)
+%I			Hour in 12h format (01-12)
+%j			Day of the year (001-366)
+%m			Month as a decimal number (01-12)
+%M			Minute (00-59)
+%p			AM or PM designation (e.g. PM)
+%S			Second (00-61)
+%U			Week number with the first Sunday as the first day of week one (00-53)
+%w			Weekday as a decimal number with Sunday as 0 (0-6)
+%W			Week number with the first Monday as the first day of week one (00-53)
+%x			Date representation (e.g. 08/23/01)
+%X			Time representation (e.g. 14:55:02 or 2:55:02 PM)
+%y			Year, last two digits (00-99)
+%Y			Year (e.g. 2001)
+%Z			Timezone name or abbreviation (e.g. CDT)
+%%			%
+Illegal characters are replaced with "_"</property>
+            <property name="xalign">0</property>
+            <property name="selectable">True</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">6</property>
+            <property name="margin-start">6</property>
+            <property name="margin-end">6</property>
+            <style>
+              <class name="monospace" />
+            </style>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+  <object class="AdwPreferencesWindow" id="settingsDialog">
+    <property name="title" translatable="yes">Preferences</property>
+    <property name="default-width">900</property>
+    <property name="default-height">640</property>
+    <property name="search-enabled">True</property>
+    <property name="destroy-with-parent">True</property>
+    <child>
+      <object class="AdwPreferencesPage" id="pageLoadSave">
+        <property name="title" translatable="yes">Files</property>
+        <property name="icon-name">document-save-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupAutosave">
+            <property name="title" translatable="yes">Autosave</property>
+            <property name="description" translatable="yes">Unsaved changes are written next to the document as .autosave.xopp, or to ~/.cache/xournalpp/autosaves for documents that have no file yet.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbAutosave">
+                <property name="title" translatable="yes">Autosave</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAutosaveTimeout">
+                <property name="title" translatable="yes">Interval</property>
+                <property name="subtitle" translatable="yes">Minutes between autosaves</property>
+                <property name="adjustment">adjustmentTimeout</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupDefaultNames">
+            <property name="title" translatable="yes">Default file names</property>
+            <property name="description" translatable="yes">Proposed when you save a new document or export it to PDF. Use the help button to see the available placeholders.</property>
+            <child>
+              <object class="AdwEntryRow" id="txtDefaultSaveName">
+                <property name="title" translatable="yes">Document name</property>
+                <child type="suffix">
+                  <object class="GtkMenuButton" id="btPlaceholdersSave">
+                    <property name="valign">center</property>
+                    <property name="icon-name">dialog-information-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Available placeholders</property>
+                    <property name="popover">popPlaceholdersSave</property>
+                    <style>
+                      <class name="flat" />
+                    </style>
+                  </object>
+                </child>
+                <child type="suffix">
+                  <object class="GtkButton" id="btResetSaveName">
+                    <property name="valign">center</property>
+                    <property name="icon-name">edit-undo-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Restore the default name</property>
+                    <style>
+                      <class name="flat" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="txtDefaultPdfName">
+                <property name="title" translatable="yes">PDF export name</property>
+                <child type="suffix">
+                  <object class="GtkMenuButton" id="btPlaceholdersPdf">
+                    <property name="valign">center</property>
+                    <property name="icon-name">dialog-information-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Available placeholders</property>
+                    <property name="popover">popPlaceholdersPdf</property>
+                    <style>
+                      <class name="flat" />
+                    </style>
+                  </object>
+                </child>
+                <child type="suffix">
+                  <object class="GtkButton" id="btResetPdfName">
+                    <property name="valign">center</property>
+                    <property name="icon-name">edit-undo-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Restore the default name</property>
+                    <style>
+                      <class name="flat" />
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupAutoload">
+            <property name="title" translatable="yes">Opening files</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbAutoloadXoj">
+                <property name="title" translatable="yes">Prefer the Xournal file next to a PDF</property>
+                <property name="subtitle" translatable="yes">If a PDF has a Xournal file with the same name, open that file instead.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbAutoloadMostRecent">
+                <property name="title" translatable="yes">Reopen the last document on startup</property>
+                <property name="subtitle" translatable="yes">Open the most recent document automatically so you can continue editing it.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageInput">
+        <property name="title" translatable="yes">Input</property>
+        <property name="icon-name">input-tablet-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupInputOptions">
+            <property name="title" translatable="yes">Drawing</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbInputSystemDrawOutsideWindow">
+                <property name="title" translatable="yes">Keep drawing outside the window</property>
+                <property name="subtitle" translatable="yes">Strokes do not stop at the border of the window.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="frameStabilizerSettings">
+            <property name="title" translatable="yes">Input stabilization</property>
+            <property name="description" translatable="yes">Smooth shaky strokes by averaging the pen position. Pick an algorithm and its parameters.</property>
+            <child>
+              <object class="AdwComboRow" id="cbStabilizerAveragingMethods">
+                <property name="title" translatable="yes">Averaging method</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">None</item>
+                      <item translatable="yes">Arithmetic mean</item>
+                      <item translatable="yes">Velocity based Gaussian weights</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbStabilizerBuffersize">
+                <property name="title" translatable="yes">Buffer size</property>
+                <property name="adjustment">adjustmentStabilizingBuffersize</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbStabilizerSigma">
+                <property name="title" translatable="yes">Gaussian parameter (σ)</property>
+                <property name="subtitle" translatable="yes">The higher, the more stabilization and the more lag between your cursor and the painting tip.</property>
+                <property name="adjustment">adjustmentStabilizerSigma</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbStabilizerPreprocessors">
+                <property name="title" translatable="yes">Preprocessor</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">None</item>
+                      <item translatable="yes">Deadzone</item>
+                      <item translatable="yes">Inertia</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbStabilizerDeadzoneRadius">
+                <property name="title" translatable="yes">Deadzone radius</property>
+                <property name="adjustment">adjustmentStabilizerDeadzoneRadius</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbStabilizerEnableCuspDetection">
+                <property name="title" translatable="yes">Cusp detection</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbStabilizerDrag">
+                <property name="title" translatable="yes">Drag</property>
+                <property name="subtitle" translatable="yes">If the value is too small, unwanted oscillations may appear. If the value is too high, there will be no stabilization.</property>
+                <property name="adjustment">adjustmentStabilizerDrag</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbStabilizerMass">
+                <property name="title" translatable="yes">Mass</property>
+                <property name="subtitle" translatable="yes">The higher the mass, the more inertia and the more stabilization.</property>
+                <property name="adjustment">adjustmentStabilizerMass</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbStabilizerEnableFinalizeStroke">
+                <property name="title" translatable="yes">Finalize the stroke</property>
+                <property name="subtitle" translatable="yes">Input stabilization can create a gap at the end of your stroke. If enabled, this gap is filled.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupInputDeviceTest">
+            <property name="title" translatable="yes">Test your devices</property>
+            <property name="description" translatable="yes">Try your mouse, stylus, eraser and touchscreen in the area below. If a device is not recognized correctly, change its device class.</property>
+            <child>
+              <object class="GtkBox" id="boxInputDeviceTest">
+                <property name="orientation">vertical</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageMouse">
+        <property name="title" translatable="yes">Mouse</property>
+        <property name="icon-name">input-mouse-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupMouseButtons">
+            <property name="title" translatable="yes">Mouse buttons</property>
+            <property name="description" translatable="yes">Choose the tool a mouse button switches to while you hold it. When you release the button, the previous tool comes back.</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageStylus">
+        <property name="title" translatable="yes">Stylus</property>
+        <property name="icon-name">document-edit-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupPressure">
+            <property name="title" translatable="yes">Pressure</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbSettingPresureSensitivity">
+                <property name="title" translatable="yes">Pressure sensitivity</property>
+                <property name="subtitle" translatable="yes">Draw wider lines when you press harder. Has no effect if your tablet does not report pressure.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbEnablePressureInference">
+                <property name="title" translatable="yes">Pressure inference</property>
+                <property name="subtitle" translatable="yes">Guess the pressure from the drawing speed when the device does not supply one.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="framePressureSensitivityScale">
+            <property name="title" translatable="yes">Sensitivity scale</property>
+            <property name="description" translatable="yes">Some devices report unexpectedly small or large pressures. Set a minimum pressure or scale the pressure reported by the device.</property>
+            <child>
+              <object class="AdwActionRow" id="rowMinimumPressure">
+                <property name="title" translatable="yes">Minimum pressure</property>
+                <child type="suffix">
+                  <object class="GtkScale" id="scaleMinimumPressure">
+                    <property name="adjustment">adjustmentMinimumPressure</property>
+                    <property name="digits">2</property>
+                    <property name="draw-value">True</property>
+                    <property name="value-pos">left</property>
+                    <property name="width-request">240</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowPressureMultiplier">
+                <property name="title" translatable="yes">Pressure multiplier</property>
+                <child type="suffix">
+                  <object class="GtkScale" id="scalePressureMultiplier">
+                    <property name="adjustment">adjustmentPressureMultiplier</property>
+                    <property name="digits">2</property>
+                    <property name="draw-value">True</property>
+                    <property name="value-pos">left</property>
+                    <property name="width-request">240</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupStylusButtons">
+            <property name="title" translatable="yes">Stylus buttons</property>
+            <property name="description" translatable="yes">Choose the tool a stylus button or the eraser end switches to. When you release it, the previous tool comes back.</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupStylusEraser">
+            <property name="title" translatable="yes">Eraser</property>
+            <child>
+              <object class="AdwComboRow" id="cbEraserVisibility">
+                <property name="title" translatable="yes">Show the eraser cursor</property>
+                <property name="subtitle" translatable="yes">When the stylus-based eraser is visible</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">Never</item>
+                      <item translatable="yes">Always</item>
+                      <item translatable="yes">When floating</item>
+                      <item translatable="yes">When touching</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupStylusArtifacts">
+            <property name="title" translatable="yes">Artifact workaround</property>
+            <property name="description" translatable="yes">With some setups, pen strokes have artifacts at their beginning. Ignoring the first few points when the pen touches the screen avoids this.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbIgnoreFirstStylusEvents">
+                <property name="title" translatable="yes">Ignore the first points of a stroke</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spNumIgnoredStylusEvents">
+                <property name="title" translatable="yes">Points to ignore</property>
+                <property name="adjustment">adjustmentIgnoreStylusEvents</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageTouch">
+        <property name="title" translatable="yes">Touch</property>
+        <property name="icon-name">input-touchpad-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="frameTouchDrawing">
+            <property name="title" translatable="yes">Touch drawing</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbTouchDrawing">
+                <property name="title" translatable="yes">Draw with touch</property>
+                <property name="subtitle" translatable="yes">Use the touchscreen like a multi-touch-aware pen: two fingers pan and zoom, one finger uses the selected tool.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupTouchDevice">
+            <property name="title" translatable="yes">Touch device</property>
+            <property name="description" translatable="yes">You can configure devices that GTK does not identify as touchscreens to behave as if they were one.</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupHandRecognition">
+            <property name="title" translatable="yes">Hand recognition</property>
+            <property name="description" translatable="yes">If your hardware does not support hand recognition, Xournal++ can disable your touchscreen while the pen is near the screen.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbDisableTouchOnPenNear">
+                <property name="title" translatable="yes">Disable the touchscreen near the pen</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbTouchDisableMethod">
+                <property name="title" translatable="yes">Disabling method</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">Autodetect</item>
+                      <item translatable="yes">X11</item>
+                      <item translatable="yes">Custom</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spTouchDisableTimeout">
+                <property name="title" translatable="yes">Timeout</property>
+                <property name="subtitle" translatable="yes">Seconds after which the touchscreen is reactivated</property>
+                <property name="adjustment">adjustmentTouchTImeout</property>
+                <property name="digits">1</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="boxCustomTouchDisableSettings">
+            <property name="title" translatable="yes">Custom commands</property>
+            <property name="description" translatable="yes">Commands that run when hand recognition triggers. They run in the UI thread, so make sure they do not block.</property>
+            <child>
+              <object class="AdwEntryRow" id="txtEnableTouchCommand">
+                <property name="title" translatable="yes">Command to enable the touchscreen</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="btTestEnable">
+                    <property name="label" translatable="yes">Test</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="txtDisableTouchCommand">
+                <property name="title" translatable="yes">Command to disable the touchscreen</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="btTestDisable">
+                    <property name="label" translatable="yes">Test</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupZoomGestures">
+            <property name="title" translatable="yes">Zoom gestures</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbEnableZoomGestures">
+                <property name="title" translatable="yes">Pinch to zoom</property>
+                <property name="subtitle" translatable="yes">Use pinch gestures to zoom journal pages (requires restart).</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spTouchZoomStartThreshold">
+                <property name="title" translatable="yes">Start zooming after</property>
+                <property name="subtitle" translatable="yes">Percent greater than the initial distance between the two touches. When drawing with touch, a higher value keeps two-finger pans from turning into zooms.</property>
+                <property name="adjustment">adjustmentZoomStartThreshold</property>
+                <property name="digits">1</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="frameTouchScrolling">
+            <property name="title" translatable="yes">Touch scrolling</property>
+            <property name="description" translatable="yes">Disabling GTK's built-in touchscreen scrolling can work around scrolling bugs on some platforms.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbDisableGtkInertialScroll">
+                <property name="title" translatable="yes">Disable kinetic scrolling</property>
+                <property name="subtitle" translatable="yes">Try this if the view jumps when you scroll with a touchscreen (requires restart).</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageView">
+        <property name="title" translatable="yes">View</property>
+        <property name="icon-name">preferences-desktop-appearance-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupAppearance">
+            <property name="title" translatable="yes">Appearance</property>
+            <child>
+              <object class="AdwComboRow" id="cbThemeVariant">
+                <property name="title" translatable="yes">Theme variant</property>
+                <property name="subtitle" translatable="yes">This may not work, depending on your system theme.</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">Use system default</item>
+                      <item translatable="yes">Force light theme</item>
+                      <item translatable="yes">Force dark theme</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbIconTheme">
+                <property name="title" translatable="yes">Icon theme</property>
+                <property name="subtitle" translatable="yes">Requires restart</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">Color</item>
+                      <item translatable="yes">Lucide</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbStockIcons">
+                <property name="title" translatable="yes">Use stock icons</property>
+                <property name="subtitle" translatable="yes">Use the stock icons of your system when available (requires restart).</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupWindow">
+            <property name="title" translatable="yes">Window</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowFilepathInTitlebar">
+                <property name="title" translatable="yes">Show the file path in the title bar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowPageNumberInTitlebar">
+                <property name="title" translatable="yes">Show the page number in the title bar</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupLayout">
+            <property name="title" translatable="yes">Layout</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowSidebarRight">
+                <property name="title" translatable="yes">Sidebar on the right</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowScrollbarLeft">
+                <property name="title" translatable="yes">Vertical scrollbar on the left</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbSidebarPageNumberStyle">
+                <property name="title" translatable="yes">Page numbers in the sidebar</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">None</item>
+                      <item translatable="yes">Below preview</item>
+                      <item translatable="yes">Circle background</item>
+                      <item translatable="yes">Square background</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupScrollbars">
+            <property name="title" translatable="yes">Scrollbars</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbHideHorizontalScrollbar">
+                <property name="title" translatable="yes">Hide the horizontal scrollbar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbHideVerticalScrollbar">
+                <property name="title" translatable="yes">Hide the vertical scrollbar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbDisableScrollbarFadeout">
+                <property name="title" translatable="yes">Disable scrollbar fade out</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="colorsFrame">
+            <property name="title" translatable="yes">Colors</property>
+            <child>
+              <object class="AdwActionRow" id="rowColorBorder">
+                <property name="title" translatable="yes">Page border</property>
+                <property name="subtitle" translatable="yes">Current page and other selections</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="colorBorder">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="title" translatable="yes">Border color</property>
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowColorBackground">
+                <property name="title" translatable="yes">Background between pages</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="colorBackground">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowColorSelection">
+                <property name="title" translatable="yes">Selection</property>
+                <property name="subtitle" translatable="yes">Text, stroke selection, etc.</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="colorSelection">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowColorSelectionActive">
+                <property name="title" translatable="yes">Active selection</property>
+                <property name="subtitle" translatable="yes">Search results, etc.</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="colorSelectionActive">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowPageShadow">
+                <property name="title" translatable="yes">Show a shadow behind pages</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupRecolor">
+            <property name="title" translatable="yes">Recoloring</property>
+            <property name="description" translatable="yes">Recolor the drawing area so that light regions get the light color and dark regions get the dark color. Other colors are interpolated. Can be used to implement a dark mode.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbRecolorDrawingArea">
+                <property name="title" translatable="yes">Recolor the drawing area</property>
+                <property name="subtitle" translatable="yes">Might introduce lags when moving selections.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbRecolorPreviewSidebar">
+                <property name="title" translatable="yes">Recolor sidebar previews</property>
+                <property name="subtitle" translatable="yes">Recolors the previews in the sidebar (page and layer previews) the same way as the drawing area.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowRecolorLight">
+                <property name="title" translatable="yes">Light color</property>
+                <property name="subtitle" translatable="yes">The color light regions are translated to (use a dark color for a dark mode)</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="recolorLight">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowRecolorDark">
+                <property name="title" translatable="yes">Dark color</property>
+                <property name="subtitle" translatable="yes">The color dark regions are translated to (use a light color for a dark mode)</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="recolorDark">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="with-alpha">False</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupCursor">
+            <property name="title" translatable="yes">Cursor</property>
+            <child>
+              <object class="AdwComboRow" id="cbStylusCursorType">
+                <property name="title" translatable="yes">Pen cursor</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">No icon</item>
+                      <item translatable="yes">Small dot icon</item>
+                      <item translatable="yes">Big pen icon</item>
+                      <item translatable="yes">System cursor</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="highlightCursorGrid">
+            <property name="title" translatable="yes">Cursor highlight</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbHighlightPosition">
+                <property name="title" translatable="yes">Highlight the cursor position</property>
+                <property name="subtitle" translatable="yes">Draw a transparent circle around the cursor.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowCursorHighlightColor">
+                <property name="title" translatable="yes">Circle color</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="cursorHighlightColor">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="title" translatable="yes">Choose the color to use for "Highlight cursor position"</property>
+                        <property name="with-alpha">True</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="cursorHighlightRadius">
+                <property name="title" translatable="yes">Radius</property>
+                <property name="subtitle" translatable="yes">Pixels</property>
+                <property name="adjustment">adjustmentCursorHighlightRadius</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="cursorHighlightBorderWidth">
+                <property name="title" translatable="yes">Border width</property>
+                <property name="subtitle" translatable="yes">Pixels</property>
+                <property name="adjustment">adjustmentCursorHighlightBorderWidth</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowCursorHighlightBorderColor">
+                <property name="title" translatable="yes">Border color</property>
+                <child type="suffix">
+                  <object class="GtkColorDialogButton" id="cursorHighlightBorderColor">
+                    <property name="valign">center</property>
+                    <property name="dialog">
+                      <object class="GtkColorDialog">
+                        <property name="title" translatable="yes">Choose the color to use for "Highlight cursor position"</property>
+                        <property name="with-alpha">True</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupFullscreen">
+            <property name="title" translatable="yes">Fullscreen</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowFullscreenToolbar">
+                <property name="title" translatable="yes">Show the toolbar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowFullscreenSidebar">
+                <property name="title" translatable="yes">Show the sidebar</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupPresentation">
+            <property name="title" translatable="yes">Presentation mode</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbPresentationGoFullscreen">
+                <property name="title" translatable="yes">Go fullscreen</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowPresentationToolbar">
+                <property name="title" translatable="yes">Show the toolbar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbShowPresentationSidebar">
+                <property name="title" translatable="yes">Show the sidebar</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageZoom">
+        <property name="title" translatable="yes">Zoom</property>
+        <property name="icon-name">zoom-in-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupZoomSpeed">
+            <property name="title" translatable="yes">Zoom speed</property>
+            <child>
+              <object class="AdwSpinRow" id="spZoomStepScroll">
+                <property name="title" translatable="yes">Speed for Ctrl + scroll</property>
+                <property name="subtitle" translatable="yes">Percent per scroll step</property>
+                <property name="adjustment">adjustmentZoomStepScroll</property>
+                <property name="digits">1</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spZoomStep">
+                <property name="title" translatable="yes">Speed for a zoom step</property>
+                <property name="subtitle" translatable="yes">Percent per zoom in or zoom out</property>
+                <property name="adjustment">adjustmentZoomStep</property>
+                <property name="digits">1</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupDefaultZoom">
+            <property name="title" translatable="yes">Default zoom</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbForceZoomToFitOnLoad">
+                <property name="title" translatable="yes">Zoom to fit when a document opens</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupDpi">
+            <property name="title" translatable="yes">Display calibration</property>
+            <property name="description" translatable="yes">So that 100% zoom shows elements at their natural size. Put a ruler on your screen and move the slider until both rulers match. The unit of the ruler is cm.</property>
+            <child>
+              <object class="AdwSwitchRow" id="zoomCallibAutomaticCb">
+                <property name="title" translatable="yes">Automatic</property>
+                <property name="subtitle" translatable="yes">Use the resolution reported by your display.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="rowZoomCalibration">
+                <property name="title" translatable="yes">Display DPI</property>
+                <child type="suffix">
+                  <object class="GtkScale" id="zoomCallibSlider">
+                    <property name="adjustment">adjustmentZoom</property>
+                    <property name="digits">0</property>
+                    <property name="round-digits">0</property>
+                    <property name="draw-value">True</property>
+                    <property name="value-pos">left</property>
+                    <property name="width-request">240</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="zoomVBox">
+                <property name="orientation">vertical</property>
+                <property name="margin-top">12</property>
+                <style>
+                  <class name="card" />
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageDrawingArea">
+        <property name="title" translatable="yes">Drawing</property>
+        <property name="icon-name">applications-graphics-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupSpace">
+            <property name="title" translatable="yes">Space around pages</property>
+            <property name="description" translatable="yes">Add space beside the pages to choose the area of the screen you would like to work on. Amounts are in pixels.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbAddHorizontalSpace">
+                <property name="title" translatable="yes">Extra horizontal space</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAddHorizontalSpaceLeft">
+                <property name="title" translatable="yes">Left</property>
+                <property name="adjustment">adjustmentHorizontalSpaceLeft</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAddHorizontalSpaceRight">
+                <property name="title" translatable="yes">Right</property>
+                <property name="adjustment">adjustmentHorizontalSpaceRight</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbAddVerticalSpace">
+                <property name="title" translatable="yes">Extra vertical space</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAddVerticalSpaceAbove">
+                <property name="title" translatable="yes">Above</property>
+                <property name="adjustment">adjustmentVerticalSpaceAbove</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAddVerticalSpaceBelow">
+                <property name="title" translatable="yes">Below</property>
+                <property name="adjustment">adjustmentVerticalSpaceBelow</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbUnlimitedScrolling">
+                <property name="title" translatable="yes">Unlimited scrolling</property>
+                <property name="subtitle" translatable="yes">Use instead of the extra space above.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupPages">
+            <property name="title" translatable="yes">Pages</property>
+            <child>
+              <object class="AdwSpinRow" id="spPairsOffset">
+                <property name="title" translatable="yes">First page offset</property>
+                <property name="subtitle" translatable="yes">For paired pages. Usually 0 or 1.</property>
+                <property name="adjustment">adjustmentPairsOffset</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbLastPageAppend">
+                <property name="title" translatable="yes">Add an empty last page</property>
+                <property name="subtitle" translatable="yes">Does not apply to PDF documents.</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">When drawing on the last page</item>
+                      <item translatable="yes">When scrolling to the end of the last page</item>
+                      <item translatable="yes">Never</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupShapes">
+            <property name="title" translatable="yes">Shapes and snapping</property>
+            <child>
+              <object class="AdwSpinRow" id="spStrokeRecognizerMinSize">
+                <property name="title" translatable="yes">Minimum stroke size for the shape recognizer</property>
+                <property name="adjustment">adjustmentStrokeRecognizerMinSize</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbRestoreLineWidthEnabled">
+                <property name="title" translatable="yes">Preserve line width when resizing</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spSnapRotationTolerance">
+                <property name="title" translatable="yes">Rotation snapping tolerance</property>
+                <property name="adjustment">adjustmentSnapRotationTolerance</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spSnapGridTolerance">
+                <property name="title" translatable="yes">Grid snapping tolerance</property>
+                <property name="adjustment">adjustmentSnapGridTolerance</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spSnapGridSize">
+                <property name="title" translatable="yes">Grid size</property>
+                <property name="adjustment">adjustmentSnapGridSize</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbSnapRecognizedShapesEnabled">
+                <property name="title" translatable="yes">Snap recognized shapes</property>
+                <property name="subtitle" translatable="yes">Snap shapes found by the shape recognizer to the grid automatically. This may lead to unexpected results if you have the shape recognizer turned on while writing.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupDrawDirMods">
+            <property name="title" translatable="yes">Draw direction (experimental)</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbDrawDirModsEnabled">
+                <property name="title" translatable="yes">Set modifiers by draw direction</property>
+                <property name="subtitle" translatable="yes">Drawing tools get their modifiers from the direction of the stroke.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spDrawDirModsRadius">
+                <property name="title" translatable="yes">Determination radius</property>
+                <property name="subtitle" translatable="yes">Pixels</property>
+                <property name="adjustment">adjustmentDrawDirModRadius</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="grid1">
+            <property name="title" translatable="yes">Action on tool tap</property>
+            <property name="description" translatable="yes">A stroke counts as a tap when it is short in time and length and no other stroke was ignored recently. All three conditions must be met.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbStrokeFilterEnabled">
+                <property name="title" translatable="yes">Tap action</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spStrokeIgnoreTime">
+                <property name="title" translatable="yes">Time limit</property>
+                <property name="subtitle" translatable="yes">Milliseconds</property>
+                <property name="adjustment">adjustmentStrokeIgnoreTime</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spStrokeIgnoreLength">
+                <property name="title" translatable="yes">Length limit</property>
+                <property name="subtitle" translatable="yes">Millimeters</property>
+                <property name="adjustment">adjustmentStrokeIgnoreLength</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spStrokeSuccessiveTime">
+                <property name="title" translatable="yes">Frequency limit</property>
+                <property name="subtitle" translatable="yes">Milliseconds</property>
+                <property name="adjustment">adjustmentStrokeSuccessiveTime</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbTrySelectOnStrokeFiltered">
+                <property name="title" translatable="yes">Try to select the object first</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupEdgePan">
+            <property name="title" translatable="yes">Selection edge panning</property>
+            <property name="description" translatable="yes">When a selected element is moved past the visible part of the canvas, the view pans.</property>
+            <child>
+              <object class="AdwSpinRow" id="edgePanSpeed">
+                <property name="title" translatable="yes">Base speed</property>
+                <property name="subtitle" translatable="yes">Percentage of the visible part of the canvas the view pans by.</property>
+                <property name="adjustment">adjustmentEdgePanSpeed</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="edgePanMaxMult">
+                <property name="title" translatable="yes">Max multiplier</property>
+                <property name="subtitle" translatable="yes">Multiplies the panning speed by up to this amount, based on how much of the selected element is out of view.</property>
+                <property name="adjustment">adjustmentEdgePanMaxMult</property>
+                <property name="digits">1</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="framePDFCacheOptions">
+            <property name="title" translatable="yes">PDF cache</property>
+            <property name="description" translatable="yes">Re-render PDF backgrounds more often while zooming for better render quality. This should not affect print quality.</property>
+            <child>
+              <object class="AdwSpinRow" id="spReRenderThreshold">
+                <property name="title" translatable="yes">Re-render threshold</property>
+                <property name="subtitle" translatable="yes">Re-render when the page's zoom changes by more than this many percent. A large value avoids slow re-renders of high-resolution PDFs; 0 always re-renders on zoom.</property>
+                <property name="adjustment">adjustmentReRenderThreshold</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupPerformance">
+            <property name="title" translatable="yes">Performance</property>
+            <child>
+              <object class="AdwSpinRow" id="preloadPagesBefore">
+                <property name="title" translatable="yes">Pre-load pages before</property>
+                <property name="adjustment">adjustmentPreloadPagesBefore</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="preloadPagesAfter">
+                <property name="title" translatable="yes">Pre-load pages after</property>
+                <property name="adjustment">adjustmentPreloadPagesAfter</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="cbEagerPageCleanup">
+                <property name="title" translatable="yes">Clear cached pages while scrolling</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageTools">
+        <property name="title" translatable="yes">Tools</property>
+        <property name="icon-name">applications-engineering-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupDefaultTool">
+            <property name="title" translatable="yes">Default tool</property>
+            <property name="description" translatable="yes">The tool and settings that are selected when you press the Default Tool button.</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupLaser">
+            <property name="title" translatable="yes">Laser pointer</property>
+            <property name="description" translatable="yes">The laser pointer writes strokes that fade out after a short while.</property>
+            <child>
+              <object class="AdwSpinRow" id="sbLaserFadeOutTime">
+                <property name="title" translatable="yes">Fade-out delay</property>
+                <property name="subtitle" translatable="yes">Milliseconds</property>
+                <property name="adjustment">adjustmentLaserFadeOutTime</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="tabSettingsFrame">
+            <property name="title" translatable="yes">Text</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbUseSpacesAsTab">
+                <property name="title" translatable="yes">Indent using spaces</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="sbNumberOfSpacesForTab">
+                <property name="title" translatable="yes">Spaces per tab</property>
+                <property name="subtitle" translatable="yes">Number of spaces inserted with Tab.</property>
+                <property name="adjustment">adjustmentNumberOfSpacesForTab</property>
+                <property name="digits">0</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageAudio">
+        <property name="title" translatable="yes">Audio</property>
+        <property name="icon-name">audio-input-microphone-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupAudioEnable">
+            <property name="title" translatable="yes">Audio</property>
+            <property name="description" translatable="yes">The audio system can be disabled or enabled for future sessions (restart required). To disable audio for a single session, use the --disable-audio command line flag.</property>
+            <child>
+              <object class="AdwSwitchRow" id="cbDisableAudio">
+                <property name="title" translatable="yes">Disable audio</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="sidAudio1">
+            <property name="title" translatable="yes">Recordings</property>
+            <property name="description" translatable="yes">Audio recordings are stored in a separate folder and referenced from the journal.</property>
+            <child>
+              <object class="AdwActionRow" id="fcAudioPath">
+                <property name="title" translatable="yes">Storage folder</property>
+                <property name="activatable">True</property>
+                <property name="subtitle" translatable="yes">Folder not set - Select a folder to enable recording</property>
+                <child type="suffix">
+                  <object class="GtkImage">
+                    <property name="icon-name">folder-open-symbolic</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="sidAudio2">
+            <property name="title" translatable="yes">Audio devices</property>
+            <property name="description" translatable="yes">The devices used for recording and playback of audio attachments. If available, select pulse as input and output device.</property>
+            <child>
+              <object class="AdwComboRow" id="cbAudioInputDevice">
+                <property name="title" translatable="yes">Input device</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items />
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cbAudioOutputDevice">
+                <property name="title" translatable="yes">Output device</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items />
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="sidAudio3">
+            <property name="title" translatable="yes">Recording quality</property>
+            <property name="description" translatable="yes">Changes only take effect on new recordings and playbacks.</property>
+            <child>
+              <object class="AdwComboRow" id="cbAudioSampleRate">
+                <property name="title" translatable="yes">Sample rate</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">16000 Hz</item>
+                      <item translatable="yes">44100 Hz</item>
+                      <item translatable="yes">96000 Hz</item>
+                      <item translatable="yes">192000 Hz</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="spAudioGain">
+                <property name="title" translatable="yes">Gain</property>
+                <property name="adjustment">adjustmentAudioGain</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="sidAudio4">
+            <property name="title" translatable="yes">Playback</property>
+            <child>
+              <object class="AdwSpinRow" id="spDefaultSeekTime">
+                <property name="title" translatable="yes">Default seek time</property>
+                <property name="subtitle" translatable="yes">Seconds</property>
+                <property name="adjustment">adjustmentSeekTime</property>
+                <property name="digits">2</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesPage" id="pageLanguage">
+        <property name="title" translatable="yes">Language</property>
+        <property name="icon-name">preferences-desktop-locale-symbolic</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="groupLanguage">
+            <property name="title" translatable="yes">Interface language</property>
+            <property name="description" translatable="yes">Changing the language requires a restart.</property>
+            <child>
+              <object class="AdwComboRow" id="cbLanguage">
+                <property name="title" translatable="yes">Language</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items />
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -126,7 +126,13 @@ auto StringUtils::ellipsizeLeft(std::string_view sv, std::size_t max_width) -> s
 }
 
 auto StringUtils::markup_escape(std::string_view sv) -> std::string {
+    if (sv.empty()) {
+        return {};
+    }
     auto escaped = g_markup_escape_text(sv.data(), as_signed(sv.size()));
+    if (!escaped) {
+        return {};
+    }
     std::string str{escaped};
     g_free(escaped);
     return str;

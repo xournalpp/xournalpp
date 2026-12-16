@@ -28,6 +28,7 @@ class CompassInputHandler: public GeometryToolInputHandler {
 public:
     explicit CompassInputHandler(XournalView* xournalView, GeometryToolController* controller);
     ~CompassInputHandler() noexcept override;
+    void cancelActiveInput() override;
 
 private:
     /**

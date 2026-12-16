@@ -98,7 +98,7 @@ private:
     /**
      * PNG Image / PDF Document
      */
-    std::string binaryData;
+    std::shared_ptr<const std::string> binaryData{std::make_shared<const std::string>()};
 
     /**
      * Read position for PNG binaryData (deprecated).

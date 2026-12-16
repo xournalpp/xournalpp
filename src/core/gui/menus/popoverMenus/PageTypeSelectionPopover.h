@@ -38,6 +38,13 @@ public:
     GtkWidget* createPopover() const override;
 
     /**
+     * @brief Create a grid containing a miniature for each of the given (standard) page types.
+     * The returned widget is a floating ref.
+     */
+    static GtkWidget* createPreviewGrid(const std::vector<std::unique_ptr<PageTypeInfo>>& pageTypes,
+                                        const std::string_view& prefixedActionName);
+
+    /**
      * @brief Sets the selected paper size of the menu.
      * @tparam changeComboBoxSelection Whether the combo box selection will be changed to a fitting option
      */
@@ -49,7 +56,7 @@ private:
 
     static void changedOrientationSelectionCallback(GSimpleAction* ga, GVariant* parameter,
                                                     PageTypeSelectionPopover* self);
-    static void changedPaperFormatTemplateCb(GtkComboBox* widget, PageTypeSelectionPopover* dlg);
+    static void changedPaperFormatTemplateCb(GtkDropDown* widget, GParamSpec*, PageTypeSelectionPopover* dlg);
 
     [[nodiscard]] unsigned int getComboBoxIndexForPaperSize(const std::optional<PaperSize>& paperSize) const;
 

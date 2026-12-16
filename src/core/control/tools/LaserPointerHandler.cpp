@@ -77,6 +77,9 @@ void LaserPointerHandler::onSequenceCancelEvent() {
     if (this->hasFinishedStrokes) {
         this->fadeoutTimer =
                 g_timeout_add(this->fadeoutStartDelay, xoj::util::wrap_for_once_v<triggerFadeoutCallback>, this);
+    } else {
+        this->viewPool->dispatchAndClear(xoj::view::LaserPointerView::FINALIZATION_REQUEST);
+        this->pageView->deleteLaserPointerHandler();  // WARNING: deletes *this
     }
 }
 

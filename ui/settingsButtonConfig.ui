@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="AdwExpanderRow" id="mainRow">
+    <child type="prefix">
+      <object class="GtkImage" id="imgTool">
+        <property name="valign">center</property>
+      </object>
+    </child>
+  </object>
+  <object class="AdwComboRow" id="cbDevice">
+    <property name="title" translatable="yes">Device</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items />
+      </object>
+    </property>
+  </object>
+  <object class="AdwSwitchRow" id="cbDisableDrawing">
+    <property name="title" translatable="yes">Disable drawing for this device</property>
+  </object>
+  <object class="AdwComboRow" id="cbTool">
+    <property name="title" translatable="yes">Tool</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items />
+      </object>
+    </property>
+  </object>
+  <object class="AdwComboRow" id="cbThickness">
+    <property name="title" translatable="yes">Thickness</property>
+    <property name="use-subtitle">True</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items />
+      </object>
+    </property>
+  </object>
+  <object class="AdwComboRow" id="cbColor">
+    <property name="title" translatable="yes">Color</property>
+    <property name="use-subtitle">True</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items />
+      </object>
+    </property>
+    <child type="suffix">
+      <object class="GtkColorDialogButton" id="colorButton">
+        <property name="valign">center</property>
+        <property name="dialog">
+          <object class="GtkColorDialog">
+            <property name="with-alpha">False</property>
+          </object>
+        </property>
+      </object>
+    </child>
+  </object>
+  <object class="AdwComboRow" id="cbDrawingType">
+    <property name="title" translatable="yes">Drawing type</property>
+    <property name="use-subtitle">True</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items />
+      </object>
+    </property>
+  </object>
+  <object class="AdwComboRow" id="cbEraserType">
+    <property name="title" translatable="yes">Eraser type</property>
+    <property name="use-subtitle">True</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items>
+          <item translatable="yes">Eraser Type - don't change</item>
+          <item translatable="yes">Standard</item>
+          <item translatable="yes">Whiteout</item>
+          <item translatable="yes">Delete stroke</item>
+        </items>
+      </object>
+    </property>
+  </object>
+  <object class="AdwComboRow" id="cbStrokeType">
+    <property name="title" translatable="yes">Stroke type</property>
+    <property name="use-subtitle">True</property>
+    <property name="model">
+      <object class="GtkStringList">
+        <items>
+          <item translatable="yes">Stroke Type - don't change</item>
+          <item translatable="yes">Standard</item>
+          <item translatable="yes">Dashed</item>
+          <item translatable="yes">Dash-dotted</item>
+          <item translatable="yes">Dotted</item>
+        </items>
+      </object>
+    </property>
+  </object>
+</interface>

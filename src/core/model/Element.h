@@ -11,8 +11,10 @@
 
 #pragma once
 
+#include <atomic>   // for atomic
 #include <cstddef>  // for ptrdiff_t
 #include <memory>   // for unique_ptr
+#include <mutex>    // for mutex
 #include <vector>   // for vector
 
 #include <gdk/gdk.h>  // for GdkRectangle
@@ -44,10 +46,10 @@ using ElementPtr = std::unique_ptr<Element>;
 class Element: public Serializable {
 protected:
     Element(ElementType type);
-    Element(const Element&) = default;
-    Element& operator=(const Element&) = default;
-    Element(Element&&) = default;
-    Element& operator=(Element&&) = default;
+    Element(const Element& other);
+    Element& operator=(const Element& other);
+    Element(Element&& other) noexcept;
+    Element& operator=(Element&& other) noexcept;
 
 public:
     ~Element() override = default;
@@ -64,7 +66,7 @@ public:
     virtual void scale(double x0, double y0, double fx, double fy, double rotation, bool restoreLineWidth) = 0;
     virtual void rotate(double x0, double y0, double th) = 0;
 
-    void setColor(Color color);
+    virtual void setColor(Color color);
     Color getColor() const;
 
     const xoj::util::Rectangle<double>& getSnappedBounds() const;
@@ -91,11 +93,15 @@ public:
 
 private:
 protected:
+    void ensureSizeCalculated() const;
     virtual void calcSize() const = 0;
 
 protected:
     /// Whether the size has been calculated or not
-    mutable bool sizeCalculated = false;
+    mutable std::atomic<bool> sizeCalculated{false};
+
+    /// Serializes lazy bounds calculation across threads holding Document::lock_shared()
+    mutable std::mutex sizeMutex;
 
     /// Rectangular area containing the element as drawn
     mutable xoj::util::Rectangle<double> boundingBox{};

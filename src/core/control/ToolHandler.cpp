@@ -53,105 +53,21 @@ private:
 };
 
 void ToolHandler::initTools() {
-    std::array<double, Tool::toolSizes> thickness;
-    // pen thicknesses = 0.15, 0.3, 0.5, 0.8, 2 mm
-    thickness[TOOL_SIZE_VERY_FINE] = 0.42;
-    thickness[TOOL_SIZE_FINE] = 0.85;
-    thickness[TOOL_SIZE_MEDIUM] = 1.41;
-    thickness[TOOL_SIZE_THICK] = 2.26;
-    thickness[TOOL_SIZE_VERY_THICK] = 5.67;
-    tools[TOOL_PEN - TOOL_PEN] = std::make_unique<Tool>("pen", TOOL_PEN, Colors::xopp_royalblue, thickness);
+    const auto& specs = xoj::tool::allToolSpecs();
+    const auto& noneSpec = specs[TOOL_NONE];
+    this->noneTool = std::make_unique<Tool>(std::string(noneSpec.name), noneSpec.type, noneSpec.defaultColor,
+                                            noneSpec.defaultThickness);
 
-    thickness[TOOL_SIZE_VERY_FINE] = 1;
-    thickness[TOOL_SIZE_FINE] = 2.83;
-    thickness[TOOL_SIZE_MEDIUM] = 8.50;
-    thickness[TOOL_SIZE_THICK] = 12;
-    thickness[TOOL_SIZE_VERY_THICK] = 18;
-    tools[TOOL_ERASER - TOOL_PEN] = std::make_unique<Tool>("eraser", TOOL_ERASER, Colors::black, thickness);
-
-    // highlighter thicknesses = 1, 3, 7 mm
-    thickness[TOOL_SIZE_VERY_FINE] = 1;
-    thickness[TOOL_SIZE_FINE] = 2.83;
-    thickness[TOOL_SIZE_MEDIUM] = 8.50;
-    thickness[TOOL_SIZE_THICK] = 19.84;
-    thickness[TOOL_SIZE_VERY_THICK] = 30;
-    tools[TOOL_HIGHLIGHTER - TOOL_PEN] =
-            std::make_unique<Tool>("highlighter", TOOL_HIGHLIGHTER, Colors::yellow, thickness);
-
-    tools[TOOL_TEXT - TOOL_PEN] = std::make_unique<Tool>("text", TOOL_TEXT, Colors::black, std::nullopt);
-
-    tools[TOOL_LATEX - TOOL_PEN] = std::make_unique<Tool>("latex", TOOL_LATEX, Colors::black, std::nullopt);
-
-    tools[TOOL_IMAGE - TOOL_PEN] = std::make_unique<Tool>("image", TOOL_IMAGE, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_RECT - TOOL_PEN] =
-            std::make_unique<Tool>("selectRect", TOOL_SELECT_RECT, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_REGION - TOOL_PEN] =
-            std::make_unique<Tool>("selectRegion", TOOL_SELECT_REGION, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_MULTILAYER_RECT - TOOL_PEN] =
-            std::make_unique<Tool>("selectMultiLayerRect", TOOL_SELECT_MULTILAYER_RECT, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_MULTILAYER_REGION - TOOL_PEN] = std::make_unique<Tool>(
-            "selectMultiLayerRegion", TOOL_SELECT_MULTILAYER_REGION, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_OBJECT - TOOL_PEN] =
-            std::make_unique<Tool>("selectObject", TOOL_SELECT_OBJECT, Colors::black, std::nullopt);
-
-    tools[TOOL_VERTICAL_SPACE - TOOL_PEN] =
-            std::make_unique<Tool>("verticalSpace", TOOL_VERTICAL_SPACE, Colors::black, std::nullopt);
-
-    tools[TOOL_HAND - TOOL_PEN] = std::make_unique<Tool>("hand", TOOL_HAND, Colors::black, std::nullopt);
-
-    tools[TOOL_PLAY_OBJECT - TOOL_PEN] =
-            std::make_unique<Tool>("playObject", TOOL_PLAY_OBJECT, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_RECT - TOOL_PEN] = std::make_unique<Tool>("drawRect", TOOL_DRAW_RECT, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_ELLIPSE - TOOL_PEN] =
-            std::make_unique<Tool>("drawEllipse", TOOL_DRAW_ELLIPSE, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_ARROW - TOOL_PEN] =
-            std::make_unique<Tool>("drawArrow", TOOL_DRAW_ARROW, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_DOUBLE_ARROW - TOOL_PEN] =
-            std::make_unique<Tool>("drawDoubleArrow", TOOL_DRAW_DOUBLE_ARROW, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_COORDINATE_SYSTEM - TOOL_PEN] =
-            std::make_unique<Tool>("drawCoordinateSystem", TOOL_DRAW_COORDINATE_SYSTEM, Colors::black, std::nullopt);
-
-    tools[TOOL_DRAW_SPLINE - TOOL_PEN] =
-            std::make_unique<Tool>("drawSpline", TOOL_DRAW_SPLINE, Colors::black, std::nullopt);
-
-    tools[TOOL_FLOATING_TOOLBOX - TOOL_PEN] =
-            std::make_unique<Tool>("showFloatingToolbox", TOOL_FLOATING_TOOLBOX, Colors::black, std::nullopt);
-
-    tools[TOOL_SELECT_PDF_TEXT_LINEAR - TOOL_PEN] =
-            std::make_unique<ToolSelectPDFText>("selectPdfTextLinear", TOOL_SELECT_PDF_TEXT_LINEAR, Colors::black);
-
-    tools[TOOL_SELECT_PDF_TEXT_RECT - TOOL_PEN] =
-            std::make_unique<ToolSelectPDFText>("selectPdfTextRect", TOOL_SELECT_PDF_TEXT_RECT, Colors::black);
-
-    tools[TOOL_SMART_SELECT - TOOL_PEN] =
-            std::make_unique<ToolSelectPDFText>("smartSelect", TOOL_SMART_SELECT, Colors::black);
-
-    thickness[TOOL_SIZE_VERY_FINE] = .7;
-    thickness[TOOL_SIZE_FINE] = 1.41;
-    thickness[TOOL_SIZE_MEDIUM] = 2.4;
-    thickness[TOOL_SIZE_THICK] = 4;
-    thickness[TOOL_SIZE_VERY_THICK] = 7;
-    tools[TOOL_LASER_POINTER_PEN - TOOL_PEN] =
-            std::make_unique<Tool>("laserPointerPen", TOOL_LASER_POINTER_PEN, Colors::red, thickness);
-    thickness[TOOL_SIZE_VERY_FINE] = 1;
-    thickness[TOOL_SIZE_FINE] = 2.83;
-    thickness[TOOL_SIZE_MEDIUM] = 8.50;
-    thickness[TOOL_SIZE_THICK] = 19.84;
-    thickness[TOOL_SIZE_VERY_THICK] = 30;
-    tools[TOOL_LASER_POINTER_HIGHLIGHTER - TOOL_PEN] =
-            std::make_unique<Tool>("laserPointerHighlighter", TOOL_LASER_POINTER_HIGHLIGHTER, Colors::red, thickness);
-
-    tools[TOOL_LINK - TOOL_PEN] = std::make_unique<Tool>("link", TOOL_LINK, Colors::black, std::nullopt);
+    for (size_t i = TOOL_PEN; i < TOOL_END_ENTRY; ++i) {
+        const auto& spec = specs[i];
+        if (spec.isPdfMarker) {
+            tools[i - TOOL_PEN] =
+                    std::make_unique<ToolSelectPDFText>(std::string(spec.name), spec.type, spec.defaultColor);
+        } else {
+            tools[i - TOOL_PEN] = std::make_unique<Tool>(std::string(spec.name), spec.type, spec.defaultColor,
+                                                         spec.defaultThickness);
+        }
+    }
 
     this->toolbarSelectedTool = &getTool(TOOL_PEN);
     this->activeTool = &getTool(TOOL_PEN);
@@ -183,7 +99,7 @@ auto ToolHandler::getEraserType() const -> EraserType {
 }
 
 void ToolHandler::selectTool(ToolType type) {
-    if (type < 1 || type > TOOL_COUNT) {
+    if (!xoj::tool::isValidToolType(type)) {
         g_warning("unknown tool selected: %i\n", type);
         return;
     }
@@ -204,7 +120,13 @@ void ToolHandler::addToolChangedListener(ToolChangedCallback listener) {
     toolChangeListeners.emplace_back(std::move(listener));
 }
 
-auto ToolHandler::getTool(ToolType type) const -> Tool& { return *(this->tools[type - TOOL_PEN]); }
+auto ToolHandler::getTool(ToolType type) const -> Tool& {
+    if (!xoj::tool::isValidToolType(type)) {
+        g_warning("ToolHandler::getTool: Invalid tool type %d", static_cast<int>(type));
+        return *(this->noneTool);
+    }
+    return *(this->tools[type - TOOL_PEN]);
+}
 
 auto ToolHandler::getActiveTool() const -> Tool* {return this->activeTool; }
 
@@ -228,14 +150,14 @@ auto ToolHandler::getSize(SelectedTool selectedTool) const -> ToolSize {
     return tool->getSize();
 }
 
-auto ToolHandler::getPenSize() const -> ToolSize { return tools[TOOL_PEN - TOOL_PEN]->getSize(); }
+auto ToolHandler::getPenSize() const -> ToolSize { return getTool(TOOL_PEN).getSize(); }
 
-auto ToolHandler::getEraserSize() const -> ToolSize { return tools[TOOL_ERASER - TOOL_PEN]->getSize(); }
+auto ToolHandler::getEraserSize() const -> ToolSize { return getTool(TOOL_ERASER).getSize(); }
 
-auto ToolHandler::getHighlighterSize() const -> ToolSize { return tools[TOOL_HIGHLIGHTER - TOOL_PEN]->getSize(); }
+auto ToolHandler::getHighlighterSize() const -> ToolSize { return getTool(TOOL_HIGHLIGHTER).getSize(); }
 
 void ToolHandler::setPenSize(ToolSize size) {
-    this->tools[TOOL_PEN - TOOL_PEN]->setSize(size);
+    getTool(TOOL_PEN).setSize(size);
 
     if (this->activeTool->type == TOOL_PEN) {
         this->stateChangeListener->toolSizeChanged();
@@ -243,7 +165,7 @@ void ToolHandler::setPenSize(ToolSize size) {
 }
 
 void ToolHandler::setEraserSize(ToolSize size) {
-    this->tools[TOOL_ERASER - TOOL_PEN]->setSize(size);
+    getTool(TOOL_ERASER).setSize(size);
 
     if (this->activeTool->type == TOOL_ERASER) {
         this->stateChangeListener->toolSizeChanged();
@@ -251,7 +173,7 @@ void ToolHandler::setEraserSize(ToolSize size) {
 }
 
 void ToolHandler::setHighlighterSize(ToolSize size) {
-    this->tools[TOOL_HIGHLIGHTER - TOOL_PEN]->setSize(size);
+    getTool(TOOL_HIGHLIGHTER).setSize(size);
 
     if (this->activeTool->type == TOOL_HIGHLIGHTER) {
         this->stateChangeListener->toolSizeChanged();
@@ -259,34 +181,32 @@ void ToolHandler::setHighlighterSize(ToolSize size) {
 }
 
 void ToolHandler::setPenFillEnabled(bool fill) {
-    this->tools[TOOL_PEN - TOOL_PEN]->setFill(fill);
+    getTool(TOOL_PEN).setFill(fill);
 
     if (this->activeTool->type == TOOL_PEN) {
         this->stateChangeListener->toolFillChanged();
     }
 }
 
-auto ToolHandler::getPenFillEnabled() const -> bool { return this->tools[TOOL_PEN - TOOL_PEN]->getFill(); }
+auto ToolHandler::getPenFillEnabled() const -> bool { return getTool(TOOL_PEN).getFill(); }
 
-void ToolHandler::setPenFill(int alpha) { this->tools[TOOL_PEN - TOOL_PEN]->setFillAlpha(alpha); }
+void ToolHandler::setPenFill(int alpha) { getTool(TOOL_PEN).setFillAlpha(alpha); }
 
-auto ToolHandler::getPenFill() const -> int { return this->tools[TOOL_PEN - TOOL_PEN]->getFillAlpha(); }
+auto ToolHandler::getPenFill() const -> int { return getTool(TOOL_PEN).getFillAlpha(); }
 
 void ToolHandler::setHighlighterFillEnabled(bool fill) {
-    this->tools[TOOL_HIGHLIGHTER - TOOL_PEN]->setFill(fill);
+    getTool(TOOL_HIGHLIGHTER).setFill(fill);
 
     if (this->activeTool->type == TOOL_HIGHLIGHTER) {
         this->stateChangeListener->toolFillChanged();
     }
 }
 
-auto ToolHandler::getHighlighterFillEnabled() const -> bool {
-    return this->tools[TOOL_HIGHLIGHTER - TOOL_PEN]->getFill();
-}
+auto ToolHandler::getHighlighterFillEnabled() const -> bool { return getTool(TOOL_HIGHLIGHTER).getFill(); }
 
-void ToolHandler::setHighlighterFill(int alpha) { this->tools[TOOL_HIGHLIGHTER - TOOL_PEN]->setFillAlpha(alpha); }
+void ToolHandler::setHighlighterFill(int alpha) { getTool(TOOL_HIGHLIGHTER).setFillAlpha(alpha); }
 
-auto ToolHandler::getHighlighterFill() const -> int { return this->tools[TOOL_HIGHLIGHTER - TOOL_PEN]->getFillAlpha(); }
+auto ToolHandler::getHighlighterFill() const -> int { return getTool(TOOL_HIGHLIGHTER).getFillAlpha(); }
 
 static void inline setColorAlpha(Tool& tool, int alpha) {
     if (tool.hasCapability(TOOL_CAP_COLOR)) {
@@ -610,6 +530,10 @@ bool ToolHandler::pointActiveToolToButtonTool(Button button) {
 }
 
 bool ToolHandler::pointActiveToolToToolType(ToolType type) {
+    if (!xoj::tool::isValidToolType(type)) {
+        g_warning("ToolHandler::pointActiveToolToToolType: Invalid tool type %d", static_cast<int>(type));
+        return false;
+    }
     if (this->activeTool->type == type) {
         return false;
     }
@@ -625,7 +549,12 @@ bool ToolHandler::pointActiveToolToToolbarTool() {
 }
 
 auto ToolHandler::getToolThickness(ToolType type) const -> const double* {
-    return this->tools[type - TOOL_PEN]->thickness.value().data();
+    if (!xoj::tool::isValidToolType(type)) {
+        g_warning("ToolHandler::getToolThickness: Invalid tool type %d", static_cast<int>(type));
+        return nullptr;
+    }
+    const auto& thickness = this->tools[type - TOOL_PEN]->thickness;
+    return thickness ? thickness->data() : nullptr;
 }
 
 /**
@@ -633,31 +562,26 @@ auto ToolHandler::getToolThickness(ToolType type) const -> const double* {
  */
 void ToolHandler::setSelectionEditTools(bool setColor, bool setSize, bool setFill, bool setLineStyle) {
     // For all selection tools, apply the features
-    for (size_t i = TOOL_SELECT_RECT - TOOL_PEN; i <= TOOL_SELECT_OBJECT - TOOL_PEN; i++) {
-        Tool* t = tools[i].get();
-        t->setCapability(TOOL_CAP_COLOR, setColor);
+    for (auto& t: tools) {
+        const ToolType type = t->getToolType();
+        if (!isSelectToolType(type)) {
+            continue;
+        }
+        // Smart Select always keeps its PDF marker color capability. Its other
+        // editing capabilities follow the currently selected objects.
+        const bool smartSelect = isSmartSelectToolType(type);
+        t->setCapability(TOOL_CAP_COLOR, smartSelect ? true : setColor);
         t->setCapability(TOOL_CAP_SIZE, setSize);
         t->setCapability(TOOL_CAP_FILL, setFill);
         t->setCapability(TOOL_CAP_LINE_STYLE, setLineStyle);
         t->setSize(TOOL_SIZE_NONE);
-        t->setColor(Colors::white);
+        if (!smartSelect) {
+            t->setColor(Colors::white);
+        }
         t->setFill(false);
     }
 
-    Tool* smartSelect = tools[TOOL_SMART_SELECT - TOOL_PEN].get();
-    // Smart Select always keeps its PDF marker color capability.  Its other
-    // editing capabilities follow the currently selected objects.
-    smartSelect->setCapability(TOOL_CAP_COLOR, true);
-    smartSelect->setCapability(TOOL_CAP_SIZE, setSize);
-    smartSelect->setCapability(TOOL_CAP_FILL, setFill);
-    smartSelect->setCapability(TOOL_CAP_LINE_STYLE, setLineStyle);
-    smartSelect->setSize(TOOL_SIZE_NONE);
-    smartSelect->setFill(false);
-
-    if (this->activeTool->type == TOOL_SELECT_RECT || this->activeTool->type == TOOL_SELECT_REGION ||
-        this->activeTool->type == TOOL_SELECT_MULTILAYER_RECT || this->activeTool->type == TOOL_SELECT_MULTILAYER_REGION ||
-        this->activeTool->type == TOOL_SELECT_OBJECT || this->activeTool->type == TOOL_PLAY_OBJECT ||
-        this->activeTool->type == TOOL_SMART_SELECT) {
+    if (isSelectToolType(this->activeTool->type) || this->activeTool->type == TOOL_PLAY_OBJECT) {
         this->stateChangeListener->toolColorChanged();
         this->stateChangeListener->toolSizeChanged();
         this->stateChangeListener->toolFillChanged();
@@ -668,36 +592,28 @@ void ToolHandler::setSelectionEditTools(bool setColor, bool setSize, bool setFil
 
 auto ToolHandler::isSinglePageTool() const -> bool {
     ToolType toolType = this->getToolType();
-    DrawingType drawingType = this->getDrawingType();
-
-    return ((toolType == TOOL_PEN || toolType == TOOL_HIGHLIGHTER) &&
-            (drawingType == DRAWING_TYPE_ARROW || drawingType == DRAWING_TYPE_DOUBLE_ARROW ||
-             drawingType == DRAWING_TYPE_ELLIPSE || drawingType == DRAWING_TYPE_COORDINATE_SYSTEM ||
-             drawingType == DRAWING_TYPE_LINE || drawingType == DRAWING_TYPE_RECTANGLE ||
-             drawingType == DRAWING_TYPE_SPLINE)) ||
-           toolType == TOOL_SELECT_RECT || toolType == TOOL_SELECT_REGION || toolType == TOOL_SELECT_MULTILAYER_RECT ||
-           toolType == TOOL_SELECT_MULTILAYER_REGION || toolType == TOOL_SELECT_OBJECT || toolType == TOOL_DRAW_RECT ||
-           toolType == TOOL_DRAW_ELLIPSE || toolType == TOOL_DRAW_COORDINATE_SYSTEM || toolType == TOOL_DRAW_ARROW ||
-           toolType == TOOL_DRAW_DOUBLE_ARROW || toolType == TOOL_FLOATING_TOOLBOX || toolType == TOOL_DRAW_SPLINE ||
-           toolType == TOOL_SELECT_PDF_TEXT_LINEAR || toolType == TOOL_SELECT_PDF_TEXT_RECT ||
-           toolType == TOOL_SMART_SELECT || toolType == TOOL_LINK;
+    if (xoj::tool::getToolSpec(toolType).singlePage) {
+        return true;
+    }
+    if (toolType == TOOL_PEN || toolType == TOOL_HIGHLIGHTER) {
+        return xoj::tool::getDrawingTypeSpec(this->getDrawingType()).singlePage;
+    }
+    return false;
 }
 
 auto ToolHandler::acceptsOutOfPageEvents() const -> bool {
     ToolType toolType = this->getToolType();
-    DrawingType drawingType = this->getDrawingType();
-
-    return ((toolType == TOOL_PEN || toolType == TOOL_HIGHLIGHTER) && (drawingType == DRAWING_TYPE_SPLINE)) ||
-           (toolType == TOOL_DRAW_SPLINE);
+    if (xoj::tool::getToolSpec(toolType).acceptsOutOfPage) {
+        return true;
+    }
+    if (toolType == TOOL_PEN || toolType == TOOL_HIGHLIGHTER) {
+        return xoj::tool::getDrawingTypeSpec(this->getDrawingType()).acceptsOutOfPage;
+    }
+    return false;
 }
 
 auto ToolHandler::supportsTapFilter() const -> bool {
-    ToolType toolType = this->getToolType();
-
-    return toolType == TOOL_PEN || toolType == TOOL_HIGHLIGHTER || toolType == TOOL_LASER_POINTER_PEN ||
-           toolType == TOOL_LASER_POINTER_HIGHLIGHTER || toolType == TOOL_HAND || toolType == TOOL_DRAW_RECT ||
-           toolType == TOOL_DRAW_ELLIPSE || toolType == TOOL_DRAW_COORDINATE_SYSTEM || toolType == TOOL_DRAW_ARROW ||
-           toolType == TOOL_DRAW_DOUBLE_ARROW || toolType == TOOL_DRAW_SPLINE;
+    return xoj::tool::getToolSpec(this->getToolType()).supportsTapFilter;
 }
 
 auto ToolHandler::getSelectedTool(SelectedTool selectedTool) const -> Tool* {
@@ -737,7 +653,7 @@ auto ToolHandler::getButtonTool(Button button) const -> Tool* {
 }
 
 void ToolHandler::resetButtonTool(ToolType type, Button button) {
-    auto t = type == TOOL_NONE ? nullptr : std::make_unique<Tool>(*tools[type - TOOL_PEN]);
+    auto t = xoj::tool::isValidToolType(type) ? std::make_unique<Tool>(getTool(type)) : nullptr;
     switch (button) {
         case Button::BUTTON_ERASER:
             this->eraserButtonTool = std::move(t);

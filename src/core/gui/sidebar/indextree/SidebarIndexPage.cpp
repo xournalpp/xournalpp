@@ -1,74 +1,165 @@
 #include "SidebarIndexPage.h"
 
-#include <cstring>  // for strlen
+#include <utility>
+#include <vector>
 
-#include <glib-object.h>  // for g_object_unref
-#include <pango/pango.h>  // for PangoLogAttr
+#include <gio/gio.h>      // for GListStore, GListModel
+#include <glib-object.h>  // for G_DEFINE_TYPE, g_object_unref
+#include <pango/pango.h>  // for pango_attr_list_insert
 
 #include "control/Control.h"        // for Control
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "model/Document.h"         // for Document
-#include "model/LinkDestination.h"  // for XojLinkDest
-#include "util/Assert.h"            // for xoj_assert
-#include "util/glib_casts.h"        // for wrap_v
-#include "util/gtk4_helper.h"       //
+#include "model/LinkDestination.h"  // for TocEntry, LinkDestination
 #include "util/i18n.h"              // for _
-#include "util/safe_casts.h"        // for as_unsigned
+#include "util/raii/PangoSPtr.h"    // for PangoAttrListSPtr
+
+namespace {
+
+struct TocNodeData {
+    std::string title;
+    std::string pageNumber;
+    LinkDestination dest;
+    bool expand = false;
+};
+
+struct _XojTocNode {
+    GObject parent_instance;
+    TocNodeData* data;
+    GListStore* children;
+};
+
+struct _XojTocNodeClass {
+    GObjectClass parent_class;
+};
+
+using XojTocNode = _XojTocNode;
+using XojTocNodeClass = _XojTocNodeClass;
+
+G_DEFINE_TYPE(XojTocNode, xoj_toc_node, G_TYPE_OBJECT)
+
+void xoj_toc_node_finalize(GObject* object) {
+    auto* self = reinterpret_cast<XojTocNode*>(object);
+    delete self->data;
+    self->data = nullptr;
+    g_clear_object(&self->children);
+    G_OBJECT_CLASS(xoj_toc_node_parent_class)->finalize(object);
+}
+
+void xoj_toc_node_init(XojTocNode* self) {
+    self->data = nullptr;
+    self->children = nullptr;
+}
+
+void xoj_toc_node_class_init(XojTocNodeClass* klass) {
+    GObjectClass* objectClass = G_OBJECT_CLASS(klass);
+    objectClass->finalize = xoj_toc_node_finalize;
+}
+
+auto buildStore(const std::vector<TocEntry>& entries, int& totalCount) -> GListStore* {
+    GListStore* store = g_list_store_new(xoj_toc_node_get_type());
+    for (const auto& entry: entries) {
+        auto* node = static_cast<XojTocNode*>(g_object_new(xoj_toc_node_get_type(), nullptr));
+        node->data = new TocNodeData{entry.title, entry.pageNumber, entry.dest, entry.dest.getExpand()};
+        totalCount++;
+        if (!entry.children.empty()) {
+            node->children = buildStore(entry.children, totalCount);
+        }
+        g_list_store_append(store, node);
+        g_object_unref(node);
+    }
+    return store;
+}
+
+auto createChildModel(gpointer item, gpointer /*userData*/) -> GListModel* {
+    auto* node = reinterpret_cast<XojTocNode*>(item);
+    if (node && node->children && g_list_model_get_n_items(G_LIST_MODEL(node->children)) > 0) {
+        return G_LIST_MODEL(g_object_ref(node->children));
+    }
+    return nullptr;
+}
+
+void setupListItemCb(GtkSignalListItemFactory* /*factory*/, GtkListItem* listItem, gpointer /*userData*/) {
+    GtkWidget* expander = gtk_tree_expander_new();
+    GtkWidget* rowBox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+
+    GtkWidget* titleLabel = gtk_label_new(nullptr);
+    gtk_label_set_ellipsize(GTK_LABEL(titleLabel), PANGO_ELLIPSIZE_END);
+    gtk_label_set_xalign(GTK_LABEL(titleLabel), 0.0f);
+    gtk_widget_set_hexpand(titleLabel, true);
+
+    GtkWidget* pageLabel = gtk_label_new(nullptr);
+    gtk_widget_add_css_class(pageLabel, "dim-label");
+    xoj::util::PangoAttrListSPtr attrs(pango_attr_list_new(), xoj::util::adopt);
+    pango_attr_list_insert(attrs.get(), pango_attr_style_new(PANGO_STYLE_ITALIC));
+    gtk_label_set_attributes(GTK_LABEL(pageLabel), attrs.get());
+
+    gtk_box_append(GTK_BOX(rowBox), titleLabel);
+    gtk_box_append(GTK_BOX(rowBox), pageLabel);
+
+    gtk_tree_expander_set_child(GTK_TREE_EXPANDER(expander), rowBox);
+    gtk_list_item_set_child(listItem, expander);
+}
+
+void bindListItemCb(GtkSignalListItemFactory* /*factory*/, GtkListItem* listItem, gpointer /*userData*/) {
+    auto* row = GTK_TREE_LIST_ROW(gtk_list_item_get_item(listItem));
+    auto* expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(listItem));
+    gtk_tree_expander_set_list_row(expander, row);
+
+    GtkWidget* rowBox = gtk_tree_expander_get_child(expander);
+    GtkWidget* titleLabel = gtk_widget_get_first_child(rowBox);
+    GtkWidget* pageLabel = gtk_widget_get_next_sibling(titleLabel);
+
+    auto* node = reinterpret_cast<XojTocNode*>(gtk_tree_list_row_get_item(row));
+    if (node && node->data) {
+        gtk_label_set_text(GTK_LABEL(titleLabel), node->data->title.c_str());
+        gtk_label_set_text(GTK_LABEL(pageLabel), node->data->pageNumber.c_str());
+    } else {
+        gtk_label_set_text(GTK_LABEL(titleLabel), "");
+        gtk_label_set_text(GTK_LABEL(pageLabel), "");
+    }
+    g_clear_object(&node);
+}
+
+void unbindListItemCb(GtkSignalListItemFactory* /*factory*/, GtkListItem* listItem, gpointer /*userData*/) {
+    auto* expander = GTK_TREE_EXPANDER(gtk_list_item_get_child(listItem));
+    gtk_tree_expander_set_list_row(expander, nullptr);
+}
+
+}  // namespace
 
 SidebarIndexPage::SidebarIndexPage(Control* control):
         AbstractSidebarPage(control), iconNameHelper(control->getSettings()) {
-    this->treeViewBookmarks = gtk_tree_view_new();
-    g_object_ref(this->treeViewBookmarks);
+    GtkListItemFactory* factory = gtk_signal_list_item_factory_new();
+    g_signal_connect(factory, "setup", G_CALLBACK(setupListItemCb), nullptr);
+    g_signal_connect(factory, "bind", G_CALLBACK(bindListItemCb), nullptr);
+    g_signal_connect(factory, "unbind", G_CALLBACK(unbindListItemCb), nullptr);
 
-    gtk_tree_view_set_enable_search(GTK_TREE_VIEW(treeViewBookmarks), true);
-    gtk_tree_view_set_search_column(GTK_TREE_VIEW(treeViewBookmarks), DOCUMENT_LINKS_COLUMN_NAME);
-    gtk_tree_view_set_search_equal_func(GTK_TREE_VIEW(treeViewBookmarks),
-                                        reinterpret_cast<GtkTreeViewSearchEqualFunc>(treeSearchFunction), this,
-                                        nullptr);
+    this->listViewBookmarks.reset(gtk_list_view_new(nullptr, factory), xoj::util::adopt);
+    gtk_list_view_set_single_click_activate(GTK_LIST_VIEW(this->listViewBookmarks.get()), FALSE);
+    gtk_widget_add_css_class(this->listViewBookmarks.get(), "navigation-sidebar");
 
-    this->scrollBookmarks = gtk_scrolled_window_new();
-    g_object_ref(this->scrollBookmarks);
-
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrollBookmarks), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-
-    GtkTreeSelection* selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(treeViewBookmarks));
-    gtk_tree_selection_set_mode(selection, GTK_SELECTION_SINGLE);
-    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(treeViewBookmarks), false);
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrollBookmarks), treeViewBookmarks);
-
-
-    GtkTreeViewColumn* column = gtk_tree_view_column_new();
-    gtk_tree_view_column_set_expand(GTK_TREE_VIEW_COLUMN(column), true);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(treeViewBookmarks), column);
-
-    auto* renderer = static_cast<GtkCellRenderer*>(
-            g_object_new(GTK_TYPE_CELL_RENDERER_TEXT, "ellipsize", PANGO_ELLIPSIZE_END, nullptr));
-    gtk_tree_view_column_pack_start(GTK_TREE_VIEW_COLUMN(column), renderer, true);
-    gtk_tree_view_column_set_attributes(GTK_TREE_VIEW_COLUMN(column), renderer, "markup", DOCUMENT_LINKS_COLUMN_NAME,
-                                        nullptr);
-
-    renderer = gtk_cell_renderer_text_new();
-    gtk_tree_view_column_pack_end(GTK_TREE_VIEW_COLUMN(column), renderer, false);
-    gtk_tree_view_column_set_attributes(GTK_TREE_VIEW_COLUMN(column), renderer, "text",
-                                        DOCUMENT_LINKS_COLUMN_PAGE_NUMBER, nullptr);
-    g_object_set(G_OBJECT(renderer), "style", PANGO_STYLE_ITALIC, nullptr);
-
-    this->selectHandler = g_signal_connect(treeViewBookmarks, "cursor-changed", G_CALLBACK(treeBookmarkSelected), this);
-    xoj_assert(this->selectHandler != 0);
-
-    gtk_widget_show(this->treeViewBookmarks);
+    this->scrollBookmarks.reset(gtk_scrolled_window_new(), xoj::util::adopt);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(this->scrollBookmarks.get()), GTK_POLICY_AUTOMATIC,
+                                   GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(this->scrollBookmarks.get()), this->listViewBookmarks.get());
 
     registerListener(control);
 }
 
-SidebarIndexPage::~SidebarIndexPage() {
-    if (this->searchTimeout) {
-        g_source_remove(this->searchTimeout);
-        this->searchTimeout = 0;
-    }
+SidebarIndexPage::~SidebarIndexPage() { clearModel(); }
 
-    g_object_unref(this->treeViewBookmarks);
-    g_object_unref(this->scrollBookmarks);
+void SidebarIndexPage::clearModel() {
+    if (this->selectionModel && this->selectHandler != 0) {
+        g_signal_handler_disconnect(this->selectionModel.get(), this->selectHandler);
+        this->selectHandler = 0;
+    }
+    if (this->listViewBookmarks) {
+        gtk_list_view_set_model(GTK_LIST_VIEW(this->listViewBookmarks.get()), nullptr);
+    }
+    this->selectionModel.reset();
+    this->treeModel.reset();
+    this->hasContents = false;
 }
 
 void SidebarIndexPage::enableSidebar() {}
@@ -77,93 +168,17 @@ void SidebarIndexPage::disableSidebar() {
     // Nothing to do at the moment
 }
 
-void SidebarIndexPage::treeBookmarkSelected(GtkTreeView* treeview, SidebarIndexPage* sidebar) {
-    if (sidebar->searchTimeout) {
+void SidebarIndexPage::onSelectionChanged(GObject* selection, GParamSpec* /*pspec*/, SidebarIndexPage* sidebar) {
+    auto* row = GTK_TREE_LIST_ROW(gtk_single_selection_get_selected_item(GTK_SINGLE_SELECTION(selection)));
+    if (!row) {
         return;
     }
 
-    gtk_widget_grab_focus(GTK_WIDGET(treeview));
-
-    GtkTreeSelection* selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(treeview));
-
-    if (selection) {
-        GtkTreeModel* model = nullptr;
-        GtkTreeIter iter = {0};
-
-        if (gtk_tree_selection_get_selected(selection, &model, &iter)) {
-            XojLinkDest* link = nullptr;
-
-            gtk_tree_model_get(model, &iter, DOCUMENT_LINKS_COLUMN_LINK, &link, -1);
-            if (link && link->dest) {
-                LinkDestination* dest = link->dest;
-
-                sidebar->control->getScrollHandler()->scrollToLinkDest(*dest);
-            }
-            g_object_unref(link);
-        }
+    auto* node = reinterpret_cast<XojTocNode*>(gtk_tree_list_row_get_item(row));
+    if (node && node->data) {
+        sidebar->control->getScrollHandler()->scrollToLinkDest(node->data->dest);
     }
-}
-
-auto SidebarIndexPage::searchTimeoutFunc(SidebarIndexPage* sidebar) -> bool {
-    sidebar->searchTimeout = 0;
-
-    treeBookmarkSelected(GTK_TREE_VIEW(sidebar->treeViewBookmarks), sidebar);
-
-    return false;
-}
-
-auto SidebarIndexPage::treeSearchFunction(GtkTreeModel* model, gint column, const gchar* key, GtkTreeIter* iter,
-                                          SidebarIndexPage* sidebar) -> gboolean {
-    if (sidebar->searchTimeout) {
-        g_source_remove(sidebar->searchTimeout);
-        sidebar->searchTimeout = 0;
-    }
-    sidebar->searchTimeout = g_timeout_add_seconds_full(G_PRIORITY_DEFAULT_IDLE, 2,
-                                                        xoj::util::wrap_v<searchTimeoutFunc>, sidebar, nullptr);
-
-    // Source: Pidgin
-    gchar* text = nullptr;
-    gtk_tree_model_get(model, iter, DOCUMENT_LINKS_COLUMN_NAME, &text, -1);
-    if (text == nullptr) {
-        return true;
-    }
-
-    gchar* tmp = g_utf8_normalize(key, -1, G_NORMALIZE_DEFAULT);
-    gchar* enteredstring = g_utf8_casefold(tmp, -1);
-    g_free(tmp);
-
-    tmp = g_utf8_normalize(text, -1, G_NORMALIZE_DEFAULT);
-    gchar* normalized = g_utf8_casefold(tmp, -1);
-    g_free(tmp);
-
-    if (g_str_has_prefix(normalized, enteredstring)) {
-        g_free(enteredstring);
-        g_free(normalized);
-        return false;
-    }
-
-    /* Use Pango to separate by words. */
-    size_t len = as_unsigned(g_utf8_strlen(normalized, -1));
-    PangoLogAttr* log_attrs = g_new(PangoLogAttr, len + 1);
-
-    pango_get_log_attrs(normalized, static_cast<int>(strlen(normalized)), -1, nullptr, log_attrs,
-                        static_cast<int>(len + 1));
-
-    gchar* word = normalized;
-    gboolean result = true;
-    for (size_t i = 0; i < (len - 1); i++) {
-        if (log_attrs[i].is_word_start && g_str_has_prefix(word, enteredstring)) {
-            result = false;
-            break;
-        }
-        word = g_utf8_next_char(word);
-    }
-    g_free(log_attrs);
-
-    g_free(enteredstring);
-    g_free(normalized);
-
-    return result;
+    g_clear_object(&node);
 }
 
 auto SidebarIndexPage::getName() -> std::string { return _("Contents"); }
@@ -172,133 +187,103 @@ auto SidebarIndexPage::getIconName() -> std::string { return this->iconNameHelpe
 
 auto SidebarIndexPage::hasData() -> bool { return this->hasContents; }
 
-auto SidebarIndexPage::getWidget() -> GtkWidget* { return this->scrollBookmarks; }
+auto SidebarIndexPage::getWidget() -> GtkWidget* { return this->scrollBookmarks.get(); }
 
-auto SidebarIndexPage::expandOpenLinks(GtkTreeModel* model, GtkTreeIter* parent) -> int {
-    GtkTreeIter iter = {0};
-    XojLinkDest* link = nullptr;
-    if (model == nullptr) {
-        return 0;
+void SidebarIndexPage::selectPageNr(size_t /*page*/, size_t pdfPage) {
+    if (!this->treeModel || !this->selectionModel) {
+        return;
     }
 
-    int count = 0;
+    // Check if a bookmark for this PDF page is already selected
+    if (auto* currentRow = GTK_TREE_LIST_ROW(gtk_single_selection_get_selected_item(this->selectionModel.get()))) {
+        auto* node = reinterpret_cast<XojTocNode*>(gtk_tree_list_row_get_item(currentRow));
+        const bool alreadySelected = node && node->data && node->data->dest.getPdfPage() == pdfPage;
+        g_clear_object(&node);
+        if (alreadySelected) {
+            return;
+        }
+    }
 
-    if (gtk_tree_model_iter_children(model, &iter, parent)) {
-        do {
-            gtk_tree_model_get(model, &iter, DOCUMENT_LINKS_COLUMN_LINK, &link, -1);
+    const guint nItems = g_list_model_get_n_items(G_LIST_MODEL(this->treeModel.get()));
+    for (guint i = 0; i < nItems; ++i) {
+        GtkTreeListRow* row = gtk_tree_list_model_get_row(this->treeModel.get(), i);
+        if (!row) {
+            continue;
+        }
+        auto* node = reinterpret_cast<XojTocNode*>(gtk_tree_list_row_get_item(row));
+        const bool matches = node && node->data && node->data->dest.getPdfPage() == pdfPage;
+        g_clear_object(&node);
+        g_object_unref(row);
 
-            if (link->dest->getExpand()) {
-                GtkTreePath* path = gtk_tree_model_get_path(model, &iter);
-                gtk_tree_view_expand_row(GTK_TREE_VIEW(treeViewBookmarks), path, false);
-                gtk_tree_path_free(path);
+        if (matches) {
+            if (this->selectHandler != 0) {
+                g_signal_handler_block(this->selectionModel.get(), this->selectHandler);
             }
-
-            g_object_unref(link);
-
-            count++;
-
-            count += expandOpenLinks(model, &iter);
-        } while (gtk_tree_model_iter_next(model, &iter));
-    }
-
-    return count;
-}
-
-void SidebarIndexPage::selectPageNr(size_t page, size_t pdfPage) { selectPageNr(page, pdfPage, nullptr); }
-
-auto SidebarIndexPage::selectPageNr(size_t page, size_t pdfPage, GtkTreeIter* parent) -> bool {
-    GtkTreeIter iter;
-
-    Document* doc = control->getDocument();
-    doc->lock_shared();
-    GtkTreeModel* model = doc->getContentsModel();
-    if (model == nullptr) {
-        doc->unlock_shared();
-        return false;
-    }
-
-    g_object_ref(model);
-    doc->unlock_shared();
-
-    if (parent == nullptr) {
-
-        // check if there is already the current page selected
-        GtkTreeSelection* selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(treeViewBookmarks));
-
-        if (gtk_tree_selection_get_selected(selection, &model, &iter)) {
-            XojLinkDest* link = nullptr;
-
-            gtk_tree_model_get(model, &iter, DOCUMENT_LINKS_COLUMN_LINK, &link, -1);
-
-            if (link && link->dest) {
-                LinkDestination* dest = link->dest;
-
-                if (dest->getPdfPage() == pdfPage) {
-
-                    g_object_unref(model);
-                    g_object_unref(link);
-
-                    // already a bookmark from this page selected
-                    return true;
-                }
+            gtk_single_selection_set_selected(this->selectionModel.get(), i);
+            if (this->selectHandler != 0) {
+                g_signal_handler_unblock(this->selectionModel.get(), this->selectHandler);
             }
-
-            g_object_unref(link);
+            return;
         }
     }
-
-    gboolean valid = gtk_tree_model_iter_children(model, &iter, parent);
-
-    while (valid) {
-        XojLinkDest* link = nullptr;
-
-        gtk_tree_model_get(model, &iter, DOCUMENT_LINKS_COLUMN_LINK, &link, -1);
-
-        if (link->dest->getPdfPage() == pdfPage) {
-            GtkTreeSelection* selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(treeViewBookmarks));
-            gtk_tree_selection_select_iter(selection, &iter);
-
-            g_object_unref(link);
-            g_object_unref(model);
-            return true;
-        }
-
-
-        g_object_unref(link);
-
-        if (selectPageNr(page, pdfPage, &iter)) {
-            g_object_unref(model);
-            return true;
-        }
-
-
-        valid = gtk_tree_model_iter_next(model, &iter);
-    }
-
-    g_object_unref(model);
-    return false;
 }
 
 void SidebarIndexPage::documentChanged(DocumentChangeType type) {
     if (type == DOCUMENT_CHANGE_CLEARED) {
-        gtk_tree_view_set_model(GTK_TREE_VIEW(this->treeViewBookmarks), nullptr);
+        clearModel();
     } else if (type == DOCUMENT_CHANGE_PDF_BOOKMARKS || type == DOCUMENT_CHANGE_COMPLETE) {
+        clearModel();
 
         Document* doc = this->control->getDocument();
+        int totalCount = 0;
+        GListStore* rootStore = nullptr;
 
-        //  Block the cursor-change signal when the document changes, otherwise
-        //  there will be a deadlock: both the selectHandler and this code will
-        //  lock the document.
-        g_signal_handler_block(this->treeViewBookmarks, this->selectHandler);
         doc->lock_shared();
-        GtkTreeModel* model = doc->getContentsModel();
-        gtk_tree_view_set_model(GTK_TREE_VIEW(this->treeViewBookmarks), model);
-        int count = expandOpenLinks(model, nullptr);
+        const auto& contents = doc->getContents();
+        if (!contents.empty()) {
+            rootStore = buildStore(contents, totalCount);
+        }
         doc->unlock_shared();
-        g_signal_handler_unblock(this->treeViewBookmarks, this->selectHandler);
-        this->treeBookmarkSelected(GTK_TREE_VIEW(this->treeViewBookmarks), this);
 
-        hasContents = (count != 0);
+        if (!rootStore || totalCount == 0) {
+            g_clear_object(&rootStore);
+            this->hasContents = false;
+            return;
+        }
+
+        // gtk_tree_list_model_new takes ownership of rootStore
+        this->treeModel.reset(
+                gtk_tree_list_model_new(G_LIST_MODEL(rootStore), FALSE, FALSE, createChildModel, nullptr, nullptr),
+                xoj::util::adopt);
+
+        // Expand entries marked as open by the PDF outline
+        for (guint pos = 0; pos < g_list_model_get_n_items(G_LIST_MODEL(this->treeModel.get())); ++pos) {
+            GtkTreeListRow* row = gtk_tree_list_model_get_row(this->treeModel.get(), pos);
+            if (!row) {
+                continue;
+            }
+            auto* node = reinterpret_cast<XojTocNode*>(gtk_tree_list_row_get_item(row));
+            if (node && node->data && node->data->expand && gtk_tree_list_row_is_expandable(row)) {
+                gtk_tree_list_row_set_expanded(row, TRUE);
+            }
+            g_clear_object(&node);
+            g_object_unref(row);
+        }
+
+        // gtk_single_selection_new takes ownership of its model argument, so ref treeModel
+        this->selectionModel.reset(
+                gtk_single_selection_new(G_LIST_MODEL(g_object_ref(this->treeModel.get()))), xoj::util::adopt);
+        gtk_single_selection_set_autoselect(this->selectionModel.get(), FALSE);
+        gtk_single_selection_set_can_unselect(this->selectionModel.get(), TRUE);
+
+        this->selectHandler =
+                g_signal_connect(this->selectionModel.get(), "notify::selected-item", G_CALLBACK(onSelectionChanged),
+                                 this);
+
+        gtk_list_view_set_model(GTK_LIST_VIEW(this->listViewBookmarks.get()),
+                                GTK_SELECTION_MODEL(this->selectionModel.get()));
+
+        this->hasContents = true;
     }
 }
 

@@ -10,6 +10,8 @@
  */
 
 #pragma once
+#include <graphene.h>
+
 #include "util/Color.h"
 
 
@@ -35,6 +37,12 @@ public:
      * @param cr the cairo context to work on
      */
     void recolorCurrentCairoRegion(cairo_t* cr) const;
+
+    /**
+     * Converts the 3-pass recolor transform into an equivalent RGBA affine color matrix
+     * (c' = matrix * c + offset) for GPU color-matrix snapshot nodes.
+     */
+    void toGrapheneColorMatrix(graphene_matrix_t& matrix, graphene_vec4_t& offset) const;
 
 private:
     constexpr friend bool operator==(Recolor const& lhs, Recolor const& rhs) {

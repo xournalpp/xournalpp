@@ -39,7 +39,7 @@ void StrokeView::draw(const Context& ctx) const {
     if (ctx.showCurrentEdition && filledHighlighter && s->getErasable() != nullptr) {
         // Currently being erased filled highlighter strokes need a special treatment
         ErasableStrokeView erasableStrokeView(*s->getErasable());
-        erasableStrokeView.paintFilledHighlighter(ctx.cr, ctx.highlighterOperator);
+        erasableStrokeView.paintFilledHighlighter(ctx.cr, ctx.highlighterOperator, ctx.dpiScale);
         return;
     }
 
@@ -72,7 +72,7 @@ void StrokeView::draw(const Context& ctx) const {
         /**
          * Create a mask tailored to the stroke's bounding box
          */
-        mask = Mask(cairo_get_target(ctx.cr), Range(s->getBoundingBox()), zoom);
+        mask = Mask::createForTarget(cairo_get_target(ctx.cr), ctx.dpiScale, Range(s->getBoundingBox()), zoom);
         cr = mask.get();
     }
 

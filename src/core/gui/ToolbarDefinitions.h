@@ -10,6 +10,8 @@
  */
 #pragma once
 
+#include <glib.h>  // for G_N_ELEMENTS
+
 typedef struct {
     /**
      * The name in the glade.xml file
@@ -27,18 +29,13 @@ typedef struct {
     bool horizontal;
 } ToolbarEntryDefintion;
 
+/**
+ * The only two toolbar slots: the tool strip inside the header bar and the floating color palette.
+ * Any other `toolbar*` key of a toolbar.ini layout is ignored.
+ */
 const static ToolbarEntryDefintion TOOLBAR_DEFINITIONS[] = {
-        {"tbTop1", "toolbarTop1", true},       {"tbTop2", "toolbarTop2", true},
-        {"tbLeft1", "toolbarLeft1", false},    {"tbLeft2", "toolbarLeft2", false},
-        {"tbRight1", "toolbarRight1", false},  {"tbRight2", "toolbarRight2", false},
-        {"tbBottom1", "toolbarBottom1", true}, {"tbBottom2", "toolbarBottom2", true},
-        {"tbFloat1", "toolbarFloat1", true},  // define this index below as TBFloatFirst
-        {"tbFloat2", "toolbarFloat2", true},   {"tbFloat3", "toolbarFloat3", true},
-        {"tbFloat4", "toolbarFloat4", true}  // define this index below as TBFloatLast
+        {"tbTop1", "toolbarTop1", true},
+        {"tbLeft1", "toolbarLeft1", false},
 };
 
-
 const static int TOOLBAR_DEFINITIONS_LEN = G_N_ELEMENTS(TOOLBAR_DEFINITIONS);
-
-#define TBFloatFirst 8
-#define TBFloatLast 11

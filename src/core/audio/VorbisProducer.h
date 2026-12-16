@@ -22,6 +22,7 @@ class AudioQueue;
 class VorbisProducer final {
 public:
     explicit VorbisProducer(AudioQueue<float>& audioQueue): audioQueue(audioQueue) {}
+    ~VorbisProducer();
 
     bool start(fs::path const& file, unsigned int timestamp);
     void abort();

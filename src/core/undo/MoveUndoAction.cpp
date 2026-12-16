@@ -1,6 +1,7 @@
 #include "MoveUndoAction.h"
 
 #include <memory>  // for allocator, operator!=, __shared_ptr_access
+#include <mutex>   // for unique_lock
 #include <utility>
 
 #include "control/Control.h"
@@ -25,6 +26,8 @@ MoveUndoAction::MoveUndoAction(Layer* sourceLayer, const PageRef& sourcePage, st
     if (this->page != targetPage) {
         this->targetPage = std::move(targetPage);
         this->targetLayer = targetLayer;
+    } else if (this->sourceLayer != targetLayer) {
+        this->targetLayer = targetLayer;
     }
 }
 
@@ -40,13 +43,14 @@ void MoveUndoAction::move() {
 
 auto MoveUndoAction::undo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    if (this->sourceLayer != this->targetLayer && this->targetLayer != nullptr) {
-        switchLayer(&this->elements, this->targetLayer, this->sourceLayer);
-    }
+    {
+        std::unique_lock<Document> lock(*doc);
+        if (this->sourceLayer != this->targetLayer && this->targetLayer != nullptr) {
+            switchLayer(&this->elements, this->targetLayer, this->sourceLayer);
+        }
 
-    move();
-    doc->unlock();
+        move();
+    }
     repaint();
     this->undone = true;
 
@@ -55,13 +59,14 @@ auto MoveUndoAction::undo(Control* control) -> bool {
 
 auto MoveUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
-    doc->lock();
-    if (this->sourceLayer != this->targetLayer && this->targetLayer != nullptr) {
-        switchLayer(&this->elements, this->sourceLayer, this->targetLayer);
-    }
+    {
+        std::unique_lock<Document> lock(*doc);
+        if (this->sourceLayer != this->targetLayer && this->targetLayer != nullptr) {
+            switchLayer(&this->elements, this->sourceLayer, this->targetLayer);
+        }
 
-    move();
-    doc->unlock();
+        move();
+    }
     repaint();
     this->undone = false;
 

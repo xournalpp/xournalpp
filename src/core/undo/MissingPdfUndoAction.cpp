@@ -1,5 +1,8 @@
 #include "MissingPdfUndoAction.h"
 
+#include <mutex>    // for unique_lock
+#include <utility>  // for move
+
 #include "control/Control.h"                         // for Control
 #include "control/PageBackgroundChangeController.h"  // for PageBackGroundChangeController
 #include "gui/MainWindow.h"                          // for MainWindow
@@ -21,10 +24,11 @@ auto MissingPdfUndoAction::undo(Control* control) -> bool {
     fs::path redoFilepath = doc->getPdfFilepath();
     bool redoAttachPdf = doc->isAttachPdf();
 
-    doc->lock();
-    doc->resetPdf();
-    doc->setPdfAttributes(this->filepath, this->attachPdf);
-    doc->unlock();
+    {
+        std::unique_lock<Document> lock(*doc);
+        doc->resetPdf();
+        doc->setPdfAttributes(this->filepath, this->attachPdf);
+    }
 
     control->getWindow()->getXournal()->recreatePdfCache();
 
@@ -43,10 +47,13 @@ auto MissingPdfUndoAction::undo(Control* control) -> bool {
 auto MissingPdfUndoAction::redo(Control* control) -> bool {
     Document* doc = control->getDocument();
 
-    doc->lock();
-    fs::path undoFilepath = doc->getPdfFilepath();
-    bool undoAttachPdf = doc->isAttachPdf();
-    doc->unlock();
+    fs::path undoFilepath;
+    bool undoAttachPdf = false;
+    {
+        std::unique_lock<Document> lock(*doc);
+        undoFilepath = doc->getPdfFilepath();
+        undoAttachPdf = doc->isAttachPdf();
+    }
 
     doc->readPdf(this->filepath, false, this->attachPdf);
     control->getWindow()->getXournal()->recreatePdfCache();

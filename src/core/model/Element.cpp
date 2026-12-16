@@ -15,21 +15,69 @@ using xoj::util::Rectangle;
 
 Element::Element(ElementType type): type(type) {}
 
+Element::Element(const Element& other) {
+    std::lock_guard lock(other.sizeMutex);
+    this->sizeCalculated.store(other.sizeCalculated.load(std::memory_order_acquire), std::memory_order_relaxed);
+    this->boundingBox = other.boundingBox;
+    this->snappedBounds = other.snappedBounds;
+    this->type = other.type;
+    this->color = other.color;
+}
+
+Element& Element::operator=(const Element& other) {
+    if (this == &other) {
+        return *this;
+    }
+    std::scoped_lock lock(this->sizeMutex, other.sizeMutex);
+    this->sizeCalculated.store(other.sizeCalculated.load(std::memory_order_acquire), std::memory_order_relaxed);
+    this->boundingBox = other.boundingBox;
+    this->snappedBounds = other.snappedBounds;
+    this->type = other.type;
+    this->color = other.color;
+    return *this;
+}
+
+Element::Element(Element&& other) noexcept {
+    std::lock_guard lock(other.sizeMutex);
+    this->sizeCalculated.store(other.sizeCalculated.load(std::memory_order_acquire), std::memory_order_relaxed);
+    this->boundingBox = other.boundingBox;
+    this->snappedBounds = other.snappedBounds;
+    this->type = other.type;
+    this->color = other.color;
+}
+
+Element& Element::operator=(Element&& other) noexcept {
+    if (this == &other) {
+        return *this;
+    }
+    std::scoped_lock lock(this->sizeMutex, other.sizeMutex);
+    this->sizeCalculated.store(other.sizeCalculated.load(std::memory_order_acquire), std::memory_order_relaxed);
+    this->boundingBox = other.boundingBox;
+    this->snappedBounds = other.snappedBounds;
+    this->type = other.type;
+    this->color = other.color;
+    return *this;
+}
+
 auto Element::getType() const -> ElementType { return this->type; }
 
-auto Element::getBoundingBox() const -> const Rectangle<double>& {
-    if (!this->sizeCalculated) {
-        this->sizeCalculated = true;
-        calcSize();
+void Element::ensureSizeCalculated() const {
+    if (!this->sizeCalculated.load(std::memory_order_acquire)) {
+        std::lock_guard lock(this->sizeMutex);
+        if (!this->sizeCalculated.load(std::memory_order_relaxed)) {
+            calcSize();
+            this->sizeCalculated.store(true, std::memory_order_release);
+        }
     }
+}
+
+auto Element::getBoundingBox() const -> const Rectangle<double>& {
+    ensureSizeCalculated();
     return this->boundingBox;
 }
 
 auto Element::getSnappedBounds() const -> const Rectangle<double>& {
-    if (!this->sizeCalculated) {
-        this->sizeCalculated = true;
-        calcSize();
-    }
+    ensureSizeCalculated();
     return this->snappedBounds;
 }
 

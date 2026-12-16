@@ -1,9 +1,11 @@
 #include "SettingsDialog.h"
 
 #include <algorithm>    // for max
+#include <cmath>        // for lround
 #include <cstddef>      // for NULL, size_t
 #include <type_traits>  // for __underlying_type_im...
 
+#include <adwaita.h>
 #include <gdk/gdk.h>      // for GdkRGBA, GdkRectangle
 #include <glib-object.h>  // for G_CALLBACK, g_signal...
 
@@ -12,7 +14,6 @@
 #include "control/settings/Settings.h"           // for Settings, SElement
 #include "control/settings/SettingsEnums.h"      // for STYLUS_CURSOR_ARROW
 #include "control/tools/StrokeStabilizerEnum.h"  // for AveragingMethod, Pre...
-#include "gui/CreatePreviewImage.h"              // for createPreviewImage
 #include "gui/MainWindow.h"                      // for MainWindow
 #include "gui/XournalView.h"                     // for XournalView
 #include "gui/toolbarMenubar/ToolMenuHandler.h"  // for ToolMenuHandler
@@ -24,8 +25,14 @@
 #include "util/GtkUtil.h"                           // for getWidgetDPI
 #include "util/PathUtil.h"                          // for fromGFile
 #include "util/Util.h"                              // for systemWithMessage
-#include "util/gtk4_helper.h"                       //
+#include <gtk/gtk.h>
 #include "util/i18n.h"                              // for _
+
+#include "config-features.h"  // for ENABLE_GTK_SOURCEVIEW
+#ifdef ENABLE_GTK_SOURCEVIEW
+#include <gtksourceview/gtksource.h>  // for GTK_SOURCE_IS_STYLE_SCHEME_CHOOSER
+#endif
+
 #include "util/raii/CStringWrapper.h"               // for OwnedCString
 #include "util/raii/CairoWrappers.h"                // for CairoSurfaceSPtr
 #include "util/safe_casts.h"                        // for round_cast
@@ -43,8 +50,27 @@ class GladeSearchpath;
 using std::string;
 using std::vector;
 
-constexpr auto UI_FILE = "settings.glade";
+constexpr auto UI_FILE = "settings.ui";
 constexpr auto UI_DIALOG_NAME = "settingsDialog";
+
+namespace {
+inline bool isActive(GtkWidget* w) {
+    if (ADW_IS_SWITCH_ROW(w)) {
+        return adw_switch_row_get_active(ADW_SWITCH_ROW(w));
+    }
+    return gtk_check_button_get_active(GTK_CHECK_BUTTON(w));
+}
+inline void setActive(GtkWidget* w, bool value) {
+    if (ADW_IS_SWITCH_ROW(w)) {
+        adw_switch_row_set_active(ADW_SWITCH_ROW(w), value);
+    } else {
+        gtk_check_button_set_active(GTK_CHECK_BUTTON(w), value);
+    }
+}
+inline double spinValue(GtkWidget* w) { return adw_spin_row_get_value(ADW_SPIN_ROW(w)); }
+inline int spinInt(GtkWidget* w) { return static_cast<int>(std::lround(spinValue(w))); }
+inline void setSpin(GtkWidget* w, double value) { adw_spin_row_set_value(ADW_SPIN_ROW(w), value); }
+}  // namespace
 
 SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* settings, Control* control,
                                const std::vector<fs::path>& paletteDirectories, std::function<void()> callback):
@@ -53,25 +79,29 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
         callib(zoomcallib_new()),
         builder(gladeSearchPath, UI_FILE),
         window(GTK_WINDOW(builder.get(UI_DIALOG_NAME))),
-        languageConfig(GTK_BOX(builder.get("hboxLanguageSelect")), settings),
+        languageConfig(builder.get("cbLanguage"), settings),
         latexPanel(gladeSearchPath),
         paletteTab(gladeSearchPath, paletteDirectories),
         callback(callback) {
 
-    gtk_box_append(GTK_BOX(builder.get("zoomVBox")), callib);
-    gtk_widget_show(callib);
+    // Pages are listed in the order LaTeX, Language, Palette: re-add the language page behind the LaTeX page
+    {
+        auto* prefWindow = ADW_PREFERENCES_WINDOW(window.get());
+        auto* languagePage = ADW_PREFERENCES_PAGE(builder.get("pageLanguage"));
+        g_object_ref(languagePage);
+        adw_preferences_window_remove(prefWindow, languagePage);
+        adw_preferences_window_add(prefWindow, ADW_PREFERENCES_PAGE(latexPanel.getPanel()));
+        adw_preferences_window_add(prefWindow, languagePage);
+        adw_preferences_window_add(prefWindow, ADW_PREFERENCES_PAGE(paletteTab.getPanel()));
+        g_object_unref(languagePage);
+    }
 
-    GtkWidget* preview = xoj::helper::createPreviewImage(PageType{PageTypeFormat::Lined});
-    gtk_box_append(GTK_BOX(builder.get("pagePreviewImage")), preview);
-    gtk_widget_show(preview);
+    gtk_box_append(GTK_BOX(builder.get("zoomVBox")), callib);
 
     initMouseButtonEvents(gladeSearchPath);
 
-    GtkBox* container = GTK_BOX(builder.get("hboxInputDeviceClasses"));
+    GtkBox* container = GTK_BOX(builder.get("boxInputDeviceTest"));
     deviceTestingArea = std::make_unique<DeviceTestingArea>(gladeSearchPath, container, this->settings);
-
-    gtk_box_append(GTK_BOX(builder.get("latexTabBox")), this->latexPanel.getPanel());
-    gtk_box_append(GTK_BOX(builder.get("paletteTabBox")), this->paletteTab.getPanel());
 
     g_signal_connect(GTK_RANGE(builder.get("zoomCallibSlider")), "value-changed",
                      G_CALLBACK(+[](GtkRange* range, gpointer self) {
@@ -79,21 +109,34 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                      }),
                      this);
 
-    g_signal_connect_swapped(builder.get("cbEnablePressureInference"), "toggled",
+    g_signal_connect_swapped(builder.get("cbEnablePressureInference"), "notify::active",
                              G_CALLBACK(+[](SettingsDialog* self) { self->updatePressureSensitivityOptions(); }), this);
 
-    g_signal_connect_swapped(builder.get("cbSettingPresureSensitivity"), "toggled",
+    g_signal_connect_swapped(builder.get("cbSettingPresureSensitivity"), "notify::active",
                              G_CALLBACK(+[](SettingsDialog* self) { self->updatePressureSensitivityOptions(); }), this);
 
     g_signal_connect_swapped(
-            builder.get("cbAutosave"), "toggled",
-            G_CALLBACK(+[](SettingsDialog* self) { self->enableWithCheckbox("cbAutosave", "boxAutosave"); }), this);
+            builder.get("cbAutosave"), "notify::active",
+            G_CALLBACK(+[](SettingsDialog* self) { self->enableWithCheckbox("cbAutosave", "spAutosaveTimeout"); }),
+            this);
 
-    g_signal_connect_swapped(builder.get("cbIgnoreFirstStylusEvents"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbIgnoreFirstStylusEvents"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
                                  self->enableWithCheckbox("cbIgnoreFirstStylusEvents", "spNumIgnoredStylusEvents");
                              }),
                              this);
 
+    // Reset the default names
+    g_signal_connect_swapped(builder.get("btResetSaveName"), "clicked", G_CALLBACK(+[](SettingsDialog* self) {
+                                 gtk_editable_set_text(GTK_EDITABLE(self->builder.get("txtDefaultSaveName")),
+                                                       _("%F-Note-%H-%M"));
+                             }),
+                             this);
+    g_signal_connect_swapped(builder.get("btResetPdfName"), "clicked", G_CALLBACK(+[](SettingsDialog* self) {
+                                 gtk_editable_set_text(GTK_EDITABLE(self->builder.get("txtDefaultPdfName")),
+                                                       _("%{name}_annotated"));
+                             }),
+                             this);
 
     g_signal_connect_swapped(builder.get("btTestEnable"), "clicked", G_CALLBACK(+[](SettingsDialog* self) {
                                  Util::systemWithMessage(gtk_editable_get_text(
@@ -107,19 +150,21 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbAddVerticalSpace"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbAddVerticalSpace"), "notify::active", G_CALLBACK(+[](SettingsDialog* self) {
                                  self->enableWithCheckbox("cbAddVerticalSpace", "spAddVerticalSpaceAbove");
                                  self->enableWithCheckbox("cbAddVerticalSpace", "spAddVerticalSpaceBelow");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbAddHorizontalSpace"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbAddHorizontalSpace"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
                                  self->enableWithCheckbox("cbAddHorizontalSpace", "spAddHorizontalSpaceLeft");
                                  self->enableWithCheckbox("cbAddHorizontalSpace", "spAddHorizontalSpaceRight");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbUnlimitedScrolling"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbUnlimitedScrolling"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
                                  self->disableWithCheckbox("cbUnlimitedScrolling", "cbAddHorizontalSpace");
                                  self->disableWithCheckbox("cbUnlimitedScrolling", "cbAddVerticalSpace");
                                  self->enableWithEnabledCheckbox("cbAddHorizontalSpace", "spAddHorizontalSpaceLeft");
@@ -129,106 +174,203 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbDrawDirModsEnabled"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbDrawDirModsEnabled"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
                                  self->enableWithCheckbox("cbDrawDirModsEnabled", "spDrawDirModsRadius");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbStrokeFilterEnabled"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbStrokeFilterEnabled"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
                                  self->enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeIgnoreTime");
                                  self->enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeIgnoreLength");
                                  self->enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeSuccessiveTime");
-                                 self->enableWithCheckbox("cbStrokeFilterEnabled", "cbDoActionOnStrokeFiltered");
                                  self->enableWithCheckbox("cbStrokeFilterEnabled", "cbTrySelectOnStrokeFiltered");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbDisableAudio"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
+    g_signal_connect_swapped(builder.get("cbDisableAudio"), "notify::active", G_CALLBACK(+[](SettingsDialog* self) {
                                  self->disableWithCheckbox("cbDisableAudio", "sidAudio1");
                                  self->disableWithCheckbox("cbDisableAudio", "sidAudio2");
                                  self->disableWithCheckbox("cbDisableAudio", "sidAudio3");
                                  self->disableWithCheckbox("cbDisableAudio", "sidAudio4");
-                                 self->disableWithCheckbox("cbDisableAudio", "sidAudioLbl");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbDisableTouchOnPenNear"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
-                                 self->enableWithCheckbox("cbDisableTouchOnPenNear", "boxInternalHandRecognition");
-                             }),
-                             this);
-
-    g_signal_connect_swapped(builder.get("cbTouchDisableMethod"), "changed",
+    g_signal_connect_swapped(builder.get("cbDisableTouchOnPenNear"), "notify::active",
                              G_CALLBACK(+[](SettingsDialog* self) { self->customHandRecognitionToggled(); }), this);
 
-    g_signal_connect_swapped(builder.get("cbEnableZoomGestures"), "toggled", G_CALLBACK(+[](SettingsDialog* self) {
-                                 self->enableWithCheckbox("cbEnableZoomGestures", "gdStartZoomAtSetting");
+    g_signal_connect_swapped(builder.get("cbTouchDisableMethod"), "notify::selected",
+                             G_CALLBACK(+[](SettingsDialog* self) { self->customHandRecognitionToggled(); }), this);
+
+    g_signal_connect_swapped(builder.get("cbEnableZoomGestures"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) {
+                                 self->enableWithCheckbox("cbEnableZoomGestures", "spTouchZoomStartThreshold");
                              }),
                              this);
 
-    g_signal_connect_swapped(builder.get("cbStylusCursorType"), "changed",
+    g_signal_connect_swapped(builder.get("cbStylusCursorType"), "notify::selected",
                              G_CALLBACK(+[](SettingsDialog* self) { self->customStylusIconTypeChanged(); }), this);
 
-    g_signal_connect(GTK_COMBO_BOX(builder.get("cbStabilizerAveragingMethods")), "changed",
-                     G_CALLBACK(+[](GtkComboBox* comboBox, gpointer self) {
+    g_signal_connect_swapped(builder.get("cbHighlightPosition"), "notify::active",
+                             G_CALLBACK(+[](SettingsDialog* self) { self->customStylusIconTypeChanged(); }), this);
+
+    g_signal_connect(builder.get("cbStabilizerAveragingMethods"), "notify::selected",
+                     G_CALLBACK(+[](GObject* dropDown, GParamSpec*, gpointer self) {
                          static_cast<SettingsDialog*>(self)->showStabilizerAvMethodOptions(
-                                 static_cast<StrokeStabilizer::AveragingMethod>(gtk_combo_box_get_active(comboBox)));
+                                 static_cast<StrokeStabilizer::AveragingMethod>(
+                                         adw_combo_row_get_selected(ADW_COMBO_ROW(dropDown))));
                      }),
                      this);
 
-    g_signal_connect(GTK_COMBO_BOX(builder.get("cbStabilizerPreprocessors")), "changed",
-                     G_CALLBACK(+[](GtkComboBox* comboBox, gpointer self) {
+    g_signal_connect(builder.get("cbStabilizerPreprocessors"), "notify::selected",
+                     G_CALLBACK(+[](GObject* dropDown, GParamSpec*, gpointer self) {
                          static_cast<SettingsDialog*>(self)->showStabilizerPreprocessorOptions(
-                                 static_cast<StrokeStabilizer::Preprocessor>(gtk_combo_box_get_active(comboBox)));
+                                 static_cast<StrokeStabilizer::Preprocessor>(
+                                         adw_combo_row_get_selected(ADW_COMBO_ROW(dropDown))));
                      }),
                      this);
 
-    g_signal_connect_swapped(builder.get("btOk"), "clicked", G_CALLBACK(+[](SettingsDialog* self) {
-                                 self->save();
-                                 self->callback();
-                                 gtk_window_close(self->window.get());
+    g_signal_connect_swapped(builder.get("cbUseSpacesAsTab"), "notify::active", G_CALLBACK(+[](SettingsDialog* self) {
+                                 self->enableWithCheckbox("cbUseSpacesAsTab", "sbNumberOfSpacesForTab");
                              }),
                              this);
-    g_signal_connect_swapped(builder.get("btCancel"), "clicked", G_CALLBACK(gtk_window_close), window.get());
-
-    g_signal_connect(builder.get("cbUseSpacesAsTab"), "toggled",
-                     G_CALLBACK(+[](GtkCheckButton* checkBox, SettingsDialog* self) {
-                         self->enableWithCheckbox("cbUseSpacesAsTab", "numberOfSpacesContainer");
-                     }),
-                     this);
 
 #ifdef ENABLE_AUDIO
-    g_signal_connect(builder.get("fcAudioPath"), "clicked", G_CALLBACK(+[](GtkButton* btn, gpointer d) {
+    g_signal_connect(builder.get("fcAudioPath"), "activated", G_CALLBACK(+[](AdwActionRow* row, gpointer d) {
                          auto* self = static_cast<SettingsDialog*>(d);
                          xoj::OpenDlg::showSelectFolderDialog(
-                                 GTK_WINDOW(gtk_widget_get_ancestor(GTK_WIDGET(btn), GTK_TYPE_WINDOW)),
+                                 GTK_WINDOW(gtk_widget_get_ancestor(GTK_WIDGET(row), GTK_TYPE_WINDOW)),
                                  _("Select folder for audio recordings"), self->audioRecordingsFolder,
-                                 [self](fs::path p) { self->setAudioRecordingFolder(std::move(p)); });
+                                 [self, alive = self->aliveFlag.token()](fs::path p) {
+                                     if (!alive) {
+                                         return;
+                                     }
+                                     self->setAudioRecordingFolder(std::move(p));
+                                 });
                      }),
                      this);
 #endif
 
     load();
+
+    // The first keyboard focus goes to the first setting of the first page
+    gtk_window_set_focus(window.get(), builder.get("cbAutosave"));
+
+    // Settings are applied when the window is closed (Escape, close button, Ctrl+W), if anything has been changed
+    trackChanges(GTK_WIDGET(window.get()));
+    g_signal_connect(window.get(), "close-request", G_CALLBACK(+[](GtkWindow*, gpointer d) -> gboolean {
+                         static_cast<SettingsDialog*>(d)->applyOnClose();
+                         return false;  // Let the other handlers close and delete the window
+                     }),
+                     this);
+    // The window can also go away without any close-request (e.g. destroyed with its parent when the application
+    // quits, or hidden programmatically). Save the pending changes then (the window is still intact when it gets
+    // unmapped). Do not run the callback: it refreshes the main window, which may be going away as well.
+    // The "changed" flag guards against applying twice.
+    g_signal_connect(window.get(), "unmap", G_CALLBACK(+[](GtkWidget*, gpointer d) {
+                         auto* self = static_cast<SettingsDialog*>(d);
+                         if (!self->beingDeleted) {
+                             self->applyOnClose(false);
+                         }
+                     }),
+                     this);
+    // Changes done while loading the window (e.g. the automatic DPI) are not changes done by the user
+    g_signal_connect(window.get(), "map", G_CALLBACK(+[](GtkWidget*, gpointer d) {
+                         auto* self = static_cast<SettingsDialog*>(d);
+                         self->mapIdle = g_idle_add(
+                                 +[](gpointer data) -> gboolean {
+                                     auto* dlg = static_cast<SettingsDialog*>(data);
+                                     dlg->mapIdle.consume();
+                                     dlg->changed = false;
+                                     return G_SOURCE_REMOVE;
+                                 },
+                                 self);
+                     }),
+                     this);
 }
 
-SettingsDialog::~SettingsDialog() = default;
+SettingsDialog::~SettingsDialog() {
+    // The window is destroyed after this body ran: do not apply anything while it is torn down
+    beingDeleted = true;
+    aliveFlag.invalidate();
+    mapIdle.cancel();
+}
+
+void SettingsDialog::trackChanges(GtkWidget* widget) {
+    auto markChanged = G_CALLBACK(+[](SettingsDialog* self) { self->changed = true; });
+    if (ADW_IS_SWITCH_ROW(widget)) {
+        g_signal_connect_swapped(widget, "notify::active", markChanged, this);
+    } else if (ADW_IS_SPIN_ROW(widget)) {
+        g_signal_connect_swapped(widget, "notify::value", markChanged, this);
+        spinRows.push_back(widget);
+    } else if (ADW_IS_COMBO_ROW(widget)) {
+        g_signal_connect_swapped(widget, "notify::selected", markChanged, this);
+    } else if (ADW_IS_ENTRY_ROW(widget)) {
+        g_signal_connect_swapped(widget, "changed", markChanged, this);
+    } else if (GTK_IS_COLOR_DIALOG_BUTTON(widget)) {
+        g_signal_connect_swapped(widget, "notify::rgba", markChanged, this);
+    } else if (GTK_IS_FONT_DIALOG_BUTTON(widget)) {
+        g_signal_connect_swapped(widget, "notify::font-desc", markChanged, this);
+    } else if (GTK_IS_RANGE(widget)) {
+        g_signal_connect_swapped(widget, "value-changed", markChanged, this);
+    } else if (GTK_IS_LIST_BOX(widget)) {
+        g_signal_connect_swapped(widget, "selected-rows-changed", markChanged, this);
+    } else if (GTK_IS_CHECK_BUTTON(widget)) {
+        g_signal_connect_swapped(widget, "toggled", markChanged, this);
+    } else if (const char* id = GTK_IS_BUILDABLE(widget) ? gtk_buildable_get_buildable_id(GTK_BUILDABLE(widget)) :
+                                                           nullptr) {
+        // Rows showing a chosen file or folder
+        if (std::string_view(id) == "fcAudioPath") {
+            g_signal_connect_swapped(widget, "notify::subtitle", markChanged, this);
+        } else if (std::string_view(id) == "lbTemplateFile") {
+            g_signal_connect_swapped(widget, "notify::label", markChanged, this);
+        }
+    }
+#ifdef ENABLE_GTK_SOURCEVIEW
+    if (GTK_SOURCE_IS_STYLE_SCHEME_CHOOSER(widget)) {
+        g_signal_connect_swapped(widget, "notify::style-scheme", G_CALLBACK(+[](SettingsDialog* self) { self->changed = true; }),
+                                 this);
+    }
+#endif
+
+    for (GtkWidget* child = gtk_widget_get_first_child(widget); child; child = gtk_widget_get_next_sibling(child)) {
+        trackChanges(child);
+    }
+}
+
+void SettingsDialog::applyOnClose(bool runCallback) {
+    // A number typed in a spin row is only taken into account once it is committed
+    for (GtkWidget* row: spinRows) {
+        adw_spin_row_update(ADW_SPIN_ROW(row));
+    }
+    if (!changed) {
+        return;
+    }
+    changed = false;
+    save();
+    if (runCallback) {
+        callback();
+    }
+}
 
 void SettingsDialog::initMouseButtonEvents(GladeSearchpath* gladeSearchPath) {
     auto emplaceButton = [gladeSearchPath, &btns = buttonConfigs, settings = settings, &bld = builder](
-                                 const char* hbox, Button button, bool withDevice = false) {
-        btns.emplace_back(std::make_unique<ButtonConfigGui>(gladeSearchPath, GTK_BOX(bld.get(hbox)), settings, button,
-                                                            withDevice));
+                                 const char* group, Button button, const char* title = nullptr, bool withDevice = false) {
+        btns.emplace_back(std::make_unique<ButtonConfigGui>(gladeSearchPath, bld.get(group), settings, button,
+                                                            withDevice, title));
     };
 
-    emplaceButton("hboxLeftMouse", BUTTON_MOUSE_LEFT);
-    emplaceButton("hboxMiddleMouse", BUTTON_MOUSE_MIDDLE);
-    emplaceButton("hboxRightMouse", BUTTON_MOUSE_RIGHT);
-    emplaceButton("hboxMouse4", BUTTON_MOUSE_4);
-    emplaceButton("hboxMouse5", BUTTON_MOUSE_5);
-    emplaceButton("hboxEraser", BUTTON_ERASER);
-    emplaceButton("hboxTouch", BUTTON_TOUCH, true);
-    emplaceButton("hboxPenButton1", BUTTON_STYLUS_ONE);
-    emplaceButton("hboxPenButton2", BUTTON_STYLUS_TWO);
-    emplaceButton("hboxDefaultTool", BUTTON_DEFAULT);
+    emplaceButton("groupMouseButtons", BUTTON_MOUSE_LEFT, _("Left Mouse Button"));
+    emplaceButton("groupMouseButtons", BUTTON_MOUSE_MIDDLE, _("Middle Mouse Button"));
+    emplaceButton("groupMouseButtons", BUTTON_MOUSE_RIGHT, _("Right Mouse Button"));
+    emplaceButton("groupMouseButtons", BUTTON_MOUSE_4, _("4th Mouse Button"));
+    emplaceButton("groupMouseButtons", BUTTON_MOUSE_5, _("5th Mouse Button"));
+    emplaceButton("groupStylusButtons", BUTTON_STYLUS_ONE, _("Button 1"));
+    emplaceButton("groupStylusButtons", BUTTON_STYLUS_TWO, _("Button 2"));
+    emplaceButton("groupStylusButtons", BUTTON_ERASER, _("Eraser"));
+    emplaceButton("groupTouchDevice", BUTTON_TOUCH, nullptr, true);
+    emplaceButton("groupDefaultTool", BUTTON_DEFAULT);
 }
 
 void SettingsDialog::setDpi(int dpi) {
@@ -240,13 +382,9 @@ void SettingsDialog::setDpi(int dpi) {
     zoomcallib_set_val(ZOOM_CALLIB(callib), dpi);
 }
 
-void SettingsDialog::loadCheckbox(const char* name, bool value) {
-    gtk_check_button_set_active(GTK_CHECK_BUTTON(builder.get(name)), value);
-}
+void SettingsDialog::loadCheckbox(const char* name, bool value) { setActive(builder.get(name), value); }
 
-auto SettingsDialog::getCheckbox(const char* name) -> bool {
-    return gtk_check_button_get_active(GTK_CHECK_BUTTON(builder.get(name)));
-}
+auto SettingsDialog::getCheckbox(const char* name) -> bool { return isActive(builder.get(name)); }
 
 void SettingsDialog::loadSlider(const char* name, double value) {
     GtkRange* range = GTK_RANGE(builder.get(name));
@@ -262,12 +400,12 @@ auto SettingsDialog::getSlider(const char* name) -> double {
  * Checkbox was toggled, enable / disable it
  */
 void SettingsDialog::enableWithCheckbox(const string& checkboxId, const string& widgetId) {
-    bool enabled = gtk_check_button_get_active(GTK_CHECK_BUTTON(builder.get(checkboxId)));
+    bool enabled = isActive(builder.get(checkboxId));
     gtk_widget_set_sensitive(builder.get(widgetId), enabled);
 }
 
 void SettingsDialog::disableWithCheckbox(const string& checkboxId, const string& widgetId) {
-    bool enabled = gtk_check_button_get_active(GTK_CHECK_BUTTON(builder.get(checkboxId)));
+    bool enabled = isActive(builder.get(checkboxId));
     gtk_widget_set_sensitive(builder.get(widgetId), !enabled);
 }
 
@@ -276,8 +414,7 @@ void SettingsDialog::disableWithCheckbox(const string& checkboxId, const string&
  */
 void SettingsDialog::enableWithEnabledCheckbox(const string& checkboxId, const string& widgetId) {
     GtkWidget* checkboxWidget = builder.get(checkboxId);
-    bool const enabled =
-            gtk_widget_get_sensitive(checkboxWidget) && gtk_check_button_get_active(GTK_CHECK_BUTTON(checkboxWidget));
+    bool const enabled = gtk_widget_get_sensitive(checkboxWidget) && isActive(checkboxWidget);
     gtk_widget_set_sensitive(builder.get(widgetId), enabled);
 }
 
@@ -285,42 +422,55 @@ void SettingsDialog::updatePressureSensitivityOptions() {
     GtkWidget* sensitivityOptionsFrame = builder.get("framePressureSensitivityScale");
     bool havePressureInput = getCheckbox("cbSettingPresureSensitivity") || getCheckbox("cbEnablePressureInference");
 
-    if (!havePressureInput) {
-        gtk_widget_set_tooltip_text(sensitivityOptionsFrame,
-                                    _("Enable pressure sensitivity or pressure inference to change this setting!"));
-    } else {
-
-        gtk_widget_set_tooltip_text(sensitivityOptionsFrame,
-                                    _("Filter input pressure. Multiply the pressure by the pressure multiplier."
-                                      " If less than the minimum, use the minimum pressure."));
+    auto* group = ADW_PREFERENCES_GROUP(sensitivityOptionsFrame);
+    if (pressureScaleDescription.empty()) {
+        pressureScaleDescription = adw_preferences_group_get_description(group);
     }
+    if (!havePressureInput) {
+        adw_preferences_group_set_description(
+                group, _("Enable pressure sensitivity or pressure inference to change this setting!"));
+    } else {
+        adw_preferences_group_set_description(group, pressureScaleDescription.c_str());
+    }
+    gtk_widget_set_tooltip_text(sensitivityOptionsFrame,
+                                havePressureInput ?
+                                        _("Filter input pressure. Multiply the pressure by the pressure multiplier."
+                                          " If less than the minimum, use the minimum pressure.") :
+                                        _("Enable pressure sensitivity or pressure inference to change this setting!"));
     gtk_widget_set_sensitive(sensitivityOptionsFrame, havePressureInput);
 }
 
 void SettingsDialog::customHandRecognitionToggled() {
     GtkWidget* cbTouchDisableMethod = builder.get("cbTouchDisableMethod");
-    int touchMethod = gtk_combo_box_get_active(GTK_COMBO_BOX(cbTouchDisableMethod));
-    gtk_widget_set_sensitive(builder.get("boxCustomTouchDisableSettings"), touchMethod == 2);
+    guint touchMethod = adw_combo_row_get_selected(ADW_COMBO_ROW(cbTouchDisableMethod));
+    bool handRecognition = getCheckbox("cbDisableTouchOnPenNear");
+    gtk_widget_set_sensitive(cbTouchDisableMethod, handRecognition);
+    gtk_widget_set_sensitive(builder.get("spTouchDisableTimeout"), handRecognition);
+    gtk_widget_set_sensitive(builder.get("boxCustomTouchDisableSettings"), handRecognition && touchMethod == 2);
 }
 
 void SettingsDialog::customStylusIconTypeChanged() {
     GtkWidget* cbStylusCursorType = builder.get("cbStylusCursorType");
-    int stylusCursorType = gtk_combo_box_get_active(GTK_COMBO_BOX(cbStylusCursorType));
+    guint stylusCursorType = adw_combo_row_get_selected(ADW_COMBO_ROW(cbStylusCursorType));
     bool showCursorHighlightOptions =
             (stylusCursorType != STYLUS_CURSOR_NONE && stylusCursorType != STYLUS_CURSOR_ARROW);
     gtk_widget_set_sensitive(builder.get("highlightCursorGrid"), showCursorHighlightOptions);
+
+    bool highlight = getCheckbox("cbHighlightPosition");
+    for (const char* id: {"rowCursorHighlightColor", "cursorHighlightRadius", "cursorHighlightBorderWidth",
+                          "rowCursorHighlightBorderColor"}) {
+        gtk_widget_set_sensitive(builder.get(id), highlight);
+    }
 }
 
 void SettingsDialog::showStabilizerAvMethodOptions(StrokeStabilizer::AveragingMethod method) {
     bool showArithmetic = method == StrokeStabilizer::AveragingMethod::ARITHMETIC;
-    gtk_widget_set_visible(builder.get("lbStabilizerBuffersize"), showArithmetic);
     gtk_widget_set_visible(builder.get("sbStabilizerBuffersize"), showArithmetic);
 
     bool showSigma = method == StrokeStabilizer::AveragingMethod::VELOCITY_GAUSSIAN;
-    gtk_widget_set_visible(builder.get("lbStabilizerSigma"), showSigma);
     gtk_widget_set_visible(builder.get("sbStabilizerSigma"), showSigma);
 
-    bool preprocessorOn = static_cast<StrokeStabilizer::Preprocessor>(gtk_combo_box_get_active(GTK_COMBO_BOX(
+    bool preprocessorOn = static_cast<StrokeStabilizer::Preprocessor>(adw_combo_row_get_selected(ADW_COMBO_ROW(
                                   builder.get("cbStabilizerPreprocessors")))) != StrokeStabilizer::Preprocessor::NONE;
     bool sensitive = showSigma || showArithmetic || preprocessorOn;
     gtk_widget_set_sensitive(builder.get("cbStabilizerEnableFinalizeStroke"), sensitive);
@@ -328,18 +478,15 @@ void SettingsDialog::showStabilizerAvMethodOptions(StrokeStabilizer::AveragingMe
 
 void SettingsDialog::showStabilizerPreprocessorOptions(StrokeStabilizer::Preprocessor preprocessor) {
     bool showDeadzone = preprocessor == StrokeStabilizer::Preprocessor::DEADZONE;
-    gtk_widget_set_visible(builder.get("lbStabilizerDeadzoneRadius"), showDeadzone);
     gtk_widget_set_visible(builder.get("sbStabilizerDeadzoneRadius"), showDeadzone);
     gtk_widget_set_visible(builder.get("cbStabilizerEnableCuspDetection"), showDeadzone);
 
     bool showInertia = preprocessor == StrokeStabilizer::Preprocessor::INERTIA;
-    gtk_widget_set_visible(builder.get("lbStabilizerDrag"), showInertia);
     gtk_widget_set_visible(builder.get("sbStabilizerDrag"), showInertia);
-    gtk_widget_set_visible(builder.get("lbStabilizerMass"), showInertia);
     gtk_widget_set_visible(builder.get("sbStabilizerMass"), showInertia);
 
-    bool averagingOn = static_cast<StrokeStabilizer::AveragingMethod>(
-                               gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbStabilizerAveragingMethods")))) !=
+    bool averagingOn = static_cast<StrokeStabilizer::AveragingMethod>(adw_combo_row_get_selected(
+                               ADW_COMBO_ROW(builder.get("cbStabilizerAveragingMethods")))) !=
                        StrokeStabilizer::AveragingMethod::NONE;
     bool sensitive = showDeadzone || showInertia || averagingOn;
     gtk_widget_set_sensitive(builder.get("cbStabilizerEnableFinalizeStroke"), sensitive);
@@ -359,7 +506,6 @@ void SettingsDialog::load() {
     loadCheckbox("cbUnlimitedScrolling", settings->getUnlimitedScrolling());
     loadCheckbox("cbDrawDirModsEnabled", settings->getDrawDirModsEnabled());
     loadCheckbox("cbStrokeFilterEnabled", settings->getStrokeFilterEnabled());
-    loadCheckbox("cbDoActionOnStrokeFiltered", settings->getDoActionOnStrokeFiltered());
     loadCheckbox("cbTrySelectOnStrokeFiltered", settings->getTrySelectOnStrokeFiltered());
     loadCheckbox("cbSnapRecognizedShapesEnabled", settings->getSnapRecognizedShapesEnabled());
     loadCheckbox("cbRestoreLineWidthEnabled", settings->getRestoreLineWidthEnabled());
@@ -380,12 +526,11 @@ void SettingsDialog::load() {
      * Tab size related settings
      */
     loadCheckbox("cbUseSpacesAsTab", settings->getUseSpacesAsTab());
-    GtkSpinButton* sbNumberOfSpacesForTab = GTK_SPIN_BUTTON(builder.get("sbNumberOfSpacesForTab"));
-    gtk_spin_button_set_value(sbNumberOfSpacesForTab, settings->getNumberOfSpacesForTab());
-    gtk_widget_set_sensitive(GTK_WIDGET(builder.get("numberOfSpacesContainer")), settings->getUseSpacesAsTab());
+    setSpin(builder.get("sbNumberOfSpacesForTab"), settings->getNumberOfSpacesForTab());
+    gtk_widget_set_sensitive(builder.get("sbNumberOfSpacesForTab"), settings->getUseSpacesAsTab());
 
     // Laser pointer
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("sbLaserFadeOutTime")),
+    setSpin(builder.get("sbLaserFadeOutTime"),
                               settings->getLaserPointerFadeOutTime());
 
     /**
@@ -395,27 +540,28 @@ void SettingsDialog::load() {
     loadCheckbox("cbStabilizerEnableFinalizeStroke", settings->getStabilizerFinalizeStroke());
 
     GtkWidget* sbStabilizerBuffersize = builder.get("sbStabilizerBuffersize");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sbStabilizerBuffersize),
+    setSpin(sbStabilizerBuffersize,
                               static_cast<double>(settings->getStabilizerBuffersize()));
     GtkWidget* sbStabilizerDeadzoneRadius = builder.get("sbStabilizerDeadzoneRadius");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sbStabilizerDeadzoneRadius), settings->getStabilizerDeadzoneRadius());
+    setSpin(sbStabilizerDeadzoneRadius, settings->getStabilizerDeadzoneRadius());
     GtkWidget* sbStabilizerDrag = builder.get("sbStabilizerDrag");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sbStabilizerDrag), settings->getStabilizerDrag());
+    setSpin(sbStabilizerDrag, settings->getStabilizerDrag());
     GtkWidget* sbStabilizerMass = builder.get("sbStabilizerMass");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sbStabilizerMass), settings->getStabilizerMass());
+    setSpin(sbStabilizerMass, settings->getStabilizerMass());
     GtkWidget* sbStabilizerSigma = builder.get("sbStabilizerSigma");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sbStabilizerSigma), settings->getStabilizerSigma());
+    setSpin(sbStabilizerSigma, settings->getStabilizerSigma());
 
-    GtkComboBox* cbStabilizerAveragingMethods = GTK_COMBO_BOX(builder.get("cbStabilizerAveragingMethods"));
-    gtk_combo_box_set_active(cbStabilizerAveragingMethods, static_cast<int>(settings->getStabilizerAveragingMethod()));
+    AdwComboRow* cbStabilizerAveragingMethods = ADW_COMBO_ROW(builder.get("cbStabilizerAveragingMethods"));
+    adw_combo_row_set_selected(cbStabilizerAveragingMethods,
+                               static_cast<guint>(settings->getStabilizerAveragingMethod()));
     showStabilizerAvMethodOptions(settings->getStabilizerAveragingMethod());
-    GtkComboBox* cbStabilizerPreprocessors = GTK_COMBO_BOX(builder.get("cbStabilizerPreprocessors"));
-    gtk_combo_box_set_active(cbStabilizerPreprocessors, static_cast<int>(settings->getStabilizerPreprocessor()));
+    AdwComboRow* cbStabilizerPreprocessors = ADW_COMBO_ROW(builder.get("cbStabilizerPreprocessors"));
+    adw_combo_row_set_selected(cbStabilizerPreprocessors, static_cast<guint>(settings->getStabilizerPreprocessor()));
     showStabilizerPreprocessorOptions(settings->getStabilizerPreprocessor());
     /***********/
 
-    GtkComboBox* cbSidebarNumberingStyle = GTK_COMBO_BOX(builder.get("cbSidebarPageNumberStyle"));
-    gtk_combo_box_set_active(cbSidebarNumberingStyle, static_cast<int>(settings->getSidebarNumberingStyle()));
+    AdwComboRow* cbSidebarNumberingStyle = ADW_COMBO_ROW(builder.get("cbSidebarPageNumberStyle"));
+    adw_combo_row_set_selected(cbSidebarNumberingStyle, static_cast<guint>(settings->getSidebarNumberingStyle()));
 
     GtkWidget* txtDefaultSaveName = builder.get("txtDefaultSaveName");
     gtk_editable_set_text(GTK_EDITABLE(txtDefaultSaveName), char_cast(settings->getDefaultSaveName().c_str()));
@@ -424,64 +570,73 @@ void SettingsDialog::load() {
     gtk_editable_set_text(GTK_EDITABLE(txtDefaultPdfName), char_cast(settings->getDefaultPdfExportName().c_str()));
 
     GtkWidget* spAutosaveTimeout = builder.get("spAutosaveTimeout");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spAutosaveTimeout), settings->getAutosaveTimeout());
+    setSpin(spAutosaveTimeout, settings->getAutosaveTimeout());
 
     GtkWidget* spNumIgnoredStylusEvents = builder.get("spNumIgnoredStylusEvents");
     if (!ignoreStylusEventsEnabled) {  // The spinButton's value should be >= 1
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(spNumIgnoredStylusEvents), 1);
+        setSpin(spNumIgnoredStylusEvents, 1);
     } else {
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(spNumIgnoredStylusEvents), settings->getIgnoredStylusEvents());
+        setSpin(spNumIgnoredStylusEvents, settings->getIgnoredStylusEvents());
     }
 
     GtkWidget* spPairsOffset = builder.get("spPairsOffset");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spPairsOffset), settings->getPairsOffset());
+    setSpin(spPairsOffset, settings->getPairsOffset());
 
-    EmptyLastPageAppendType append = settings->getEmptyLastPageAppend();
-    loadCheckbox("rdLastPageAppendOnDrawOfLastPage", append == EmptyLastPageAppendType::OnDrawOfLastPage);
-    loadCheckbox("rdLastPageAppendOnScrollToEndOfLastPage", append == EmptyLastPageAppendType::OnScrollToEndOfLastPage);
-    loadCheckbox("rdLastPageAppendDisabled", append == EmptyLastPageAppendType::Disabled);
+    // Order of the entries in the .ui file: on draw, on scroll, disabled
+    switch (settings->getEmptyLastPageAppend()) {
+        case EmptyLastPageAppendType::OnDrawOfLastPage:
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbLastPageAppend")), 0);
+            break;
+        case EmptyLastPageAppendType::OnScrollToEndOfLastPage:
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbLastPageAppend")), 1);
+            break;
+        case EmptyLastPageAppendType::Disabled:
+        default:
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbLastPageAppend")), 2);
+            break;
+    }
 
     GtkWidget* spSnapRotationTolerance = builder.get("spSnapRotationTolerance");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spSnapRotationTolerance), settings->getSnapRotationTolerance());
+    setSpin(spSnapRotationTolerance, settings->getSnapRotationTolerance());
 
     GtkWidget* spSnapGridTolerance = builder.get("spSnapGridTolerance");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spSnapGridTolerance), settings->getSnapGridTolerance());
+    setSpin(spSnapGridTolerance, settings->getSnapGridTolerance());
 
     GtkWidget* spSnapGridSize = builder.get("spSnapGridSize");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spSnapGridSize), settings->getSnapGridSize() / DEFAULT_GRID_SIZE);
+    setSpin(spSnapGridSize, settings->getSnapGridSize() / DEFAULT_GRID_SIZE);
 
     GtkWidget* spStrokeRecognizerMinSize = builder.get("spStrokeRecognizerMinSize");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spStrokeRecognizerMinSize), settings->getStrokeRecognizerMinSize());
+    setSpin(spStrokeRecognizerMinSize, settings->getStrokeRecognizerMinSize());
 
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("edgePanSpeed")), settings->getEdgePanSpeed());
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("edgePanMaxMult")), settings->getEdgePanMaxMult());
+    setSpin(builder.get("edgePanSpeed"), settings->getEdgePanSpeed());
+    setSpin(builder.get("edgePanMaxMult"), settings->getEdgePanMaxMult());
 
     GtkWidget* spZoomStep = builder.get("spZoomStep");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spZoomStep), settings->getZoomStep());
+    setSpin(spZoomStep, settings->getZoomStep());
 
     GtkWidget* spZoomStepScroll = builder.get("spZoomStepScroll");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spZoomStepScroll), settings->getZoomStepScroll());
+    setSpin(spZoomStepScroll, settings->getZoomStepScroll());
 
     GtkWidget* spAddHorizontalSpaceRight = builder.get("spAddHorizontalSpaceRight");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spAddHorizontalSpaceRight), settings->getAddHorizontalSpaceAmountRight());
+    setSpin(spAddHorizontalSpaceRight, settings->getAddHorizontalSpaceAmountRight());
 
     GtkWidget* spAddVerticalSpaceAbove = builder.get("spAddVerticalSpaceAbove");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spAddVerticalSpaceAbove), settings->getAddVerticalSpaceAmountAbove());
+    setSpin(spAddVerticalSpaceAbove, settings->getAddVerticalSpaceAmountAbove());
 
     GtkWidget* spAddHorizontalSpaceLeft = builder.get("spAddHorizontalSpaceLeft");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spAddHorizontalSpaceLeft), settings->getAddHorizontalSpaceAmountLeft());
+    setSpin(spAddHorizontalSpaceLeft, settings->getAddHorizontalSpaceAmountLeft());
 
     GtkWidget* spAddVerticalSpaceBelow = builder.get("spAddVerticalSpaceBelow");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spAddVerticalSpaceBelow), settings->getAddVerticalSpaceAmountBelow());
+    setSpin(spAddVerticalSpaceBelow, settings->getAddVerticalSpaceAmountBelow());
 
     GtkWidget* spDrawDirModsRadius = builder.get("spDrawDirModsRadius");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spDrawDirModsRadius), settings->getDrawDirModsRadius());
+    setSpin(spDrawDirModsRadius, settings->getDrawDirModsRadius());
 
     GtkWidget* spReRenderThreshold = builder.get("spReRenderThreshold");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spReRenderThreshold), settings->getPDFPageRerenderThreshold());
+    setSpin(spReRenderThreshold, settings->getPDFPageRerenderThreshold());
 
     GtkWidget* spTouchZoomStartThreshold = builder.get("spTouchZoomStartThreshold");
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spTouchZoomStartThreshold), settings->getTouchZoomStartThreshold());
+    setSpin(spTouchZoomStartThreshold, settings->getTouchZoomStartThreshold());
 
     {
         int time = 0;
@@ -490,20 +645,20 @@ void SettingsDialog::load() {
         settings->getStrokeFilter(&time, &length, &successive);
 
         GtkWidget* spStrokeIgnoreTime = builder.get("spStrokeIgnoreTime");
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(spStrokeIgnoreTime), time);
+        setSpin(spStrokeIgnoreTime, time);
         GtkWidget* spStrokeIgnoreLength = builder.get("spStrokeIgnoreLength");
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(spStrokeIgnoreLength), length);
+        setSpin(spStrokeIgnoreLength, length);
         GtkWidget* spStrokeSuccessiveTime = builder.get("spStrokeSuccessiveTime");
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(spStrokeSuccessiveTime), successive);
+        setSpin(spStrokeSuccessiveTime, successive);
     }
 
 
-    auto* zoomCallibAutomaticCb = GTK_CHECK_BUTTON(builder.get("zoomCallibAutomaticCb"));
+    auto* zoomCallibAutomaticCb = builder.get("zoomCallibAutomaticCb");
     auto* zoomCallibSlider = GTK_RANGE(builder.get("zoomCallibSlider"));
 
     g_signal_connect_object(
             zoomCallibAutomaticCb, "notify::active", G_CALLBACK(+[](GObject* btn, GParamSpec*, gpointer slider) {
-                bool active = gtk_check_button_get_active(GTK_CHECK_BUTTON(btn));
+                bool active = adw_switch_row_get_active(ADW_SWITCH_ROW(btn));
                 gtk_widget_set_sensitive(GTK_WIDGET(slider), !active);
                 if (active) {
                     auto dpi = xoj::util::gtk::getWidgetDPI(GTK_WIDGET(slider));
@@ -513,7 +668,7 @@ void SettingsDialog::load() {
             zoomCallibSlider, GConnectFlags(0));
 
     if (auto dpi = settings->getDisplayDpi(); dpi == -1) {
-        gtk_check_button_set_active(GTK_CHECK_BUTTON(builder.get("zoomCallibAutomaticCb")), true);
+        loadCheckbox("zoomCallibAutomaticCb", true);
         g_signal_connect(zoomCallibSlider, "realize", G_CALLBACK(+[](GtkWidget* slider, gpointer) {
                              auto dpi = xoj::util::gtk::getWidgetDPI(slider);
                              gtk_range_set_value(GTK_RANGE(slider), dpi.value_or(Util::DPI_NORMALIZATION_FACTOR));
@@ -521,7 +676,7 @@ void SettingsDialog::load() {
                          nullptr);
         this->setDpi(72);
     } else {
-        gtk_check_button_set_active(GTK_CHECK_BUTTON(builder.get("zoomCallibAutomaticCb")), false);
+        loadCheckbox("zoomCallibAutomaticCb", false);
         this->setDpi(dpi);
     }
     gtk_range_set_value(zoomCallibSlider, this->dpi);
@@ -531,120 +686,115 @@ void SettingsDialog::load() {
     loadSlider("scalePressureMultiplier", settings->getPressureMultiplier());
 
     GdkRGBA color = Util::rgb_to_GdkRGBA(settings->getBorderColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("colorBorder")), &color);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("colorBorder")), &color);
     color = Util::rgb_to_GdkRGBA(settings->getBackgroundColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("colorBackground")), &color);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("colorBackground")), &color);
     color = Util::rgb_to_GdkRGBA(settings->getSelectionColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("colorSelection")), &color);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("colorSelection")), &color);
     color = Util::rgb_to_GdkRGBA(settings->getActiveSelectionColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("colorSelectionActive")), &color);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("colorSelectionActive")), &color);
 
     {
         const auto& recolor = settings->getRecolorParameters();
         loadCheckbox("cbRecolorDrawingArea", recolor.recolorizeMainView);
         loadCheckbox("cbRecolorPreviewSidebar", recolor.recolorizeSidebarMiniatures);
         color = Util::argb_to_GdkRGBA(recolor.recolor.getLight());
-        gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("recolorLight")), &color);
+        gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("recolorLight")), &color);
         color = Util::argb_to_GdkRGBA(recolor.recolor.getDark());
-        gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("recolorDark")), &color);
+        gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("recolorDark")), &color);
     }
 
     loadCheckbox("cbHighlightPosition", settings->isHighlightPosition());
     color = Util::argb_to_GdkRGBA(settings->getCursorHighlightColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("cursorHighlightColor")), &color);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("cursorHighlightColor")), &color);
     color = Util::argb_to_GdkRGBA(settings->getCursorHighlightBorderColor());
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(builder.get("cursorHighlightBorderColor")), &color);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("cursorHighlightRadius")),
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("cursorHighlightBorderColor")), &color);
+    setSpin(builder.get("cursorHighlightRadius"),
                               settings->getCursorHighlightRadius());
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("cursorHighlightBorderWidth")),
+    setSpin(builder.get("cursorHighlightBorderWidth"),
                               settings->getCursorHighlightBorderWidth());
 
     switch (settings->getStylusCursorType()) {
         case STYLUS_CURSOR_NONE:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 0);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbStylusCursorType")), 0);
             break;
         case STYLUS_CURSOR_BIG:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 2);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbStylusCursorType")), 2);
             break;
         case STYLUS_CURSOR_ARROW:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 3);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbStylusCursorType")), 3);
             break;
         case STYLUS_CURSOR_DOT:
         default:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")), 1);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbStylusCursorType")), 1);
             break;
     }
 
     switch (settings->getEraserVisibility()) {
         case ERASER_VISIBILITY_NEVER:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbEraserVisibility")), 0);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbEraserVisibility")), 0);
             break;
         case ERASER_VISIBILITY_HOVER:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbEraserVisibility")), 2);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbEraserVisibility")), 2);
             break;
         case ERASER_VISIBILITY_TOUCH:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbEraserVisibility")), 3);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbEraserVisibility")), 3);
             break;
         case ERASER_VISIBILITY_ALWAYS:
         default:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbEraserVisibility")), 1);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbEraserVisibility")), 1);
             break;
     }
 
     switch (settings->getIconTheme()) {
         case ICON_THEME_LUCIDE:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbIconTheme")), 1);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbIconTheme")), 1);
             break;
         case ICON_THEME_COLOR:
         default:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbIconTheme")), 0);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbIconTheme")), 0);
             break;
     }
 
     switch (settings->getThemeVariant()) {
         case THEME_VARIANT_FORCE_LIGHT:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbThemeVariant")), 1);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbThemeVariant")), 1);
             break;
         case THEME_VARIANT_FORCE_DARK:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbThemeVariant")), 2);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbThemeVariant")), 2);
             break;
         case THEME_VARIANT_USE_SYSTEM:
         default:
-            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbThemeVariant")), 0);
+            adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbThemeVariant")), 0);
             break;
     }
 
     auto viewMode = settings->getViewModes().at(PresetViewModeIds::VIEW_MODE_FULLSCREEN);
-    bool showFullscreenMenubar = viewMode.showMenubar;
     bool showFullscreenToolbar = viewMode.showToolbar;
     bool showFullscreenSidebar = viewMode.showSidebar;
     viewMode = settings->getViewModes().at(PresetViewModeIds::VIEW_MODE_PRESENTATION);
-    bool showPresentationMenubar = viewMode.showMenubar;
     bool showPresentationToolbar = viewMode.showToolbar;
     bool showPresentationSidebar = viewMode.showSidebar;
     bool goPresentationFullscreen = viewMode.goFullscreen;
 
-    loadCheckbox("cbShowFullscreenMenubar", showFullscreenMenubar);
     loadCheckbox("cbShowFullscreenToolbar", showFullscreenToolbar);
     loadCheckbox("cbShowFullscreenSidebar", showFullscreenSidebar);
-    loadCheckbox("cbShowPresentationMenubar", showPresentationMenubar);
     loadCheckbox("cbShowPresentationToolbar", showPresentationToolbar);
     loadCheckbox("cbShowPresentationSidebar", showPresentationSidebar);
     loadCheckbox("cbPresentationGoFullscreen", goPresentationFullscreen);
-    loadCheckbox("cbHideMenubarStartup", settings->isMenubarVisible());
     loadCheckbox("cbShowFilepathInTitlebar", settings->isFilepathInTitlebarShown());
     loadCheckbox("cbShowPageNumberInTitlebar", settings->isPageNumberInTitlebarShown());
 
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("preloadPagesBefore")),
+    setSpin(builder.get("preloadPagesBefore"),
                               static_cast<double>(settings->getPreloadPagesBefore()));
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("preloadPagesAfter")),
+    setSpin(builder.get("preloadPagesAfter"),
                               static_cast<double>(settings->getPreloadPagesAfter()));
     loadCheckbox("cbEagerPageCleanup", settings->isEagerPageCleanup());
 
     disableWithCheckbox("cbUnlimitedScrolling", "cbAddVerticalSpace");
     disableWithCheckbox("cbUnlimitedScrolling", "cbAddHorizontalSpace");
 
-    enableWithCheckbox("cbAutosave", "boxAutosave");
+    enableWithCheckbox("cbAutosave", "spAutosaveTimeout");
     enableWithCheckbox("cbIgnoreFirstStylusEvents", "spNumIgnoredStylusEvents");
     enableWithEnabledCheckbox("cbAddVerticalSpace", "spAddVerticalSpaceAbove");
     enableWithEnabledCheckbox("cbAddHorizontalSpace", "spAddHorizontalSpaceRight");
@@ -654,10 +804,8 @@ void SettingsDialog::load() {
     enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeIgnoreTime");
     enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeIgnoreLength");
     enableWithCheckbox("cbStrokeFilterEnabled", "spStrokeSuccessiveTime");
-    enableWithCheckbox("cbStrokeFilterEnabled", "cbDoActionOnStrokeFiltered");
     enableWithCheckbox("cbStrokeFilterEnabled", "cbTrySelectOnStrokeFiltered");
-    enableWithCheckbox("cbEnableZoomGestures", "gdStartZoomAtSetting");
-    enableWithCheckbox("cbDisableTouchOnPenNear", "boxInternalHandRecognition");
+    enableWithCheckbox("cbEnableZoomGestures", "spTouchZoomStartThreshold");
     customHandRecognitionToggled();
     customStylusIconTypeChanged();
     updatePressureSensitivityOptions();
@@ -677,7 +825,7 @@ void SettingsDialog::load() {
         methodId = 2;
     }
 
-    gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbTouchDisableMethod")), methodId);
+    adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbTouchDisableMethod")), static_cast<guint>(methodId));
 
     string cmd;
     touch.getString("cmdEnable", cmd);
@@ -689,58 +837,65 @@ void SettingsDialog::load() {
 
     int timeoutMs = 1000;
     touch.getInt("timeout", timeoutMs);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("spTouchDisableTimeout")), timeoutMs / 1000.0);
+    setSpin(builder.get("spTouchDisableTimeout"), timeoutMs / 1000.0);
 
 #ifdef ENABLE_AUDIO
     setAudioRecordingFolder(settings->getAudioFolder());
     if (this->control->getAudioController()) {
         this->audioInputDevices = this->control->getAudioController()->getInputDevices();
-        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(builder.get("cbAudioInputDevice")), "", "System default");
-        gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioInputDevice")), 0);
-        for (auto& audioInputDevice: this->audioInputDevices) {
-            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(builder.get("cbAudioInputDevice")), "",
-                                      audioInputDevice.getDeviceName().c_str());
-        }
-        for (size_t i = 0; i < this->audioInputDevices.size(); i++) {
-            if (this->audioInputDevices[i].getSelected()) {
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioInputDevice")), static_cast<gint>(i + 1));
+        {
+            auto* ddInput = ADW_COMBO_ROW(builder.get("cbAudioInputDevice"));
+            xoj::util::GObjectSPtr<GtkStringList> inputModel(gtk_string_list_new(nullptr), xoj::util::adopt);
+            gtk_string_list_append(inputModel.get(), "System default");
+            guint selectedInput = 0;
+            for (size_t i = 0; i < this->audioInputDevices.size(); i++) {
+                gtk_string_list_append(inputModel.get(), this->audioInputDevices[i].getDeviceName().c_str());
+                if (this->audioInputDevices[i].getSelected()) {
+                    selectedInput = static_cast<guint>(i + 1);
+                }
             }
+            adw_combo_row_set_model(ddInput, G_LIST_MODEL(inputModel.get()));
+            adw_combo_row_set_selected(ddInput, selectedInput);
         }
 
         this->audioOutputDevices = this->control->getAudioController()->getOutputDevices();
-        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(builder.get("cbAudioOutputDevice")), "", "System default");
-        gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioOutputDevice")), 0);
-        for (auto& audioOutputDevice: this->audioOutputDevices) {
-            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(builder.get("cbAudioOutputDevice")), "",
-                                      audioOutputDevice.getDeviceName().c_str());
-        }
-        for (size_t i = 0; i < this->audioOutputDevices.size(); i++) {
-            if (this->audioOutputDevices[i].getSelected()) {
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioOutputDevice")), static_cast<gint>(i + 1));
+        {
+            auto* ddOutput = ADW_COMBO_ROW(builder.get("cbAudioOutputDevice"));
+            xoj::util::GObjectSPtr<GtkStringList> outputModel(gtk_string_list_new(nullptr), xoj::util::adopt);
+            gtk_string_list_append(outputModel.get(), "System default");
+            guint selectedOutput = 0;
+            for (size_t i = 0; i < this->audioOutputDevices.size(); i++) {
+                gtk_string_list_append(outputModel.get(), this->audioOutputDevices[i].getDeviceName().c_str());
+                if (this->audioOutputDevices[i].getSelected()) {
+                    selectedOutput = static_cast<guint>(i + 1);
+                }
             }
+            adw_combo_row_set_model(ddOutput, G_LIST_MODEL(outputModel.get()));
+            adw_combo_row_set_selected(ddOutput, selectedOutput);
         }
 
         switch (static_cast<int>(settings->getAudioSampleRate())) {
             case 16000:
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioSampleRate")), 0);
+                adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbAudioSampleRate")), 0);
                 break;
             case 96000:
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioSampleRate")), 2);
+                adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbAudioSampleRate")), 2);
                 break;
             case 192000:
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioSampleRate")), 3);
+                adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbAudioSampleRate")), 3);
                 break;
             case 44100:
             default:
-                gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbAudioSampleRate")), 1);
+                adw_combo_row_set_selected(ADW_COMBO_ROW(builder.get("cbAudioSampleRate")), 1);
                 break;
         }
 
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("spAudioGain")), settings->getAudioGain());
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(builder.get("spDefaultSeekTime")), settings->getDefaultSeekTime());
+        setSpin(builder.get("spAudioGain"), settings->getAudioGain());
+        setSpin(builder.get("spDefaultSeekTime"), settings->getDefaultSeekTime());
     }
 #else
-    gtk_widget_hide(builder.get("audioRecordingTabBox"));
+    adw_preferences_window_remove(ADW_PREFERENCES_WINDOW(window.get()),
+                                  ADW_PREFERENCES_PAGE(builder.get("pageAudio")));
 #endif
 
     this->latexPanel.load(settings->latexSettings);
@@ -764,7 +919,6 @@ void SettingsDialog::save() {
     settings->setUnlimitedScrolling(getCheckbox("cbUnlimitedScrolling"));
     settings->setDrawDirModsEnabled(getCheckbox("cbDrawDirModsEnabled"));
     settings->setStrokeFilterEnabled(getCheckbox("cbStrokeFilterEnabled"));
-    settings->setDoActionOnStrokeFiltered(getCheckbox("cbDoActionOnStrokeFiltered"));
     settings->setTrySelectOnStrokeFiltered(getCheckbox("cbTrySelectOnStrokeFiltered"));
     settings->setSnapRecognizedShapesEnabled(getCheckbox("cbSnapRecognizedShapesEnabled"));
     settings->setRestoreLineWidthEnabled(getCheckbox("cbRestoreLineWidthEnabled"));
@@ -782,30 +936,30 @@ void SettingsDialog::save() {
      */
     settings->setUseSpacesAsTab(getCheckbox("cbUseSpacesAsTab"));
     settings->setNumberOfSpacesForTab(static_cast<unsigned int>(
-            gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(builder.get("sbNumberOfSpacesForTab")))));
+            spinInt(builder.get("sbNumberOfSpacesForTab"))));
 
     settings->setLaserPointerFadeOutTime(static_cast<unsigned int>(
-            gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(builder.get("sbLaserFadeOutTime")))));
+            spinInt(builder.get("sbLaserFadeOutTime"))));
 
     /**
      * Stabilizer related settings
      */
     settings->setStabilizerAveragingMethod(static_cast<StrokeStabilizer::AveragingMethod>(
-            gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbStabilizerAveragingMethods")))));
+            adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbStabilizerAveragingMethods")))));
     settings->setStabilizerPreprocessor(static_cast<StrokeStabilizer::Preprocessor>(
-            gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbStabilizerPreprocessors")))));
+            adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbStabilizerPreprocessors")))));
     settings->setStabilizerBuffersize(static_cast<size_t>(
-            gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(builder.get("sbStabilizerBuffersize")))));
+            spinInt(builder.get("sbStabilizerBuffersize"))));
     settings->setStabilizerDeadzoneRadius(
-            gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("sbStabilizerDeadzoneRadius"))));
-    settings->setStabilizerDrag(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("sbStabilizerDrag"))));
-    settings->setStabilizerMass(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("sbStabilizerMass"))));
-    settings->setStabilizerSigma(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("sbStabilizerSigma"))));
+            spinValue(builder.get("sbStabilizerDeadzoneRadius")));
+    settings->setStabilizerDrag(spinValue(builder.get("sbStabilizerDrag")));
+    settings->setStabilizerMass(spinValue(builder.get("sbStabilizerMass")));
+    settings->setStabilizerSigma(spinValue(builder.get("sbStabilizerSigma")));
     settings->setStabilizerCuspDetection(getCheckbox("cbStabilizerEnableCuspDetection"));
     settings->setStabilizerFinalizeStroke(getCheckbox("cbStabilizerEnableFinalizeStroke"));
 
     settings->setSidebarNumberingStyle(static_cast<SidebarNumberingStyle>(
-            gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbSidebarPageNumberStyle")))));
+            adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbSidebarPageNumberStyle")))));
 
     auto scrollbarHideType =
             static_cast<std::make_unsigned<std::underlying_type<ScrollbarHideType>::type>::type>(SCROLLBAR_HIDE_NONE);
@@ -817,39 +971,30 @@ void SettingsDialog::save() {
     }
     settings->setScrollbarHideType(static_cast<ScrollbarHideType>(scrollbarHideType));
 
-    GdkRGBA color;
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("colorBorder")), &color);
-    settings->setBorderColor(Util::GdkRGBA_to_argb(color));
+    auto getButtonColor = [&](const char* id) -> Color {
+        const GdkRGBA* c = gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get(id)));
+        return c ? Util::GdkRGBA_to_argb(*c) : Colors::black;
+    };
 
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("colorBackground")), &color);
-    settings->setBackgroundColor(Util::GdkRGBA_to_argb(color));
-
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("colorSelection")), &color);
-    settings->setSelectionColor(Util::GdkRGBA_to_argb(color));
-
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("colorSelectionActive")), &color);
-    settings->setActiveSelectionColor(Util::GdkRGBA_to_argb(color));
+    settings->setBorderColor(getButtonColor("colorBorder"));
+    settings->setBackgroundColor(getButtonColor("colorBackground"));
+    settings->setSelectionColor(getButtonColor("colorSelection"));
+    settings->setActiveSelectionColor(getButtonColor("colorSelectionActive"));
 
     {
-        GdkRGBA color2;
-        gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("recolorLight")), &color);
-        gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("recolorDark")), &color2);
-
         settings->setRecolorParameters({getCheckbox("cbRecolorDrawingArea"), getCheckbox("cbRecolorPreviewSidebar"),
-                                        Recolor(Util::GdkRGBA_to_argb(color), Util::GdkRGBA_to_argb(color2))});
+                                        Recolor(getButtonColor("recolorLight"), getButtonColor("recolorDark"))});
     }
 
     settings->setHighlightPosition(getCheckbox("cbHighlightPosition"));
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("cursorHighlightColor")), &color);
-    settings->setCursorHighlightColor(Util::GdkRGBA_to_argb(color));
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(builder.get("cursorHighlightBorderColor")), &color);
-    settings->setCursorHighlightBorderColor(Util::GdkRGBA_to_argb(color));
+    settings->setCursorHighlightColor(getButtonColor("cursorHighlightColor"));
+    settings->setCursorHighlightBorderColor(getButtonColor("cursorHighlightBorderColor"));
     GtkWidget* spCursorHighlightRadius = builder.get("cursorHighlightRadius");
-    settings->setCursorHighlightRadius(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spCursorHighlightRadius)));
+    settings->setCursorHighlightRadius(spinValue(spCursorHighlightRadius));
     GtkWidget* spCursorHighlightBorderWidth = builder.get("cursorHighlightBorderWidth");
-    settings->setCursorHighlightBorderWidth(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spCursorHighlightBorderWidth)));
+    settings->setCursorHighlightBorderWidth(spinValue(spCursorHighlightBorderWidth));
 
-    switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbStylusCursorType")))) {
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbStylusCursorType")))) {
         case 0:
             settings->setStylusCursorType(STYLUS_CURSOR_NONE);
             break;
@@ -865,7 +1010,7 @@ void SettingsDialog::save() {
             break;
     }
 
-    switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbEraserVisibility")))) {
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbEraserVisibility")))) {
         case 0:
             settings->setEraserVisibility(ERASER_VISIBILITY_NEVER);
             break;
@@ -881,7 +1026,7 @@ void SettingsDialog::save() {
             break;
     }
 
-    switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbIconTheme")))) {
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbIconTheme")))) {
         case 1:
             settings->setIconTheme(ICON_THEME_LUCIDE);
             break;
@@ -891,7 +1036,7 @@ void SettingsDialog::save() {
             break;
     }
 
-    switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbThemeVariant")))) {
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbThemeVariant")))) {
         case 1:
             settings->setThemeVariant(THEME_VARIANT_FORCE_LIGHT);
             break;
@@ -906,28 +1051,25 @@ void SettingsDialog::save() {
 
     ViewMode viewModeFullscreen;
     viewModeFullscreen.goFullscreen = true;
-    viewModeFullscreen.showMenubar = getCheckbox("cbShowFullscreenMenubar");
     viewModeFullscreen.showToolbar = getCheckbox("cbShowFullscreenToolbar");
     viewModeFullscreen.showSidebar = getCheckbox("cbShowFullscreenSidebar");
     settings->setViewMode(PresetViewModeIds::VIEW_MODE_FULLSCREEN, viewModeFullscreen);
 
     ViewMode viewModePresentation;
-    viewModePresentation.showMenubar = getCheckbox("cbShowPresentationMenubar");
     viewModePresentation.showToolbar = getCheckbox("cbShowPresentationToolbar");
     viewModePresentation.showSidebar = getCheckbox("cbShowPresentationSidebar");
     viewModePresentation.goFullscreen = getCheckbox("cbPresentationGoFullscreen");
     settings->setViewMode(PresetViewModeIds::VIEW_MODE_PRESENTATION, viewModePresentation);
 
-    settings->setMenubarVisible(getCheckbox("cbHideMenubarStartup"));
     settings->setFilepathInTitlebarShown(getCheckbox("cbShowFilepathInTitlebar"));
     settings->setPageNumberInTitlebarShown(getCheckbox("cbShowPageNumberInTitlebar"));
 
-    constexpr auto spinAsUint = [&](GtkSpinButton* btn) {
-        int v = gtk_spin_button_get_value_as_int(btn);
+    constexpr auto spinAsUint = [&](GtkWidget* row) {
+        int v = spinInt(row);
         return v < 0 ? 0U : static_cast<unsigned int>(v);
     };
-    unsigned int preloadPagesBefore = spinAsUint(GTK_SPIN_BUTTON(builder.get("preloadPagesBefore")));
-    unsigned int preloadPagesAfter = spinAsUint(GTK_SPIN_BUTTON(builder.get("preloadPagesAfter")));
+    unsigned int preloadPagesBefore = spinAsUint(builder.get("preloadPagesBefore"));
+    unsigned int preloadPagesAfter = spinAsUint(builder.get("preloadPagesAfter"));
     settings->setPreloadPagesAfter(preloadPagesAfter);
     settings->setPreloadPagesBefore(preloadPagesBefore);
     settings->setEagerPageCleanup(getCheckbox("cbEagerPageCleanup"));
@@ -938,90 +1080,90 @@ void SettingsDialog::save() {
             xoj::util::utf8(gtk_editable_get_text(GTK_EDITABLE(builder.get("txtDefaultPdfName")))).str());
 
     GtkWidget* spAutosaveTimeout = builder.get("spAutosaveTimeout");
-    int autosaveTimeout = static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spAutosaveTimeout)));
+    int autosaveTimeout = static_cast<int>(spinValue(spAutosaveTimeout));
     settings->setAutosaveTimeout(autosaveTimeout);
 
     if (getCheckbox("cbIgnoreFirstStylusEvents")) {
         GtkWidget* spNumIgnoredStylusEvents = builder.get("spNumIgnoredStylusEvents");
         int numIgnoredStylusEvents =
-                static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spNumIgnoredStylusEvents)));
+                static_cast<int>(spinValue(spNumIgnoredStylusEvents));
         settings->setIgnoredStylusEvents(numIgnoredStylusEvents);
     } else {
         settings->setIgnoredStylusEvents(0);  // This means nothing will be ignored
     }
 
     GtkWidget* spPairsOffset = builder.get("spPairsOffset");
-    int numPairsOffset = static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spPairsOffset)));
+    int numPairsOffset = static_cast<int>(spinValue(spPairsOffset));
     settings->setPairsOffset(numPairsOffset);
 
-    if (getCheckbox("rdLastPageAppendDisabled")) {
-        settings->setEmptyLastPageAppend(EmptyLastPageAppendType::Disabled);
-    } else if (getCheckbox("rdLastPageAppendOnDrawOfLastPage")) {
-        settings->setEmptyLastPageAppend(EmptyLastPageAppendType::OnDrawOfLastPage);
-    } else if (getCheckbox("rdLastPageAppendOnScrollToEndOfLastPage")) {
-        settings->setEmptyLastPageAppend(EmptyLastPageAppendType::OnScrollToEndOfLastPage);
-    } else {
-        settings->setEmptyLastPageAppend(EmptyLastPageAppendType::Disabled);
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbLastPageAppend")))) {
+        case 0:
+            settings->setEmptyLastPageAppend(EmptyLastPageAppendType::OnDrawOfLastPage);
+            break;
+        case 1:
+            settings->setEmptyLastPageAppend(EmptyLastPageAppendType::OnScrollToEndOfLastPage);
+            break;
+        case 2:
+        default:
+            settings->setEmptyLastPageAppend(EmptyLastPageAppendType::Disabled);
+            break;
     }
 
-    settings->setEdgePanSpeed(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("edgePanSpeed"))));
-    settings->setEdgePanMaxMult(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("edgePanMaxMult"))));
+    settings->setEdgePanSpeed(spinValue(builder.get("edgePanSpeed")));
+    settings->setEdgePanMaxMult(spinValue(builder.get("edgePanMaxMult")));
 
     GtkWidget* spZoomStep = builder.get("spZoomStep");
-    double zoomStep = gtk_spin_button_get_value(GTK_SPIN_BUTTON(spZoomStep));
+    double zoomStep = spinValue(spZoomStep);
     settings->setZoomStep(zoomStep);
 
     GtkWidget* spZoomStepScroll = builder.get("spZoomStepScroll");
-    double zoomStepScroll = gtk_spin_button_get_value(GTK_SPIN_BUTTON(spZoomStepScroll));
+    double zoomStepScroll = spinValue(spZoomStepScroll);
     settings->setZoomStepScroll(zoomStepScroll);
 
-    GtkWidget* cbForceZoomToFitOnLoad = builder.get("cbForceZoomToFitOnLoad");
-    const bool forceZoomToFitOnLoad = gtk_check_button_get_active(GTK_CHECK_BUTTON(cbForceZoomToFitOnLoad));
-    settings->setForceZoomToFitOnLoad(forceZoomToFitOnLoad);
+    settings->setForceZoomToFitOnLoad(getCheckbox("cbForceZoomToFitOnLoad"));
 
     GtkWidget* spAddHorizontalSpaceRight = builder.get("spAddHorizontalSpaceRight");
     const int addHorizontalSpaceAmountRight =
-            static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spAddHorizontalSpaceRight)));
+            static_cast<int>(spinValue(spAddHorizontalSpaceRight));
     settings->setAddHorizontalSpaceAmountRight(addHorizontalSpaceAmountRight);
 
     GtkWidget* spAddVerticalSpaceAbove = builder.get("spAddVerticalSpaceAbove");
     const int addVerticalSpaceAmountAbove =
-            static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spAddVerticalSpaceAbove)));
+            static_cast<int>(spinValue(spAddVerticalSpaceAbove));
     settings->setAddVerticalSpaceAmountAbove(addVerticalSpaceAmountAbove);
 
     GtkWidget* spAddHorizontalSpaceLeft = builder.get("spAddHorizontalSpaceLeft");
     const int addHorizontalSpaceAmountLeft =
-            static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spAddHorizontalSpaceLeft)));
+            static_cast<int>(spinValue(spAddHorizontalSpaceLeft));
     settings->setAddHorizontalSpaceAmountLeft(addHorizontalSpaceAmountLeft);
 
     GtkWidget* spAddVerticalSpaceBelow = builder.get("spAddVerticalSpaceBelow");
     const int addVerticalSpaceAmountBelow =
-            static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spAddVerticalSpaceBelow)));
+            static_cast<int>(spinValue(spAddVerticalSpaceBelow));
     settings->setAddVerticalSpaceAmountBelow(addVerticalSpaceAmountBelow);
 
 
     GtkWidget* spDrawDirModsRadius = builder.get("spDrawDirModsRadius");
-    int drawDirModsRadius = static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spDrawDirModsRadius)));
+    int drawDirModsRadius = static_cast<int>(spinValue(spDrawDirModsRadius));
     settings->setDrawDirModsRadius(drawDirModsRadius);
 
     GtkWidget* spStrokeIgnoreTime = builder.get("spStrokeIgnoreTime");
-    int strokeIgnoreTime = static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spStrokeIgnoreTime)));
+    int strokeIgnoreTime = static_cast<int>(spinValue(spStrokeIgnoreTime));
     GtkWidget* spStrokeIgnoreLength = builder.get("spStrokeIgnoreLength");
-    double strokeIgnoreLength = gtk_spin_button_get_value(GTK_SPIN_BUTTON(spStrokeIgnoreLength));
+    double strokeIgnoreLength = spinValue(spStrokeIgnoreLength);
     GtkWidget* spStrokeSuccessiveTime = builder.get("spStrokeSuccessiveTime");
-    int strokeSuccessiveTime = static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(spStrokeSuccessiveTime)));
+    int strokeSuccessiveTime = static_cast<int>(spinValue(spStrokeSuccessiveTime));
     settings->setStrokeFilter(strokeIgnoreTime, strokeIgnoreLength, strokeSuccessiveTime);
 
     GtkWidget* spTouchZoomStartThreshold = builder.get("spTouchZoomStartThreshold");
-    double zoomStartThreshold = gtk_spin_button_get_value(GTK_SPIN_BUTTON(spTouchZoomStartThreshold));
+    double zoomStartThreshold = spinValue(spTouchZoomStartThreshold);
     settings->setTouchZoomStartThreshold(zoomStartThreshold);
 
     GtkWidget* spReRenderThreshold = builder.get("spReRenderThreshold");
-    double rerenderThreshold = gtk_spin_button_get_value(GTK_SPIN_BUTTON(spReRenderThreshold));
+    double rerenderThreshold = spinValue(spReRenderThreshold);
     settings->setPDFPageRerenderThreshold(rerenderThreshold);
 
-    settings->setDisplayDpi(gtk_check_button_get_active(GTK_CHECK_BUTTON(builder.get("zoomCallibAutomaticCb"))) ? -1 :
-                                                                                                                  dpi);
+    settings->setDisplayDpi(getCheckbox("zoomCallibAutomaticCb") ? -1 : dpi);
 
     for (auto&& bcg: this->buttonConfigs) {
         bcg->saveSettings();
@@ -1031,7 +1173,7 @@ void SettingsDialog::save() {
 
     SElement& touch = settings->getCustomElement("touch");
     touch.setBool("disableTouch", getCheckbox("cbDisableTouchOnPenNear"));
-    int touchMethod = gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbTouchDisableMethod")));
+    guint touchMethod = adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbTouchDisableMethod")));
 
     switch (touchMethod) {
         case 1:
@@ -1049,38 +1191,36 @@ void SettingsDialog::save() {
 
     touch.setInt(
             "timeout",
-            static_cast<int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spTouchDisableTimeout"))) * 1000));
+            static_cast<int>(spinValue(builder.get("spTouchDisableTimeout")) * 1000));
 
     settings->setSnapRotationTolerance(
-            static_cast<double>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spSnapRotationTolerance")))));
+            static_cast<double>(spinValue(builder.get("spSnapRotationTolerance"))));
     settings->setSnapGridTolerance(
-            static_cast<double>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spSnapGridTolerance")))));
+            static_cast<double>(spinValue(builder.get("spSnapGridTolerance"))));
     settings->setSnapGridSize(static_cast<double>(
-            gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spSnapGridSize"))) * DEFAULT_GRID_SIZE));
+            spinValue(builder.get("spSnapGridSize")) * DEFAULT_GRID_SIZE));
 
     settings->setStrokeRecognizerMinSize(
-            static_cast<double>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spStrokeRecognizerMinSize")))));
+            static_cast<double>(spinValue(builder.get("spStrokeRecognizerMinSize"))));
 
 #ifdef ENABLE_AUDIO
     settings->setAudioFolder(audioRecordingsFolder);
 
-    size_t selectedInputDeviceIndex =
-            static_cast<size_t>(gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbAudioInputDevice"))));
-    if (selectedInputDeviceIndex == 0) {
+    guint selectedInputDeviceIndex = adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbAudioInputDevice")));
+    if (selectedInputDeviceIndex == 0 || selectedInputDeviceIndex == GTK_INVALID_LIST_POSITION) {
         settings->setAudioInputDevice(Settings::AUDIO_INPUT_SYSTEM_DEFAULT);
     } else if (selectedInputDeviceIndex - 1 < this->audioInputDevices.size()) {
         settings->setAudioInputDevice(this->audioInputDevices[selectedInputDeviceIndex - 1].getIndex());
     }
 
-    size_t selectedOutputDeviceIndex =
-            static_cast<size_t>(gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbAudioOutputDevice"))));
-    if (selectedOutputDeviceIndex == 0) {
+    guint selectedOutputDeviceIndex = adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbAudioOutputDevice")));
+    if (selectedOutputDeviceIndex == 0 || selectedOutputDeviceIndex == GTK_INVALID_LIST_POSITION) {
         settings->setAudioOutputDevice(Settings::AUDIO_OUTPUT_SYSTEM_DEFAULT);
     } else if (selectedOutputDeviceIndex - 1 < this->audioOutputDevices.size()) {
         settings->setAudioOutputDevice(this->audioOutputDevices[selectedOutputDeviceIndex - 1].getIndex());
     }
 
-    switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbAudioSampleRate")))) {
+    switch (adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbAudioSampleRate")))) {
         case 0:
             settings->setAudioSampleRate(16000.0);
             break;
@@ -1096,9 +1236,9 @@ void SettingsDialog::save() {
             break;
     }
 
-    settings->setAudioGain(static_cast<double>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spAudioGain")))));
+    settings->setAudioGain(static_cast<double>(spinValue(builder.get("spAudioGain"))));
     settings->setDefaultSeekTime(
-            static_cast<unsigned int>(gtk_spin_button_get_value(GTK_SPIN_BUTTON(builder.get("spDefaultSeekTime")))));
+            static_cast<unsigned int>(spinValue(builder.get("spDefaultSeekTime"))));
 #endif
 
     const std::optional<std::filesystem::path> selectedPalette = paletteTab.getSelectedPalette();
@@ -1120,13 +1260,10 @@ void SettingsDialog::save() {
 
 #ifdef ENABLE_AUDIO
 void SettingsDialog::setAudioRecordingFolder(fs::path folder) {
+    auto* row = ADW_ACTION_ROW(builder.get("fcAudioPath"));
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), false);
     if (folder.empty()) {
-        GtkWidget* lbl = gtk_label_new(nullptr);
-        auto msg = _("Folder not set - Select a folder to enable recording");
-        auto markup = xoj::util::OwnedCString::assumeOwnership(
-                g_markup_printf_escaped("<span style=\"italic\">\%s</span>", msg));
-        gtk_label_set_markup(GTK_LABEL(lbl), markup.get());
-        gtk_button_set_child(GTK_BUTTON(builder.get("fcAudioPath")), lbl);
+        adw_action_row_set_subtitle(row, _("Folder not set - Select a folder to enable recording"));
         audioRecordingsFolder.clear();
     } else {
         if (!fs::is_directory(folder)) {
@@ -1134,7 +1271,7 @@ void SettingsDialog::setAudioRecordingFolder(fs::path folder) {
                       char_cast(folder.u8string().c_str()));
             return;
         }
-        gtk_button_set_label(GTK_BUTTON(builder.get("fcAudioPath")), char_cast(folder.u8string().c_str()));
+        adw_action_row_set_subtitle(row, char_cast(folder.u8string().c_str()));
         audioRecordingsFolder = std::move(folder);
     }
 }

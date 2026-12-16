@@ -18,13 +18,8 @@ class CircularBuffer: private std::vector<T> {
 public:
     CircularBuffer(size_t length): std::vector<T>(length > 1 ? length : 1), length(length > 1 ? length : 1) {}
     ~CircularBuffer() = default;
-    T front() { return (*this)[head]; }
-    T back() {
-        if (head == 0) {
-            return (*this)[length - 1];
-        }
-        return (*this)[head - 1];
-    }
+    T front() const { return (*this)[head]; }
+    T back() const { return (*this)[(head + 1) % length]; }
     void push_front(const T& ev) {
         head++;
         head %= length;
@@ -33,7 +28,7 @@ public:
     void assign(const T& ev) {
         for (T& e: *this) { e = ev; }
     }
-    size_t size() { return length; }
+    size_t size() const noexcept { return length; }
 
     /**
      * Beware: begin and end are not related to the position of the head

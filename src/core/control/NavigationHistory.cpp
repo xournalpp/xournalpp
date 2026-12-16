@@ -42,8 +42,7 @@ NavigationHistory::NavState NavigationHistory::captureState() const {
         return state;
     }
 
-    std::unique_ptr<xoj::util::Rectangle<double>> visibleRect(xournal->getVisibleRect(pageNo));
-    if (visibleRect) {
+    if (auto visibleRect = xournal->getVisibleRect(pageNo)) {
         state.rect = *visibleRect;
     }
 

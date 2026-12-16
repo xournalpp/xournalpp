@@ -1,8 +1,10 @@
 #include "util/OutputStream.h"
 
+#include <algorithm>    // for min
 #include <cassert>
 #include <cerrno>
 #include <cstring>      // for strlen
+#include <limits>       // for numeric_limits
 #include <string_view>  // for string_view
 #include <utility>      // for move
 
@@ -42,21 +44,31 @@ GzOutputStream::~GzOutputStream() {
 auto GzOutputStream::getLastError() const -> const std::string& { return this->error; }
 
 void GzOutputStream::write(const char* data, size_t len) {
-    xoj_assert(len != 0 && this->fp);
-    auto written = gzwrite(this->fp, data, strict_cast<unsigned int>(len));
-    if (as_unsigned(written) != len) {
-        int errnum = 0;
-        const char* error = gzerror(this->fp, &errnum);
-        if (errnum != Z_OK) {
-            this->error = FS(_F("Error writing data to file: \"{1}\"") % this->file.u8string());
-            this->error += "\n" + FS(_F("Error code {1}. Message:") % errnum) + "\n";
-            if (errnum == Z_ERRNO) {
-                // fs error. Fetch the precise message
-                this->error += std::strerror(errno);
-            } else {
-                this->error += error;
+    if (len == 0 || !this->fp || !data) {
+        return;
+    }
+
+    size_t offset = 0;
+    while (offset < len) {
+        const unsigned int chunk =
+                static_cast<unsigned int>(std::min<size_t>(len - offset, std::numeric_limits<unsigned int>::max()));
+        const int written = gzwrite(this->fp, data + offset, chunk);
+        if (written <= 0 || static_cast<unsigned int>(written) != chunk) {
+            int errnum = 0;
+            const char* error = gzerror(this->fp, &errnum);
+            if (errnum != Z_OK) {
+                this->error = FS(_F("Error writing data to file: \"{1}\"") % this->file.u8string());
+                this->error += "\n" + FS(_F("Error code {1}. Message:") % errnum) + "\n";
+                if (errnum == Z_ERRNO) {
+                    // fs error. Fetch the precise message
+                    this->error += std::strerror(errno);
+                } else if (error) {
+                    this->error += error;
+                }
             }
+            return;
         }
+        offset += static_cast<size_t>(written);
     }
 }
 

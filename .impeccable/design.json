@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: Xournal++ (keyboard-first fork)",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "System Accent", "canonical": "@accent_bg_color (Adwaita, user-selectable)", "tonalRamp": ["#0b2a52", "#123f78", "#1a56a0", "#2a6fc8", "#3584e4", "#6aa4ec", "#a3c7f3", "#dbe9fb"] },
+      "accent-text": { "role": "primary", "displayName": "Accent Text", "canonical": "@accent_color (Adwaita; lighter in dark mode)", "tonalRamp": ["#011e3d", "#022f5e", "#03417f", "#0461be", "#2d7fd4", "#6aa3e0", "#a8c9ee", "#dfecfa"] },
+      "window-bg": { "role": "neutral", "displayName": "Window Surface", "canonical": "--window-bg-color (dark: #222226)", "tonalRamp": ["#1d1d20", "#222226", "#2e2e32", "#5e5e64", "#9a9a9f", "#d6d6da", "#ebebed", "#fafafb"] },
+      "view-bg": { "role": "neutral", "displayName": "View White", "canonical": "--view-bg-color / --popover-bg-color (dark: #1d1d20 / #36363a)", "tonalRamp": ["#1d1d20", "#36363a", "#56565b", "#7c7c82", "#a6a6ab", "#cfcfd3", "#ededef", "#ffffff"] },
+      "window-fg": { "role": "neutral", "displayName": "Window Ink", "canonical": "--window-fg-color (dark: #ffffff)", "tonalRamp": ["rgb(0 0 6 / 100%)", "rgb(0 0 6 / 80%)", "rgb(0 0 6 / 60%)", "rgb(0 0 6 / 45%)", "rgb(0 0 6 / 30%)", "rgb(0 0 6 / 18%)", "rgb(0 0 6 / 8%)", "rgb(0 0 6 / 4%)"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Document name in the header bar window title; a bullet prefix marks unsaved changes." },
+      "heading": { "displayName": "Heading", "purpose": "Group titles in the shortcut sheet (Adwaita .heading)." },
+      "body": { "displayName": "Body", "purpose": "Palette command labels, shortcut descriptions (wrap at 28ch), layer popover rows at normal weight." },
+      "caption": { "displayName": "Caption", "purpose": "Status line labels and buttons, palette menu paths; dim, tabular figures." },
+      "keycap": { "displayName": "Key Cap", "purpose": "Key names inside key caps in the palette and shortcut sheet." }
+    },
+    "shadows": [
+      { "name": "keycap-edge", "value": "inset 0 -1px alpha(currentColor, 0.18)", "purpose": "The 1px bottom edge that makes a key cap read as a physical key; the only custom depth in the main chrome." }
+    ],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Key Cap",
+      "kind": "custom",
+      "refersTo": "keycap",
+      "description": "One cap per key, 4px apart; used in command palette rows and the shortcut sheet.",
+      "html": "<span class=\"ds-keys\"><span class=\"ds-keycap\">Ctrl</span><span class=\"ds-keycap\">Shift</span><span class=\"ds-keycap\">S</span></span>",
+      "css": ".ds-keys { display: inline-flex; gap: 4px; align-items: center; color: rgb(0 0 6 / 80%); font-family: system-ui, sans-serif; } .ds-keycap { font-size: 0.85em; font-feature-settings: \"tnum\"; min-width: 1.4em; text-align: center; padding: 1px 6px; border-radius: 5px; background-color: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 -1px color-mix(in srgb, currentColor 18%, transparent); }"
+    },
+    {
+      "name": "Tool Button",
+      "kind": "button",
+      "refersTo": "tool-button-checked",
+      "description": "Flat symbolic icon button in the tool strip; checked state carries the accent wash.",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-tool\" aria-label=\"Hand (G)\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/></svg></button><button class=\"ds-tool\" aria-pressed=\"true\" aria-label=\"Pen (P)\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z\"/></svg></button></div>",
+      "css": ".ds-strip { display: flex; gap: 2px; background: #fafafb; padding: 4px; } .ds-tool { display: inline-grid; place-items: center; padding: 6px; border: none; border-radius: 6px; background: transparent; color: rgb(0 0 6 / 80%); cursor: pointer; transition: background-color 150ms ease; } .ds-tool:hover { background: rgb(0 0 6 / 7%); } .ds-tool:focus-visible { outline: 2px solid color-mix(in srgb, #3584e4 50%, transparent); outline-offset: -2px; } .ds-tool[aria-pressed=\"true\"] { background: color-mix(in srgb, #3584e4 22%, transparent); color: #0461be; }"
+    },
+    {
+      "name": "Status Line",
+      "kind": "nav",
+      "refersTo": "status-line",
+      "description": "28px dim caption line: tool, ink dot, size, hint on the left; page, layer, zoom buttons on the right.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-status-tool\">Pen</span><span class=\"ds-dot\"></span><span class=\"ds-dim\">Medium</span><span class=\"ds-dim ds-hint\">Ctrl+K commands · ? shortcuts</span><button class=\"ds-status-btn\">Page 1 of 1</button><button class=\"ds-status-btn\">Layer 1</button><button class=\"ds-status-btn\">100%</button></div>",
+      "css": ".ds-status { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; background: #fafafb; color: rgb(0 0 6 / 80%); font-family: system-ui, sans-serif; font-size: 0.82em; font-feature-settings: \"tnum\" 1; } .ds-dim { opacity: 0.55; } .ds-hint { flex: 1; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: #3a3ad0; box-shadow: 0 0 0 1px rgb(0 0 6 / 25%); } .ds-status-btn { min-height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: transparent; color: inherit; font: inherit; opacity: 0.55; cursor: pointer; } .ds-status-btn:hover { background: rgb(0 0 6 / 7%); opacity: 0.8; } .ds-status-btn:focus-visible { outline: 2px solid color-mix(in srgb, #3584e4 50%, transparent); }"
+    },
+    {
+      "name": "Command Palette Row",
+      "kind": "custom",
+      "refersTo": "command-palette",
+      "description": "Label, dim menu path, key caps; neutral selection highlight.",
+      "html": "<div class=\"ds-palette\"><input class=\"ds-search\" placeholder=\"Type a command\"><div class=\"ds-row ds-row-selected\"><span class=\"ds-check\"></span><span>Save As</span><span class=\"ds-path\">File</span><span class=\"ds-keys\"><span class=\"ds-keycap\">Ctrl</span><span class=\"ds-keycap\">Shift</span><span class=\"ds-keycap\">S</span></span></div><div class=\"ds-row\"><span class=\"ds-check\"></span><span>Export as PDF</span><span class=\"ds-path\">File</span><span class=\"ds-keys\"></span></div></div>",
+      "css": ".ds-palette { width: 520px; max-width: 100%; padding: 6px; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 5px 1px rgb(0 0 6 / 9%), 0 0 0 1px rgb(0 0 6 / 3%); color: rgb(0 0 6 / 80%); font-family: system-ui, sans-serif; } .ds-search { width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 7px 10px; border: none; border-radius: 6px; background: rgb(0 0 6 / 6%); font: inherit; color: inherit; } .ds-search:focus-visible { outline: 2px solid color-mix(in srgb, #3584e4 50%, transparent); } .ds-row { display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-radius: 6px; } .ds-row:hover, .ds-row-selected { background: rgb(0 0 6 / 7%); } .ds-check { width: 16px; } .ds-path { flex: 1; font-size: 0.82em; opacity: 0.55; } .ds-keys { display: inline-flex; gap: 4px; } .ds-keycap { font-size: 0.85em; font-feature-settings: \"tnum\"; min-width: 1.4em; text-align: center; padding: 1px 6px; border-radius: 5px; background-color: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 -1px color-mix(in srgb, currentColor 18%, transparent); }"
+    },
+    {
+      "name": "Shortcut Sheet Group",
+      "kind": "card",
+      "refersTo": "shortcut-sheet",
+      "description": "Heading plus a two-column grid of key caps and wrapped descriptions.",
+      "html": "<div class=\"ds-group\"><div class=\"ds-heading\">Tools</div><div class=\"ds-grid\"><span class=\"ds-keycap\">P</span><span>Pen</span><span class=\"ds-keycap\">E</span><span>Eraser</span><span class=\"ds-keycap\">1–0</span><span>Select palette color</span></div></div>",
+      "css": ".ds-group { padding: 0 12px 18px; color: rgb(0 0 6 / 80%); font-family: system-ui, sans-serif; background: #ffffff; } .ds-heading { font-weight: 700; margin-bottom: 8px; } .ds-grid { display: grid; grid-template-columns: max-content minmax(0, 28ch); gap: 6px 12px; align-items: center; } .ds-keycap { justify-self: start; font-size: 0.85em; font-feature-settings: \"tnum\"; min-width: 1.4em; text-align: center; padding: 1px 6px; border-radius: 5px; background-color: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 -1px color-mix(in srgb, currentColor 18%, transparent); }"
+    },
+    {
+      "name": "Layer Popover Row",
+      "kind": "button",
+      "refersTo": null,
+      "description": "Frameless, left-aligned, normal-weight menu-row button.",
+      "html": "<div class=\"ds-menu\"><button class=\"ds-menurow\">Show All Layers</button><button class=\"ds-menurow\">Hide All Layers</button><hr class=\"ds-sep\"><button class=\"ds-menurow\">New Layer Above</button></div>",
+      "css": ".ds-menu { display: flex; flex-direction: column; width: 200px; padding: 6px; background: #ffffff; border-radius: 12px; font-family: system-ui, sans-serif; color: rgb(0 0 6 / 80%); } .ds-menurow { text-align: left; font: inherit; font-weight: 400; padding: 6px 10px; border: none; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; } .ds-menurow:hover { background: rgb(0 0 6 / 7%); } .ds-menurow:focus-visible { outline: 2px solid color-mix(in srgb, #3584e4 50%, transparent); outline-offset: -2px; } .ds-sep { border: none; border-top: 1px solid rgb(0 0 6 / 15%); margin: 4px 0; width: 100%; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Instrument Panel",
+    "overview": "The window is a page with a thin instrument panel around it. Everything above and below the canvas is stock Adwaita: an AdwHeaderBar with the document title, one slim strip of symbolic tool icons with no labels, and a 28px status line in dim caption text. The chrome reports state (which tool, which ink, which size, which page, which layer, what zoom); it does not display an inventory of options. Every action is reachable by name through the command palette (Ctrl+K) or by a single bare key, and the two popovers that teach and run those keys (command palette, shortcut sheet) share one visual device: the key cap.\n\nThe system defers to the platform. It carries no custom palette, no custom font, no custom shadows. The system font, the system accent, and Adwaita's light and dark styles are the whole identity; the fork adds only three small rules on top (key caps, the accent-tinted checked state, tabular numbers in the status line). The user's own environment (dark, JetBrains Mono 10, tiling compositor with server-side decorations) therefore flows straight through, and the chrome must look right in it without special casing.\n\nDensity is high and quiet. Icons are monochrome symbolic glyphs (Lucide-derived for tools); color in the chrome comes only from the ink swatches, which are document content, and from the accent on whatever is checked.",
+    "keyCharacteristics": [
+      "Stock Adwaita surfaces, system font, symbolic monochrome icons.",
+      "The accent appears only as the checked state of a tool, size or swatch.",
+      "Status line in dim caption text with tabular numerals.",
+      "Key caps are the shared signature of the palette and the shortcut sheet.",
+      "No labels in the tool strip; names live in tooltips, the palette and the sheet."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "The accent marks what is checked, and only that. The palette's highlighted row uses Adwaita's neutral selection, not the accent.", "section": "colors" },
+      { "name": "The Ink Is Content Rule", "body": "The ten swatches in the tool strip are the user's palette (document ink, loaded from the palette file), never chrome tokens. Do not derive UI colors from them.", "section": "colors" },
+      { "name": "The Tabular Status Rule", "body": "Every number in the status line (page, zoom) uses tabular figures so the line never jitters as values change.", "section": "typography" },
+      { "name": "The Borrowed Depth Rule", "body": "Do not add shadows to main-window chrome. Popovers get their elevation from Adwaita.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do reference Adwaita named colors (`@accent_bg_color`, `@accent_color`, `--window-fg-color`) instead of hex values, so dark mode and the user's accent apply.",
+      "Do use Adwaita style classes (`caption`, `dim-label`, `heading`, `flat`, `navigation-sidebar`) for hierarchy and state before writing CSS.",
+      "Do show a shortcut as key caps wherever it is listed (palette rows, shortcut sheet).",
+      "Do use tabular figures for any changing number in the chrome.",
+      "Do give every new action a name in the command palette, and put its accelerator in its tooltip (\"Undo (Ctrl+Z)\")."
+    ],
+    "donts": [
+      "Don't use the accent for anything but the checked state (no accent text, links, badges or headers in the main chrome).",
+      "Don't add text labels to the tool strip; names belong in tooltips, the palette and the sheet.",
+      "Don't add a second always-visible toolbar row or put controls in the status line beyond page, layer and zoom.",
+      "Don't add shadows or custom surfaces to the header bar, tool strip or status line.",
+      "Don't use full-color or filled icons in the chrome; symbolic, monochrome only."
+    ]
+  }
+}

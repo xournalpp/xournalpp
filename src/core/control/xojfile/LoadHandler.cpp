@@ -394,10 +394,11 @@ void LoadHandler::addImageLegacy(double left, double top, double right, double b
     this->currentElementNaturalSizeLegacy = size;
 }
 
-void LoadHandler::addImage(xoj::util::Matrix matrix) {
+void LoadHandler::addImage(xoj::util::Matrix matrix, std::optional<xoj::util::Size<double>> size) {
     xoj_assert(!this->image);
     this->image = std::make_unique<Image>();
     this->image->setTransformation(matrix);
+    this->currentElementNaturalSizeLegacy = size;
 }
 
 void LoadHandler::setImageData(std::string data) {
@@ -434,17 +435,23 @@ void LoadHandler::finalizeImage() {
 
     if (currentElementFrameLegacy) {
         // To compute the transformation matrix, we need the natural size of the image
-        // If it has been read from the xml file, use it, otherwise, we need to load the iamge via getNaturalSize()
+        // If it has been read from the xml file, use it, otherwise, we need to load the image via getNaturalSize()
         auto [width, height] = currentElementNaturalSizeLegacy ?
                                        *currentElementNaturalSizeLegacy :
                                        this->image->getNaturalSize();  // Effectively loads the image
         if (width != 0 && height != 0) {
             this->image->setTransformation(xoj::util::Matrix::SCALING(currentElementFrameLegacy->width / width,
                                                                       currentElementFrameLegacy->height / height));
+            this->image->setNaturalSize({width, height});
         }
         this->image->move(currentElementFrameLegacy->x, currentElementFrameLegacy->y);
 
         currentElementFrameLegacy = std::nullopt;
+        currentElementNaturalSizeLegacy = std::nullopt;
+    } else if (currentElementNaturalSizeLegacy) {
+        if (currentElementNaturalSizeLegacy->width > 0 && currentElementNaturalSizeLegacy->height > 0) {
+            this->image->setNaturalSize(*currentElementNaturalSizeLegacy);
+        }
         currentElementNaturalSizeLegacy = std::nullopt;
     }
 

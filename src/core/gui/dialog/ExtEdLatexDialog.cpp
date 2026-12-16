@@ -20,7 +20,15 @@
 
 #include "AbstractLatexDialog.h"
 
-constexpr auto UI_FILE_NAME = "extEdTexDialog.glade";
+namespace {
+struct EditorWaitState {
+    xoj::util::AliveToken alive;
+    ExtEdLatexDialog* self;
+    xoj::util::GObjectSPtr<GSubprocess> process;
+};
+}  // namespace
+
+constexpr auto UI_FILE_NAME = "extEdTexDialog.ui";
 constexpr auto UI_DIALOG_ID = "extEdTexDialog";
 
 ExtEdLatexDialog::ExtEdLatexDialog(GladeSearchpath* gladeSearchPath, std::unique_ptr<LatexController> ctrl):
@@ -29,6 +37,7 @@ ExtEdLatexDialog::ExtEdLatexDialog(GladeSearchpath* gladeSearchPath, std::unique
     window.reset(GTK_WINDOW(builder.get(UI_DIALOG_ID)));
     populateStandardWidgetsFromBuilder(builder);
     btContEdit = GTK_BUTTON(builder.get("btContEdit"));
+    editorRow = ADW_ACTION_ROW(builder.get("extEditorRow"));
     connectStandardSignals();
 
     tempf = texCtrl->texTmpDir / "edit.";
@@ -65,16 +74,45 @@ ExtEdLatexDialog::ExtEdLatexDialog(GladeSearchpath* gladeSearchPath, std::unique
 }
 
 ExtEdLatexDialog::~ExtEdLatexDialog() {
+    aliveFlag.invalidate();
+    if (editorCancellable) {
+        g_cancellable_cancel(editorCancellable.get());
+        editorCancellable.reset();
+    }
     try {
-        fs::remove(tempf);
+        std::error_code ec;
+        fs::remove(tempf, ec);
     } catch (const std::system_error& e) {
         g_warning("Failed to remove LaTeX edit file: %s", e.what());
     }
-    if (editorCancellable) {
-        g_cancellable_cancel(editorCancellable);
-        g_object_unref(editorCancellable);
-    }
 };
+
+std::vector<std::string> ExtEdLatexDialog::buildEditorArgv(const std::string& editorCmd, const fs::path& filePath,
+                                                           std::string& errorMsg) {
+    xoj::util::GErrorGuard err{};
+    xoj::util::GStrvGuard parsedArgv{};
+    gint argc = 0;
+
+    if (!g_shell_parse_argv(editorCmd.c_str(), &argc, xoj::util::out_ptr(parsedArgv), xoj::util::out_ptr(err))) {
+        errorMsg = err ? err->message : _("Unknown error");
+        return {};
+    }
+
+    std::vector<std::string> result;
+    if (parsedArgv) {
+        result.reserve(static_cast<size_t>(argc) + 1);
+        for (gint i = 0; i < argc && parsedArgv.get()[i] != nullptr; ++i) {
+            result.emplace_back(parsedArgv.get()[i]);
+        }
+    }
+    if (result.empty()) {
+        errorMsg = _("Empty editor command");
+        return {};
+    }
+
+    result.emplace_back(Util::GFilename(filePath).c_str());
+    return result;
+}
 
 void ExtEdLatexDialog::setCompilationStatus(bool isTexValid, bool isCompilationDone,
                                             const std::string& compilationOutput) {
@@ -92,9 +130,6 @@ void ExtEdLatexDialog::openEditor() {
         return;
     }
 
-    xoj::util::GErrorGuard err{};
-    xoj::util::GStrvGuard argv{};
-
     std::string editorCmd = texCtrl->settings.externalEditorCmd;
     if (editorCmd.empty()) {
         auto maybeEditor = g_getenv("EDITOR");
@@ -107,14 +142,20 @@ void ExtEdLatexDialog::openEditor() {
         }
         editorCmd = maybeEditor;
     }
-    editorCmd += " '";
-    editorCmd += char_cast(tempf.u8string());
-    editorCmd += "'";
 
-    if (!g_shell_parse_argv(editorCmd.c_str(), nullptr, xoj::util::out_ptr(argv), xoj::util::out_ptr(err))) {
-        XojMsgBox::showErrorToUser(getWindow(), FS(_F("Failed to parse external editor command: {1}") % err->message));
+    std::string parseError;
+    std::vector<std::string> argvStrings = buildEditorArgv(editorCmd, tempf, parseError);
+    if (argvStrings.empty()) {
+        XojMsgBox::showErrorToUser(getWindow(), FS(_F("Failed to parse external editor command: {1}") % parseError));
         return;
     }
+
+    std::vector<const char*> cArgv;
+    cArgv.reserve(argvStrings.size() + 1);
+    for (const auto& arg: argvStrings) {
+        cArgv.push_back(arg.c_str());
+    }
+    cArgv.push_back(nullptr);
 
     xoj::util::GObjectSPtr<GSubprocessLauncher> launcher(g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_NONE),
                                                          xoj::util::adopt);
@@ -124,47 +165,59 @@ void ExtEdLatexDialog::openEditor() {
 
     g_subprocess_launcher_setenv(launcher.get(), "XPP_TEXT_COLOR", colorStr.c_str(), TRUE);
 
+    xoj::util::GErrorGuard err{};
     xoj::util::GObjectSPtr<GSubprocess> process(
-            g_subprocess_launcher_spawnv(launcher.get(), argv.get(), xoj::util::out_ptr(err)), xoj::util::adopt);
+            g_subprocess_launcher_spawnv(launcher.get(), cArgv.data(), xoj::util::out_ptr(err)), xoj::util::adopt);
 
     if (err) {
         XojMsgBox::showErrorToUser(getWindow(), FS(_F("Could not spawn editor: {1}") % err->message));
         return;
     }
 
-    gtk_widget_set_sensitive(GTK_WIDGET(btContEdit), false);
+    setEditorRunning(true);
 
-    editorCancellable = g_cancellable_new();
-    g_subprocess_wait_async(process.get(), editorCancellable, reinterpret_cast<GAsyncReadyCallback>(editorWaitCallback),
-                            this);
+    editorCancellable.reset(g_cancellable_new(), xoj::util::adopt);
+    auto* waitState = new EditorWaitState{aliveFlag.token(), this, process};
+    g_subprocess_wait_async(process.get(), editorCancellable.get(),
+                            reinterpret_cast<GAsyncReadyCallback>(editorWaitCallback), waitState);
 }
 
-void ExtEdLatexDialog::editorWaitCallback(GObject* processObj, GAsyncResult* res, ExtEdLatexDialog* self) {
-    auto process = G_SUBPROCESS(processObj);
+void ExtEdLatexDialog::setEditorRunning(bool running) {
+    gtk_widget_set_sensitive(GTK_WIDGET(btContEdit), !running);
+    adw_action_row_set_subtitle(editorRow, running ? _("Close the editor to update the preview") :
+                                                     _("Editor closed. Open it again to keep editing"));
+}
+
+void ExtEdLatexDialog::editorWaitCallback(GObject* processObj, GAsyncResult* res, gpointer data) {
+    std::unique_ptr<EditorWaitState> state(static_cast<EditorWaitState*>(data));
+    auto* process = G_SUBPROCESS(processObj);
 
     xoj::util::GErrorGuard err;
-    if (!g_subprocess_wait_finish(process, res, xoj::util::out_ptr(err))) {
-        // If we cancelled the operation, that's because the user closed the popup while the editor was still open. We
-        // must not interact with self now, because that's likely already been destroyed. We kill the editor and then
-        // return.
-        if (g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+    const bool finished = g_subprocess_wait_finish(process, res, xoj::util::out_ptr(err));
+    if (!state->alive) {
+        // The dialog has already been destroyed. If wait was cancelled, signal the editor to exit; never touch self.
+        if (!finished && err && g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
 #ifdef G_OS_UNIX
             g_subprocess_send_signal(process, SIGTERM);
 #else
-            // The g_subprocess_send_signal API is unavailable on non-unix platforms, so we use the cross-platform
-            // g_subprocess_force_exit function. We don't use it on supported platforms so we can send a "nicer" exit
-            // signal if available, as g_subprocess_force_exit sends SIGKILL on Unices.
             g_subprocess_force_exit(process);
 #endif
-            return;
         }
-
-        XojMsgBox::showErrorToUser(self->getWindow(), FS(_F("Could not wait for editor: {1}") % err->message));
         return;
     }
 
-    g_clear_object(&self->editorCancellable);
-    gtk_widget_set_sensitive(GTK_WIDGET(self->btContEdit), true);
+    auto* self = state->self;
+    self->editorCancellable.reset();
+    self->setEditorRunning(false);
+
+    if (!finished) {
+        if (!err || !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+            XojMsgBox::showErrorToUser(
+                    self->getWindow(),
+                    FS(_F("Could not wait for editor: {1}") % (err ? err->message : _("Unknown error"))));
+        }
+        return;
+    }
 
     auto status = g_subprocess_get_status(process);
     if (status != 0) {

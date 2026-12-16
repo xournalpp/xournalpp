@@ -29,6 +29,7 @@
 #include "util/XojPreviewExtractor.h"  // for XojPreviewExtractor, PREVIEW_R...
 #include "util/i18n.h"                 // for _F, _
 
+#include "ThumbnailerHelpers.h"
 #include "config.h"      // for GETTEXT_PACKAGE, ENABLE_NLS
 #include "filesystem.h"  // for path, operator/, exists
 
@@ -93,16 +94,7 @@ fs::path findAppIcon() {
     // $HOME/.icons
     basedirs.emplace_back(Util::GFilename(g_get_home_dir()).toPath().value_or(fs::path()) / ".icons");
     // $XDG_DATA_DIRS/icons
-    if (const char* datadirs = g_getenv("XDG_DATA_DIRS")) {
-        std::string_view dds = datadirs;
-        std::string::size_type lastp = 0;
-        std::string::size_type p;
-        while ((p = dds.find(G_SEARCHPATH_SEPARATOR, lastp)) != std::string::npos) {
-            auto file = Util::GFilename::assumeOwnerhip(g_strndup(dds.data() + lastp, p - lastp));
-            basedirs.emplace_back(file.toPath().value_or(fs::path()) / "icons");
-            lastp = p + 1;
-        }
-    }
+    xoj::thumbnailer::appendXdgIconDirs(basedirs, g_getenv("XDG_DATA_DIRS"));
     basedirs.emplace_back(fs::path("/usr/share/pixmaps"));
 
     const auto iconFile = iconName + ".svg";
@@ -161,25 +153,9 @@ int main(int argc, char* argv[]) {
     // The following code is for rendering the Xournal++ icon on top of thumbnails.
 
     // Struct for reading imageData into a cairo surface
-    struct ReadClosure {
-        unsigned int pos;
-        unsigned char* data;
-        gsize maxLen;
-    };
-    cairo_read_func_t processRead =
-            (cairo_read_func_t) + [](ReadClosure* closure, unsigned char* data, unsigned int length) {
-                if (closure->pos + length > closure->maxLen) {
-                    return CAIRO_STATUS_READ_ERROR;
-                }
-
-                for (auto i = 0U; i < length; i++) {
-                    data[i] = closure->data[closure->pos + i];
-                }
-                closure->pos += length;
-                return CAIRO_STATUS_SUCCESS;
-            };
-    ReadClosure closure{0, imageData, dataLen};
-    cairo_surface_t* thumbnail = cairo_image_surface_create_from_png_stream(processRead, &closure);
+    xoj::thumbnailer::ReadClosure closure{0, imageData, dataLen};
+    cairo_surface_t* thumbnail =
+            cairo_image_surface_create_from_png_stream(xoj::thumbnailer::readFromPngClosure, &closure);
     // This application is short-lived, so we'll purposefully be sloppy and let the OS free memory.
     if (cairo_surface_status(thumbnail) == CAIRO_STATUS_SUCCESS) {
         GError* err = nullptr;
@@ -190,6 +166,7 @@ int main(int argc, char* argv[]) {
         const auto svgPath = findAppIcon();
         RsvgHandle* handle = rsvg_handle_new_from_file(svgPath.c_str(), &err);
         if (err) {
+            g_clear_error(&err);
             logMessage((_F("xoj-preview-extractor: could not find icon \"{1}\"") % iconName).str(), true);
         } else {
             rsvg_handle_set_dpi(handle, 90);  // does the dpi matter for an icon overlay?

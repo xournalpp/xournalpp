@@ -15,13 +15,28 @@ ImageView::~ImageView() = default;
 void ImageView::draw(const Context& ctx) const {
     cairo_t* cr = ctx.cr;
 
-    cairo_save(cr);
-
-    auto img = image->getImage();
+    xoj::util::raii::CairoSurfaceSPtr img;
+    if (ctx.mediaOverrides) {
+        const void* payloadPtr = image->getSharedData().get();
+        for (const auto& ov: *ctx.mediaOverrides) {
+            if (ov.element == image && ov.payloadPtr == payloadPtr) {
+                if (ov.skipInStaticTile) {
+                    return;
+                }
+                img = ov.frame;
+                break;
+            }
+        }
+    }
+    if (!img) {
+        img = image->getStaticImage();
+    }
     if (!img) {
         g_warning("Image could not be rendered");
         return;
     }
+
+    cairo_save(cr);
 
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
     image->getTransformation().transformCairo(cr);

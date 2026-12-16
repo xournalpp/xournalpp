@@ -28,6 +28,8 @@ public:
     ~TouchDrawingInputHandler() override;
 
     bool handleImpl(InputEvent const& event) override;
+    void onBlock() override;
+    void cancelActiveStroke(InputEvent const& event);
 
 protected:
     /**

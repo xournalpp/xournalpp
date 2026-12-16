@@ -11,42 +11,57 @@
 
 #pragma once
 
-#include <cairo.h>  // for cairo_surface_t, cairo_t
+#include <cairo.h>    // for cairo_surface_t, cairo_t
+#include <gtk/gtk.h>  // for GtkSnapshot, GdkTexture
+
+#include "util/raii/CairoWrappers.h"
+#include "util/raii/GObjectSPtr.h"
 
 class Shadow {
 private:
     Shadow();
-    virtual ~Shadow();
+    ~Shadow() = default;
 
-    static void drawShadowEdge(cairo_t* cr, int x, int y, int width, int height, const unsigned char* edge, double r,
-                               double g, double b);
+    static Shadow& getInstance();
+
     void drawShadowImpl(cairo_t* cr, int x, int y, int width, int height);
 
     static void paintEdge(cairo_t* cr, cairo_surface_t* image, int x, int y, int width, int height);
 
-    void drawShadowTop(cairo_t* cr, int x, int y, int width, double r, double g, double b);
-    void drawShadowLeft(cairo_t* cr, int x, int y, int height, double r, double g, double b);
-    void drawShadowRight(cairo_t* cr, int x, int y, int height, double r, double g, double b);
-    void drawShadowBottom(cairo_t* cr, int x, int y, int width, double r, double g, double b);
+    void drawShadowTop(cairo_t* cr, int x, int y, int width);
+    void drawShadowLeft(cairo_t* cr, int x, int y, int height);
+    void drawShadowRight(cairo_t* cr, int x, int y, int height);
+    void drawShadowBottom(cairo_t* cr, int x, int y, int width);
 
 public:
     /**
      * This is the public interface of this class
      */
     static void drawShadow(cairo_t* cr, int x, int y, int width, int height);
+    static void drawShadowNodes(GtkSnapshot* snapshot, double x, double y, int width, int height);
     static int getShadowBottomRightSize();
     static int getShadowTopLeftSize();
 
 private:
-    static Shadow* instance;
+    void ensureTextures();
+    void drawShadowNodesImpl(GtkSnapshot* snapshot, double x, double y, int width, int height);
 
-    cairo_surface_t* edgeTopLeft = nullptr;
-    cairo_surface_t* edgeTopRight = nullptr;
-    cairo_surface_t* edgeBottomLeft = nullptr;
-    cairo_surface_t* edgeBottomRight = nullptr;
+    xoj::util::CairoSurfaceSPtr edgeTopLeft;
+    xoj::util::CairoSurfaceSPtr edgeTopRight;
+    xoj::util::CairoSurfaceSPtr edgeBottomLeft;
+    xoj::util::CairoSurfaceSPtr edgeBottomRight;
 
-    cairo_surface_t* top = nullptr;
-    cairo_surface_t* right = nullptr;
-    cairo_surface_t* bottom = nullptr;
-    cairo_surface_t* left = nullptr;
+    xoj::util::CairoSurfaceSPtr top;
+    xoj::util::CairoSurfaceSPtr right;
+    xoj::util::CairoSurfaceSPtr bottom;
+    xoj::util::CairoSurfaceSPtr left;
+
+    xoj::util::GObjectSPtr<GdkTexture> texEdgeTopLeft;
+    xoj::util::GObjectSPtr<GdkTexture> texEdgeTopRight;
+    xoj::util::GObjectSPtr<GdkTexture> texEdgeBottomLeft;
+    xoj::util::GObjectSPtr<GdkTexture> texEdgeBottomRight;
+    xoj::util::GObjectSPtr<GdkTexture> texTop;
+    xoj::util::GObjectSPtr<GdkTexture> texRight;
+    xoj::util::GObjectSPtr<GdkTexture> texBottom;
+    xoj::util::GObjectSPtr<GdkTexture> texLeft;
 };

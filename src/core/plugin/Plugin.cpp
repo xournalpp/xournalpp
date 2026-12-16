@@ -45,7 +45,18 @@ Plugin::Plugin(Control* control, std::string name, fs::path path):
     loadIni();
 }
 
+Plugin::~Plugin() {
+    for (auto& m: menuEntries) {
+        if (m.action) {
+            g_signal_handlers_disconnect_by_data(m.action.get(), &m);
+        }
+    }
+}
+
 auto Plugin::getPluginFromLua(lua_State* lua) -> Plugin* {
+    if (!lua) {
+        return nullptr;
+    }
     lua_getfield(lua, LUA_REGISTRYINDEX, "Xournalpp_Plugin");
 
     if (lua_islightuserdata(lua, -1)) {
@@ -54,11 +65,12 @@ auto Plugin::getPluginFromLua(lua_State* lua) -> Plugin* {
         return data;
     }
 
+    lua_pop(lua, 1);
     return nullptr;
 }
 
 void Plugin::registerToolbar() {
-    if (!this->valid || !this->enabled) {
+    if (!this->valid || !this->enabled || !this->lua) {
         return;
     }
 
@@ -66,12 +78,14 @@ void Plugin::registerToolbar() {
 
     lua_getglobal(lua.get(), "initUi");
     if (lua_isfunction(lua.get(), -1) == 1) {
+        lua_pop(lua.get(), 1);
         if (callFunction("initUi")) {
             g_message("Plugin \"%s\" UI initialized", name.c_str());
         } else {
             g_warning("Plugin \"%s\" init failed!", name.c_str());
         }
     } else {
+        lua_pop(lua.get(), 1);
         g_message("Plugin \"%s\" has no UI init", name.c_str());
     }
 
@@ -137,12 +151,12 @@ size_t Plugin::populateMenuSection(GtkApplicationWindow* win, size_t startId) {
         std::string segment = sep == std::string::npos ? parentPath : parentPath.substr(sep + 1);
 
         GMenu* parentMenu = self(self, parentPrefix);
-        GMenu* submenu = g_menu_new();
-        xoj::util::GObjectSPtr<GMenuItem> item(g_menu_item_new_submenu(segment.c_str(), G_MENU_MODEL(submenu)),
+        xoj::util::GObjectSPtr<GMenu> submenu(g_menu_new(), xoj::util::adopt);
+        xoj::util::GObjectSPtr<GMenuItem> item(g_menu_item_new_submenu(segment.c_str(), G_MENU_MODEL(submenu.get())),
                                                xoj::util::adopt);
         g_menu_append_item(parentMenu, item.get());
-        submenuMap[parentPath] = submenu;
-        return submenu;
+        submenuMap[parentPath] = submenu.get();
+        return submenu.get();
     };
 
     for (auto& m: menuEntries) {
@@ -366,6 +380,9 @@ void Plugin::loadScript() {
 }
 
 auto Plugin::callFunction(const std::string& fnc, ptrdiff_t mode) -> bool {
+    if (!this->lua || !this->valid) {
+        return false;
+    }
     lua_getglobal(lua.get(), fnc.c_str());
 
     int numArgs = 0;
@@ -381,6 +398,7 @@ auto Plugin::callFunction(const std::string& fnc, ptrdiff_t mode) -> bool {
         XojMsgBox::showPluginMessage(name, errMsg, true);
 
         g_warning("Error in Plugin: \"%s\", error: \"%s\"", name.c_str(), errMsg);
+        lua_pop(lua.get(), 1);
         return false;
     }
 
@@ -388,6 +406,9 @@ auto Plugin::callFunction(const std::string& fnc, ptrdiff_t mode) -> bool {
 }
 
 auto Plugin::callFunction(const std::string& fnc, const char* s) -> bool {
+    if (!this->lua || !this->valid) {
+        return false;
+    }
     lua_getglobal(lua.get(), fnc.c_str());
 
     lua_pushstring(lua.get(), s);
@@ -398,6 +419,7 @@ auto Plugin::callFunction(const std::string& fnc, const char* s) -> bool {
         XojMsgBox::showPluginMessage(name, errMsg, true);
 
         g_warning("Error in Plugin: \"%s\", error: \"%s\"", name.c_str(), errMsg);
+        lua_pop(lua.get(), 1);
         return false;
     }
 

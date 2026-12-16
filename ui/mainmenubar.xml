@@ -117,21 +117,25 @@
            <attribute name="label" translatable="yes">Bring to Front</attribute>
            <attribute name="action">win.arrange-selection-order</attribute>
            <attribute name="target" type="t">0</attribute>
+           <attribute name="accel">&lt;Ctrl&gt;braceright</attribute>
          </item>
          <item>
            <attribute name="label" translatable="yes">Bring Forward</attribute>
            <attribute name="action">win.arrange-selection-order</attribute>
            <attribute name="target" type="t">1</attribute>
+           <attribute name="accel">&lt;Ctrl&gt;bracketright</attribute>
          </item>
          <item>
            <attribute name="label" translatable="yes">Send Backward</attribute>
            <attribute name="action">win.arrange-selection-order</attribute>
            <attribute name="target" type="t">2</attribute>
+           <attribute name="accel">&lt;Ctrl&gt;bracketleft</attribute>
          </item>
          <item>
            <attribute name="label" translatable="yes">Send to Back</attribute>
            <attribute name="action">win.arrange-selection-order</attribute>
            <attribute name="target" type="t">3</attribute>
+           <attribute name="accel">&lt;Ctrl&gt;braceleft</attribute>
          </item>
        </section>
      </submenu>
@@ -155,26 +159,18 @@
      <attribute name="label" translatable="yes">Grid Snapping</attribute>
      <attribute name="action">win.grid-snapping</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Touch Drawing</attribute>
+     <attribute name="action">win.toggle-touch-drawing</attribute>
+    </item>
    </section>
    <section>
     <item>
      <attribute name="label" translatable="yes">Preferences</attribute>
      <attribute name="action">app.preferences</attribute>
      <attribute name="hidden-when">macos-menubar</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;comma</attribute>
     </item>
-    <submenu id="menuViewToolbar">
-     <attribute name="label" translatable="yes">T_oolbars</attribute>
-     <section>
-      <item>
-       <attribute name="label" translatable="yes">_Manage</attribute>
-       <attribute name="action">win.manage-toolbar</attribute>
-      </item>
-      <item>
-       <attribute name="label" translatable="yes">_Customize</attribute>
-       <attribute name="action">win.customize-toolbar</attribute>
-      </item>
-     </section>
-    </submenu>
    </section>
   </submenu>
   <submenu>
@@ -187,29 +183,24 @@
     <item>
      <attribute name="label" translatable="yes">_Presentation Mode</attribute>
      <attribute name="action">win.presentation-mode</attribute>
-     <attribute name="accel">F5</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;Return</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">Fullscreen</attribute>
      <attribute name="action">win.fullscreen</attribute>
-     <attribute name="accel">F11</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;f</attribute>
     </item>
    </section>
    <section>
     <item>
      <attribute name="label" translatable="yes">Show Toolbars</attribute>
      <attribute name="action">win.show-toolbar</attribute>
-     <attribute name="accel">F9</attribute>
-    </item>
-    <item>
-     <attribute name="label" translatable="yes">Show Menubar</attribute>
-     <attribute name="action">win.show-menubar</attribute>
-     <attribute name="accel">F10</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;period</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">Show Sidebar</attribute>
      <attribute name="action">win.show-sidebar</attribute>
-     <attribute name="accel">F12</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;backslash</attribute>
     </item>
    </section>
    <section>
@@ -369,6 +360,11 @@
      <attribute name="label" translatable="yes">Zoom to Fit</attribute>
      <attribute name="action">win.zoom-fit</attribute>
     </item>
+   </section>
+   <section>
+    <submenu id="menuViewToolbar">
+     <attribute name="label" translatable="yes">T_oolbars</attribute>
+    </submenu>
    </section>
   </submenu>
   <submenu>
@@ -537,13 +533,13 @@
     <item>
      <attribute name="label" translatable="yes">Select Linear Text</attribute>
      <attribute name="action">win.select-tool</attribute>
-     <attribute name="target" type="t">21</attribute> <!-- TOOL_SELECT_PDF_TEXT_LINEAR -->
+     <attribute name="target" type="t">20</attribute> <!-- TOOL_SELECT_PDF_TEXT_LINEAR -->
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;w</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">Select Text In Rectangle</attribute>
      <attribute name="action">win.select-tool</attribute>
-     <attribute name="target" type="t">22</attribute> <!-- TOOL_SELECT_PDF_TEXT_RECT -->
+     <attribute name="target" type="t">21</attribute> <!-- TOOL_SELECT_PDF_TEXT_RECT -->
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;y</attribute>
     </item>
     <item>
@@ -561,13 +557,13 @@
     <item>
      <attribute name="label" translatable="yes">_Link</attribute>
      <attribute name="action">win.select-tool</attribute>
-     <attribute name="target" type="t">25</attribute> <!-- TOOL_LINK -->
+     <attribute name="target" type="t">24</attribute> <!-- TOOL_LINK -->
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;u</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">LaTe_X</attribute>
      <attribute name="action">win.select-tool</attribute>
-     <attribute name="target" type="t">26</attribute> <!-- TOOL_LATEX -->
+     <attribute name="target" type="t">25</attribute> <!-- TOOL_LATEX -->
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;x</attribute>
     </item>
     <item>
@@ -659,7 +655,7 @@
     <item>
      <attribute name="label" translatable="yes">Smart Select</attribute>
      <attribute name="action">win.select-tool</attribute>
-     <attribute name="target" type="t">27</attribute> <!-- TOOL_SMART_SELECT -->
+     <attribute name="target" type="t">26</attribute> <!-- TOOL_SMART_SELECT -->
     </item>
     <item>
      <attribute name="label" translatable="yes">_Vertical Space</attribute>
@@ -875,11 +871,36 @@
           <attribute name="action">win.text-subscript</attribute>
         </item>
       </section>
+      <section>
+        <item>
+          <attribute name="label" translatable="yes">Align Left</attribute>
+          <attribute name="action">win.text-alignment</attribute>
+          <attribute name="target" type="t">0</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Center</attribute>
+          <attribute name="action">win.text-alignment</attribute>
+          <attribute name="target" type="t">1</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Align Right</attribute>
+          <attribute name="action">win.text-alignment</attribute>
+          <attribute name="target" type="t">2</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">Justify</attribute>
+          <attribute name="action">win.text-justify</attribute>
+        </item>
+      </section>
     </submenu>
+    <item>
+     <attribute name="label" translatable="yes">Pick Color from Page</attribute>
+     <attribute name="action">win.pick-color</attribute>
+    </item>
     <item>
      <attribute name="label" translatable="yes">Text Font...</attribute>
      <attribute name="action">win.select-font</attribute>
-     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;f</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;t</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">Record / Stop</attribute>
@@ -910,14 +931,25 @@
   </submenu>
   <submenu>
    <attribute name="label" translatable="yes">_Help</attribute>
-   <attribute name="accel">&lt;Ctrl&gt;h</attribute>
+   <section>
+    <item>
+     <attribute name="label" translatable="yes">Command Palette</attribute>
+     <attribute name="action">win.command-palette</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;k</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Keyboard Shortcuts</attribute>
+     <attribute name="action">win.show-shortcuts</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;question</attribute>
+    </item>
+   </section>
    <section id="menu3">
     <item>
      <attribute name="label" translatable="yes">Help</attribute>
      <attribute name="action">win.help</attribute>
     </item>
     <item>
-     <attribute name="label" translatable="yes">Run Gtk3 demo</attribute>
+     <attribute name="label" translatable="yes">Run Gtk4 demo</attribute>
      <attribute name="action">win.demo</attribute>
     </item>
     <item>

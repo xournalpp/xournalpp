@@ -12,6 +12,7 @@
 #include "control/Control.h"                      // for Control
 #include "control/settings/Settings.h"            // for Settings
 #include "control/tools/CursorSelectionType.h"    // for CURSOR_SELECTION_TO...
+#include "gui/MediaAnimationController.h"          // for MediaAnimationController
 #include "gui/PageView.h"                         // for XojPageView
 #include "gui/XournalView.h"                      // for XournalView
 #include "model/Element.h"                        // for Element, Element::I...
@@ -51,18 +52,15 @@ EditSelectionContents::EditSelectionContents(Rectangle<double> bounds, Rectangle
         lastSnappedBounds(snappedBounds),
         sourcePage(sourcePage),
         sourceLayer(sourceLayer),
-        sourceView(sourceView) {
+        sourceView(sourceView),
+        xournal(sourceView ? sourceView->getXournal() : nullptr) {
 
     this->restoreLineWidth =
-            this->getSourceView()->getXournal()->getControl()->getSettings()->getRestoreLineWidthEnabled();
+            this->xournal->getControl()->getSettings()->getRestoreLineWidthEnabled();
 }
 
 EditSelectionContents::~EditSelectionContents() {
-    if (this->rescaleId) {
-        g_source_remove(this->rescaleId);
-        this->rescaleId = 0;
-    }
-
+    this->rescaleId.cancel();
     deleteViewBuffer();
 }
 
@@ -267,8 +265,8 @@ auto EditSelectionContents::setColor(Color color) -> UndoActionPtr {
     for (Element* e: this->selected) {
         if (e->getType() == ELEMENT_TEXT || e->getType() == ELEMENT_STROKE) {
             auto lastColor = e->getColor();
+            undo->addStroke(e, lastColor, color);
             e->setColor(color);
-            undo->addStroke(e, lastColor, e->getColor());
 
             found = true;
         }
@@ -303,10 +301,10 @@ void EditSelectionContents::fillUndoItem(DeleteUndoAction* undo) {
  * Callback to redrawing the buffer asynchron
  */
 auto EditSelectionContents::repaintSelection(EditSelectionContents* selection) -> bool {
+    selection->rescaleId.consume();
     // delete the selection buffer, force a redraw
     selection->deleteViewBuffer();
     selection->sourceView->getXournal()->repaintSelection();
-    selection->rescaleId = 0;
 
     return false;
 }
@@ -444,8 +442,14 @@ void EditSelectionContents::updateContent(Rectangle<double> bounds, Rectangle<do
  */
 void EditSelectionContents::paint(cairo_t* cr, double x, double y, double rotation, double width, double height,
                                   double zoom) {
+    if (this->originalBounds.width == 0.0 || this->originalBounds.height == 0.0) {
+        return;
+    }
     double fx = width / this->originalBounds.width;
     double fy = height / this->originalBounds.height;
+    if (!std::isfinite(fx) || !std::isfinite(fy) || fx == 0.0 || fy == 0.0) {
+        return;
+    }
 
     if (this->relativeX == -9999999999) {
         this->relativeX = x;
@@ -456,21 +460,35 @@ void EditSelectionContents::paint(cairo_t* cr, double x, double y, double rotati
         this->rotation = rotation;
     }
 
+    const int wTarget = std::max(1, static_cast<int>(std::abs(width) * zoom));
+    const int hTarget = std::max(1, static_cast<int>(std::abs(height) * zoom));
+    const bool mirrorX = fx < 0;
+    const bool mirrorY = fy < 0;
+
     if (this->crBuffer == nullptr) {
-        this->crBuffer = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, static_cast<int>(std::abs(width) * zoom),
-                                                    static_cast<int>(std::abs(height) * zoom));
+        this->crBuffer = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, wTarget, hTarget);
+        this->bufferMirroredX = mirrorX;
+        this->bufferMirroredY = mirrorY;
         cairo_t* cr2 = cairo_create(this->crBuffer);
 
         int dx = static_cast<int>(this->relativeX * zoom);
         int dy = static_cast<int>(this->relativeY * zoom);
 
-        cairo_translate(cr2, fx < 0 ? -width * zoom : 0, fy < 0 ? -height * zoom : 0);
+        cairo_translate(cr2, mirrorX ? -width * zoom : 0, mirrorY ? -height * zoom : 0);
         cairo_scale(cr2, fx, fy);
         cairo_translate(cr2, -dx, -dy);
         cairo_scale(cr2, zoom, zoom);
 
+        std::vector<xoj::view::MediaRenderOverride> mediaOverrides;
+        if (this->xournal) {
+            if (auto* mc = this->xournal->getMediaAnimationController()) {
+                mediaOverrides = mc->snapshotSelectionOverrides(this->selected);
+            }
+        }
+        auto ctx = xoj::view::Context::createDefault(cr2);
+        ctx.mediaOverrides = mediaOverrides.empty() ? nullptr : &mediaOverrides;
         xoj::view::ElementContainerView view(this);
-        view.draw(xoj::view::Context::createDefault(cr2));
+        view.draw(ctx);
 
         cairo_destroy(cr2);
     }
@@ -479,14 +497,16 @@ void EditSelectionContents::paint(cairo_t* cr, double x, double y, double rotati
 
     int wImg = cairo_image_surface_get_width(this->crBuffer);
     int hImg = cairo_image_surface_get_height(this->crBuffer);
-
-    int wTarget = static_cast<int>(std::abs(width) * zoom);
-    int hTarget = static_cast<int>(std::abs(height) * zoom);
+    if (wImg <= 0 || hImg <= 0) {
+        cairo_restore(cr);
+        return;
+    }
 
     double sx = static_cast<double>(wTarget) / wImg;
     double sy = static_cast<double>(hTarget) / hImg;
 
-    if (wTarget != wImg || hTarget != hImg || std::abs(rotation) > std::numeric_limits<double>::epsilon()) {
+    // crBuffer is rasterized unrotated (cr itself carries any rotation transform), so rotation does not invalidate it.
+    if (wTarget != wImg || hTarget != hImg || mirrorX != this->bufferMirroredX || mirrorY != this->bufferMirroredY) {
         if (!this->rescaleId) {
             this->rescaleId = g_idle_add(xoj::util::wrap_v<repaintSelection>, this);
         }

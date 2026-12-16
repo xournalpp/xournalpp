@@ -6,17 +6,21 @@
 #include <numeric>      // for accumulate
 #include <optional>     // for optional
 #include <type_traits>  // for make_signed_t, remove_referen...
+#include <utility>      // for exchange, move
 
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 
 #include "control/Control.h"            // for Control
+#include "control/zoom/ZoomControl.h"   // for ZoomControl
 #include "control/settings/Settings.h"  // for Settings
 #include "gui/LayoutMapper.h"           // for LayoutMapper, GridPosition
 #include "gui/PageView.h"               // for XojPageView
 #include "gui/scroll/ScrollHandling.h"  // for ScrollHandling
+#include "gui/widgets/XournalWidget.h"  // for gtk_xournal_repaint
 #include "model/Document.h"             // for Document
 #include "util/Range.h"                 // for Range
 #include "util/Rectangle.h"             // for Rectangle
+#include "util/Util.h"                  // for npos
 #include "util/safe_casts.h"            // for strict_cast, as_signed, as_si...
 
 #include "XournalView.h"  // for XournalView
@@ -42,6 +46,16 @@ Layout::Layout(XournalView* view, ScrollHandling* scrollHandling): view(view), s
                      xoj::util::wrap_for_g_callback_v<horizontalScrollChanged>, this);
     g_signal_connect(scrollHandling->getVertical(), "value-changed",
                      xoj::util::wrap_for_g_callback_v<verticalScrollChanged>, this);
+    /*
+     * The visible area also changes when the page size (widget allocation) or the bounds (zoom, layout) of the
+     * adjustments change without the scroll value changing (e.g. the first allocation of the canvas, resizing the
+     * window, zooming while scrolled to the top-left corner). In GTK4 nothing else triggers updateVisibility() in that
+     * case, so pages actually shown on screen stayed flagged invisible: in-progress strokes, shapes, the laser pointer,
+     * etc. were not drawn at all until the stroke was finished, because their overlay mask is clipped to
+     * XojPageView::getVisiblePart(), which is empty for "invisible" pages.
+     */
+    g_signal_connect(scrollHandling->getHorizontal(), "changed", xoj::util::wrap_for_g_callback_v<boundsChanged>, this);
+    g_signal_connect(scrollHandling->getVertical(), "changed", xoj::util::wrap_for_g_callback_v<boundsChanged>, this);
 }
 
 static inline void afterMove(Layout* layout, GtkWidget* w) {
@@ -49,20 +63,53 @@ static inline void afterMove(Layout* layout, GtkWidget* w) {
     gtk_widget_queue_draw(w);
 }
 
+Layout::DelayUpdateGuard::DelayUpdateGuard(Layout& layout, bool fullRepaint): layout(layout) {
+    ++this->layout.delayDepth;
+    if (fullRepaint) {
+        this->layout.deferredFullRepaint = true;
+    }
+}
+
+Layout::DelayUpdateGuard::~DelayUpdateGuard() {
+    xoj_assert(this->layout.delayDepth > 0);
+    if (--this->layout.delayDepth == 0) {
+        const bool needsUpdate = std::exchange(this->layout.deferredUpdate, false);
+        const bool needsFullRepaint = std::exchange(this->layout.deferredFullRepaint, false);
+        if (needsFullRepaint) {
+            if (needsUpdate) {
+                this->layout.updateVisibility();
+            }
+            gtk_xournal_repaint(this->layout.view->getWidget());
+        } else if (needsUpdate) {
+            afterMove(&this->layout, this->layout.view->getWidget());
+        }
+    }
+}
+
 void Layout::horizontalScrollChanged(GtkAdjustment*, Layout* layout) {
-    if (layout->delayUpdate == DelayStatus::NO_DELAY) {
+    if (layout->delayDepth == 0) {
         afterMove(layout, layout->view->getWidget());
     } else {
-        layout->delayUpdate = DelayStatus::MUST_RUN_AFTER;
+        layout->deferredUpdate = true;
+    }
+}
+
+void Layout::boundsChanged(GtkAdjustment*, Layout* layout) {
+    // Same refresh as after a scroll, but without maybeAddLastPage(): a mere resize/zoom/relayout (which also emits
+    // "changed", possibly from within a page insertion) must not append pages. That is only done when the user scrolls.
+    if (layout->delayDepth == 0) {
+        afterMove(layout, layout->view->getWidget());
+    } else {
+        layout->deferredUpdate = true;
     }
 }
 
 void Layout::verticalScrollChanged(GtkAdjustment*, Layout* layout) {
     layout->maybeAddLastPage(layout);
-    if (layout->delayUpdate == DelayStatus::NO_DELAY) {
+    if (layout->delayDepth == 0) {
         afterMove(layout, layout->view->getWidget());
     } else {
-        layout->delayUpdate = DelayStatus::MUST_RUN_AFTER;
+        layout->deferredUpdate = true;
     }
 }
 
@@ -305,9 +352,12 @@ auto Layout::getVisibleRect() -> xoj::util::Rectangle<double> {
                                         gtk_adjustment_get_page_size(scrollHandling->getVertical()));
 }
 
-void Layout::computePrecalculated() {
+void Layout::computePrecalculated(std::optional<size_t> activePageOverride) {
+    std::lock_guard g{pc.m};
     auto len = view->getViewPages().size();
-    pc.mapper.configureFromSettings(len, view->getControl()->getSettings());
+    const size_t currentPage = activePageOverride.value_or(view->getCurrentPage());
+    const size_t activePage = (currentPage != npos && currentPage < len) ? currentPage : 0;
+    pc.mapper.configureFromSettings(len, view->getControl()->getSettings(), activePage);
     auto colCount = pc.mapper.getColumns();
     auto rowCount = pc.mapper.getRows();
 
@@ -318,13 +368,16 @@ void Layout::computePrecalculated() {
     previouslyVisiblePages.clear();
 
     for (size_t pageIdx{}; pageIdx < len; ++pageIdx) {
-        auto const& raster_p = pc.mapper.at(pageIdx);  // auto [c, r] raster = mapper.at();
-        auto const& c = raster_p.col;
-        auto const& r = raster_p.row;
         auto& v = view->viewPages[pageIdx];
-        pc.widthCols[c] = std::max(pc.widthCols[c], v->getWidth());
-        pc.heightRows[r] = std::max(pc.heightRows[r], v->getHeight());
-        v->setGridCoordinates({strict_cast<int>(c), strict_cast<int>(r)});
+        if (auto const raster_p = pc.mapper.at(pageIdx)) {
+            auto const& c = raster_p->col;
+            auto const& r = raster_p->row;
+            pc.widthCols[c] = std::max(pc.widthCols[c], v->getWidth());
+            pc.heightRows[r] = std::max(pc.heightRows[r], v->getHeight());
+            v->setGridCoordinates({strict_cast<int>(c), strict_cast<int>(r)});
+        } else {
+            v->setGridCoordinates({-1, -1});
+        }
         if (v->isVisible()) {
             // The page may no longer be visible after the relayout. That will be handled in updateVisibility() later
             previouslyVisiblePages.emplace_back(pageIdx);
@@ -342,22 +395,24 @@ void Layout::computePrecalculated() {
                      std::back_inserter(pc.stretchableVerticalPixelsAfterRow));
 
     auto* settings = view->getControl()->getSettings();
+    const bool presentation = pc.mapper.isPresentationMode();
     pc.paddingTop = XOURNAL_PADDING;
     pc.paddingBottom = XOURNAL_PADDING;
-    if (settings->getUnlimitedScrolling()) {
+    if (!presentation && settings->getUnlimitedScrolling()) {
         pc.paddingTop += round_cast<int>(gtk_adjustment_get_page_size(scrollHandling->getVertical()));
         pc.paddingBottom = pc.paddingTop;
-    } else if (settings->getAddVerticalSpace()) {
+    } else if (!presentation && settings->getAddVerticalSpace()) {
         pc.paddingTop += settings->getAddVerticalSpaceAmountAbove();
         pc.paddingBottom += settings->getAddVerticalSpaceAmountBelow();
     }
 
-    pc.paddingLeft = XOURNAL_PADDING;
-    pc.paddingRight = XOURNAL_PADDING;
-    if (settings->getUnlimitedScrolling()) {
+    pc.paddingLeft = XOURNAL_PADDING + leftInset;
+    // Reserve the floating palette's strip on both sides so the pages sit exactly centered in the window
+    pc.paddingRight = XOURNAL_PADDING + leftInset;
+    if (!presentation && settings->getUnlimitedScrolling()) {
         pc.paddingLeft += round_cast<int>(gtk_adjustment_get_page_size(scrollHandling->getHorizontal()));
         pc.paddingRight = pc.paddingLeft;
-    } else if (settings->getAddHorizontalSpace()) {
+    } else if (!presentation && settings->getAddHorizontalSpace()) {
         pc.paddingLeft += settings->getAddHorizontalSpaceAmountLeft();
         pc.paddingRight += settings->getAddHorizontalSpaceAmountRight();
     }
@@ -368,7 +423,8 @@ void Layout::computePrecalculated() {
 
 void Layout::recomputeCenteringPaddingUnsafe(int allocWidth, int allocHeight) {
     if (int w = getMinimalPixelWidthUnsafe(); w < allocWidth) {
-        // We have more space than needed: add padding to center the content
+        // We have more space than needed: add padding to center the content. Both paddings reserve the floating
+        // palette's strip (leftInset), so the pages are centered in the whole window.
         pc.horizontalCenteringPadding = (allocWidth - w) / 2;
     } else {
         pc.horizontalCenteringPadding = 0;
@@ -383,6 +439,7 @@ void Layout::recomputeCenteringPaddingUnsafe(int allocWidth, int allocHeight) {
 }
 
 void Layout::recomputeCenteringPadding(int allocWidth, int allocHeight) {
+    DelayUpdateGuard guard(*this);
     if (allocWidth == -1 || allocHeight == -1) {
         allocWidth = round_cast<int>(gtk_adjustment_get_page_size(scrollHandling->getHorizontal()));
         allocHeight = round_cast<int>(gtk_adjustment_get_page_size(scrollHandling->getVertical()));
@@ -396,11 +453,46 @@ void Layout::recomputeCenteringPadding(int allocWidth, int allocHeight) {
     gtk_adjustment_set_upper(scrollHandling->getVertical(), height);
 }
 
+void Layout::setLeftInset(int px) {
+    if (px == leftInset) {
+        return;
+    }
+    leftInset = px;
+    recalculate();
+    // The fit-width zoom reserves the inset: it must follow the floating palette showing/hiding
+    view->getControl()->getZoomControl()->updateZoomFitValue();
+}
+
 void Layout::recalculate() {
+    DelayUpdateGuard guard(*this, /*fullRepaint=*/true);
     computePrecalculated();
+    this->deferredUpdate = true;
     gtk_adjustment_set_upper(scrollHandling->getHorizontal(), getTotalPixelWidth());
     gtk_adjustment_set_upper(scrollHandling->getVertical(), getTotalPixelHeight());
-    gtk_widget_queue_draw(view->getWidget());
+}
+
+bool Layout::isPresentationMode() const {
+    std::lock_guard g{pc.m};
+    return pc.mapper.isPresentationMode();
+}
+
+std::optional<size_t> Layout::getPresentedPage() const {
+    std::lock_guard g{pc.m};
+    return pc.mapper.getActivePage();
+}
+
+void Layout::setPresentedPage(size_t page) {
+    {
+        std::lock_guard g{pc.m};
+        if (!pc.mapper.isPresentationMode() || pc.mapper.getActivePage() == page) {
+            return;
+        }
+    }
+    DelayUpdateGuard guard(*this, /*fullRepaint=*/true);
+    computePrecalculated(page);
+    this->deferredUpdate = true;
+    gtk_adjustment_set_upper(scrollHandling->getHorizontal(), getTotalPixelWidth());
+    gtk_adjustment_set_upper(scrollHandling->getVertical(), getTotalPixelHeight());
 }
 
 auto Layout::getFixedPaddingBeforePoint(const xoj::util::Point<double>& ref) const -> xoj::util::Point<int> {
@@ -436,31 +528,30 @@ void Layout::scrollRelative(double x, double y) {
 }
 
 void Layout::scrollAbs(double x, double y) {
-    if (this->view->getControl()->getSettings()->isPresentationMode()) {
+    if (isPresentationMode()) {
         return;
     }
 
     // We delay the update to avoid calling updateVisibility() twice
-    this->delayUpdate = DelayStatus::DELAY;
+    DelayUpdateGuard guard(*this);
     gtk_adjustment_set_value(scrollHandling->getHorizontal(), x);
     gtk_adjustment_set_value(scrollHandling->getVertical(), y);
-    if (delayUpdate == DelayStatus::MUST_RUN_AFTER) {
-        // At least one of the two values really was changed. Update
-        afterMove(this, this->view->getWidget());
-    }
-    this->delayUpdate = DelayStatus::NO_DELAY;
 }
 
 void Layout::ensureRectIsVisible(int x, int y, int width, int height) {
     // We delay the update to avoid calling updateVisibility() twice
-    this->delayUpdate = DelayStatus::DELAY;
+    DelayUpdateGuard guard(*this);
     gtk_adjustment_clamp_page(scrollHandling->getHorizontal(), x - 5, x + width + 10);
     gtk_adjustment_clamp_page(scrollHandling->getVertical(), y - 5, y + height + 10);
-    if (delayUpdate == DelayStatus::MUST_RUN_AFTER) {
-        // At least one of the two values really was changed. Update
-        afterMove(this, this->view->getWidget());
-    }
-    this->delayUpdate = DelayStatus::NO_DELAY;
+}
+
+void Layout::centerRectInView(int x, int y, int width, int height) {
+    // We delay the update to avoid calling updateVisibility() twice. Values are clamped by the adjustments.
+    DelayUpdateGuard guard(*this);
+    auto* hadj = scrollHandling->getHorizontal();
+    auto* vadj = scrollHandling->getVertical();
+    gtk_adjustment_set_value(hadj, x + width / 2.0 - gtk_adjustment_get_page_size(hadj) / 2.0);
+    gtk_adjustment_set_value(vadj, y + height / 2.0 - gtk_adjustment_get_page_size(vadj) / 2.0);
 }
 
 auto Layout::getGridPositionAtUnsafe(const xoj::util::Point<double>& p) const -> GridPosition {
@@ -491,8 +582,8 @@ auto Layout::getPageViewAt(int x, int y) const -> XojPageView* {
 
 auto Layout::getPageWithRelativePosition(size_t referencePageNumber, int columnOffset, int rowOffset) const
         -> std::optional<size_t> {
-    auto pos = pc.mapper.at(referencePageNumber);
-    return pc.mapper.at({as_unsigned(as_signed(pos.col) + columnOffset), as_unsigned(as_signed(pos.row) + rowOffset)});
+    std::lock_guard g{pc.m};
+    return pc.mapper.getRelativePage(referencePageNumber, columnOffset, rowOffset);
 }
 
 auto Layout::getTotalPixelHeight() const -> int {
@@ -562,14 +653,21 @@ auto Layout::getPixelCoordinatesOfEntryUnsafe(xoj::util::Point<int> gridCoords) 
     GridPosition pos{size_t(gridCoords.x), size_t(gridCoords.y)};
 
     auto optionalPage = pc.mapper.at(pos);
+    const auto& pages = this->view->getViewPages();
 
-    if (optionalPage) {
-        return getPixelCoords(this->pc, pos, *this->view->getViewPages()[*optionalPage]);
+    if (optionalPage && *optionalPage < pages.size() && pages[*optionalPage]) {
+        return getPixelCoords(this->pc, pos, *pages[*optionalPage]);
     } else {
         return {0, 0};
     }
 }
 
 auto Layout::getPixelCoordinatesOfEntryUnsafe(size_t n) const -> xoj::util::Point<int> {
-    return getPixelCoords(this->pc, pc.mapper.at(n), *this->view->getViewPages()[n]);
+    const auto& pages = this->view->getViewPages();
+    if (n < pages.size() && pages[n]) {
+        if (auto pos = pc.mapper.at(n)) {
+            return getPixelCoords(this->pc, *pos, *pages[n]);
+        }
+    }
+    return {0, 0};
 }

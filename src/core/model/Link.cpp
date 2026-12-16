@@ -1,11 +1,14 @@
 #include "Link.h"
 
+#include <utility>
+
 #include "model/Font.h"                           // for XojFont
 #include "util/Color.h"                           // for Colors
 #include "util/Point.h"                           // for Point
 #include "util/Rectangle.h"                       // for Rectangle
 #include "util/Stacktrace.h"                      // for Stacktrace
 #include "util/matrix/RectangleMultiply.h"        // for operator*
+#include "util/raii/PangoSPtr.h"                  // for PangoAttrListSPtr
 #include "util/serializing/ObjectInputStream.h"   // for ObjectInputStream
 #include "util/serializing/ObjectOutputStream.h"  // for ObjectOutputStream
 
@@ -18,15 +21,21 @@ Link::Link(): RectangularElement(ELEMENT_LINK) {
     this->text = "Hello World";
 }
 
-void Link::setText(std::string text) { this->text = text; }
+void Link::setText(std::string text) {
+    this->text = std::move(text);
+    this->sizeCalculated = false;
+}
 
 std::string Link::getText() const { return this->text; }
 
-void Link::setUrl(std::string url) { this->url = url; }
+void Link::setUrl(std::string url) { this->url = std::move(url); }
 
 std::string Link::getUrl() const { return this->url; }
 
-void Link::setFont(const XojFont& font) { this->font = font; }
+void Link::setFont(const XojFont& font) {
+    this->font = font;
+    this->sizeCalculated = false;
+}
 
 auto Link::getFont() -> XojFont& { return this->font; }
 
@@ -72,6 +81,7 @@ ElementPtr Link::clone() const {
     link->font = this->font;
     link->text = this->text;
     link->url = this->url;
+    link->alignment = this->alignment;
     return link;
 };
 
@@ -92,9 +102,9 @@ auto Link::createPangoLayout() const -> xoj::util::GObjectSPtr<PangoLayout> {
     xoj::util::GObjectSPtr<PangoContext> context(pango_context_new(), xoj::util::adopt);
     pango_context_set_font_map(context.get(), pango_cairo_font_map_get_default());
     xoj::util::GObjectSPtr<PangoLayout> layout(pango_layout_new(context.get()), xoj::util::adopt);
-    PangoAttrList* attrList = pango_attr_list_new();
-    pango_attr_list_insert(attrList, pango_attr_underline_new(PANGO_UNDERLINE_SINGLE));
-    pango_layout_set_attributes(layout.get(), attrList);
+    xoj::util::PangoAttrListSPtr attrList(pango_attr_list_new(), xoj::util::adopt);
+    pango_attr_list_insert(attrList.get(), pango_attr_underline_new(PANGO_UNDERLINE_SINGLE));
+    pango_layout_set_attributes(layout.get(), attrList.get());
 
     PangoFontDescription* font = pango_font_description_from_string(this->font.getName().c_str());
     pango_font_description_set_absolute_size(font, this->font.getSize() * PANGO_SCALE);
@@ -106,6 +116,9 @@ auto Link::createPangoLayout() const -> xoj::util::GObjectSPtr<PangoLayout> {
     return layout;
 }
 
-void Link::setAlignment(TextAlignment alignment) { this->alignment = alignment; }
+void Link::setAlignment(TextAlignment alignment) {
+    this->alignment = alignment;
+    this->sizeCalculated = false;
+}
 
 TextAlignment Link::getAlignment() const { return this->alignment; }

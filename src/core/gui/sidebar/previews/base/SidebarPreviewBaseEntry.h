@@ -11,13 +11,15 @@
 
 #pragma once
 
-#include <mutex>  // for mutex
+#include <mutex>     // for mutex
+#include <optional>  // for optional
 
 #include <cairo.h>    // for cairo_t, cairo_surface_t
 #include <glib.h>     // for gboolean
 #include <gtk/gtk.h>  // for GtkWidget
 
 #include "model/PageRef.h"  // for PageRef
+#include "util/Recolor.h"
 #include "util/raii/CairoWrappers.h"
 #include "util/raii/GObjectSPtr.h"
 
@@ -54,6 +56,8 @@ public:
     virtual void setSelected(bool selected);
 
     virtual void repaint();
+    void repaintIfDirty();
+    bool isDirty() const { return this->needsRepaint; }
     virtual void updateSize();
 
     /**
@@ -62,7 +66,7 @@ public:
     virtual PreviewRenderType getRenderType() const = 0;
 
 private:
-    static gboolean drawCallback(GtkWidget* widget, cairo_t* cr, SidebarPreviewBaseEntry* preview);
+    static void drawCallback(GtkDrawingArea* area, cairo_t* cr, int width, int height, gpointer userData);
 
 protected:
     virtual void mouseButtonPressCallback() = 0;
@@ -95,6 +99,10 @@ protected:
 
     /// Buffer because of performance reasons
     xoj::util::CairoSurfaceSPtr buffer;
+    std::optional<Recolor> bufferRecolor;
+    int bufferDpiScale = 1;
+    bool needsRepaint = false;
+    gulong scaleNotifyId = 0;
 
     /// The main widget, containing the miniature
     xoj::util::WidgetSPtr button;

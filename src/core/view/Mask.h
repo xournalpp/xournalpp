@@ -16,9 +16,8 @@
 #include <cairo.h>
 #include <gdk/gdk.h>
 
+#include "util/Range.h"
 #include "util/raii/CairoWrappers.h"
-
-class Range;
 
 namespace xoj::view {
 
@@ -48,6 +47,17 @@ public:
      * @param contentType The intended content of the mask
      */
     Mask(int DPIScaling, const Range& extent, double zoom, cairo_content_t contentType = CAIRO_CONTENT_ALPHA);
+
+    /**
+     * @brief Create a mask tailored for @p target, using @p fallbackDpiScale when @p target is a recording surface.
+     */
+    static Mask createForTarget(cairo_surface_t* target, int fallbackDpiScale, const Range& extent, double zoom,
+                                cairo_content_t contentType = CAIRO_CONTENT_ALPHA);
+
+    /**
+     * @brief Returns the effective DPI scale of @p target, falling back to @p fallbackDpiScale on recording surfaces.
+     */
+    static double targetDpiScale(cairo_surface_t* target, int fallbackDpiScale);
 
     cairo_t* get();
     bool isInitialized() const;
@@ -80,6 +90,8 @@ public:
     void reset();
 
     inline double getZoom() const { return zoom; }
+    inline double getDpiScale() const { return dpiScale; }
+    inline const Range& getExtent() const { return extent; }
     [[nodiscard]] size_t getEstimatedMemoryBytes() const { return estimatedMemoryBytes; }
 
 private:
@@ -87,9 +99,11 @@ private:
     void constructorImpl(DPIInfoType dpiInfo, const Range& extent, double zoom, cairo_content_t contentType);
 
     xoj::util::CairoSPtr cr;
+    Range extent;
     int xOffset = 0;
     int yOffset = 0;
     double zoom = 1.0;
+    double dpiScale = 1.0;
     size_t estimatedMemoryBytes = 0;
 };
 };  // namespace xoj::view

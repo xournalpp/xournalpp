@@ -1,10 +1,14 @@
 #include "SelectOpacityDialog.h"
 
+#include <adwaita.h>
 #include <cairo.h>        // for cairo_set_operator, cairo_rectangle, cairo_...
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 #include <glib.h>         // for gdouble
 
+#include <string>
+
 #include "gui/Builder.h"
+#include "util/GtkUtil.h"
 #include "util/Stacktrace.h"
 #include "util/i18n.h"
 #include "util/raii/CairoWrappers.h"
@@ -13,18 +17,15 @@
 
 class GladeSearchpath;
 
-constexpr auto UI_FILE = "selectOpacity.glade";
+constexpr auto UI_FILE = "selectOpacity.ui";
 constexpr auto UI_DIALOG_NAME = "selectOpacityDialog";
 
 static int percentToByte(double percent) { return round_cast<int>(percent * 2.55); }
 static double byteToPercent(int byte) { return byte / 2.55; }
 
 static inline void buildLabel(Builder& builder, OpacityFeature opacityFeature) {
-    // Used to set the label of the dialog in the form of:
-    // <b>{toolOptionsDesc}</b>\n
-    // Select opacity for: {opacityFeatureDesc}
+    // Window title: "Opacity", subtitle: the tool the setting belongs to; the group is named after what it affects.
     std::string toolOptionsDesc;
-    std::string selectOpacityFor = _("Select opacity for: ");
     std::string opacityFeatureDesc;
 
     switch (opacityFeature) {
@@ -45,8 +46,8 @@ static inline void buildLabel(Builder& builder, OpacityFeature opacityFeature) {
             Stacktrace::printStacktrace();
             break;
     }
-    gtk_label_set_label(GTK_LABEL(builder.get("label1")),
-                        FC(_F("<b>{1}</b>\n{2}{3}") % toolOptionsDesc % selectOpacityFor % opacityFeatureDesc));
+    adw_window_title_set_subtitle(ADW_WINDOW_TITLE(builder.get("windowTitle")), toolOptionsDesc.c_str());
+    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(builder.get("groupOpacity")), opacityFeatureDesc.c_str());
 }
 
 xoj::popup::SelectOpacityDialog::SelectOpacityDialog(GladeSearchpath* gladeSearchPath, int alpha,
@@ -57,13 +58,16 @@ xoj::popup::SelectOpacityDialog::SelectOpacityDialog(GladeSearchpath* gladeSearc
     this->window.reset(GTK_WINDOW(builder.get(UI_DIALOG_NAME)));
 
     buildLabel(builder, opacityFeature);
-    previewImage = GTK_IMAGE(builder.get("imgPreview"));
+    previewImage = GTK_PICTURE(builder.get("imgPreview"));
     alphaRange = GTK_RANGE(builder.get("scaleAlpha"));
+    valueLabel = GTK_LABEL(builder.get("lbAlphaValue"));
 
     gtk_range_set_value(alphaRange, byteToPercent(alpha));
 
     setPreviewImage(alpha);
 
+    // The slider is the one thing to do here: focus it right away (arrow keys, Home/End, Enter applies)
+    gtk_window_set_focus(this->window.get(), GTK_WIDGET(alphaRange));
 
     g_signal_connect(alphaRange, "value-changed", G_CALLBACK(+[](GtkRange* range, gpointer self) {
                          static_cast<SelectOpacityDialog*>(self)->setPreviewImage(
@@ -71,24 +75,19 @@ xoj::popup::SelectOpacityDialog::SelectOpacityDialog(GladeSearchpath* gladeSearc
                      }),
                      this);
 
-    g_signal_connect_swapped(builder.get("btCancel"), "clicked", G_CALLBACK(gtk_window_close), this->window.get());
     g_signal_connect(builder.get("btOk"), "clicked", G_CALLBACK(+[](GtkButton*, SelectOpacityDialog* self) {
                          self->callback(percentToByte(gtk_range_get_value(self->alphaRange)), self->opacityFeature);
                          gtk_window_close(self->window.get());
                      }),
                      this);
-
-#if GTK_MAJOR_VERSION == 3
-    // Widgets are visible by default in gtk4
-    gtk_widget_show_all(builder.get("dialog-main-box"));
-#endif
 }
 
 xoj::popup::SelectOpacityDialog::~SelectOpacityDialog() = default;
 
-const int PREVIEW_WIDTH = 70;
-const int PREVIEW_HEIGTH = 50;
-const int PREVIEW_BORDER = 10;
+const int PREVIEW_WIDTH = 220;
+const int PREVIEW_HEIGTH = 110;
+const int PREVIEW_BORDER = 24;
+const int PREVIEW_CHECKER = 10;
 
 void xoj::popup::SelectOpacityDialog::setPreviewImage(int alpha) {
     xoj::util::CairoSurfaceSPtr surface(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, PREVIEW_WIDTH, PREVIEW_HEIGTH),
@@ -96,9 +95,17 @@ void xoj::popup::SelectOpacityDialog::setPreviewImage(int alpha) {
     xoj::util::CairoSPtr cairo(cairo_create(surface.get()), xoj::util::adopt);
     cairo_t* cr = cairo.get();
 
+    // Checkerboard under the preview shape, so that transparency is visible
     cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
-    cairo_set_source_rgb(cr, 255, 255, 255);
+    cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_paint(cr);
+    cairo_set_source_rgb(cr, 0.88, 0.88, 0.88);
+    for (int y = 0; y * PREVIEW_CHECKER < PREVIEW_HEIGTH; ++y) {
+        for (int x = (y % 2); x * PREVIEW_CHECKER < PREVIEW_WIDTH; x += 2) {
+            cairo_rectangle(cr, x * PREVIEW_CHECKER, y * PREVIEW_CHECKER, PREVIEW_CHECKER, PREVIEW_CHECKER);
+        }
+    }
+    cairo_fill(cr);
 
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
     cairo_set_source_rgba(cr, 0, 0x80 / 255.0, 0, alpha / 255.0);
@@ -107,7 +114,7 @@ void xoj::popup::SelectOpacityDialog::setPreviewImage(int alpha) {
     cairo_fill(cr);
 
     if (opacityFeature == OPACITY_FILL_PEN) {
-        cairo_set_line_width(cr, 5);
+        cairo_set_line_width(cr, 6);
         cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
         cairo_set_source_rgb(cr, 0, 0x80 / 255.0, 0);
         cairo_rectangle(cr, PREVIEW_BORDER, PREVIEW_BORDER, PREVIEW_WIDTH - PREVIEW_BORDER * 2,
@@ -115,7 +122,8 @@ void xoj::popup::SelectOpacityDialog::setPreviewImage(int alpha) {
         cairo_stroke(cr);
     }
 
-    xoj::util::GObjectSPtr<GdkPixbuf> pixbuf(
-            gdk_pixbuf_get_from_surface(surface.get(), 0, 0, PREVIEW_WIDTH, PREVIEW_HEIGTH), xoj::util::adopt);
-    gtk_image_set_from_pixbuf(previewImage, pixbuf.get());
+    auto texture = xoj::util::gtk::cairoSurfaceToGdkTexture(surface.get());
+    gtk_picture_set_paintable(previewImage, GDK_PAINTABLE(texture.get()));
+
+    gtk_label_set_text(valueLabel, (std::to_string(round_cast<int>(byteToPercent(alpha))) + "%").c_str());
 }

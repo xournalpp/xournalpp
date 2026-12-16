@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"POT-Creation-Date: 2026-12-14 16:16+0700\n"
 "PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian\n"
@@ -18,259 +18,263 @@ msgstr ""
 "X-Crowdin-File-ID: 38\n"
 
 #: ../src/core/control/AudioController.cpp:120
-msgid "Audio folder not set or invalid! Recording won't work!\n"
+msgid ""
+"Audio folder not set or invalid! Recording won't work!\n"
 "Please set the recording folder under \"Preferences > Audio recording\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:235
+#: ../src/core/control/ClipboardHandler.cpp:522
+msgid "Could not paste: the clipboard content is invalid or too big."
+msgstr ""
+
+#: ../src/core/control/Control.cpp:261
 #, c++-format
 msgid "Filesystem error: {1}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:247
+#: ../src/core/control/Control.cpp:273
 #, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:299
+#: ../src/core/control/Control.cpp:325
 msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:592
-msgid "You deleted the active toolbar. Falling back to the default toolbar."
-msgstr ""
-
-#: ../src/core/control/Control.cpp:612
-#, c++-format
-msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
-msgstr ""
-
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
-msgid "Yes"
-msgstr ""
-
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
-msgid "No"
-msgstr ""
-
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
-#: ../src/core/control/Control.cpp:2281
+#: ../src/core/control/Control.cpp:826 ../src/core/control/Control.cpp:1973
+#: ../src/core/control/Control.cpp:2390 ../src/util/XojMsgBox.cpp:362
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:827
 msgid "Insert after current page"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:828
 msgid "Insert at end"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:831
 msgid "_Journal"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:831
 msgid "Paper B_ackground"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:832
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "Med PDF-bakgrunn"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:835
 #, c++-format
-msgid "Your current document does not contain PDF Page no {1}\n"
-"Would you like to insert this page?\n\n"
+msgid ""
+"Your current document does not contain PDF Page no {1}\n"
+"Would you like to insert this page?\n"
+"\n"
 "Tip: You can select {2} to insert a PDF page."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:878
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:892
 msgid "Unable to retrieve pdf page."
 msgstr "Kan ikke hente pdf-siden."
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1545
 #, c++-format
-msgid "Do not open Autosave files. They may will be overwritten!\n"
+msgid ""
+"Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
 "Files from Folder {1} cannot be opened."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1565
 #, c++-format
 msgid "file: {1}"
 msgstr "fil: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1618
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1630
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1669
 #, c++-format
-msgid "Error opening file \"{1}\".\n\n"
+msgid ""
+"Error opening file \"{1}\".\n"
+"\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1683
 #, c++-format
-msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
+msgid ""
+"There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n"
+"\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1699
+msgid "Yes"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1699
+msgid "No"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1701
 msgid "File version mismatch"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1702
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1725
 #, c++-format
-msgid "Error reading PDF file \"{1}\"\n"
+msgid ""
+"Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1746
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1781
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1807
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1808
 #, c++-format
-msgid "That file does not exist:\n"
+msgid ""
+"That file does not exist:\n"
 "\"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1953
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1956
 #, c++-format
-msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
+msgid ""
+"The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1966
 #, c++-format
-msgid "\n"
+msgid ""
+"\n"
 "Proposed replacement file: \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1971
 msgid "Select another PDF"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1972
 msgid "Remove PDF Background"
 msgstr "Fjern PDF-bakgrunn"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1976
 msgid "Use proposed PDF"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1979
 msgid "Missing PDF background file"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2109
 msgid "Select font"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2065
-#: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
+#: ../src/core/control/Control.cpp:2137
+msgid "Click the page to pick a color (Esc cancels)"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:2147
+#: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:35
+#: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:73
 msgid "Select color"
 msgstr "Velg farge"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2179 ../src/core/control/Control.cpp:2204
 msgid "Unsaved Document"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2383
 msgid "Document file was removed."
 msgstr "Dokumentfilen ble fjernet."
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2383
 msgid "This document is not saved yet."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2276
+#: ../src/core/control/Control.cpp:2385
 msgid "Save As..."
 msgstr "Lagre som..."
 
-#: ../src/core/control/Control.cpp:2276 ../src/core/control/jobs/SaveJob.cpp:25
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:136
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:73
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
+#: ../src/core/control/Control.cpp:2385 ../src/core/control/jobs/SaveJob.cpp:25
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:156
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:85
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:264
 msgid "Save"
 msgstr "Lagre"
 
-#: ../src/core/control/Control.cpp:2279
+#: ../src/core/control/Control.cpp:2388
 msgid "Discard"
 msgstr "Forkast"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2467
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr ""
 
-#: ../src/core/control/DeviceListHelper.cpp:97
+#: ../src/core/control/DeviceListHelper.cpp:99
 msgid "mouse"
 msgstr "mus"
 
-#: ../src/core/control/DeviceListHelper.cpp:99
+#: ../src/core/control/DeviceListHelper.cpp:101
 msgid "pen"
 msgstr "penn"
 
-#: ../src/core/control/DeviceListHelper.cpp:101
-msgid "eraser"
-msgstr "viskelær"
-
-#: ../src/core/control/DeviceListHelper.cpp:103
-msgid "cursor"
-msgstr "Markør"
-
-#: ../src/core/control/DeviceListHelper.cpp:106
+#: ../src/core/control/DeviceListHelper.cpp:104
 msgid "keyboard"
 msgstr "tastatur"
 
-#: ../src/core/control/DeviceListHelper.cpp:108
+#: ../src/core/control/DeviceListHelper.cpp:106
 msgid "touchscreen"
 msgstr "berøringskjerm"
 
-#: ../src/core/control/DeviceListHelper.cpp:110
+#: ../src/core/control/DeviceListHelper.cpp:108
 msgid "touchpad"
 msgstr "berøringsbrett"
 
-#: ../src/core/control/DeviceListHelper.cpp:113
+#: ../src/core/control/DeviceListHelper.cpp:110
 msgid "trackpoint"
 msgstr "sporpunkt"
 
-#: ../src/core/control/DeviceListHelper.cpp:115
+#: ../src/core/control/DeviceListHelper.cpp:112
 msgid "tablet pad"
 msgstr "tegnebrett"
 
@@ -319,7 +323,7 @@ msgid "Could not load LaTeX PDF file"
 msgstr "Kunne ikke laste LaTeX PDF-fil"
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
-#: ../src/core/control/XournalMain.cpp:231
+#: ../src/core/control/XournalMain.cpp:232
 #: ../src/core/control/xojfile/LoadHandler.cpp:262
 #: ../src/core/control/xojfile/LoadHandler.cpp:281
 #, c++-format
@@ -327,72 +331,104 @@ msgid "Error reading PDF: {1}"
 msgstr ""
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:272
-msgid "You don't have any PDF pages to select from. Cancel operation.\n"
+msgid ""
+"You don't have any PDF pages to select from. Cancel operation.\n"
 "Please select another background type: Menu \"Journal\" → \"Configure Page Template\"."
 msgstr ""
 
-#: ../src/core/control/PdfCache.cpp:159
+#: ../src/core/control/PdfCache.cpp:183
 msgid "PDF background missing"
 msgstr "Bakgrunn for PDF mangler"
 
-#: ../src/core/control/PrintHandler.cpp:122
+#: ../src/core/control/PrintHandler.cpp:175
+#: ../src/core/control/PrintHandler.cpp:269
+#: ../src/core/control/PrintHandler.cpp:355
+#: ../src/core/control/PrintHandler.cpp:544
 #, c++-format
 msgid "Running print operation failed with {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:124
+#: ../src/core/control/PrintHandler.cpp:290 ../src/core/gui/StatusLine.cpp:153
+#, c++-format
+msgid "Page {1} of {2}"
+msgstr ""
+
+#: ../src/core/control/PrintHandler.cpp:315
+#, fuzzy
+msgid "Printing"
+msgstr "Utskrift"
+
+#: ../src/core/control/PrintHandler.cpp:332
+msgid "_Cancel"
+msgstr ""
+
+#: ../src/core/control/PrintHandler.cpp:375
+msgid "Nothing to print: the selected page range is empty."
+msgstr ""
+
+#: ../src/core/control/PrintHandler.cpp:403
+msgid "No printer selected."
+msgstr ""
+
+#: ../src/core/control/PrintHandler.cpp:426
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:266
+msgid "Print"
+msgstr "Utskrift"
+
+#: ../src/core/control/XournalMain.cpp:125
 #, c++-format
 msgid "Failed to delete file: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:126
+#: ../src/core/control/XournalMain.cpp:127
 msgid "Please delete the file manually"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:138
+#: ../src/core/control/XournalMain.cpp:139
 msgid "Xournal++ crashed last time. Would you like to restore the last edited file?"
 msgstr "Xournal++ kræsjet forrige gang. Vil du gjenopprette den sist redigerte filen?"
 
-#: ../src/core/control/XournalMain.cpp:141
+#: ../src/core/control/XournalMain.cpp:142
 msgid "Recovery file detected"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:143
 msgid "Delete file"
 msgstr "Slett fil"
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:143
 msgid "Restore file"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:162
+#: ../src/core/control/XournalMain.cpp:163
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:177
+#: ../src/core/control/XournalMain.cpp:178
 #, c++-format
 msgid "Error loading document: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:210
+#: ../src/core/control/XournalMain.cpp:211
 #, c++-format
 msgid "Error exporting image: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:239
+#: ../src/core/control/XournalMain.cpp:240
 #, c++-format
 msgid "Error saving document: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:269
+#: ../src/core/control/XournalMain.cpp:270
 #, c++-format
 msgid "Error exporting PDF: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:375
+#: ../src/core/control/XournalMain.cpp:376
 #, c++-format
-msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
+msgid ""
+"<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
 "Could not find them at any location.\n"
 "  Not relative\n"
@@ -400,119 +436,136 @@ msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "  Not in {2}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:380
-msgid "\n\n"
+#: ../src/core/control/XournalMain.cpp:381
+msgid ""
+"\n"
+"\n"
 "Will now attempt to run without this file."
-msgstr "\n\n"
+msgstr ""
+"\n"
+"\n"
 "Vil nå forsøke å fortsette uten denne filen."
 
-#: ../src/core/control/XournalMain.cpp:402
-#: ../src/core/control/XournalMain.cpp:463
-msgid "Sorry, Xournal++ can only open one file at once.\n"
+#: ../src/core/control/XournalMain.cpp:403
+#: ../src/core/control/XournalMain.cpp:471
+msgid ""
+"Sorry, Xournal++ can only open one file at once.\n"
 "Others are ignored."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:413
+#: ../src/core/control/XournalMain.cpp:414
 #, c++-format
 msgid "File {1} does not exist."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:417
+#: ../src/core/control/XournalMain.cpp:418
 #, c++-format
-msgid "Filesystem error: {1}\n"
+msgid ""
+"Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
 "Consider copying the file to a local directory."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:619
+#: ../src/core/control/XournalMain.cpp:627
 msgid "Jump to Page (first Page: 1)"
 msgstr "Gå til side (første side: 1)"
 
-#: ../src/core/control/XournalMain.cpp:623
+#: ../src/core/control/XournalMain.cpp:631
 msgid "Get version of xournalpp"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:625
+#: ../src/core/control/XournalMain.cpp:633
 msgid "Disable audio for this session"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:627
-msgid "Open PDF in attach mode\n"
+#: ../src/core/control/XournalMain.cpp:635
+msgid ""
+"Open PDF in attach mode\n"
 "                                       Ignored if no PDF file is specified."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:631
+#: ../src/core/control/XournalMain.cpp:639
 msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:636
+#: ../src/core/control/XournalMain.cpp:644
 #, c++-format
-msgid "Use the provided backend for PDF exports.\n"
+msgid ""
+"Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
 "                                       No effect without -p/--create-pdf=foo.pdf"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:645
+#: ../src/core/control/XournalMain.cpp:653
 msgid "Export FILE as PDF"
 msgstr "Eksporter FILE som PDF"
 
-#: ../src/core/control/XournalMain.cpp:648
-msgid "Export FILE as image files (one per page)\n"
+#: ../src/core/control/XournalMain.cpp:656
+msgid ""
+"Export FILE as image files (one per page)\n"
 "                                       Guess the output format from the extension of IMGFILE\n"
 "                                       Supported formats: .png, .svg"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:654
-msgid "Export without background\n"
+#: ../src/core/control/XournalMain.cpp:662
+msgid ""
+"Export without background\n"
 "                                       The exported file has transparent or white background,\n"
 "                                       depending on what its format supports\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:659
-msgid "Export without ruling\n"
+#: ../src/core/control/XournalMain.cpp:667
+msgid ""
+"Export without ruling\n"
 "                                       The exported file has no paper ruling\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:664
-msgid "Export layers progressively\n"
+#: ../src/core/control/XournalMain.cpp:672
+msgid ""
+"Export layers progressively\n"
 "                                       In PDF export, Render layers progressively one by one.\n"
 "                                       This results in N export pages per page with N layers,\n"
 "                                       building up the layer stack progressively.\n"
 "                                       The resulting PDF file can be used for a presentation.\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:673
-msgid "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
+#: ../src/core/control/XournalMain.cpp:681
+msgid ""
+"Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
-msgstr ""
-
-#: ../src/core/control/XournalMain.cpp:678
-msgid "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
-"                                       No effect without -p/--create-pdf or -i/--create-img"
-msgstr ""
-
-#: ../src/core/control/XournalMain.cpp:682
-msgid "Set DPI for PNG exports. Default is 300\n"
-"                                       No effect without -i/--create-img=foo.png"
 msgstr ""
 
 #: ../src/core/control/XournalMain.cpp:686
-msgid "Set page width for PNG exports\n"
+msgid ""
+"Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
+"                                       No effect without -p/--create-pdf or -i/--create-img"
+msgstr ""
+
+#: ../src/core/control/XournalMain.cpp:690
+msgid ""
+"Set DPI for PNG exports. Default is 300\n"
+"                                       No effect without -i/--create-img=foo.png"
+msgstr ""
+
+#: ../src/core/control/XournalMain.cpp:694
+msgid ""
+"Set page width for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:691
-msgid "Set page height for PNG exports\n"
+#: ../src/core/control/XournalMain.cpp:699
+msgid ""
+"Set page height for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --export-png-width is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:699
+#: ../src/core/control/XournalMain.cpp:707
 msgid "Advanced export options"
 msgstr "Avanserte eksportinnstillinger"
 
-#: ../src/core/control/XournalMain.cpp:700
+#: ../src/core/control/XournalMain.cpp:708
 msgid "Display advanced export options"
 msgstr "Vis avanserte eksportinnstillinger"
 
@@ -537,7 +590,8 @@ msgstr ""
 
 #: ../src/core/control/jobs/BaseExportJob.cpp:44
 #, c++-format
-msgid "Failed to resolve path with the following error:\n"
+msgid ""
+"Failed to resolve path with the following error:\n"
 "{1}"
 msgstr ""
 
@@ -583,8 +637,11 @@ msgstr ""
 
 #: ../src/core/control/latex/LatexGenerator.cpp:114
 #, c++-format
-msgid "Failed to find LaTeX generator program in PATH: {1}\n\n"
-"Since installation is detected within Flatpak, you need to install the Flatpak freedesktop Tex Live extension. For example, by running:\n\n"
+msgid ""
+"Failed to find LaTeX generator program in PATH: {1}\n"
+"\n"
+"Since installation is detected within Flatpak, you need to install the Flatpak freedesktop Tex Live extension. For example, by running:\n"
+"\n"
 "$ flatpak install flathub org.freedesktop.Sdk.Extension.texlive"
 msgstr ""
 
@@ -645,36 +702,40 @@ msgid "Isometric Graph"
 msgstr ""
 
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:44
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:401
+#: ../src/core/gui/StatusLine.cpp:33
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:82
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:380
 msgid "Image"
 msgstr "Bilde"
 
-#: ../src/core/control/settings/Settings.cpp:165
+#: ../src/core/control/settings/Settings.cpp:164
+#: ../src/core/gui/dialog/SettingsDialog.cpp:132
 msgid "%F-Note-%H-%M"
 msgstr "%F-Notat-%H-%M"
 
-#: ../src/core/control/settings/Settings.cpp:166
+#: ../src/core/control/settings/Settings.cpp:165
+#: ../src/core/gui/dialog/SettingsDialog.cpp:137
 msgid "%{name}_annotated"
 msgstr ""
 
-#: ../src/core/control/tools/EditSelection.cpp:445
+#: ../src/core/control/tools/EditSelection.cpp:449
 msgid "Arrange"
 msgstr "Ordne"
 
-#: ../src/core/control/tools/EditSelection.cpp:460
+#: ../src/core/control/tools/EditSelection.cpp:464
 msgid "Bring forward"
 msgstr "Flytt framover"
 
-#: ../src/core/control/tools/EditSelection.cpp:471
+#: ../src/core/control/tools/EditSelection.cpp:475
 msgid "Send backward"
 msgstr "Send bakover"
 
-#: ../src/core/control/tools/EditSelection.cpp:478
+#: ../src/core/control/tools/EditSelection.cpp:482
 msgid "Send to back"
 msgstr "Send bakerst"
 
 #: ../src/core/control/tools/ImageHandler.cpp:41
-#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:145
+#: ../src/core/model/Image.cpp:167 ../src/core/model/Image.cpp:171
 msgid "Failed to load image"
 msgstr ""
 
@@ -684,15 +745,15 @@ msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:124
 #: ../src/core/control/xojfile/LoadHandler.cpp:141
-#: ../src/core/control/xojfile/LoadHandler.cpp:734
-#: ../src/core/control/xojfile/LoadHandler.cpp:748
+#: ../src/core/control/xojfile/LoadHandler.cpp:741
+#: ../src/core/control/xojfile/LoadHandler.cpp:755
 #, c++-format
 msgid "Could not open attachment: {1}. Error message: {2}"
 msgstr ""
 
 #: ../src/core/control/xojfile/LoadHandler.cpp:133
-#: ../src/core/control/xojfile/LoadHandler.cpp:740
-#: ../src/core/control/xojfile/LoadHandler.cpp:758
+#: ../src/core/control/xojfile/LoadHandler.cpp:747
+#: ../src/core/control/xojfile/LoadHandler.cpp:765
 #, c++-format
 msgid "Could not open attachment: {1}. Error message: No valid file size provided"
 msgstr ""
@@ -722,68 +783,69 @@ msgstr ""
 msgid "Cloned pixmap page background on page {1} references inexistent page {2}"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:555
+#: ../src/core/control/xojfile/LoadHandler.cpp:560
 #, c++-format
 msgid "The file \"{1}\" is no valid .xopp file (Mimetype missing). Error message: {2}"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:562
+#: ../src/core/control/xojfile/LoadHandler.cpp:567
 #, c++-format
 msgid "The file \"{1}\" is no valid .xopp file (Mimetype wrong): \"{2}\""
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:570
+#: ../src/core/control/xojfile/LoadHandler.cpp:575
 #, c++-format
 msgid "The file \"{1}\" is no valid .xopp file (Version missing). Error message: {2}"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:583
+#: ../src/core/control/xojfile/LoadHandler.cpp:588
 #, c++-format
 msgid "The file \"{1}\" is not a valid .xopp file (Version string corrupted): \"{2}\""
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:592
+#: ../src/core/control/xojfile/LoadHandler.cpp:597
 #, c++-format
 msgid "Could not open file: \"{1}\""
 msgstr "Kan ikke åpne filen: \"{1}\""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:608
+#: ../src/core/control/xojfile/LoadHandler.cpp:613
 #, c++-format
 msgid "XML Parser error: {1}"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:618
+#: ../src/core/control/xojfile/LoadHandler.cpp:625
 msgid "Failed to read from compressed file"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:627
+#: ../src/core/control/xojfile/LoadHandler.cpp:634
 msgid "Invalid XML data read"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:641
-msgid "Document is not complete.\n"
+#: ../src/core/control/xojfile/LoadHandler.cpp:648
+msgid ""
+"Document is not complete.\n"
 "We have tried recovering the data that could be read, but the last element may have been discarded, and the end of the file is likely missing."
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:648
+#: ../src/core/control/xojfile/LoadHandler.cpp:655
 msgid "Document is corrupted (no document tag found in file)"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:651
+#: ../src/core/control/xojfile/LoadHandler.cpp:658
 msgid "Document is corrupted (no pages found in file)"
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:791
+#: ../src/core/control/xojfile/LoadHandler.cpp:798
 #, c++-format
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr ""
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:344
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr ""
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:451
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr ""
@@ -834,597 +896,1033 @@ msgstr ""
 msgid "Found stroke with too many pressure points: {1}, expected {2}. Discarding remaining pressure points"
 msgstr ""
 
-#: ../src/core/control/xojfile/XmlParser.cpp:576
+#: ../src/core/control/xojfile/XmlParser.cpp:577
 #, c++-format
 msgid "Ignoring attachment tag under {1}"
 msgstr ""
 
-#: ../src/core/gui/GladeGui.cpp:25
-#, c++-format
-msgid "Error loading glade file \"{1}\" (try to load \"{2}\")"
+#: ../src/core/gui/CommandPalette.cpp:52 ../src/core/gui/CommandPalette.cpp:269
+#, fuzzy
+msgid "Recent file"
+msgstr "Slett fil"
+
+#: ../src/core/gui/CommandPalette.cpp:73
+msgid "Type a command"
 msgstr ""
 
-#: ../src/core/gui/LinkPopover.cpp:70
+#: ../src/core/gui/CommandPalette.cpp:78
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:129
+msgid "Command palette"
+msgstr ""
+
+#: ../src/core/gui/CommandPalette.cpp:121
+msgid "No matching command"
+msgstr ""
+
+#: ../src/core/gui/GladeGui.cpp:40
+#, c++-format
+msgid "Error loading UI file \"{1}\" (try to load \"{2}\")"
+msgstr ""
+
+#: ../src/core/gui/LinkPopover.cpp:63
 msgid "Double click to edit. CTRL + click to open."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:410
+#: ../src/core/gui/PageView.cpp:684
 #, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "Kan ikke spille av lydopptak {1}"
 
-#: ../src/core/gui/PageView.cpp:993
-#: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
-msgid "Loading..."
-msgstr "Laster inn..."
+#: ../src/core/gui/PageView.cpp:1467 ../src/core/gui/dialog/ExportDialog.cpp:48
+#: ../src/core/gui/dialog/backgroundSelect/PdfElementView.cpp:33
+#, fuzzy, c++-format
+msgid "Page {1}"
+msgstr "PDF side {1}"
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1468
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:453
+msgid "Back"
+msgstr "Tilbake"
+
+#: ../src/core/gui/PageView.cpp:1487
 #, c++-format
-msgid "Scroll to page {1}"
+msgid "PDF page {1} (not in this document)"
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:1052
-msgid "Add missing page"
+#: ../src/core/gui/PageView.cpp:1489
+#, fuzzy, c++-format
+msgid "Go to page {1}"
+msgstr "Gå til side"
+
+#: ../src/core/gui/PageView.cpp:1565
+msgid "Ctrl+click to follow"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:90
+#: ../src/core/gui/PdfFloatingToolbox.cpp:51
+msgid "Yellow highlight"
+msgstr ""
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:52
+#, fuzzy
+msgid "Green highlight"
+msgstr "Fremhev"
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:53
+#, fuzzy
+msgid "Blue highlight"
+msgstr "Fremhev"
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:54
+#, fuzzy
+msgid "Pink highlight"
+msgstr "Fremhev"
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:55
+msgid "Orange highlight"
+msgstr ""
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:56
+msgid "Purple highlight"
+msgstr ""
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:325
+msgid "Recolor selected highlight"
+msgstr ""
+
+#: ../src/core/gui/PdfFloatingToolbox.cpp:325
+#, fuzzy
+msgid "Highlight colors"
+msgstr "Fremhev"
+
+#: ../src/core/gui/SearchBar.cpp:81
 msgid "Text found once on this page"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:92
+#: ../src/core/gui/SearchBar.cpp:83
 #, c-format
 msgid "Text found %zu times on this page"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:97
+#: ../src/core/gui/SearchBar.cpp:88
 msgid "Text not found"
 msgstr "Teksten ble ikke funnet"
 
-#: ../src/core/gui/SearchBar.cpp:144
+#: ../src/core/gui/SearchBar.cpp:136
 #, c++-format
 msgid "Text found once on page {1}"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:145
+#: ../src/core/gui/SearchBar.cpp:137
 #, c++-format
 msgid "Text found {1} times on page {2} ({3} of {1})"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:150
+#: ../src/core/gui/SearchBar.cpp:142
 msgid "Text not found, searched on all pages"
 msgstr ""
 
-#: ../src/core/gui/dialog/AboutDialog.cpp:41
-msgid "Version"
+#: ../src/core/gui/ShortcutSheet.cpp:73 ../src/core/gui/ShortcutSheet.cpp:78
+msgid "Search shortcuts"
 msgstr ""
 
-#: ../src/core/gui/dialog/AboutDialog.cpp:44
-msgid "Built on"
+#: ../src/core/gui/ShortcutSheet.cpp:171
+msgid "Other"
 msgstr ""
 
-#: ../src/core/gui/dialog/AboutDialog.cpp:47
-msgid "GTK Version"
-msgstr ""
-
-#: ../src/core/gui/dialog/AboutDialog.cpp:54
-msgid "Git commit"
-msgstr ""
-
-#: ../src/core/gui/dialog/AboutDialog.cpp:61
-msgid "See the full list of contributors"
-msgstr ""
-
-#: ../src/core/gui/dialog/AboutDialog.cpp:63
-msgid "GNU GPLv2 or later"
-msgstr "GNU GPLv2 eller senere"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:30
-msgid "Thickness - don't change"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:32
-msgid "Very thin"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:34
-msgid "Thin"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:509
-msgid "Medium"
-msgstr "Middels"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:510
-msgid "Thick"
-msgstr "Tykk"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:40
-msgid "Very thick"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:57
-msgid "No device"
-msgstr "Ingen enhet"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:78
-msgid "Tool - don't change"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:79
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:372
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:497
-msgid "Pen"
-msgstr "Penn"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:80
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:381
-msgid "Eraser"
-msgstr "Viskelær"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:81
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:395
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:498
-msgid "Highlighter"
-msgstr "Fremhev"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:82
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
-msgid "Text"
-msgstr "Tekst"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:83
-#: ../src/core/undo/InsertUndoAction.cpp:29
-msgid "Insert image"
-msgstr "Sett inn bilde"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:84
-msgid "Laser Pointer - Pen"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:85
-msgid "Laser Pointer - Highlighter"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:86
-msgid "Vertical space"
-msgstr "Vertikalt område"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:87
-msgid "Select region"
-msgstr "Velg region"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:88
-msgid "Select rectangle"
-msgstr "Velg rektangel"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:89
-msgid "Select multi layer region"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:90
-msgid "Select multi layer rect"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:91
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:443
-msgid "Hand"
-msgstr "Hånd"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:92
-msgid "Floating Toolbox (experimental)"
-msgstr "Flytende verktøykasse (eksperimentell)"
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:93
-msgid "Select Text from pdf"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:94
-msgid "Select Area Text from pdf"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:119
-msgid "Color - don't change"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:121
-msgid "Custom color"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:127
-msgid "Drawing Type - don't change"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:129
-msgid "Normal drawing"
-msgstr ""
-
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:131
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:39
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:424
-msgid "Draw Line"
+#: ../src/core/gui/StatusLine.cpp:19
+#, fuzzy
+msgid "Line"
 msgstr "Tegn linje"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:133
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:34
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:417
-msgid "Draw Rectangle"
+#: ../src/core/gui/StatusLine.cpp:19 ../src/core/gui/StatusLine.cpp:42
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:84
+#, fuzzy
+msgid "Rectangle"
 msgstr "Tegn rektangel"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:135
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:35
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:418
-msgid "Draw Ellipse"
+#: ../src/core/gui/StatusLine.cpp:19 ../src/core/gui/StatusLine.cpp:43
+#, fuzzy
+msgid "Ellipse"
 msgstr "Tegn ellipse"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:419
-msgid "Draw Arrow"
+#: ../src/core/gui/StatusLine.cpp:19 ../src/core/gui/StatusLine.cpp:44
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:86
+#, fuzzy
+msgid "Arrow"
 msgstr "Tegn pil"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:139
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
-msgid "Draw Double Arrow"
-msgstr ""
+#: ../src/core/gui/StatusLine.cpp:20 ../src/core/gui/StatusLine.cpp:45
+#, fuzzy
+msgid "Double Arrow"
+msgstr "Tegn pil"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:141
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
-msgid "Draw Coordinate System"
-msgstr ""
+#: ../src/core/gui/StatusLine.cpp:20 ../src/core/gui/StatusLine.cpp:46
+#, fuzzy
+msgid "Coordinate System"
+msgstr "Tegn koordinatsystem"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
+#: ../src/core/gui/StatusLine.cpp:20
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:206
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
 #: ../src/core/undo/RecognizerUndoAction.cpp:61
 msgid "Shape Recognizer"
 msgstr ""
 
+#: ../src/core/gui/StatusLine.cpp:20 ../src/core/gui/StatusLine.cpp:47
+msgid "Spline"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:29
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:351
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:488
+msgid "Pen"
+msgstr "Penn"
+
+#: ../src/core/gui/StatusLine.cpp:30
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:138
+#: ../src/core/gui/dialog/SettingsDialog.cpp:357
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:79
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:360
+msgid "Eraser"
+msgstr "Viskelær"
+
+#: ../src/core/gui/StatusLine.cpp:31
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:139
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:78
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:374
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:489
+msgid "Highlighter"
+msgstr "Fremhev"
+
+#: ../src/core/gui/StatusLine.cpp:32
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:140
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:80
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:376
+msgid "Text"
+msgstr "Tekst"
+
+#: ../src/core/gui/StatusLine.cpp:34
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:411
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:13
+msgid "Select Rectangle"
+msgstr "Velg rektangel"
+
+#: ../src/core/gui/StatusLine.cpp:35
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:409
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:14
+msgid "Select Region"
+msgstr "Velg område"
+
+#: ../src/core/gui/StatusLine.cpp:36
+#, fuzzy
+msgid "Select Rectangle Across Layers"
+msgstr "Velg rektangel"
+
+#: ../src/core/gui/StatusLine.cpp:37
+#, fuzzy
+msgid "Select Region Across Layers"
+msgstr "Velg område"
+
+#: ../src/core/gui/StatusLine.cpp:38
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:419
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:19
+msgid "Select Object"
+msgstr "Velg objekt"
+
+#: ../src/core/gui/StatusLine.cpp:39
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:20
+msgid "Play Object"
+msgstr "Spill objekt"
+
+#: ../src/core/gui/StatusLine.cpp:40
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
+msgid "Vertical Space"
+msgstr "Vertikalt område"
+
+#: ../src/core/gui/StatusLine.cpp:41
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:149
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:76
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:424
+msgid "Hand"
+msgstr "Hånd"
+
+#: ../src/core/gui/StatusLine.cpp:48
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:383
+#: ../src/core/gui/toolbarMenubar/ToolPdfCombocontrol.cpp:14
+msgid "Select Linear PDF Text"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:49
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
+msgid "Select PDF Text in Rectangle"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:50
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:83
+#, fuzzy
+msgid "Laser Pointer"
+msgstr "Forhåndsvis lag"
+
+#: ../src/core/gui/StatusLine.cpp:51
+#, fuzzy
+msgid "Laser Highlighter"
+msgstr "Fremhev"
+
+#: ../src/core/gui/StatusLine.cpp:52
+msgid "Link"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:53
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:81
+msgid "LaTeX"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:54
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:152
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:75
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:12
+msgid "Smart Select"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:109
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:497
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:511
+msgid "Very Fine"
+msgstr "Veldig fin"
+
+#: ../src/core/gui/StatusLine.cpp:109
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:498
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:512
+msgid "Fine"
+msgstr "Fin"
+
+#: ../src/core/gui/StatusLine.cpp:109
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:97
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:500
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:513
+msgid "Medium"
+msgstr "Middels"
+
+#: ../src/core/gui/StatusLine.cpp:109
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:99
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:501
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:514
+msgid "Thick"
+msgstr "Tykk"
+
+#: ../src/core/gui/StatusLine.cpp:109
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:515
+msgid "Very Thick"
+msgstr "Veldig Tykk"
+
+#: ../src/core/gui/StatusLine.cpp:133
+msgid "Esc finish · Ctrl+B bold"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:135
+msgid "Del delete · arrows nudge"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:137
+msgid "Drag to pan"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:139
+msgid "Click to start typing"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:141
+msgid "Ctrl+K commands · ? shortcuts"
+msgstr ""
+
+#: ../src/core/gui/StatusLine.cpp:159
+#, c++-format
+msgid "{1}%"
+msgstr ""
+
+#: ../src/core/gui/XournalView.cpp:517
+msgid "Color picked"
+msgstr ""
+
+#: ../src/core/gui/dialog/AboutDialog.cpp:30
+#, fuzzy
+msgid "The Xournal++ Team"
+msgstr "Nytt Xournal"
+
+#: ../src/core/gui/dialog/AboutDialog.cpp:31
+msgid "Handwriting notetaking software with PDF annotation support"
+msgstr ""
+
+#: ../src/core/gui/dialog/AboutDialog.cpp:41
+msgid "GitHub Repository"
+msgstr ""
+
+#: ../src/core/gui/dialog/AboutDialog.cpp:42
+msgid "See the full list of contributors"
+msgstr ""
+
+#: ../src/core/gui/dialog/AbstractLatexDialog.cpp:137
+#: ../src/core/gui/dialog/AbstractLatexDialog.cpp:138
+#, fuzzy
+msgid "Edit LaTeX"
+msgstr "Rediger tekst"
+
+#: ../src/core/gui/dialog/AbstractLatexDialog.cpp:139
+msgid "Update"
+msgstr ""
+
+#: ../src/core/gui/dialog/AbstractLatexDialog.cpp:140
+msgid "Update the formula (Ctrl+Enter)"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:91
+msgid "Thickness - don't change"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:93
+msgid "Very thin"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:95
+msgid "Thin"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:101
+msgid "Very thick"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:119
+msgid "No device"
+msgstr "Ingen enhet"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:136
+msgid "Tool - don't change"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:141
+#: ../src/core/undo/InsertUndoAction.cpp:29
+msgid "Insert image"
+msgstr "Sett inn bilde"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:142
+msgid "Laser Pointer - Pen"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
+msgid "Laser Pointer - Highlighter"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:144
+msgid "Vertical space"
+msgstr "Vertikalt område"
+
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:145
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:42
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:425
+msgid "Select region"
+msgstr "Velg region"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:146
+msgid "Select rectangle"
+msgstr "Velg rektangel"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:147
+msgid "Select multi layer region"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:148
+msgid "Select multi layer rect"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:150
+msgid "Select Text from pdf"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:151
+msgid "Select Area Text from pdf"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:178
+msgid "Color - don't change"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:180
+msgid "Custom color"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:190
+msgid "Drawing Type - don't change"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:192
+msgid "Normal drawing"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:194
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:38
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:405
+msgid "Draw Line"
+msgstr "Tegn linje"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:196
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:33
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:398
+msgid "Draw Rectangle"
+msgstr "Tegn rektangel"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:198
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:34
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:399
+msgid "Draw Ellipse"
+msgstr "Tegn ellipse"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:200
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:35
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:400
+msgid "Draw Arrow"
+msgstr "Tegn pil"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:202
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:37
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:402
+msgid "Draw Double Arrow"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:204
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
+msgid "Draw Coordinate System"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:208
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:41
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
 msgid "Draw Spline"
 msgstr ""
 
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
+#: ../src/core/gui/dialog/DeviceClassConfigGui.cpp:29
+msgid "Last device used"
+msgstr ""
+
+#: ../src/core/gui/dialog/DeviceClassConfigGui.cpp:30
+msgid "Use a device in the test area above"
+msgstr ""
+
+#: ../src/core/gui/dialog/DeviceClassConfigGui.cpp:49
+#, fuzzy
+msgid "Class of device"
+msgstr "Ingen enhet"
+
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:167
 msgid "Export Logs"
 msgstr ""
 
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:81
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:167
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:93
 msgid "Export"
 msgstr "Eksporter"
 
-#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:115
+#: ../src/core/gui/dialog/ExportDialog.cpp:46
+#, fuzzy, c++-format
+msgid "Pages 1 to {1}"
+msgstr "PDF side {1}"
+
+#: ../src/core/gui/dialog/ExportDialog.cpp:147
+#, fuzzy, c++-format
+msgid "Pages to export: {1} of {2}"
+msgstr "Ingen sider til å eksportere!"
+
+#: ../src/core/gui/dialog/ExportDialog.cpp:151
+msgid "Enter page numbers or ranges, such as 1-3 or 1,3,5-7"
+msgstr ""
+
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:116
 #, c++-format
 msgid "Failed to parse external editor command: {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:131
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:132
 #, c++-format
 msgid "Could not spawn editor: {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:162
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:145
+msgid "Close the editor to update the preview"
+msgstr ""
+
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:146
+msgid "Editor closed. Open it again to keep editing"
+msgstr ""
+
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:169
 #, c++-format
 msgid "Could not wait for editor: {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:171
+#: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:178
 #, c++-format
 msgid "Editor exited with bad status {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:8
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:13
 msgid "All files"
 msgstr "Alle filer"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:15
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:200
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:20
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:205
 msgid "Supported files"
 msgstr "Filtyper som støttes"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:44
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:49
 msgid "Image files"
 msgstr ""
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:51
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:73
 msgid "Latex files"
 msgstr ""
 
-#: ../src/core/gui/dialog/FormatDialog.cpp:50
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:94
-#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:163
+#: ../src/core/gui/dialog/FormatDialog.cpp:59
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:110
+#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:158
 msgid "Custom"
 msgstr "Egendefinert"
 
-#: ../src/core/gui/dialog/LanguageConfigGui.cpp:49
+#: ../src/core/gui/dialog/GotoDialog.cpp:24
+#, c++-format
+msgid "1 to {1}"
+msgstr ""
+
+#: ../src/core/gui/dialog/IntEdLatexDialog.cpp:111
+msgid "TeX source"
+msgstr ""
+
+#: ../src/core/gui/dialog/LanguageConfigGui.cpp:43
 msgid "System Default"
 msgstr "Systemstandard"
 
-#: ../src/core/gui/dialog/LanguageConfigGui.cpp:67
+#: ../src/core/gui/dialog/LanguageConfigGui.cpp:58
 msgid "Previously selected language not available anymore!"
 msgstr "Tidligere valgt språk er ikke lenger tilgjengelig!"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:65
-msgid "LaTeX editor theme:"
-msgstr ""
-
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:75
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:74
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr ""
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:170
 #, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr ""
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:181
 msgid "Sample LaTeX file generated successfully."
 msgstr ""
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:183
 #, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "Feil: {1}. Sjekk innholdet i {2}"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:194
 #, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr ""
 
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:135
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:72
+#: ../src/core/gui/dialog/LinkDialog.cpp:139
+#: ../src/core/gui/dialog/LinkDialog.cpp:140
+msgid "Edit link"
+msgstr ""
+
+#: ../src/core/gui/dialog/LinkDialog.cpp:141
+msgid "Apply"
+msgstr ""
+
+#: ../src/core/gui/dialog/LinkDialog.cpp:200
+msgid "Center"
+msgstr ""
+
+#: ../src/core/gui/dialog/LinkDialog.cpp:201
+msgid "Align right"
+msgstr ""
+
+#: ../src/core/gui/dialog/LinkDialog.cpp:202
+msgid "Align left"
+msgstr ""
+
+#: ../src/core/gui/dialog/LinkDialog.cpp:241
+#, c++-format
+msgid "For example: {1}"
+msgstr ""
+
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:155
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:84
 msgid "Save File"
 msgstr "Lagre fil"
 
-#: ../src/core/gui/dialog/PluginDialogEntry.cpp:28
-msgid "default enabled"
+#: ../src/core/gui/dialog/PluginDialogEntry.cpp:47
+#, fuzzy
+msgid "Enabled"
+msgstr "Aktiver"
+
+#: ../src/core/gui/dialog/PluginDialogEntry.cpp:47
+msgid "Disabled"
 msgstr ""
 
-#: ../src/core/gui/dialog/PluginDialogEntry.cpp:28
-msgid "default disabled"
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:37
+msgid "White"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:62
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:37
+msgid "Cream"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:37
+msgid "Yellow"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:37
+msgid "Peach"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:38
+msgid "Rose"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:38
+msgid "Lilac"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:38
+msgid "Sky"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:38
+msgid "Mint"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:39
+msgid "Lime"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:39
+msgid "Light gray"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:39
+msgid "Silver"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:39
+#, fuzzy
+msgid "Slate"
+msgstr "latex"
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:40
+msgid "Charcoal"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:40
+msgid "Black"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:40
+msgid "Night blue"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:40
+msgid "Dark green"
+msgstr ""
+
+#: ../src/core/gui/dialog/SelectBackgroundColorDialog.cpp:88
 msgid "Select background color"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:27
-msgid "Select opacity for: "
-msgstr ""
-
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:32
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:33
 msgid "Highlighter Options"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:33
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:37
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:34
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:38
 msgid "Fill color"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:36
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:37
 msgid "Pen Options"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:40
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:41
 msgid "PDF Text Options"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:41
+#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:42
 msgid "PDF Text Marker"
 msgstr ""
 
-#: ../src/core/gui/dialog/SelectOpacityDialog.cpp:49
-#, c++-format
-msgid "<b>{1}</b>\n"
-"{2}{3}"
-msgstr ""
-
-#: ../src/core/gui/dialog/SettingsDialog.cpp:204
+#: ../src/core/gui/dialog/SettingsDialog.cpp:244
 msgid "Select folder for audio recordings"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:290
+#: ../src/core/gui/dialog/SettingsDialog.cpp:350
+msgid "Left Mouse Button"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:351
+msgid "Middle Mouse Button"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:352
+msgid "Right Mouse Button"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:353
+msgid "4th Mouse Button"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:354
+msgid "5th Mouse Button"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:355
+msgid "Button 1"
+msgstr "Knapp 1"
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:356
+msgid "Button 2"
+msgstr "Knapp 2"
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:417
+#: ../src/core/gui/dialog/SettingsDialog.cpp:425
 msgid "Enable pressure sensitivity or pressure inference to change this setting!"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:294
+#: ../src/core/gui/dialog/SettingsDialog.cpp:423
 msgid "Filter input pressure. Multiply the pressure by the pressure multiplier. If less than the minimum, use the minimum pressure."
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:1125
+#: ../src/core/gui/dialog/SettingsDialog.cpp:1252
 msgid "Folder not set - Select a folder to enable recording"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:31
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:30
 msgid "Built-in palettes"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:34
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:32
 msgid "User palettes"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:99
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:127
 #, c++-format
-msgid "<i>The palettes shown below are obtained from the <a href=\"{1}\">Built-in palettes</a> and <a href=\"{2}\">User palettes</a> directories:</i>\n"
+msgid "The palettes shown below are obtained from the <a href=\"{1}\">Built-in palettes</a> and <a href=\"{2}\">User palettes</a> directories:"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:117
-msgid "No palette files (i.e. with extension .gpl) could be found.\n"
-"Using the default until another palette is configured."
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:143
+msgid "No palette files (i.e. with extension .gpl) could be found."
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:159
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:144
+msgid "Using the default until another palette is configured."
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:176
+#: ../src/util/XojMsgBox.cpp:262
 msgid "Error"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:171
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:182
 msgid "Name"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:174
+#: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:183
 msgid "Palette has no Name"
 msgstr ""
 
-#: ../src/core/gui/dialog/ToolbarManageDialog.cpp:27
-msgid "Predefined"
-msgstr "Forhåndsdefinert"
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:68
+msgid "Do not attach"
+msgstr ""
 
-#: ../src/core/gui/dialog/ToolbarManageDialog.cpp:39
-msgid "Customized"
-msgstr "Tilpasset"
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:69
+msgid "Attach"
+msgstr ""
 
-#: ../src/core/gui/dialog/ToolbarManageDialog.cpp:65
-msgid "Toolbars"
-msgstr "Verktøyfelt"
-
-#: ../src/core/gui/dialog/ToolbarManageDialog.cpp:87
-msgid "New"
-msgstr "Ny"
-
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:65
-msgid "Attach file to the journal"
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:75
+#, fuzzy
+msgid "Attach file to the journal?"
 msgstr "Legg ved fil til journalen"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
-msgid "_Open"
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:76
+msgid "Attaching copies the file into the journal so it remains available even if the original file is moved or deleted."
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
-msgid "Select folder"
-msgstr ""
-
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:20
-msgid "_Cancel"
-msgstr ""
-
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:118
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:130
 msgid "Open template file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:131
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:194
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:281
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:130
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:144
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:163
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:177
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:201
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:220
+msgid "_Open"
+msgstr ""
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:144
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:201
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:263
 msgid "Open file"
 msgstr "Åpne fil"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:150
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:163
 msgid "Annotate Pdf file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:168
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:177
 msgid "Choose image file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:212
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:220
 msgid "Choose Latex template file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:80
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:236
+msgid "Select folder"
+msgstr ""
+
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:92
 msgid "Export File"
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/ImageElementView.cpp:30
+#, fuzzy, c++-format
+msgid "Image {1}"
+msgstr "Bilde"
+
+#: ../src/core/gui/dialog/backgroundSelect/ImageElementView.cpp:36
+#, c++-format
+msgid "{1} × {2} px"
 msgstr ""
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:30
 msgid "Select Image"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:33
-msgid "<b>... or select already used Image:</b>"
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:38
+msgid "Choose image from file…"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:37
-msgid "Load file"
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:39
+msgid "Pick a picture from your computer"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:107
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:53
+msgid "Used in this document"
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:60
+msgid "No images in this document yet"
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:61
+msgid "Pictures you use as a page background are listed here so you can reuse them."
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:128
 #, c++-format
 msgid "This image could not be loaded. Error message: {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:113
+#: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:134
 msgid "This image could not be loaded."
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/PdfElementView.cpp:35
+msgid "Already used"
 msgstr ""
 
 #: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:28
 msgid "Select PDF Page"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:56
-msgid "Show only not used pages (one unused page)"
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:61
+msgid "Only show unused pages"
 msgstr ""
 
-#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:57
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:63
+msgid "Every page is already in use"
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:66
+msgid "One page is not used yet"
+msgstr ""
+
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:68
 #, c++-format
-msgid "Show only not used pages ({1} unused pages)"
+msgid "{1} pages are not used yet"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:162
-#, c++-format
-msgid "Removed tool item {1} from Toolbar {2} ID {3}"
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:81
+#, fuzzy
+msgid "No pages to show"
+msgstr "Ingen sider til å eksportere!"
+
+#: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:81
+msgid "Every page of the PDF is already in use."
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:164
-#, c++-format
-msgid "Removed tool item from Toolbar {1} ID {2}"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:168
-#, c++-format
-msgid "Could not remove tool item {1} from Toolbar {2} on position {3}"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:173
-#, c++-format
-msgid "Could not remove tool item from Toolbar {1} on position {2}"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:66
-msgctxt "Item category in toolbar customization dialog"
-msgid "Audio"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:67
-msgctxt "Item category in toolbar customization dialog"
-msgid "Colors"
-msgstr "Farger"
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:68
-msgctxt "Item category in toolbar customization dialog"
-msgid "Files"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:69
-msgctxt "Item category in toolbar customization dialog"
-msgid "Miscellaneous"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:70
-msgctxt "Item category in toolbar customization dialog"
-msgid "Navigation"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:71
-msgctxt "Item category in toolbar customization dialog"
-msgid "Selection"
-msgstr ""
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:72
-msgctxt "Item category in toolbar customization dialog"
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:19
 msgid "Tools"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:73
-msgctxt "Item category in toolbar customization dialog"
-msgid "Separators"
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:20
+#, fuzzy
+msgid "Color & size"
+msgstr "Farger"
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:21
+msgid "Window"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:74
-msgctxt "Item category in toolbar customization dialog"
-msgid "Plugins"
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:77
+msgid "Freehand pen (leaves shapes)"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:85
+msgid "Ellipse / Circle"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:89
+#, fuzzy
+msgid "Select palette color"
+msgstr "Velg farge"
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:99
+msgid "Smaller / larger tool size or text"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:109
+msgid "Toggle fill"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:120
+msgid "Pick color from page"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:130
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:133
+msgid "Keyboard shortcuts (outside text)"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:141
+msgid "Main menu"
+msgstr ""
+
+#: ../src/core/gui/inputdevices/BareKeyShortcuts.cpp:142
+msgid "Close popover or finish editing"
 msgstr ""
 
 #: ../src/core/gui/menus/menubar/Menubar.cpp:54
@@ -1433,7 +1931,7 @@ msgid "Error loading menubar XML file (try to load \"{1}\")"
 msgstr ""
 
 #: ../src/core/gui/menus/menubar/PageTypeSubmenu.cpp:47
-#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:382
+#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:376
 msgid "Apply to all pages"
 msgstr "Bruk på alle sider"
 
@@ -1473,27 +1971,32 @@ msgctxt "This opens a submenu of the recent files list, and clicking on individu
 msgid "Dismiss a single document"
 msgstr ""
 
-#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:165
+#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:160
 msgid "Copy current page"
 msgstr ""
 
-#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:261
+#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:256
 msgid "Copy current background"
 msgstr ""
 
-#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:332
+#: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:326
 msgid "Apply to current page"
 msgstr "Bruk på denne siden"
 
-#: ../src/core/gui/sidebar/indextree/SidebarIndexPage.cpp:169
+#: ../src/core/gui/sidebar/indextree/SidebarIndexPage.cpp:184
 msgid "Contents"
 msgstr "Innhold"
 
-#: ../src/core/gui/sidebar/previews/layer/SidebarPreviewLayers.cpp:37
+#: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:109
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:117
+msgid "Loading..."
+msgstr "Laster inn..."
+
+#: ../src/core/gui/sidebar/previews/layer/SidebarPreviewLayers.cpp:36
 msgid "Layerstack Preview"
 msgstr ""
 
-#: ../src/core/gui/sidebar/previews/layer/SidebarPreviewLayers.cpp:37
+#: ../src/core/gui/sidebar/previews/layer/SidebarPreviewLayers.cpp:36
 msgid "Layer Preview"
 msgstr "Forhåndsvis lag"
 
@@ -1501,384 +2004,377 @@ msgstr "Forhåndsvis lag"
 msgid "Page Preview"
 msgstr "Forhåndsvis side"
 
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:40
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:39
 msgid "Draw coordinate system"
 msgstr "Tegn koordinatsystem"
 
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:44
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:43
 msgid "Stroke recognizer"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:58
+#: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:57
 msgid "Drawing Type Combo"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/FontButton.cpp:82
+#: ../src/core/gui/toolbarMenubar/FontButton.cpp:37
+#, fuzzy
+msgid "Select Font"
+msgstr "Velg region"
+
+#: ../src/core/gui/toolbarMenubar/FontButton.cpp:83
 msgid "Font"
 msgstr "Skrifttype"
 
-#: ../src/core/gui/toolbarMenubar/SeparatorItem.cpp:16
+#: ../src/core/gui/toolbarMenubar/SeparatorItem.cpp:18
 msgid "Separator"
 msgstr "Skillelinje"
 
-#: ../src/core/gui/toolbarMenubar/SpacerItem.cpp:19
+#: ../src/core/gui/toolbarMenubar/SizeOrFontItem.cpp:101
+msgid "Tool size / text font"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/SizeOrFontItem.cpp:124
+msgid "Smaller text ( [ )"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/SizeOrFontItem.cpp:132
+msgid "Larger text ( ] )"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/SpacerItem.cpp:24
 msgid "Spacer"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:71
 #, c++-format
-msgid "Could not parse general toolbar.ini file: {1}\n"
+msgid ""
+"Could not parse general toolbar.ini file: {1}\n"
 "No Toolbars will be available"
 msgstr ""
 
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:80
 #, c++-format
-msgid "Could not parse custom toolbar.ini file: {1}\n"
+msgid ""
+"Could not parse custom toolbar.ini file: {1}\n"
 "Toolbars will not be available"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:280
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:262
 msgid "New Xournal"
 msgstr "Nytt Xournal"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:283
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:265
 msgid "Export as PDF"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:284
-msgid "Print"
-msgstr "Utskrift"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:275
 #: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr "Angre"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:278
 #: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr "Gjenta"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:299
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:281
 msgid "Cut"
 msgstr "Klipp ut"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:300
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
 msgid "Copy"
 msgstr "Kopier"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:301
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:283
 #: ../src/core/undo/AddUndoAction.cpp:72
 msgid "Paste"
 msgstr "Lim inn"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:303
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:285
 msgid "Search"
 msgstr "Søk"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:305
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:287
 #: ../src/core/undo/DeleteUndoAction.cpp:74
 msgid "Delete"
 msgstr "Slett"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:290
 msgid "Rotation Snapping"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:291
 msgid "Grid Snapping"
 msgstr "Magnetisk rutenett"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:299
 msgid "Paired pages"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:319
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:301
 msgid "Presentation mode"
 msgstr "Presentasjonsmodus"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:320
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:302
 msgid "Toggle fullscreen"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:321
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:303
 msgid "Toggle sidebar"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:323
-msgid "Manage Toolbars"
-msgstr "Tilpass verktøylinjer"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:325
-msgid "Customize Toolbars"
-msgstr ""
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:327
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:306
 msgid "Zoom out"
 msgstr "Forminsk"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:307
 msgid "Zoom in"
 msgstr "Forstørr"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:329
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
 msgid "Zoom fit to screen"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:330
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
 msgid "Zoom to 100%"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:316
 msgid "Go to first page"
 msgstr "Gå til første side"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:338
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:462
-msgid "Back"
-msgstr "Tilbake"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:318
 msgid "Jump back"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:340
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:319
 msgid "Go to page"
 msgstr "Gå til side"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:342
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:321
 msgid "Jump forward"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:343
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:322
 msgid "Next"
 msgstr "Neste"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:344
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:323
 msgid "Go to last page"
 msgstr "Gå til siste side"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:326
 msgid "Go to previous layer"
 msgstr "Gå til forrige lag"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:327
 msgid "Go to next layer"
 msgstr "Gå til neste lag"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
 msgid "Go to top layer"
 msgstr "Gå til øverste lag"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:352
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:331
 msgid "Next annotated page"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
 msgid "Insert page"
 msgstr "Sett inn side"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:360
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
 msgid "Delete current page"
 msgstr "Slett gjeldende side"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:368
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:356
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:364
 msgid "standard"
 msgstr "standard"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:369
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:366
 msgid "dashed"
 msgstr "stiplet"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:370
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:389
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:368
 msgid "dash-/ dotted"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:371
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:391
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:350
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:370
 msgid "dotted"
 msgstr "prikket"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:378
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:357
 msgid "whiteout"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:379
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
 msgid "delete stroke"
 msgstr "slett strek"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:398
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
 msgid "Add/Edit Link"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:400
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:379
 msgid "Add/Edit TeX"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:402
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:381
 msgid "Default Tool"
 msgstr "Standard verktøy"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
-#: ../src/core/gui/toolbarMenubar/ToolPdfCombocontrol.cpp:14
-msgid "Select Linear PDF Text"
-msgstr ""
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
-msgid "Select PDF Text in Rectangle"
-msgstr ""
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:408
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:389
 msgid "Setsquare"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:409
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:390
 msgid "Compass"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:412
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:393
 msgid "Toggle Touch Drawing"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:13
-msgid "Select Region"
-msgstr "Velg område"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:430
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:12
-msgid "Select Rectangle"
-msgstr "Velg rektangel"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:433
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:16
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:414
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:17
 msgid "Select Multi-Layer Region"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:436
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:14
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:417
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:15
 msgid "Select Multi-Layer Rectangle"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:438
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:18
-msgid "Select Object"
-msgstr "Velg objekt"
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:427
+#, fuzzy
+msgid "Bold text"
+msgstr "Rediger tekst"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:440
-msgid "Vertical Space"
-msgstr "Vertikalt område"
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
+#, fuzzy
+msgid "Italic text"
+msgstr "Rediger tekst"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:442
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:19
-msgid "Play Object"
-msgstr "Spill objekt"
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:430
+#, fuzzy
+msgid "Underline text"
+msgstr "Skriv tekst"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:432
+msgid "Strikethrough text"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:434
+#, fuzzy
+msgid "Superscript text"
+msgstr "Skriv tekst"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:436
+#, fuzzy
+msgid "Subscript text"
+msgstr "Skriv tekst"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:437
 msgid "Justify text"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:448
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:439
 msgid "Align text to the left"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:450
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:441
 msgid "Center text"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:452
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:443
 msgid "Align text to the right"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:455
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
 msgid "Record Audio / Stop Recording"
 msgstr "Ta opp lyd / Stopp opptak"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:457
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:448
 msgid "Pause / Play"
 msgstr "Pause / spill"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:458
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:449
 msgid "Stop"
 msgstr "Stopp"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:460
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:451
 msgid "Forward"
 msgstr "Fremover"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:496
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:487
 msgid "Laser pointer"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:502
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:493
 msgid "Fill"
 msgstr "Fyll"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:494
 msgid "Fill Opacity"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:506
-msgid "Very Fine"
-msgstr "Veldig fin"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:507
-msgid "Fine"
-msgstr "Fin"
-
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:512
-msgid "Very Thick"
-msgstr "Veldig Tykk"
-
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:172
-msgid "Show all"
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:143
+#, fuzzy
+msgid "Show All Layers"
 msgstr "Vis alle"
 
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:173
-msgid "Hide all"
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:144
+#, fuzzy
+msgid "Hide All Layers"
 msgstr "Skjul alle"
 
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:175
-msgid "Add a layer above the active layer"
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:146
+msgid "New Layer Above"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:176
-msgid "Add a layer below the active layer"
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:147
+msgid "New Layer Below"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:203
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:180
+#, fuzzy
+msgid "Choose layer"
+msgstr "Flytt lag"
+
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:185
 msgid "Layer"
 msgstr "Lag"
 
-#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:300
+#: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:275
 msgid "Layer Combo"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:26
+#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:27
 msgid "Page"
 msgstr "Side"
 
-#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:82
+#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:83
 #, c++-format
 msgctxt "Page {pagenumber} \"of {pagecount}\""
 msgid " of {1}"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:85
+#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:86
 #, c++-format
 msgid "PDF Page {1}"
 msgstr "PDF side {1}"
 
-#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:87
+#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:88
 #, c++-format
 msgid "PDF {1}"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:109
+#: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:110
 msgid "Page number"
 msgstr "Sidenummer"
 
@@ -1890,11 +2386,11 @@ msgstr ""
 msgid "Select PDF Text In Rectangle"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:28
+#: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:29
 msgid "Selection dropdown menu"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolZoomSlider.cpp:70
+#: ../src/core/gui/toolbarMenubar/ToolZoomSlider.cpp:71
 msgid "Zoom Slider"
 msgstr ""
 
@@ -1953,26 +2449,26 @@ msgctxt "Color"
 msgid "White"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/model/ToolbarModel.cpp:76
-msgctxt "as a noun: a copy of"
-msgid "Copy"
-msgstr "Kopier"
+#: ../src/core/gui/toolbarMenubar/model/ToolbarModel.cpp:33
+#, fuzzy, c++-format
+msgid "{1} (Custom)"
+msgstr "Egendefinert"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:287 ../src/core/model/Document.cpp:296
+#: ../src/core/model/Document.cpp:299
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr ""
 
-#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:151
+#: ../src/core/model/Image.cpp:167 ../src/core/model/Image.cpp:177
 msgid "Error: "
 msgstr ""
 
-#: ../src/core/model/Image.cpp:145 ../src/core/model/Image.cpp:155
+#: ../src/core/model/Image.cpp:171 ../src/core/model/Image.cpp:181
 msgid "Unrecoverable error"
 msgstr ""
 
-#: ../src/core/model/Image.cpp:151 ../src/core/model/Image.cpp:155
+#: ../src/core/model/Image.cpp:177 ../src/core/model/Image.cpp:181
 msgid "Failed to close image stream"
 msgstr ""
 
@@ -1981,14 +2477,14 @@ msgid "Background"
 msgstr "Bakgrunn"
 
 #: ../src/core/pdf/base/HybridPdfExport.cpp:46
-#: ../src/core/pdf/base/XojCairoPdfExport.cpp:198
-#: ../src/core/pdf/base/XojCairoPdfExport.cpp:244
+#: ../src/core/pdf/base/XojCairoPdfExport.cpp:182
+#: ../src/core/pdf/base/XojCairoPdfExport.cpp:228
 msgid "No pages to export!"
 msgstr "Ingen sider til å eksportere!"
 
 #: ../src/core/pdf/base/HybridPdfExport.cpp:54
-#: ../src/core/pdf/base/XojCairoPdfExport.cpp:207
-#: ../src/core/pdf/base/XojCairoPdfExport.cpp:249
+#: ../src/core/pdf/base/XojCairoPdfExport.cpp:191
+#: ../src/core/pdf/base/XojCairoPdfExport.cpp:233
 msgid "Failed to initialize PDF Cairo surface"
 msgstr ""
 
@@ -2009,7 +2505,7 @@ msgstr ""
 msgid "Error with overlay or final export:"
 msgstr ""
 
-#: ../src/core/pdf/base/XojCairoPdfExport.cpp:128
+#: ../src/core/pdf/base/XojCairoPdfExport.cpp:112
 msgid "Error while finalizing the PDF Cairo surface"
 msgstr ""
 
@@ -2155,13 +2651,15 @@ msgstr "Rediger tekst"
 
 #: ../src/core/undo/UndoRedoHandler.cpp:117
 #, c++-format
-msgid "Could not undo \"{1}\"\n"
+msgid ""
+"Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr ""
 
 #: ../src/core/undo/UndoRedoHandler.cpp:141
 #, c++-format
-msgid "Could not redo \"{1}\"\n"
+msgid ""
+"Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr ""
 
@@ -2172,6 +2670,19 @@ msgstr "Angre: "
 #: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr "Gjenta: "
+
+#: ../src/exe/Xournalpp-wrapper.cpp:104
+msgid "Your document could not be saved"
+msgstr ""
+
+#: ../src/exe/Xournalpp-wrapper.cpp:105
+msgid "No emergency copy was written. The log below may tell why."
+msgstr ""
+
+#: ../src/exe/Xournalpp-wrapper.cpp:111
+#, fuzzy
+msgid "Your document was saved"
+msgstr "Dokumentfilen ble fjernet."
 
 #: ../src/util/ElementRange.cpp:91
 msgid "ElementRange::parse(): invalid element range."
@@ -2191,13 +2702,15 @@ msgstr ""
 
 #: ../src/util/GzInputStream.cpp:48
 #, c++-format
-msgid "Error opening file \"{1}\":\n"
+msgid ""
+"Error opening file \"{1}\":\n"
 "{2}"
 msgstr ""
 
 #: ../src/util/GzInputStream.cpp:62 ../src/util/ZipInputStream.cpp:52
 #, c++-format
-msgid "Error occurred while closing file\n"
+msgid ""
+"Error occurred while closing file\n"
 "Error code {1}"
 msgstr ""
 
@@ -2233,7 +2746,8 @@ msgstr ""
 
 #: ../src/util/PathUtil.cpp:131
 #, c++-format
-msgid "Error reading \"{1}\":\n"
+msgid ""
+"Error reading \"{1}\":\n"
 "{2}"
 msgstr ""
 
@@ -2244,38 +2758,62 @@ msgstr ""
 
 #: ../src/util/PathUtil.cpp:458
 #, c++-format
-msgid "Could not create folder: {1}\n"
+msgid ""
+"Could not create folder: {1}\n"
 "Failed with error: {2}"
-msgstr "Kunne ikke opprette mappe: {1}\n"
+msgstr ""
+"Kunne ikke opprette mappe: {1}\n"
 "Feilet med feil: {2}"
 
-#: ../src/util/Util.cpp:66
+#: ../src/util/Util.cpp:64
 #, c++-format
 msgid "Error {1} executing system command: {2}"
 msgstr ""
 
-#: ../src/util/XojMsgBox.cpp:186
+#: ../src/util/XojMsgBox.cpp:166 ../src/util/XojMsgBox.cpp:267
+msgid "OK"
+msgstr ""
+
+#: ../src/util/XojMsgBox.cpp:306
 #, c++-format
 msgid "The file {1} already exists! Do you want to replace it?"
 msgstr ""
 
-#: ../src/util/XojMsgBox.cpp:190
+#: ../src/util/XojMsgBox.cpp:310
 msgid "Select another name"
 msgstr ""
 
-#: ../src/util/XojMsgBox.cpp:191
+#: ../src/util/XojMsgBox.cpp:311
 msgid "Replace"
 msgstr "Erstatt"
 
-#: ../src/util/XojMsgBox.cpp:216
+#: ../src/util/XojMsgBox.cpp:358
+msgid "Open this link?"
+msgstr ""
+
+#: ../src/util/XojMsgBox.cpp:359
 #, c++-format
-msgid "Unable to open the link: {1}\n"
+msgid ""
+"This link is not a web address. Opening it may launch another application or access local files:\n"
+"\n"
+"{1}"
+msgstr ""
+
+#: ../src/util/XojMsgBox.cpp:362
+msgid "Open"
+msgstr ""
+
+#: ../src/util/XojMsgBox.cpp:405
+#, c++-format
+msgid ""
+"Unable to open the link: {1}\n"
 "{2}"
 msgstr ""
 
 #: ../src/util/ZipInputStream.cpp:38
 #, c++-format
-msgid "Error opening file \"{1}\" in zip archive:\n"
+msgid ""
+"Error opening file \"{1}\" in zip archive:\n"
 "{2}"
 msgstr ""
 
@@ -2316,669 +2854,786 @@ msgstr ""
 msgid "xoj-preview-extractor: successfully extracted"
 msgstr ""
 
-#: ../ui/about.glade:12
+#: ../ui/about.ui:6
 msgid "About Xournal++"
 msgstr "Om Xournal++"
 
-#: ../ui/about.glade:93
-msgid "<span size=\"xx-large\" weight=\"bold\">Xournal++</span>\n"
+#: ../ui/about.ui:49
+msgid ""
+"<span size=\"xx-large\" weight=\"bold\">Xournal++</span>\n"
 "<i>The next generation</i>"
 msgstr ""
 
-#: ../ui/about.glade:133
+#: ../ui/about.ui:85
 msgid "Icon Designers"
 msgstr ""
 
-#: ../ui/about.glade:186
-msgid "Partially based on Xournal\n"
+#: ../ui/about.ui:113
+msgid ""
+"Partially based on Xournal\n"
 "by Denis Auroux"
 msgstr ""
 
-#: ../ui/about.glade:218
+#: ../ui/about.ui:130
 msgid "Website"
 msgstr ""
 
-#: ../ui/about.glade:246
+#: ../ui/about.ui:144
 msgid "Source Code / Bug Tracker"
 msgstr ""
 
-#: ../ui/about.glade:283
+#: ../ui/about.ui:167
 msgid "With help from the community"
 msgstr ""
 
-#: ../ui/about.glade:311
+#: ../ui/about.ui:186
 msgid "License"
 msgstr ""
 
-#: ../ui/about.glade:339
+#: ../ui/about.ui:205
 msgid "Authors"
 msgstr ""
 
-#: ../ui/about.glade:397 ../ui/crashDialog.glade:174
-#: ../ui/toolbarCustomizeDialog.glade:73 ../ui/toolbarManageDialog.glade:134
+#: ../ui/about.ui:243
 msgid "Close"
 msgstr ""
 
-#: ../ui/backgroundSelection.glade:49 ../ui/deviceList.glade:94
-#: ../ui/exportSettings.glade:492 ../ui/extEdTexDialog.glade:168
-#: ../ui/goto.glade:108 ../ui/intEdTexDialog.glade:203
-#: ../ui/linkDialog.glade:275 ../ui/pageFormat.glade:346
-#: ../ui/pageTemplate.glade:278 ../ui/plugin.glade:114
-#: ../ui/renameLayerDialog.glade:71 ../ui/selectOpacity.glade:134
-#: ../ui/settings.glade:6643
-msgid "Ok"
+#: ../ui/backgroundSelection.ui:25 ../ui/deviceList.ui:26
+#: ../ui/extEdTexDialog.ui:26 ../ui/intEdTexDialog.ui:26 ../ui/plugin.ui:26
+msgid "Discard changes (Esc)"
 msgstr ""
 
-#: ../ui/crashDialog.glade:7
+#: ../ui/backgroundSelection.ui:41
+#, fuzzy
+msgid "Select"
+msgstr "Velg farge"
+
+#: ../ui/backgroundSelection.ui:43
+msgid "Use the selected background (Enter)"
+msgstr ""
+
+#: ../ui/backgroundSelection.ui:99
+#, fuzzy
+msgid "Available backgrounds"
+msgstr "Med PDF-bakgrunn"
+
+#: ../ui/crashDialog.ui:6 ../ui/crashDialog.ui:26
 msgid "Crash report"
 msgstr ""
 
-#: ../ui/crashDialog.glade:23
-msgid "Oops... Xournal++ encountered a fatal error"
+#: ../ui/crashDialog.ui:31
+msgid "Report the problem"
 msgstr ""
 
-#: ../ui/crashDialog.glade:39
-msgid "Please consider filling a bug report (see button below). Attach the following log to your report."
-msgstr ""
-
-#: ../ui/crashDialog.glade:56
-msgid "Your document has been saved in:"
-msgstr ""
-
-#: ../ui/crashDialog.glade:92
-msgid "Execution log:"
-msgstr ""
-
-#: ../ui/crashDialog.glade:140
+#: ../ui/crashDialog.ui:32
 msgid "Open your web browser with a partially pre-filled bug report"
 msgstr ""
 
-#: ../ui/crashDialog.glade:145
-msgid "Create a bug report"
+#: ../ui/crashDialog.ui:71
+msgid "Xournal++ encountered a fatal error"
 msgstr ""
 
-#: ../ui/crashDialog.glade:164
+#: ../ui/crashDialog.ui:81
+msgid "Please consider filing a bug report and attaching the log below."
+msgstr ""
+
+#: ../ui/crashDialog.ui:93
+msgid "Your work"
+msgstr ""
+
+#: ../ui/crashDialog.ui:107 ../ui/crashDialog.ui:109
+msgid "Show in folder"
+msgstr ""
+
+#: ../ui/crashDialog.ui:120 ../ui/crashDialog.ui:122
+msgid "Copy the path"
+msgstr ""
+
+#: ../ui/crashDialog.ui:135 ../ui/crashDialog.ui:162
+msgid "Execution log"
+msgstr ""
+
+#: ../ui/crashDialog.ui:139
+msgid "Copy the log to the clipboard"
+msgstr ""
+
+#: ../ui/crashDialog.ui:172
 msgctxt "github is a name - do not try to translate it"
-msgid "(this will open github in your browser)"
+msgid "The report form opens in your web browser (github)."
 msgstr ""
 
-#: ../ui/deviceList.glade:7
+#: ../ui/deviceList.ui:7 ../ui/deviceList.ui:20
 msgid "Known devices"
 msgstr ""
 
-#: ../ui/deviceList.glade:46
-msgid "<i>Assign device classes to each input device of your system. Only change these values if your devices are not correctly matched. (e.g. your pen shows up as touchscreen)</i>"
+#: ../ui/deviceList.ui:43 ../ui/plugin.ui:44
+msgid "Apply the changes (Ctrl+Enter)"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:42
-msgid "Try out your devices in the area below"
+#: ../ui/deviceList.ui:71
+#, fuzzy
+msgid "Input devices"
+msgstr "Ingen enhet"
+
+#: ../ui/deviceList.ui:72
+msgid "Choose what kind of device each one is. Only change this if a device is not recognized correctly, for example when your pen shows up as a touchscreen."
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:70 ../ui/settings.glade:1694
-#: ../ui/settingsDeviceClassConfig.glade:35
+#: ../ui/deviceList.ui:85
+msgid "No input devices found"
+msgstr ""
+
+#: ../ui/deviceTestingArea.ui:66 ../ui/settings.ui:565
+#: ../ui/settingsDeviceClassConfig.ui:20
 msgid "Mouse"
 msgstr "Mus"
 
-#: ../ui/deviceTestingArea.glade:82
+#: ../ui/deviceTestingArea.ui:76
+msgid "In use"
+msgstr ""
+
+#: ../ui/deviceTestingArea.ui:84
 msgctxt "mouse button"
 msgid "Left"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:96
+#: ../ui/deviceTestingArea.ui:92
 msgctxt "mouse button"
 msgid "Middle"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:110
+#: ../ui/deviceTestingArea.ui:100
 msgctxt "mouse button"
 msgid "Right"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:124
+#: ../ui/deviceTestingArea.ui:108
 msgctxt "mouse button"
 msgid "4th"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:138
+#: ../ui/deviceTestingArea.ui:116
 msgctxt "mouse button"
 msgid "5th"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:152 ../ui/settings.glade:2234
+#: ../ui/deviceTestingArea.ui:130 ../ui/settings.ui:577
 msgid "Stylus"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:164 ../ui/deviceTestingArea.glade:218
-msgctxt "the tip of the stylus"
-msgid "Tip"
-msgstr ""
-
-#: ../ui/deviceTestingArea.glade:178 ../ui/settings.glade:2051
-msgid "Button 1"
-msgstr "Knapp 1"
-
-#: ../ui/deviceTestingArea.glade:192 ../ui/settings.glade:2083
-msgid "Button 2"
-msgstr "Knapp 2"
-
-#: ../ui/deviceTestingArea.glade:284 ../ui/settings.glade:2314
-#: ../ui/settings.glade:2902 ../ui/settingsDeviceClassConfig.glade:38
-msgid "Touchscreen"
-msgstr ""
-
-#: ../ui/deviceTestingArea.glade:402
-msgid "In use"
-msgstr ""
-
-#: ../ui/deviceTestingArea.glade:416 ../ui/deviceTestingArea.glade:430
+#: ../ui/deviceTestingArea.ui:140 ../ui/deviceTestingArea.ui:188
 msgctxt "stylus hover"
 msgid "Hover"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:471
-msgid "Show logs"
+#: ../ui/deviceTestingArea.ui:148 ../ui/deviceTestingArea.ui:196
+msgctxt "the tip of the stylus"
+msgid "Tip"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:483
-msgid "Export debug info"
+#: ../ui/deviceTestingArea.ui:210 ../ui/settingsDeviceClassConfig.ui:23
+msgid "Touchscreen"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:505
-msgid "To clear the logs, simply close and reopen the settings dialog"
-msgstr ""
-
-#: ../ui/deviceTestingArea.glade:519
-msgid "Select this option if the \"Tip\" sign does not light up when using the stylus and pressing one of its buttons.\n\n"
-"Unselect this option if the \"Tip\" sign is on while the stylus is hovering (but not touching the screen or tablet)."
-msgstr ""
-
-#: ../ui/deviceTestingArea.glade:528
+#: ../ui/deviceTestingArea.ui:267
 msgid "Emulate stylus tip contact on button press"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:575
-msgid "<i>Change the device class below if your device is not correctly recognized (e.g. your active stylus shows up as touchscreen)</i>"
+#: ../ui/deviceTestingArea.ui:268
+msgid "Select this option if the \"Tip\" sign does not light up when using the stylus and pressing one of its buttons."
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:596
-msgid "Last device used:"
+#: ../ui/deviceTestingArea.ui:273
+msgid "Debug information"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:616
+#: ../ui/deviceTestingArea.ui:274
+msgid "To clear the logs, simply close and reopen the settings dialog"
+msgstr ""
+
+#: ../ui/deviceTestingArea.ui:277
+msgid "Show logs"
+msgstr ""
+
+#: ../ui/deviceTestingArea.ui:284
+msgid "Export debug info"
+msgstr ""
+
+#: ../ui/deviceTestingArea.ui:292
 msgid "Show all known devices"
 msgstr ""
 
-#: ../ui/exportSettings.glade:36
-msgid "Resolution"
+#: ../ui/exportSettings.ui:80
+msgid "Format"
 msgstr ""
 
-#: ../ui/exportSettings.glade:39
-msgid "Width"
-msgstr ""
+#: ../ui/exportSettings.ui:97 ../ui/settings.ui:1284
+#, fuzzy
+msgid "Pages"
+msgstr "Sider:"
 
-#: ../ui/exportSettings.glade:42
-msgid "Height"
-msgstr "Høyde"
-
-#: ../ui/exportSettings.glade:53 ../ui/settings.glade:260
-#: ../ui/settings.glade:277 ../ui/settings.glade:3816
-msgid "None"
-msgstr "Ingen"
-
-#: ../ui/exportSettings.glade:56
-msgid "No ruling"
-msgstr ""
-
-#: ../ui/exportSettings.glade:59
-msgid "All"
-msgstr "Alle"
-
-#: ../ui/exportSettings.glade:91
-msgid "<b>Document export settings</b>\n"
-"Set export parameters"
-msgstr ""
-
-#: ../ui/exportSettings.glade:114
-msgid "Image quality"
-msgstr "Bildekvalitet"
-
-#: ../ui/exportSettings.glade:129
-msgid "Range"
-msgstr "Område"
-
-#: ../ui/exportSettings.glade:143
+#: ../ui/exportSettings.ui:100
 msgid "All pages"
 msgstr "Alle sider"
 
-#: ../ui/exportSettings.glade:159
+#: ../ui/exportSettings.ui:113
 msgid "Current page"
 msgstr "Gjeldende side"
 
-#: ../ui/exportSettings.glade:175
-msgid "Pages:"
-msgstr "Sider:"
-
-#: ../ui/exportSettings.glade:209
-msgid "<i>Example:</i> 1-3 or 1,3,5-7 etc."
+#: ../ui/exportSettings.ui:126
+msgid "Custom range, such as 1-3 or 1,3,5-7"
 msgstr ""
 
-#: ../ui/exportSettings.glade:279
-msgid "dpi"
-msgstr ""
+#: ../ui/exportSettings.ui:141
+msgid "Options"
+msgstr "Innstillingar"
 
 #. Keep the order the same as in listBackgroundType and use the translation of these types in parentheses.
-#: ../ui/exportSettings.glade:321
+#: ../ui/exportSettings.ui:145
 msgid "Export the document without any background (None) or with PDF and image backgrounds only (No ruling) or with all background types (All)."
 msgstr ""
 
-#: ../ui/exportSettings.glade:336
+#: ../ui/exportSettings.ui:149 ../ui/settings.ui:472 ../ui/settings.ui:503
+#: ../ui/settings.ui:875
+msgid "None"
+msgstr "Ingen"
+
+#: ../ui/exportSettings.ui:150
+msgid "No ruling"
+msgstr ""
+
+#: ../ui/exportSettings.ui:151
+msgid "All"
+msgstr "Alle"
+
+#: ../ui/exportSettings.ui:160
 msgid "Export layers progressively"
 msgstr ""
 
-#: ../ui/exportSettings.glade:340
+#: ../ui/exportSettings.ui:161
+msgid "Add the layers of each page one by one, for presentations"
+msgstr ""
+
+#: ../ui/exportSettings.ui:162
 msgid "If enabled, the layers of each page will be added one by one. The resulting PDF file can be used for a presentation."
 msgstr ""
 
-#: ../ui/exportSettings.glade:379
+#: ../ui/exportSettings.ui:167
 msgid "Backend"
 msgstr ""
 
-#: ../ui/exportSettings.glade:426
-msgid "Export format"
+#: ../ui/exportSettings.ui:172
+msgid "Image quality"
+msgstr "Bildekvalitet"
+
+#: ../ui/exportSettings.ui:177 ../ui/exportSettings.ui:187
+msgid "Resolution"
 msgstr ""
 
-#: ../ui/extEdTexDialog.glade:23 ../ui/intEdTexDialog.glade:18
-msgid "Insert Latex"
+#: ../ui/exportSettings.ui:178 ../ui/pageFormat.ui:149
+msgid "Width"
 msgstr ""
 
-#: ../ui/extEdTexDialog.glade:42
-msgid "Enter / edit LaTeX Text in external Editor"
+#: ../ui/exportSettings.ui:179 ../ui/pageFormat.ui:156
+msgid "Height"
+msgstr "Høyde"
+
+#: ../ui/extEdTexDialog.ui:7 ../ui/extEdTexDialog.ui:20
+#: ../ui/intEdTexDialog.ui:7 ../ui/intEdTexDialog.ui:20
+#, fuzzy
+msgid "Insert LaTeX"
+msgstr "Sett inn side"
+
+#: ../ui/extEdTexDialog.ui:42 ../ui/intEdTexDialog.ui:42 ../ui/linkDialog.ui:41
+#, fuzzy
+msgid "Insert"
+msgstr "Sett inn side"
+
+#: ../ui/extEdTexDialog.ui:44 ../ui/intEdTexDialog.ui:44
+msgid "Insert the formula (Ctrl+Enter)"
 msgstr ""
 
-#: ../ui/extEdTexDialog.glade:86 ../ui/intEdTexDialog.glade:116
+#: ../ui/extEdTexDialog.ui:53 ../ui/intEdTexDialog.ui:53
+msgid "Show command output (Ctrl+Shift+O)"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:55 ../ui/extEdTexDialog.ui:197
+#: ../ui/extEdTexDialog.ui:226 ../ui/intEdTexDialog.ui:55
+#: ../ui/intEdTexDialog.ui:175 ../ui/intEdTexDialog.ui:204
+msgid "Command output"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:97 ../ui/intEdTexDialog.ui:97
+msgid "Formula preview"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:135 ../ui/intEdTexDialog.ui:135
+msgid "Empty or invalid formula"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:141 ../ui/intEdTexDialog.ui:141
+msgid "Details"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:161
+msgid "External editor"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:166
+#, fuzzy
+msgid "Open Editor"
+msgstr "Åpne fil"
+
+#: ../ui/extEdTexDialog.ui:167
+msgid "Open the external editor again (Ctrl+Space)"
+msgstr ""
+
+#: ../ui/extEdTexDialog.ui:215 ../ui/intEdTexDialog.ui:193
 msgid "Output generated by the LaTeX command."
 msgstr ""
 
-#: ../ui/extEdTexDialog.glade:138
-msgid "Continue Editing"
+#: ../ui/goto.ui:47
+msgid "Go"
 msgstr ""
 
-#: ../ui/goto.glade:23
-msgid "Go to Page"
-msgstr "Gå til side"
-
-#: ../ui/intEdTexDialog.glade:37
-msgid "Enter / edit LaTeX Text"
+#: ../ui/latexSettings.ui:10
+msgid "General"
 msgstr ""
 
-#: ../ui/intEdTexDialog.glade:98
-msgid "TeX Source"
-msgstr ""
-
-#: ../ui/intEdTexDialog.glade:136
-msgid "Command Output"
-msgstr ""
-
-#: ../ui/latexSettings.glade:30
+#: ../ui/latexSettings.ui:13
 msgid "Always check LaTeX dependencies before running"
 msgstr ""
 
-#: ../ui/latexSettings.glade:34
+#: ../ui/latexSettings.ui:14
 msgid "If enabled, check that required LaTeX packages are installed and that the LaTeX commands are available before running the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:42
-msgid "General LaTeX tool settings"
+#: ../ui/latexSettings.ui:19
+#, fuzzy
+msgid "Default LaTeX text"
+msgstr "Standard navn: "
+
+#: ../ui/latexSettings.ui:26 ../ui/pageTemplate.ui:75
+#, fuzzy
+msgid "Template file"
+msgstr "Slett fil"
+
+#: ../ui/latexSettings.ui:29
+msgid "Global template file"
 msgstr ""
 
-#: ../ui/latexSettings.glade:70
-msgid "Default LaTeX Text"
-msgstr ""
-
-#: ../ui/latexSettings.glade:99
+#: ../ui/latexSettings.ui:30
 msgid "The LaTeX file to use as a template for the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:101
-msgid "Global template file path"
+#: ../ui/latexSettings.ui:52
+msgid "Template variables"
 msgstr ""
 
-#: ../ui/latexSettings.glade:113
+#: ../ui/latexSettings.ui:53
 msgid "The following strings will be substituted in the global template file when running the LaTeX tool:"
 msgstr ""
 
-#: ../ui/latexSettings.glade:127
-msgid "%%XPP_TOOL_INPUT%%"
-msgstr ""
-
-#: ../ui/latexSettings.glade:139
+#: ../ui/latexSettings.ui:57
 msgid "The math mode formula typed in the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:162
-msgid "%%XPP_TEXT_COLOR%%"
-msgstr ""
-
-#: ../ui/latexSettings.glade:174
+#: ../ui/latexSettings.ui:66
 msgid "The current color of the Text Tool, in hex RGB format."
 msgstr ""
 
-#: ../ui/latexSettings.glade:186
-msgid "%%XPP_VARNAME%%"
-msgstr ""
-
-#: ../ui/latexSettings.glade:198
+#: ../ui/latexSettings.ui:75
 msgid "Any custom variable defined with a %xpp:varname=value directive in the formula input."
 msgstr ""
 
-#: ../ui/latexSettings.glade:211
-msgid "Template file settings"
+#: ../ui/latexSettings.ui:87
+msgid "LaTeX executable"
 msgstr ""
 
-#: ../ui/latexSettings.glade:240
+#: ../ui/latexSettings.ui:90
 msgid "LaTeX generation command"
 msgstr ""
 
-#: ../ui/latexSettings.glade:261
+#: ../ui/latexSettings.ui:93
 msgid "Test configuration"
 msgstr ""
 
-#: ../ui/latexSettings.glade:265
+#: ../ui/latexSettings.ui:95
 msgid "Test if the current configuration is valid by running the LaTeX generation command on the global template file with a test formula."
 msgstr ""
 
-#: ../ui/latexSettings.glade:281
-msgid "LaTeX executable settings"
+#: ../ui/latexSettings.ui:104
+msgid "Editor"
 msgstr ""
 
-#: ../ui/latexSettings.glade:356
-msgid "Line numbers"
-msgstr ""
-
-#: ../ui/latexSettings.glade:370
-msgid "Auto-indent"
-msgstr ""
-
-#: ../ui/latexSettings.glade:384
-msgid "Syntax highlighting"
-msgstr ""
-
-#: ../ui/latexSettings.glade:416
+#: ../ui/latexSettings.ui:107
 msgid "Wrap text"
 msgstr ""
 
-#: ../ui/latexSettings.glade:450
-msgid "Use font from system theme."
+#: ../ui/latexSettings.ui:112
+msgid "Use the font from the system theme"
 msgstr ""
 
-#: ../ui/latexSettings.glade:470
-msgid "Font: "
-msgstr ""
-
-#: ../ui/latexSettings.glade:485
+#: ../ui/latexSettings.ui:123
 msgid "Pick the Editor's Font"
 msgstr ""
 
-#: ../ui/latexSettings.glade:532
+#: ../ui/latexSettings.ui:134 ../ui/latexSettings.ui:157
+msgid "Syntax highlighting"
+msgstr ""
+
+#: ../ui/latexSettings.ui:137
+#, fuzzy
+msgid "Editor theme"
+msgstr "Rediger tekst"
+
+#: ../ui/latexSettings.ui:147
+msgid "Line numbers"
+msgstr ""
+
+#: ../ui/latexSettings.ui:152
+msgid "Auto-indent"
+msgstr ""
+
+#: ../ui/latexSettings.ui:164
+msgid "External editor (expert users only)"
+msgstr ""
+
+#: ../ui/latexSettings.ui:165
 msgid "You can optionally use an external editor program instead of the built-in editor. If you enable the option below, the provided editor command (defaulting to $EDITOR) will start with a popup that only shows a preview and potential error message instead of the normal one with a built-in editor. The environment variable XPP_TEXT_COLOR is set to the current Text Tool color in hex RGB format."
 msgstr ""
 
-#: ../ui/latexSettings.glade:548
-msgid "Use external Editor"
+#: ../ui/latexSettings.ui:168
+msgid "Use an external editor"
 msgstr ""
 
-#: ../ui/latexSettings.glade:565
+#: ../ui/latexSettings.ui:173
 msgid "Editor command"
 msgstr ""
 
-#: ../ui/latexSettings.glade:590
+#: ../ui/latexSettings.ui:178
 msgid "Extension of temporary file"
 msgstr ""
 
-#: ../ui/latexSettings.glade:611
+#: ../ui/latexSettings.ui:183
 msgid "Automatically confirm on editor exit"
 msgstr ""
 
-#: ../ui/latexSettings.glade:641
-msgid "External Editor (Expert user only)"
+#: ../ui/linkDialog.ui:7 ../ui/linkDialog.ui:30
+#, fuzzy
+msgid "Insert link"
+msgstr "Sett inn lag"
+
+#: ../ui/linkDialog.ui:84
+#, fuzzy
+msgid "Link text"
+msgstr "Rediger tekst"
+
+#: ../ui/linkDialog.ui:94
+#, fuzzy
+msgid "Destination"
+msgstr "Rotasjon"
+
+#: ../ui/linkDialog.ui:97
+msgid "Address"
 msgstr ""
 
-#: ../ui/latexSettings.glade:657
-msgid "Editor settings"
+#: ../ui/linkDialog.ui:103
+msgid "Link type"
 msgstr ""
 
-#: ../ui/linkDialog.glade:63
-msgid "Text:"
-msgstr ""
-
-#: ../ui/linkDialog.glade:181
-msgid "URL:"
-msgstr ""
-
-#: ../ui/linkDialog.glade:200
+#: ../ui/linkDialog.ui:107
 msgid "http://"
 msgstr ""
 
-#: ../ui/linkDialog.glade:201
+#: ../ui/linkDialog.ui:108
 msgid "https://"
 msgstr ""
 
-#: ../ui/linkDialog.glade:202
+#: ../ui/linkDialog.ui:109
 msgid "mailto:"
 msgstr ""
 
-#: ../ui/linkDialog.glade:203
+#: ../ui/linkDialog.ui:110
 msgid "file://"
 msgstr ""
 
-#: ../ui/linkDialog.glade:204
+#: ../ui/linkDialog.ui:111
 msgid "<custom>"
 msgstr ""
 
-#: ../ui/main.glade:31
-msgid " = Floating Toolbox (experimental) ="
+#: ../ui/linkDialog.ui:124
+msgid "Text style"
 msgstr ""
 
-#: ../ui/main.glade:110
-msgid "<b>Empty Toolbox</b>\n"
-"            <i>Menu: View/Toolbars</i>"
+#: ../ui/linkDialog.ui:141
+msgid "Alignment"
 msgstr ""
 
-#: ../ui/main.glade:421
+#: ../ui/main.ui:42
+msgid "Undo (Ctrl+Z)"
+msgstr ""
+
+#: ../ui/main.ui:50
+msgid "Redo (Ctrl+Y)"
+msgstr ""
+
+#: ../ui/main.ui:84
+msgid "Main Menu (Ctrl+Shift+M)"
+msgstr ""
+
+#: ../ui/main.ui:92
+msgid "Sidebar (Ctrl+\\)"
+msgstr ""
+
+#: ../ui/main.ui:100
+msgid "Commands (Ctrl+K)"
+msgstr ""
+
+#: ../ui/main.ui:269
 msgid "Find previous occurrence of the search string"
 msgstr "Finn forrige tilfelle av søketeksten"
 
-#: ../ui/main.glade:443
+#: ../ui/main.ui:280
 msgid "Find next occurrence of the search string"
 msgstr "Finn neste tilfelle av søketeksten"
 
-#: ../ui/main.glade:645
+#: ../ui/main.ui:420
+msgid "Fit page to window"
+msgstr ""
+
+#: ../ui/main.ui:447
 msgid "Copy selected text"
 msgstr ""
 
-#: ../ui/main.glade:667
-msgid "Highlight selected text"
+#: ../ui/main.ui:473
+msgid "Highlight selected text with the current color"
 msgstr ""
 
-#: ../ui/main.glade:687
+#: ../ui/main.ui:499
 msgid "Underline selected text"
 msgstr ""
 
-#: ../ui/main.glade:707
+#: ../ui/main.ui:516
 msgid "Strikethrough selected text"
 msgstr ""
 
-#: ../ui/main.glade:727
+#: ../ui/main.ui:533
+msgid "Choose underline and strikethrough color"
+msgstr ""
+
+#: ../ui/main.ui:536
+msgid "Annotation text color"
+msgstr ""
+
+#: ../ui/main.ui:554
 msgid "Toggle standard / region text selection"
 msgstr ""
 
-#: ../ui/pageFormat.glade:28
-msgid "Paper Format"
+#: ../ui/main.ui:638
+msgid "More highlight colors: apply to selected text or recolor a highlight"
 msgstr ""
 
-#: ../ui/pageFormat.glade:57
-msgid "Template:"
+#: ../ui/main.ui:641
+#, fuzzy
+msgid "Highlight color"
+msgstr "Fremhev"
+
+#: ../ui/pageFormat.ui:17 ../ui/pageFormat.ui:40
+#, fuzzy
+msgid "Paper format"
+msgstr "Ytelse"
+
+#: ../ui/pageFormat.ui:103
+#, fuzzy
+msgid "Paper size"
+msgstr "Rutenettstørrelse"
+
+#: ../ui/pageFormat.ui:109
+#, fuzzy
+msgid "Orientation"
+msgstr "Presentasjonsmodus"
+
+#: ../ui/pageFormat.ui:119
+msgid "Portrait"
 msgstr ""
 
-#: ../ui/pageFormat.glade:98
-msgid "<b>Pagesize</b>"
+#: ../ui/pageFormat.ui:125
+msgid "Landscape"
 msgstr ""
 
-#: ../ui/pageFormat.glade:146
-msgid "Width:"
+#: ../ui/pageFormat.ui:136 ../ui/pageTemplate.ui:94
+msgid "Size"
 msgstr ""
 
-#: ../ui/pageFormat.glade:169
-msgid "Height:"
-msgstr "Høyde:"
-
-#: ../ui/pageFormat.glade:315
+#: ../ui/pageFormat.ui:139
 msgid "Reset"
 msgstr ""
 
-#: ../ui/pageTemplate.glade:27
-msgid "Configure new page template"
-msgstr "Konfigurer ny sidemal"
-
-#: ../ui/pageTemplate.glade:45
-msgid "These settings will be used for new pages"
+#: ../ui/pageFormat.ui:141
+msgid "Restore the size this dialog opened with"
 msgstr ""
 
-#: ../ui/pageTemplate.glade:67
-msgid "<b>Page size</b>"
+#: ../ui/pageFormat.ui:163
+msgid "Unit"
 msgstr ""
 
-#: ../ui/pageTemplate.glade:92
-msgid "Change"
-msgstr ""
-
-#: ../ui/pageTemplate.glade:109
-msgid "Select Background Color"
-msgstr ""
-
-#: ../ui/pageTemplate.glade:119
-msgid "Copy current page background instead"
-msgstr ""
-
-#: ../ui/pageTemplate.glade:124
-msgid "Copy the background of the current page instead of using the background set above."
-msgstr ""
-
-#: ../ui/pageTemplate.glade:179
-msgid "<b>Background Color</b>"
-msgstr ""
-
-#: ../ui/pageTemplate.glade:192
-msgid "<b>Background</b>"
-msgstr "<b>Bakgrunn</b>"
-
-#: ../ui/pageTemplate.glade:203
-msgid "Copy current page size instead"
-msgstr ""
-
-#: ../ui/pageTemplate.glade:208
-msgid "Use the current page size instead of the page size above."
-msgstr ""
-
-#: ../ui/pageTemplate.glade:233
+#: ../ui/pageTemplate.ui:8
 msgid "Save to file"
 msgstr ""
 
-#: ../ui/pageTemplate.glade:247
+#: ../ui/pageTemplate.ui:12
 msgid "Load from file"
 msgstr ""
 
-#: ../ui/paletteSettings.glade:76
-msgid "Color Palettes"
+#: ../ui/pageTemplate.ui:19 ../ui/pageTemplate.ui:42
+#, fuzzy
+msgid "New page template"
+msgstr "Konfigurer ny sidemal"
+
+#: ../ui/pageTemplate.ui:43
+msgid "Used for pages you add from now on"
 msgstr ""
 
-#: ../ui/plugin.glade:22
+#: ../ui/pageTemplate.ui:85
+#, fuzzy
+msgid "Page size"
+msgstr "Forhåndsvis side"
+
+#: ../ui/pageTemplate.ui:88 ../ui/pageTemplate.ui:111
+#, fuzzy
+msgid "Same as current page"
+msgstr "Slett gjeldende side"
+
+#: ../ui/pageTemplate.ui:89
+msgid "Copy the size of the page you are on"
+msgstr ""
+
+#: ../ui/pageTemplate.ui:98
+msgid "Change"
+msgstr ""
+
+#: ../ui/pageTemplate.ui:112
+msgid "Copy the background of the page you are on"
+msgstr ""
+
+#: ../ui/pageTemplate.ui:117
+msgid "Style"
+msgstr ""
+
+#: ../ui/pageTemplate.ui:133 ../ui/settings.ui:826
+#: ../ui/settingsButtonConfig.ui:41
+msgid "Color"
+msgstr ""
+
+#: ../ui/pageTemplate.ui:140
+msgid "Select Background Color"
+msgstr ""
+
+#: ../ui/paletteSettings.ui:6
+msgid "Palette"
+msgstr ""
+
+#: ../ui/paletteSettings.ui:10
+#, fuzzy
+msgid "Color palettes"
+msgstr "Farger"
+
+#: ../ui/plugin.ui:7 ../ui/plugin.ui:20
 msgid "Plugins"
 msgstr ""
 
-#: ../ui/plugin.glade:81
-msgid "Plugin changes are only applied after Xournal++ is restarted"
+#: ../ui/plugin.ui:72
+msgid "Changes take effect the next time Xournal++ starts."
 msgstr ""
 
-#: ../ui/pluginEntry.glade:59
-msgid "Author: "
+#: ../ui/plugin.ui:85
+msgid "No plugins installed"
+msgstr ""
+
+#: ../ui/plugin.ui:86
+msgid "Plugins found in the Xournal++ plugin folders show up here."
+msgstr ""
+
+#: ../ui/pluginEntry.ui:19
+msgid "Description"
+msgstr ""
+
+#: ../ui/pluginEntry.ui:29
+#, fuzzy
+msgid "Author"
 msgstr "Forfatter: "
 
-#: ../ui/pluginEntry.glade:97
-msgid "Path: "
+#: ../ui/pluginEntry.ui:39
+msgid "Version"
 msgstr ""
 
-#: ../ui/pluginEntry.glade:134
-msgid "Version: "
+#: ../ui/pluginEntry.ui:49
+#, fuzzy
+msgid "By default"
+msgstr "Systemstandard"
+
+#: ../ui/pluginEntry.ui:58
+#, fuzzy
+msgid "Location"
+msgstr "Rotasjon"
+
+#: ../ui/renameLayerDialog.ui:40
+msgid "Rename"
 msgstr ""
 
-#: ../ui/pluginEntry.glade:170
-msgid "enabled,"
+#: ../ui/renameLayerDialog.ui:72
+#, fuzzy
+msgid "Layer name"
+msgstr "Lag"
+
+#: ../ui/selectBackgroundColor.ui:26
+msgid "Keep the current color (Esc)"
 msgstr ""
 
-#: ../ui/renameLayerDialog.glade:17
-msgid "Rename selected layer"
+#: ../ui/selectBackgroundColor.ui:43
+msgid "Use this color for the page (Ctrl+Enter)"
 msgstr ""
 
-#: ../ui/renameLayerDialog.glade:38
-msgid "Sample layer name"
+#: ../ui/selectBackgroundColor.ui:84
+msgid "Preview of the page color"
 msgstr ""
 
-#: ../ui/selectOpacity.glade:23
-msgid "Opacity settings"
+#: ../ui/selectBackgroundColor.ui:90 ../ui/selectBackgroundColor.ui:102
+#: ../ui/settings.ui:908
+msgid "Colors"
+msgstr "Farger"
+
+#: ../ui/selectBackgroundColor.ui:110
+msgid "Recently used"
 msgstr ""
 
-#: ../ui/settings.glade:263
-msgid "Arithmetic mean"
+#: ../ui/selectBackgroundColor.ui:122
+msgid "Recently used colors"
 msgstr ""
 
-#: ../ui/settings.glade:266
-msgid "Velocity based Gaussian weights"
+#: ../ui/selectBackgroundColor.ui:130
+#, fuzzy
+msgid "Other color"
+msgstr "Kantlinjefarge"
+
+#: ../ui/selectBackgroundColor.ui:133
+msgid "Hex code"
 msgstr ""
 
-#: ../ui/settings.glade:280
-msgid "Deadzone"
-msgstr "Dødsone"
+#: ../ui/selectBackgroundColor.ui:139 ../ui/selectBackgroundColor.ui:141
+#, fuzzy
+msgid "Choose a color"
+msgstr "Endre farge"
 
-#: ../ui/settings.glade:283
-msgid "Inertia"
+#: ../ui/selectOpacity.ui:14 ../ui/selectOpacity.ui:36
+#: ../ui/selectOpacity.ui:92
+msgid "Opacity"
 msgstr ""
 
-#: ../ui/settings.glade:291
-msgid "Xournal++ Preferences"
-msgstr ""
-
-#: ../ui/settings.glade:352
-msgid "<i>If the document already was saved you can find it in the same folder with the extension .autosave.xopp\n"
-"If the file was not yet saved you can find it in ~/.cache/xournalpp/autosaves</i>"
-msgstr ""
-
-#: ../ui/settings.glade:371
-msgid "Enable Autosaving"
-msgstr "Aktivér automatisk lagring"
-
-#: ../ui/settings.glade:394
-msgid "every"
-msgstr ""
-
-#: ../ui/settings.glade:421
-msgid "minutes"
-msgstr ""
-
-#: ../ui/settings.glade:449
-msgid "Autosaving"
-msgstr "Autolagring"
-
-#: ../ui/settings.glade:475
-msgid "<i>This name will be proposed if you save a new document.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:508 ../ui/settings.glade:677
-msgid "Default name: "
-msgstr "Standard navn: "
-
-#: ../ui/settings.glade:547
-msgid "%a\t\tAbbreviated weekday name (e.g. Thu)\n"
+#: ../ui/settings.ui:253
+msgid ""
+"%a\t\tAbbreviated weekday name (e.g. Thu)\n"
 "%A\t\tFull weekday name (e.g. Thursday)\n"
 "%b\t\tAbbreviated month name (e.g. Aug)\n"
 "%B\t\tFull month name (e.g. August)\n"
@@ -3004,20 +3659,9 @@ msgid "%a\t\tAbbreviated weekday name (e.g. Thu)\n"
 "Illegal characters are replaced with \"_\""
 msgstr ""
 
-#: ../ui/settings.glade:594 ../ui/settings.glade:764
-msgid "Available Placeholders"
-msgstr ""
-
-#: ../ui/settings.glade:618
-msgid "Default Save Name"
-msgstr "Standard lagringsnavn"
-
-#: ../ui/settings.glade:644
-msgid "<i>This name will be proposed if you export a document to PDF.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:715
-msgid "%{name}\tThe filename (if any) of the PDF background\n"
+#: ../ui/settings.ui:300
+msgid ""
+"%{name}\tThe filename (if any) of the PDF background\n"
 "%{file}\t\tThe saved filename of the file\n"
 "%a\t\t\tAbbreviated weekday name (e.g. Thu)\n"
 "%A\t\t\tFull weekday name (e.g. Thursday)\n"
@@ -3045,1107 +3689,1186 @@ msgid "%{name}\tThe filename (if any) of the PDF background\n"
 "Illegal characters are replaced with \"_\""
 msgstr ""
 
-#: ../ui/settings.glade:788
-msgid "Default Pdf export name"
+#: ../ui/settings.ui:341 ../ui/mainmenubar.xml:169
+msgid "Preferences"
 msgstr ""
 
-#: ../ui/settings.glade:813
-msgid "Enable Autoloading of Journals"
+#: ../ui/settings.ui:348
+msgid "Files"
 msgstr ""
 
-#: ../ui/settings.glade:818
-msgid "If you open a PDF and there is a Xournal file with the same name it will open the xoj file."
+#: ../ui/settings.ui:352 ../ui/settings.ui:356
+#, fuzzy
+msgid "Autosave"
+msgstr "Autolagring"
+
+#: ../ui/settings.ui:353
+msgid "Unsaved changes are written next to the document as .autosave.xopp, or to ~/.cache/xournalpp/autosaves for documents that have no file yet."
 msgstr ""
 
-#: ../ui/settings.glade:829
-msgid "Enable autoloading of most recent file on application startup"
+#: ../ui/settings.ui:361
+msgid "Interval"
 msgstr ""
 
-#: ../ui/settings.glade:834
-msgid "If enabled Xournal++ will open the most recent document automatically that you can continue editing your last saved document."
+#: ../ui/settings.ui:362
+msgid "Minutes between autosaves"
 msgstr ""
 
-#: ../ui/settings.glade:849
-msgid "Autoloading"
+#: ../ui/settings.ui:372
+#, fuzzy
+msgid "Default file names"
+msgstr "Standard navn: "
+
+#: ../ui/settings.ui:373
+msgid "Proposed when you save a new document or export it to PDF. Use the help button to see the available placeholders."
 msgstr ""
 
-#: ../ui/settings.glade:877
-msgid "Load / Save"
+#: ../ui/settings.ui:376
+#, fuzzy
+msgid "Document name"
+msgstr "Dokumentfilen ble fjernet."
+
+#: ../ui/settings.ui:381 ../ui/settings.ui:407
+msgid "Available placeholders"
 msgstr ""
 
-#: ../ui/settings.glade:929
-msgid "Input Devices"
+#: ../ui/settings.ui:392 ../ui/settings.ui:418
+msgid "Restore the default name"
 msgstr ""
 
-#: ../ui/settings.glade:963
-msgid "Enable drawing outside of window <i>(Drawing will not stop at the border of the window)</i>"
+#: ../ui/settings.ui:402
+#, fuzzy
+msgid "PDF export name"
+msgstr "Exporter PDF"
+
+#: ../ui/settings.ui:430
+#, fuzzy
+msgid "Opening files"
+msgstr "Åpne fil"
+
+#: ../ui/settings.ui:433
+msgid "Prefer the Xournal file next to a PDF"
 msgstr ""
 
-#: ../ui/settings.glade:981
-msgid "Slower strokes are assigned a greater pressure than faster strokes, if pressure information is absent.\n\n"
-"<i>This feature may be useful for devices that lack pressure sensitivity. For example, a mouse or touchscreen.</i>"
+#: ../ui/settings.ui:434
+msgid "If a PDF has a Xournal file with the same name, open that file instead."
 msgstr ""
 
-#: ../ui/settings.glade:989
-msgid "Enable Pressure Inference <i>(Guess pressure from drawing speed when device-supplied pressure is not available)</i>"
+#: ../ui/settings.ui:439
+msgid "Reopen the last document on startup"
 msgstr ""
 
-#: ../ui/settings.glade:1007
-msgid "Options"
-msgstr "Innstillingar"
-
-#: ../ui/settings.glade:1037
-msgid "Averaging method"
+#: ../ui/settings.ui:440
+msgid "Open the most recent document automatically so you can continue editing it."
 msgstr ""
 
-#: ../ui/settings.glade:1070
-msgid "<i>Pick an input stabilization algorithm and its parameters</i>"
+#: ../ui/settings.ui:449
+msgid "Input"
 msgstr ""
 
-#: ../ui/settings.glade:1086
-msgid "Buffersize"
+#: ../ui/settings.ui:453 ../ui/settings.ui:1226
+#, fuzzy
+msgid "Drawing"
+msgstr "Tegn linje"
+
+#: ../ui/settings.ui:456
+msgid "Keep drawing outside the window"
 msgstr ""
 
-#: ../ui/settings.glade:1098
-msgid "20"
+#: ../ui/settings.ui:457
+msgid "Strokes do not stop at the border of the window."
 msgstr ""
 
-#: ../ui/settings.glade:1115
-msgid "Deadzone radius"
-msgstr "Dødsoneradius"
-
-#: ../ui/settings.glade:1127
-msgid "1,30"
-msgstr ""
-
-#: ../ui/settings.glade:1145 ../ui/settings.glade:1157
-msgctxt "Drag = Noun: force opposing the movement"
-msgid "Drag: If the value is too small, unwanted oscillations may appear. If the value is too high, there will be no stabilization."
-msgstr ""
-
-#: ../ui/settings.glade:1146
-msgctxt "Noun: force opposing the movement"
-msgid "Drag"
-msgstr "Dra"
-
-#: ../ui/settings.glade:1159
-msgid "0,4"
-msgstr ""
-
-#: ../ui/settings.glade:1177 ../ui/settings.glade:1189
-msgctxt "Mass = Noun: physics term, related to weight"
-msgid "Mass: the higher the mass, the more inertia and the more stabilization"
-msgstr ""
-
-#: ../ui/settings.glade:1178
-msgctxt "Noun: physics term, related to weight"
-msgid "Mass"
-msgstr ""
-
-#: ../ui/settings.glade:1191
-msgid "5"
-msgstr ""
-
-#: ../ui/settings.glade:1209 ../ui/settings.glade:1229
-msgid "Gaussian parameter: the higher, the more stabilization and the more lag between your cursor and the painting tip."
-msgstr ""
-
-#: ../ui/settings.glade:1211
-msgid "0,50"
-msgstr ""
-
-#: ../ui/settings.glade:1243
-msgid "Preprocessor"
-msgstr ""
-
-#: ../ui/settings.glade:1274
-msgid "Cusp detection"
-msgstr ""
-
-#: ../ui/settings.glade:1291
-msgid "Finalize the stroke"
-msgstr "Fullfør streken"
-
-#: ../ui/settings.glade:1296
-msgid "Input stabilization can create a gap at the end of your stroke. If enabled, this gap is filled."
-msgstr ""
-
-#: ../ui/settings.glade:1314
+#: ../ui/settings.ui:464
 msgid "Input stabilization"
 msgstr ""
 
-#: ../ui/settings.glade:1345
-msgid "Indent using spaces"
+#: ../ui/settings.ui:465
+msgid "Smooth shaky strokes by averaging the pen position. Pick an algorithm and its parameters."
 msgstr ""
 
-#: ../ui/settings.glade:1367
-msgid "Number of Spaces:"
+#: ../ui/settings.ui:468
+msgid "Averaging method"
 msgstr ""
 
-#: ../ui/settings.glade:1379
-msgid "Number of spaces inserted with tab."
+#: ../ui/settings.ui:473
+msgid "Arithmetic mean"
 msgstr ""
 
-#: ../ui/settings.glade:1381
-msgid "4"
+#: ../ui/settings.ui:474
+msgid "Velocity based Gaussian weights"
 msgstr ""
 
-#: ../ui/settings.glade:1409
-msgid "Tab"
+#: ../ui/settings.ui:482
+#, fuzzy
+msgid "Buffer size"
+msgstr "Rutenettstørrelse"
+
+#: ../ui/settings.ui:490
+msgid "Gaussian parameter ()"
 msgstr ""
 
-#: ../ui/settings.glade:1440
-msgid "Input System"
+#: ../ui/settings.ui:491
+msgid "The higher, the more stabilization and the more lag between your cursor and the painting tip."
 msgstr ""
 
-#: ../ui/settings.glade:1485
-msgid "<i>Define which tools will be selected if you press a mouse button. After you release the button the previously selected tool will be selected.</i>"
+#: ../ui/settings.ui:499
+msgid "Preprocessor"
 msgstr ""
 
-#: ../ui/settings.glade:1519
-msgid "Left Mouse Button"
+#: ../ui/settings.ui:504
+msgid "Deadzone"
+msgstr "Dødsone"
+
+#: ../ui/settings.ui:505
+msgid "Inertia"
 msgstr ""
 
-#: ../ui/settings.glade:1551
-msgid "Middle Mouse Button"
+#: ../ui/settings.ui:513
+msgid "Deadzone radius"
+msgstr "Dødsoneradius"
+
+#: ../ui/settings.ui:521
+msgid "Cusp detection"
 msgstr ""
 
-#: ../ui/settings.glade:1583
-msgid "Right Mouse Button"
+#: ../ui/settings.ui:526
+#, fuzzy
+msgid "Drag"
+msgstr "Dra"
+
+#: ../ui/settings.ui:527
+msgid "If the value is too small, unwanted oscillations may appear. If the value is too high, there will be no stabilization."
 msgstr ""
 
-#: ../ui/settings.glade:1615
-msgid "4th Mouse Button"
+#: ../ui/settings.ui:535
+msgid "Mass"
 msgstr ""
 
-#: ../ui/settings.glade:1647
-msgid "5th Mouse Button"
+#: ../ui/settings.ui:536
+msgid "The higher the mass, the more inertia and the more stabilization."
 msgstr ""
 
-#: ../ui/settings.glade:1663
-msgid "Mouse Buttons"
+#: ../ui/settings.ui:544
+msgid "Finalize the stroke"
+msgstr "Fullfør streken"
+
+#: ../ui/settings.ui:545
+msgid "Input stabilization can create a gap at the end of your stroke. If enabled, this gap is filled."
+msgstr ""
+
+#: ../ui/settings.ui:552
+#, fuzzy
+msgid "Test your devices"
+msgstr "Ingen enhet"
+
+#: ../ui/settings.ui:553
+msgid "Try your mouse, stylus, eraser and touchscreen in the area below. If a device is not recognized correctly, change its device class."
+msgstr ""
+
+#: ../ui/settings.ui:569
+#, fuzzy
+msgid "Mouse buttons"
 msgstr "Museknapper"
 
-#: ../ui/settings.glade:1741
-msgid "<i>Pressure Sensitivity allows you to draw lines with different widths, depending on how much pressure you apply to the pen. If your tablet does not support this feature this setting has no effect.</i>"
+#: ../ui/settings.ui:570
+msgid "Choose the tool a mouse button switches to while you hold it. When you release the button, the previous tool comes back."
 msgstr ""
 
-#: ../ui/settings.glade:1755
-msgid "Enable Pressure Sensitivity"
-msgstr ""
-
-#: ../ui/settings.glade:1785
-msgid "<i>Some devices report unexpectedly small or large pressures. This can be fixed by setting a minimum pressure or scaling the pressure reported by the device.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:1807
-msgid "Minimum Pressure:"
+#: ../ui/settings.ui:581
+#, fuzzy
+msgid "Pressure"
 msgstr "Minimum trykk:"
 
-#: ../ui/settings.glade:1818
-msgid "Pressure Multiplier: "
-msgstr ""
-
-#: ../ui/settings.glade:1877
-msgid "Sensitivity Scale"
-msgstr "Sensitivitetskala"
-
-#: ../ui/settings.glade:1893
-msgid "Pressure Sensitivity"
+#: ../ui/settings.ui:584
+#, fuzzy
+msgid "Pressure sensitivity"
 msgstr "Trykkfølsomhet"
 
-#: ../ui/settings.glade:1917
-msgid "<i>With some setup, pen strokes have artifacts at their beginning. This can be avoided by ignoring the first few events/stroke-points when the pen touches the screen.</i>"
+#: ../ui/settings.ui:585
+msgid "Draw wider lines when you press harder. Has no effect if your tablet does not report pressure."
 msgstr ""
 
-#: ../ui/settings.glade:1935
-msgid "Ignore the first"
+#: ../ui/settings.ui:590
+msgid "Pressure inference"
 msgstr ""
 
-#: ../ui/settings.glade:1953
-msgid "1"
+#: ../ui/settings.ui:591
+msgid "Guess the pressure from the drawing speed when the device does not supply one."
 msgstr ""
 
-#: ../ui/settings.glade:1969
-msgid "events"
+#: ../ui/settings.ui:598
+#, fuzzy
+msgid "Sensitivity scale"
+msgstr "Sensitivitetskala"
+
+#: ../ui/settings.ui:599
+msgid "Some devices report unexpectedly small or large pressures. Set a minimum pressure or scale the pressure reported by the device."
 msgstr ""
 
-#: ../ui/settings.glade:1990
-msgid "Artifact workaround"
+#: ../ui/settings.ui:602
+#, fuzzy
+msgid "Minimum pressure"
+msgstr "Minimum trykk:"
+
+#: ../ui/settings.ui:617
+#, fuzzy
+msgid "Pressure multiplier"
+msgstr "Trykkfølsomhet"
+
+#: ../ui/settings.ui:634
+#, fuzzy
+msgid "Stylus buttons"
+msgstr "Museknapper"
+
+#: ../ui/settings.ui:635
+msgid "Choose the tool a stylus button or the eraser end switches to. When you release it, the previous tool comes back."
 msgstr ""
 
-#: ../ui/settings.glade:2017
-msgid "<i>Specify the tools that will be selected if a button of the stylus is pressed or the eraser is used. After releasing the button, the previous tool will be selected.</i>"
+#: ../ui/settings.ui:643
+msgid "Show the eraser cursor"
 msgstr ""
 
-#: ../ui/settings.glade:2131
-msgid "Stylus Buttons"
+#: ../ui/settings.ui:644
+msgid "When the stylus-based eraser is visible"
 msgstr ""
 
-#: ../ui/settings.glade:2163
-msgid "Stylus-based eraser is visible"
-msgstr ""
-
-#: ../ui/settings.glade:2178
-msgctxt "eraser is never visible"
+#: ../ui/settings.ui:648 ../ui/settings.ui:1303
 msgid "Never"
 msgstr ""
 
-#: ../ui/settings.glade:2179
-msgctxt "eraser is always visible"
+#: ../ui/settings.ui:649
 msgid "Always"
 msgstr ""
 
-#: ../ui/settings.glade:2180
-msgctxt "eraser is only visible when floating"
+#: ../ui/settings.ui:650
 msgid "When floating"
 msgstr ""
 
-#: ../ui/settings.glade:2181
-msgctxt "eraser is only visible when touching the screen"
+#: ../ui/settings.ui:651
 msgid "When touching"
 msgstr ""
 
-#: ../ui/settings.glade:2203
-msgid "Eraser visibility"
+#: ../ui/settings.ui:661
+msgid "Artifact workaround"
 msgstr ""
 
-#: ../ui/settings.glade:2281
-msgid "<i>You can configure devices, not identified by GTK as touchscreen, to behave as if they were one.</i>"
+#: ../ui/settings.ui:662
+msgid "With some setups, pen strokes have artifacts at their beginning. Ignoring the first few points when the pen touches the screen avoids this."
 msgstr ""
 
-#: ../ui/settings.glade:2341
-msgid "<i>If your hardware does not support hand recognition, Xournal++ can disable your touchscreen when your pen is near the screen.</i>"
+#: ../ui/settings.ui:665
+msgid "Ignore the first points of a stroke"
 msgstr ""
 
-#: ../ui/settings.glade:2355
-msgid "Enable internal Hand Recognition"
+#: ../ui/settings.ui:670
+msgid "Points to ignore"
 msgstr ""
 
-#: ../ui/settings.glade:2385
-msgid "Disabling Method"
+#: ../ui/settings.ui:682
+#, fuzzy
+msgid "Touch"
+msgstr "berøringsbrett"
+
+#: ../ui/settings.ui:686
+msgid "Touch drawing"
 msgstr ""
 
-#: ../ui/settings.glade:2396
-msgid "Timeout"
+#: ../ui/settings.ui:689
+msgid "Draw with touch"
 msgstr ""
 
-#: ../ui/settings.glade:2410
+#: ../ui/settings.ui:690
+msgid "Use the touchscreen like a multi-touch-aware pen: two fingers pan and zoom, one finger uses the selected tool."
+msgstr ""
+
+#: ../ui/settings.ui:697
+#, fuzzy
+msgid "Touch device"
+msgstr "Ingen enhet"
+
+#: ../ui/settings.ui:698
+msgid "You can configure devices that GTK does not identify as touchscreens to behave as if they were one."
+msgstr ""
+
+#: ../ui/settings.ui:703
+#, fuzzy
+msgid "Hand recognition"
+msgstr "Håndgjenkjenning"
+
+#: ../ui/settings.ui:704
+msgid "If your hardware does not support hand recognition, Xournal++ can disable your touchscreen while the pen is near the screen."
+msgstr ""
+
+#: ../ui/settings.ui:707
+msgid "Disable the touchscreen near the pen"
+msgstr ""
+
+#: ../ui/settings.ui:712
+#, fuzzy
+msgid "Disabling method"
+msgstr "Deaktiver"
+
+#: ../ui/settings.ui:716
 msgid "Autodetect"
 msgstr "Identifiser automatisk"
 
-#: ../ui/settings.glade:2439
-msgid "s <i>(after which the touchscreen will be reactivated again)</i>"
+#: ../ui/settings.ui:717
+msgid "X11"
 msgstr ""
 
-#: ../ui/settings.glade:2484
-msgid "<i>Specify commands that are called once Hand Recognition triggers. The commands will be executed in the UI Thread, make sure they are not blocking!</i>"
+#: ../ui/settings.ui:726
+msgid "Timeout"
 msgstr ""
 
-#: ../ui/settings.glade:2507
-msgid "Enable"
-msgstr "Aktiver"
+#: ../ui/settings.ui:727
+msgid "Seconds after which the touchscreen is reactivated"
+msgstr ""
 
-#: ../ui/settings.glade:2518
-msgid "Disable"
-msgstr "Deaktiver"
+#: ../ui/settings.ui:737
+msgid "Custom commands"
+msgstr ""
 
-#: ../ui/settings.glade:2551 ../ui/settings.glade:2564
+#: ../ui/settings.ui:738
+msgid "Commands that run when hand recognition triggers. They run in the UI thread, so make sure they do not block."
+msgstr ""
+
+#: ../ui/settings.ui:741
+msgid "Command to enable the touchscreen"
+msgstr ""
+
+#: ../ui/settings.ui:744 ../ui/settings.ui:755
 msgid "Test"
 msgstr ""
 
-#: ../ui/settings.glade:2597
-msgid "Custom Commands (for Method \"Custom\")"
+#: ../ui/settings.ui:752
+msgid "Command to disable the touchscreen"
 msgstr ""
 
-#: ../ui/settings.glade:2620
-msgid "Hand Recognition"
-msgstr "Håndgjenkjenning"
-
-#: ../ui/settings.glade:2647
-msgid "<i>Use pinch gestures to zoom journal pages.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:2661
-msgid "Enable zoom gestures (requires restart)"
-msgstr ""
-
-#: ../ui/settings.glade:2679
-msgid "When drawing with touch, two-finger gestures intended to pan the view can instead cause it to zoom, causing performance issues.\n"
-"This setting can make it easier to draw with touch."
-msgstr ""
-
-#: ../ui/settings.glade:2685
-msgid "Start zooming after a distance "
-msgstr ""
-
-#: ../ui/settings.glade:2697
-msgid "1.0"
-msgstr ""
-
-#: ../ui/settings.glade:2712
-msgid "% greater than the initial distance between the two touches."
-msgstr ""
-
-#: ../ui/settings.glade:2750
-msgid "Zoom Gestures"
-msgstr ""
-
-#: ../ui/settings.glade:2777
-msgid "<i>Use the touchscreen like a multi-touch-aware pen.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:2791
-msgid "Enable touch drawing"
-msgstr ""
-
-#: ../ui/settings.glade:2796
-msgid "Use two fingers to pan/zoom and one finger to use the selected tool."
-msgstr ""
-
-#: ../ui/settings.glade:2811
-msgid "Touch Drawing"
-msgstr ""
-
-#: ../ui/settings.glade:2838
-msgid "<i>Disabling GTK's built-in touchscreen scrolling can work around scrolling bugs on some platforms. Consider changing this setting if you experience jumps/sudden changes in scroll position when attempting to scroll with a touchscreen.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:2852
-msgid "Disable GTK's built-in inertial scroll functionality (requires restart)."
-msgstr ""
-
-#: ../ui/settings.glade:2871
-msgid "Touch Scrolling"
-msgstr ""
-
-#: ../ui/settings.glade:2958
-msgid "Show Menubar on Startup"
-msgstr ""
-
-#: ../ui/settings.glade:2976
-msgid "<i>Toggle visibility of menubar with F10</i>"
-msgstr ""
-
-#: ../ui/settings.glade:2994
-msgid "Show filepath in title bar"
-msgstr ""
-
-#: ../ui/settings.glade:3009
-msgid "Show page number in title bar"
-msgstr ""
-
-#: ../ui/settings.glade:3049
-msgid "Border color for current page and other selections"
-msgstr ""
-
-#: ../ui/settings.glade:3063
-msgid "Border color"
-msgstr "Kantlinjefarge"
-
-#: ../ui/settings.glade:3076
-msgid "Background color between pages"
-msgstr ""
-
-#: ../ui/settings.glade:3102
-msgid "Selection Color (Text, Stroke Selection etc.)"
-msgstr ""
-
-#: ../ui/settings.glade:3128
-msgid "Active Selection Color (Search Results etc.)"
-msgstr ""
-
-#: ../ui/settings.glade:3150
-msgid "Use available Stock Icons (requires restart)"
-msgstr ""
-
-#: ../ui/settings.glade:3171
-msgid "Icon Theme"
-msgstr ""
-
-#: ../ui/settings.glade:3186
-msgid "Color"
-msgstr ""
-
-#: ../ui/settings.glade:3200
-msgid "(requires restart)"
-msgstr ""
-
-#: ../ui/settings.glade:3223
-msgid "Theme Variant:"
-msgstr ""
-
-#: ../ui/settings.glade:3243
-msgid "Use system default"
-msgstr ""
-
-#: ../ui/settings.glade:3244
-msgid "Force light theme"
-msgstr ""
-
-#: ../ui/settings.glade:3245
-msgid "Force dark theme"
-msgstr ""
-
-#: ../ui/settings.glade:3258
-msgid "(this may not work, depending on your system theme)"
-msgstr ""
-
-#: ../ui/settings.glade:3275
-msgid "Show shadow behind pages"
-msgstr ""
-
-#: ../ui/settings.glade:3294
-msgid "Colors"
-msgstr "Farger"
-
-#: ../ui/settings.glade:3310
-msgid "Global"
-msgstr "Global"
-
-#: ../ui/settings.glade:3338
-msgid "Recolor Drawing Area (might introduce lags when moving selections)"
-msgstr ""
-
-#: ../ui/settings.glade:3343
-msgid "Recolors the drawing area so that light regions get the \"Light Color\" and dark regions get the \"Dark Color\". Other colors are interpolated accordingly. Can be use to implement a dark-mode."
-msgstr ""
-
-#: ../ui/settings.glade:3353
-msgid "Recolor Previews in the Sidebar"
-msgstr ""
-
-#: ../ui/settings.glade:3358
-msgid "Recolors the previews in the sidebar (Page/Layer Preview) the same way as the drawing area."
+#: ../ui/settings.ui:765
+msgid "Zoom gestures"
 msgstr ""
 
-#: ../ui/settings.glade:3372
-msgid "The color light regions are translated to\n"
-"(use a dark color for a dark-mode)"
+#: ../ui/settings.ui:768
+msgid "Pinch to zoom"
 msgstr ""
 
-#: ../ui/settings.glade:3387
-msgid "The color dark regions are translated to\n"
-"(use a light color for dark-mode)"
+#: ../ui/settings.ui:769
+msgid "Use pinch gestures to zoom journal pages (requires restart)."
 msgstr ""
 
-#: ../ui/settings.glade:3403
-msgid "Dark Color"
+#: ../ui/settings.ui:774
+msgid "Start zooming after"
 msgstr ""
 
-#: ../ui/settings.glade:3417
-msgid "Light Color"
+#: ../ui/settings.ui:775
+msgid "Percent greater than the initial distance between the two touches. When drawing with touch, a higher value keeps two-finger pans from turning into zooms."
 msgstr ""
 
-#: ../ui/settings.glade:3430
-msgid "Recoloring (allows theming)"
-msgstr ""
-
-#: ../ui/settings.glade:3462
-msgid "Cursor icon for pen"
-msgstr "Markørikon for penn"
-
-#: ../ui/settings.glade:3477
-msgctxt "stylus cursor uses no icon"
-msgid "No icon"
-msgstr ""
-
-#: ../ui/settings.glade:3478
-msgctxt "stylus cursor uses a small dot"
-msgid "Small dot icon"
-msgstr ""
-
-#: ../ui/settings.glade:3479
-msgctxt "stylus cursor uses a big pen icon"
-msgid "Big pen icon"
-msgstr ""
-
-#: ../ui/settings.glade:3480
-msgctxt "stylus cursor uses system cursor"
-msgid "System cursor"
-msgstr ""
-
-#: ../ui/settings.glade:3505
-msgid "Highlight cursor position"
-msgstr ""
-
-#: ../ui/settings.glade:3510
-msgid "Draw a transparent circle around the cursor"
-msgstr ""
-
-#: ../ui/settings.glade:3528 ../ui/settings.glade:3671
-msgid "Choose the color to use for \"Highlight cursor position\""
-msgstr ""
-
-#: ../ui/settings.glade:3542
-msgid "Circle Color"
-msgstr ""
-
-#: ../ui/settings.glade:3566 ../ui/settings.glade:3617
-#: ../ui/settings.glade:5153
-msgid "pixels"
-msgstr ""
-
-#: ../ui/settings.glade:3594
-msgid "Radius"
-msgstr "Radius"
-
-#: ../ui/settings.glade:3630
-msgid "30"
-msgstr ""
-
-#: ../ui/settings.glade:3646
-msgid "Border Width"
-msgstr ""
-
-#: ../ui/settings.glade:3685
-msgid "Border Color"
-msgstr "Kantlinjefarge"
-
-#: ../ui/settings.glade:3717
-msgid "Cursor"
-msgstr "Markør"
-
-#: ../ui/settings.glade:3742
-msgid "Show sidebar on the right side"
-msgstr ""
-
-#: ../ui/settings.glade:3757
-msgid "Show vertical scrollbar on the left side"
-msgstr ""
-
-#: ../ui/settings.glade:3776
-msgid "Left / Right-Handed"
-msgstr ""
-
-#: ../ui/settings.glade:3801
-msgid "Page numbering  "
-msgstr ""
-
-#: ../ui/settings.glade:3817
-msgid "Below preview"
-msgstr ""
+#: ../ui/settings.ui:785
+#, fuzzy
+msgid "Touch scrolling"
+msgstr "berøringskjerm"
 
-#: ../ui/settings.glade:3818
-msgid "Circle background"
+#: ../ui/settings.ui:786
+msgid "Disabling GTK's built-in touchscreen scrolling can work around scrolling bugs on some platforms."
 msgstr ""
 
-#: ../ui/settings.glade:3819
-msgid "Square background"
+#: ../ui/settings.ui:789
+msgid "Disable kinetic scrolling"
 msgstr ""
 
-#: ../ui/settings.glade:3839
-msgid "Sidebar"
+#: ../ui/settings.ui:790
+msgid "Try this if the view jumps when you scroll with a touchscreen (requires restart)."
 msgstr ""
-
-#: ../ui/settings.glade:3865
-msgid "Hide the horizontal scrollbar"
-msgstr ""
-
-#: ../ui/settings.glade:3880
-msgid "Hide the vertical scrollbar"
-msgstr ""
-
-#: ../ui/settings.glade:3895
-msgid "Disable scrollbar fade out"
-msgstr ""
-
-#: ../ui/settings.glade:3913
-msgid "Scrollbars"
-msgstr ""
-
-#: ../ui/settings.glade:3967
-msgid "When an element is selected and moved past the visible portion of the canvas, pan the screen by an amount equal to this percentage of the visible part of the canvas. "
-msgstr ""
-
-#: ../ui/settings.glade:3969
-msgid "Base speed"
-msgstr ""
-
-#: ../ui/settings.glade:3980
-msgid "Multiply the panning speed by up to this amount, based on how much of the selected element is out of view."
-msgstr ""
-
-#: ../ui/settings.glade:3982
-msgid "Max multiplier"
-msgstr ""
-
-#: ../ui/settings.glade:3995
-msgid "Selection Edge Panning"
-msgstr ""
-
-#: ../ui/settings.glade:4020 ../ui/settings.glade:4094
-#: ../ui/mainmenubar.xml:205
-msgid "Show Menubar"
-msgstr ""
-
-#: ../ui/settings.glade:4035 ../ui/settings.glade:4109
-msgid "Show Toolbar"
-msgstr ""
-
-#: ../ui/settings.glade:4050 ../ui/settings.glade:4139
-#: ../ui/mainmenubar.xml:210
-msgid "Show Sidebar"
-msgstr ""
-
-#: ../ui/settings.glade:4069 ../ui/mainmenubar.xml:193
-msgid "Fullscreen"
-msgstr "Fullskjerm"
-
-#: ../ui/settings.glade:4124
-msgid "Go Fullscreen"
-msgstr ""
-
-#: ../ui/settings.glade:4159
-msgid "Select toolbar:"
-msgstr ""
-
-#: ../ui/settings.glade:4192
-msgid "Presentation Mode"
-msgstr ""
-
-#: ../ui/settings.glade:4221
-msgid "Pre-load pages before"
-msgstr ""
-
-#: ../ui/settings.glade:4233
-msgid "Pre-load pages after"
-msgstr ""
-
-#: ../ui/settings.glade:4270
-msgid "Clear cached paged while scrolling"
-msgstr ""
-
-#: ../ui/settings.glade:4297
-msgid "Performance"
-msgstr "Ytelse"
 
-#: ../ui/settings.glade:4328
+#: ../ui/settings.ui:799
 msgid "View"
 msgstr ""
 
-#: ../ui/settings.glade:4377
-msgid "Speed for Ctrl + Scroll"
+#: ../ui/settings.ui:803
+msgid "Appearance"
 msgstr ""
 
-#: ../ui/settings.glade:4404
-msgid "Speed for a Zoomstep"
+#: ../ui/settings.ui:806
+msgid "Theme variant"
 msgstr ""
 
-#: ../ui/settings.glade:4464
-msgid "Zoom Speed"
+#: ../ui/settings.ui:807
+msgid "This may not work, depending on your system theme."
 msgstr ""
 
-#: ../ui/settings.glade:4489
-msgid "Force zoom to fit on document load"
+#: ../ui/settings.ui:811
+msgid "Use system default"
 msgstr ""
 
-#: ../ui/settings.glade:4508
-msgid "Default Zoom"
+#: ../ui/settings.ui:812
+msgid "Force light theme"
 msgstr ""
 
-#: ../ui/settings.glade:4535
-msgid "<i>To make sure on 100% zoom the size of elements is natural.</i>"
+#: ../ui/settings.ui:813
+msgid "Force dark theme"
 msgstr ""
 
-#: ../ui/settings.glade:4555
-msgid "<i>Put a ruler on your screen and move the slider until both rulers match.</i>"
+#: ../ui/settings.ui:821
+msgid "Icon theme"
 msgstr ""
 
-#: ../ui/settings.glade:4571
-msgid "Automatic"
+#: ../ui/settings.ui:822
+msgid "Requires restart"
 msgstr ""
 
-#: ../ui/settings.glade:4628
-msgid "The unit of the ruler is cm"
+#: ../ui/settings.ui:827
+msgid "Lucide"
 msgstr ""
 
-#: ../ui/settings.glade:4649
-msgid "Display DPI Calibration"
+#: ../ui/settings.ui:835
+msgid "Use stock icons"
 msgstr ""
 
-#: ../ui/settings.glade:4680
+#: ../ui/settings.ui:836
+msgid "Use the stock icons of your system when available (requires restart)."
+msgstr ""
+
+#: ../ui/settings.ui:846
+msgid "Show the file path in the title bar"
+msgstr ""
+
+#: ../ui/settings.ui:851
+msgid "Show the page number in the title bar"
+msgstr ""
+
+#: ../ui/settings.ui:858 ../ui/mainmenubar.xml:208
+msgid "Layout"
+msgstr ""
+
+#: ../ui/settings.ui:861
+msgid "Sidebar on the right"
+msgstr ""
+
+#: ../ui/settings.ui:866
+msgid "Vertical scrollbar on the left"
+msgstr ""
+
+#: ../ui/settings.ui:871
+msgid "Page numbers in the sidebar"
+msgstr ""
+
+#: ../ui/settings.ui:876
+msgid "Below preview"
+msgstr ""
+
+#: ../ui/settings.ui:877
+msgid "Circle background"
+msgstr ""
+
+#: ../ui/settings.ui:878
+msgid "Square background"
+msgstr ""
+
+#: ../ui/settings.ui:888
+msgid "Scrollbars"
+msgstr ""
+
+#: ../ui/settings.ui:891
+msgid "Hide the horizontal scrollbar"
+msgstr ""
+
+#: ../ui/settings.ui:896
+msgid "Hide the vertical scrollbar"
+msgstr ""
+
+#: ../ui/settings.ui:901
+msgid "Disable scrollbar fade out"
+msgstr ""
+
+#: ../ui/settings.ui:911
+#, fuzzy
+msgid "Page border"
+msgstr "Sidenummer"
+
+#: ../ui/settings.ui:912
+msgid "Current page and other selections"
+msgstr ""
+
+#: ../ui/settings.ui:918 ../ui/settings.ui:1095
+msgid "Border color"
+msgstr "Kantlinjefarge"
+
+#: ../ui/settings.ui:928
+msgid "Background between pages"
+msgstr ""
+
+#: ../ui/settings.ui:943
+#, fuzzy
+msgid "Selection"
+msgstr "Velg region"
+
+#: ../ui/settings.ui:944
+msgid "Text, stroke selection, etc."
+msgstr ""
+
+#: ../ui/settings.ui:959
+msgid "Active selection"
+msgstr ""
+
+#: ../ui/settings.ui:960
+msgid "Search results, etc."
+msgstr ""
+
+#: ../ui/settings.ui:975
+msgid "Show a shadow behind pages"
+msgstr ""
+
+#: ../ui/settings.ui:982
+#, fuzzy
+msgid "Recoloring"
+msgstr "Lydopptak"
+
+#: ../ui/settings.ui:983
+msgid "Recolor the drawing area so that light regions get the light color and dark regions get the dark color. Other colors are interpolated. Can be used to implement a dark mode."
+msgstr ""
+
+#: ../ui/settings.ui:986
+msgid "Recolor the drawing area"
+msgstr ""
+
+#: ../ui/settings.ui:987
+msgid "Might introduce lags when moving selections."
+msgstr ""
+
+#: ../ui/settings.ui:992
+msgid "Recolor sidebar previews"
+msgstr ""
+
+#: ../ui/settings.ui:993
+msgid "Recolors the previews in the sidebar (page and layer previews) the same way as the drawing area."
+msgstr ""
+
+#: ../ui/settings.ui:998
+#, fuzzy
+msgid "Light color"
+msgstr "Velg farge"
+
+#: ../ui/settings.ui:999
+msgid "The color light regions are translated to (use a dark color for a dark mode)"
+msgstr ""
+
+#: ../ui/settings.ui:1014
+#, fuzzy
+msgid "Dark color"
+msgstr "Endre farge"
+
+#: ../ui/settings.ui:1015
+msgid "The color dark regions are translated to (use a light color for a dark mode)"
+msgstr ""
+
+#: ../ui/settings.ui:1032
+msgid "Cursor"
+msgstr "Markør"
+
+#: ../ui/settings.ui:1035
+#, fuzzy
+msgid "Pen cursor"
+msgstr "Markør"
+
+#: ../ui/settings.ui:1039
+msgid "No icon"
+msgstr ""
+
+#: ../ui/settings.ui:1040
+msgid "Small dot icon"
+msgstr ""
+
+#: ../ui/settings.ui:1041
+msgid "Big pen icon"
+msgstr ""
+
+#: ../ui/settings.ui:1042
+#, fuzzy
+msgid "System cursor"
+msgstr "Markør"
+
+#: ../ui/settings.ui:1052
+msgid "Cursor highlight"
+msgstr ""
+
+#: ../ui/settings.ui:1055
+msgid "Highlight the cursor position"
+msgstr ""
+
+#: ../ui/settings.ui:1056
+msgid "Draw a transparent circle around the cursor."
+msgstr ""
+
+#: ../ui/settings.ui:1061
+#, fuzzy
+msgid "Circle color"
+msgstr "Endre farge"
+
+#: ../ui/settings.ui:1067 ../ui/settings.ui:1101
+msgid "Choose the color to use for \"Highlight cursor position\""
+msgstr ""
+
+#: ../ui/settings.ui:1077
+msgid "Radius"
+msgstr "Radius"
+
+#: ../ui/settings.ui:1078 ../ui/settings.ui:1087 ../ui/settings.ui:1371
+msgid "Pixels"
+msgstr ""
+
+#: ../ui/settings.ui:1086
+msgid "Border width"
+msgstr ""
+
+#: ../ui/settings.ui:1113 ../ui/mainmenubar.xml:189
+msgid "Fullscreen"
+msgstr "Fullskjerm"
+
+#: ../ui/settings.ui:1116 ../ui/settings.ui:1136
+msgid "Show the toolbar"
+msgstr ""
+
+#: ../ui/settings.ui:1121 ../ui/settings.ui:1141
+msgid "Show the sidebar"
+msgstr ""
+
+#: ../ui/settings.ui:1131
+#, fuzzy
+msgid "Go fullscreen"
+msgstr "Fullskjerm"
+
+#: ../ui/settings.ui:1150
 msgid "Zoom"
 msgstr ""
 
-#: ../ui/settings.glade:4729
-msgid "<i>If you add additional space beside the pages you can choose the area of the screen you would like to work on.</i>"
+#: ../ui/settings.ui:1154
+msgid "Zoom speed"
 msgstr ""
 
-#: ../ui/settings.glade:4852
-msgid "Add additional horizontal space"
+#: ../ui/settings.ui:1157
+msgid "Speed for Ctrl + scroll"
 msgstr ""
 
-#: ../ui/settings.glade:4868
-msgid "Add additional vertical space"
+#: ../ui/settings.ui:1158
+msgid "Percent per scroll step"
 msgstr ""
 
-#: ../ui/settings.glade:4886
-msgid "<i>or</i>"
+#: ../ui/settings.ui:1166
+msgid "Speed for a zoom step"
 msgstr ""
 
-#: ../ui/settings.glade:4898
+#: ../ui/settings.ui:1167
+msgid "Percent per zoom in or zoom out"
+msgstr ""
+
+#: ../ui/settings.ui:1177
+#, fuzzy
+msgid "Default zoom"
+msgstr "Standard verktøy"
+
+#: ../ui/settings.ui:1180
+msgid "Zoom to fit when a document opens"
+msgstr ""
+
+#: ../ui/settings.ui:1187
+msgid "Display calibration"
+msgstr ""
+
+#: ../ui/settings.ui:1188
+msgid "So that 100% zoom shows elements at their natural size. Put a ruler on your screen and move the slider until both rulers match. The unit of the ruler is cm."
+msgstr ""
+
+#: ../ui/settings.ui:1191
+msgid "Automatic"
+msgstr ""
+
+#: ../ui/settings.ui:1192
+msgid "Use the resolution reported by your display."
+msgstr ""
+
+#: ../ui/settings.ui:1197
+msgid "Display DPI"
+msgstr ""
+
+#: ../ui/settings.ui:1230
+msgid "Space around pages"
+msgstr ""
+
+#: ../ui/settings.ui:1231
+msgid "Add space beside the pages to choose the area of the screen you would like to work on. Amounts are in pixels."
+msgstr ""
+
+#: ../ui/settings.ui:1234
+msgid "Extra horizontal space"
+msgstr ""
+
+#: ../ui/settings.ui:1239
+msgid "Left"
+msgstr ""
+
+#: ../ui/settings.ui:1247
+#, fuzzy
+msgid "Right"
+msgstr "Høyde"
+
+#: ../ui/settings.ui:1255
+#, fuzzy
+msgid "Extra vertical space"
+msgstr "Vertikalt område"
+
+#: ../ui/settings.ui:1260
+msgid "Above"
+msgstr ""
+
+#: ../ui/settings.ui:1268
+msgid "Below"
+msgstr ""
+
+#: ../ui/settings.ui:1276
 msgid "Unlimited scrolling"
 msgstr ""
 
-#: ../ui/settings.glade:4922
-msgid "<i>The amount is specified in pixels.</i>"
+#: ../ui/settings.ui:1277
+msgid "Use instead of the extra space above."
 msgstr ""
 
-#: ../ui/settings.glade:4954
-msgid "Scrolling outside the page"
+#: ../ui/settings.ui:1287
+msgid "First page offset"
 msgstr ""
 
-#: ../ui/settings.glade:4981
-msgid "Offset first page this many pages when <b>Pair Pages</b> enabled"
+#: ../ui/settings.ui:1288
+msgid "For paired pages. Usually 0 or 1."
 msgstr ""
 
-#: ../ui/settings.glade:4982
-msgid "First Page Offset "
+#: ../ui/settings.ui:1296
+#, fuzzy
+msgid "Add an empty last page"
+msgstr "Gå til siste side"
+
+#: ../ui/settings.ui:1297
+msgid "Does not apply to PDF documents."
 msgstr ""
 
-#: ../ui/settings.glade:4995
-msgid "Usually 0 or 1"
+#: ../ui/settings.ui:1301
+msgid "When drawing on the last page"
 msgstr ""
 
-#: ../ui/settings.glade:5014
-msgid "Paired Pages"
+#: ../ui/settings.ui:1302
+msgid "When scrolling to the end of the last page"
 msgstr ""
 
-#: ../ui/settings.glade:5040
-msgid "when scrolling to end of last page"
+#: ../ui/settings.ui:1313
+msgid "Shapes and snapping"
 msgstr ""
 
-#: ../ui/settings.glade:5055
-msgid "when drawing on last page"
+#: ../ui/settings.ui:1316
+msgid "Minimum stroke size for the shape recognizer"
 msgstr ""
 
-#: ../ui/settings.glade:5070
-msgid "disabled"
+#: ../ui/settings.ui:1324
+msgid "Preserve line width when resizing"
 msgstr ""
 
-#: ../ui/settings.glade:5088
-msgid "Automatically Add Empty Last Page (excluding PDFs)"
-msgstr ""
-
-#: ../ui/settings.glade:5112
-msgid "Enable  with determination radius of "
-msgstr ""
-
-#: ../ui/settings.glade:5117
-msgid "Drag LEFT from start point acts like shift key is being held.\n"
-"Drag UP acts as if Control key is being held.\n\n"
-"Determination Radius: Radius at which modifiers will lock in until finished drawing.\n\n"
-"<i>Useful for operating without keyboard.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:5167
-msgid "Drawing Tools - Set Modifiers by Draw Direction (Experimental)"
-msgstr ""
-
-#: ../ui/settings.glade:5184
-msgid "Preserve line width"
-msgstr ""
-
-#: ../ui/settings.glade:5189
-msgid "After resizing a selection, the line width of all strokes will be the same as before the resizing operation. "
-msgstr ""
-
-#: ../ui/settings.glade:5200
-msgid "Resizing"
-msgstr ""
-
-#: ../ui/settings.glade:5236
+#: ../ui/settings.ui:1329
 msgid "Rotation snapping tolerance"
 msgstr ""
 
-#: ../ui/settings.glade:5248
+#: ../ui/settings.ui:1337
 msgid "Grid snapping tolerance"
 msgstr ""
 
-#: ../ui/settings.glade:5290
+#: ../ui/settings.ui:1345
 msgid "Grid size"
 msgstr "Rutenettstørrelse"
 
-#: ../ui/settings.glade:5321
-msgid "Use snapping for recognized shapes"
+#: ../ui/settings.ui:1353
+msgid "Snap recognized shapes"
 msgstr ""
 
-#: ../ui/settings.glade:5325
-msgid "If activated, shapes that have been recognized by the shape recognizer will be snapped to the grid automatically. This may lead to unexpected results if you have the shape recognizer turned on while writing."
+#: ../ui/settings.ui:1354
+msgid "Snap shapes found by the shape recognizer to the grid automatically. This may lead to unexpected results if you have the shape recognizer turned on while writing."
 msgstr ""
 
-#: ../ui/settings.glade:5340
-msgid "Snapping"
+#: ../ui/settings.ui:1361
+#, fuzzy
+msgid "Draw direction (experimental)"
+msgstr "Flytende verktøykasse (eksperimentell)"
+
+#: ../ui/settings.ui:1364
+msgid "Set modifiers by draw direction"
 msgstr ""
 
-#: ../ui/settings.glade:5368
-msgid "Minimum Stroke Size"
+#: ../ui/settings.ui:1365
+msgid "Drawing tools get their modifiers from the direction of the stroke."
 msgstr ""
 
-#: ../ui/settings.glade:5423
-msgctxt "Short taps/clicks will trigger special actions"
-msgid "Enable Tap action"
+#: ../ui/settings.ui:1370
+#, fuzzy
+msgid "Determination radius"
+msgstr "Dødsoneradius"
+
+#: ../ui/settings.ui:1381
+msgid "Action on tool tap"
 msgstr ""
 
-#: ../ui/settings.glade:5428
-msgid "Do not draw for inputs of short time and length unless it comes in short succession. Instead, show floating toolbox."
+#: ../ui/settings.ui:1382
+msgid "A stroke counts as a tap when it is short in time and length and no other stroke was ignored recently. All three conditions must be met."
 msgstr ""
 
-#: ../ui/settings.glade:5440
-msgid "Time limit (ms)"
+#: ../ui/settings.ui:1385
+msgid "Tap action"
 msgstr ""
 
-#: ../ui/settings.glade:5452
-msgid "Time limit: taps lasting longer will not trigger a special action\n\n"
-"<i>Recommended: 150ms</i>"
+#: ../ui/settings.ui:1390
+msgid "Time limit"
 msgstr ""
 
-#: ../ui/settings.glade:5472
-msgid "Length limit: taps moving further away will not trigger a special action\n\n"
-"<i>Recommended: 1 mm</i>"
+#: ../ui/settings.ui:1391 ../ui/settings.ui:1409 ../ui/settings.ui:1506
+msgid "Milliseconds"
 msgstr ""
 
-#: ../ui/settings.glade:5492
-msgid "Length limit (mm)"
+#: ../ui/settings.ui:1399
+msgid "Length limit"
 msgstr ""
 
-#: ../ui/settings.glade:5503
-msgid "Frequency limit (ms)"
+#: ../ui/settings.ui:1400
+msgid "Millimeters"
 msgstr ""
 
-#: ../ui/settings.glade:5515
-msgid "Frequency limit: A tap happening within this time period after a stroke will not trigger a special action.\n\n"
-"<i>Recommended: 500ms</i>"
+#: ../ui/settings.ui:1408
+msgid "Frequency limit"
 msgstr ""
 
-#: ../ui/settings.glade:5532
-msgid "Try to select object first."
+#: ../ui/settings.ui:1417
+msgid "Try to select the object first"
 msgstr ""
 
-#: ../ui/settings.glade:5537 ../ui/settings.glade:5567
-msgid "Try to select object first; if nothing selected then show floating toolbox if enabled."
+#: ../ui/settings.ui:1424
+#, fuzzy
+msgid "Selection edge panning"
+msgstr "Velg region"
+
+#: ../ui/settings.ui:1425
+msgid "When a selected element is moved past the visible part of the canvas, the view pans."
 msgstr ""
 
-#: ../ui/settings.glade:5550
-msgid "All three conditions must be met before stroke is ignored.\n"
-"It must be short in time and length and we can't have ignored another stroke recently."
-msgstr "Alle tre kravene må være oppfylt før strekene blir ignorert.\n"
-"Den må være kort i tid og lengde, og vi kan ikke nylig ha ignorert en annen strek."
-
-#: ../ui/settings.glade:5553
-msgid "Settings:"
+#: ../ui/settings.ui:1428
+msgid "Base speed"
 msgstr ""
 
-#: ../ui/settings.glade:5562
-msgid "Show Floating Toolbox"
+#: ../ui/settings.ui:1429
+msgid "Percentage of the visible part of the canvas the view pans by."
 msgstr ""
 
-#: ../ui/settings.glade:5581
-msgid "Action on Tool Tap"
+#: ../ui/settings.ui:1437
+msgid "Max multiplier"
 msgstr ""
 
-#: ../ui/settings.glade:5609
-msgid "<i>Re-render PDF backgrounds more often while zooming for better render quality.\n"
-"<b>Note:</b> This should not affect print quality.</i>"
+#: ../ui/settings.ui:1438
+msgid "Multiplies the panning speed by up to this amount, based on how much of the selected element is out of view."
 msgstr ""
 
-#: ../ui/settings.glade:5631
-msgid "When zoomed in on a high-resolution PDF, each re-render can take a long time. Setting this to a large value causes these re-renders to happen less often.\n\n"
-"Set this to 0% to always re-render on zoom."
+#: ../ui/settings.ui:1448
+msgid "PDF cache"
 msgstr ""
 
-#: ../ui/settings.glade:5634
-msgid "Re-render when the page's zoom changes by more than "
+#: ../ui/settings.ui:1449
+msgid "Re-render PDF backgrounds more often while zooming for better render quality. This should not affect print quality."
 msgstr ""
 
-#: ../ui/settings.glade:5647
-msgid "0.00"
+#: ../ui/settings.ui:1452
+msgid "Re-render threshold"
 msgstr ""
 
-#: ../ui/settings.glade:5664
-msgid "%."
+#: ../ui/settings.ui:1453
+msgid "Re-render when the page's zoom changes by more than this many percent. A large value avoids slow re-renders of high-resolution PDFs; 0 always re-renders on zoom."
 msgstr ""
 
-#: ../ui/settings.glade:5685
-msgid "PDF Cache"
+#: ../ui/settings.ui:1463
+msgid "Performance"
+msgstr "Ytelse"
+
+#: ../ui/settings.ui:1466
+msgid "Pre-load pages before"
 msgstr ""
 
-#: ../ui/settings.glade:5716
-msgid "Drawing Area"
+#: ../ui/settings.ui:1474
+msgid "Pre-load pages after"
 msgstr ""
 
-#: ../ui/settings.glade:5763
-msgid "<i>Select the tool and Settings if you press the Default Button.</i>"
+#: ../ui/settings.ui:1482
+msgid "Clear cached pages while scrolling"
 msgstr ""
 
-#: ../ui/settings.glade:5815
-msgid "<b>Default tool</b>"
+#: ../ui/settings.ui:1495
+#, fuzzy
+msgid "Default tool"
+msgstr "Standard verktøy"
+
+#: ../ui/settings.ui:1496
+msgid "The tool and settings that are selected when you press the Default Tool button."
 msgstr ""
 
-#: ../ui/settings.glade:5851
-msgid "<i>The laser pointer allows to write strokes that will fade out after a short while.</i>"
+#: ../ui/settings.ui:1502
+msgid "The laser pointer writes strokes that fade out after a short while."
 msgstr ""
 
-#: ../ui/settings.glade:5872
-msgid "Fade out delay (in ms)"
+#: ../ui/settings.ui:1505
+msgid "Fade-out delay"
 msgstr ""
 
-#: ../ui/settings.glade:5924
-msgid "<b>Laser pointer</b>"
+#: ../ui/settings.ui:1519
+msgid "Indent using spaces"
 msgstr ""
 
-#: ../ui/settings.glade:5964
-msgid "Tools"
+#: ../ui/settings.ui:1524
+msgid "Spaces per tab"
 msgstr ""
 
-#: ../ui/settings.glade:6017
-msgid "<i>\n"
-"Using the checkbox the audio system can be disabled or enabled for future sessions (restart required).\n"
-"Disabling audio for a single session can be achieved using the <tt>--disable-audio</tt> flag on the command line.\n"
-"</i>"
+#: ../ui/settings.ui:1525
+msgid "Number of spaces inserted with Tab."
 msgstr ""
 
-#: ../ui/settings.glade:6033
-msgid "Disable Audio"
+#: ../ui/settings.ui:1537 ../ui/settings.ui:1541
+msgid "Audio"
 msgstr ""
 
-#: ../ui/settings.glade:6055
-msgid "Enable or Disable Audio"
+#: ../ui/settings.ui:1542
+msgid "The audio system can be disabled or enabled for future sessions (restart required). To disable audio for a single session, use the --disable-audio command line flag."
 msgstr ""
 
-#: ../ui/settings.glade:6082
-msgid "<i>Audio recordings are currently stored in a separate folder and referenced from the journal.</i>"
+#: ../ui/settings.ui:1545
+#, fuzzy
+msgid "Disable audio"
+msgstr "Deaktiver"
+
+#: ../ui/settings.ui:1552
+#, fuzzy
+msgid "Recordings"
+msgstr "Lydopptak"
+
+#: ../ui/settings.ui:1553
+msgid "Audio recordings are stored in a separate folder and referenced from the journal."
 msgstr ""
 
-#: ../ui/settings.glade:6101 ../ui/settings.glade:6135
-msgid "Storage Folder"
+#: ../ui/settings.ui:1556
+msgid "Storage folder"
 msgstr ""
 
-#: ../ui/settings.glade:6162
-msgid "<i>Specify the audio devices used for recording and playback of audio attachments.\n"
-"If available select <small><tt>pulse</tt></small> as input / output device.</i>"
-msgstr ""
-
-#: ../ui/settings.glade:6186
-msgid "Input Device"
-msgstr ""
-
-#: ../ui/settings.glade:6208
-msgid "Output Device"
-msgstr ""
-
-#: ../ui/settings.glade:6239
-msgid "Audio Devices"
+#: ../ui/settings.ui:1571
+#, fuzzy
+msgid "Audio devices"
 msgstr "Lydenheter"
 
-#: ../ui/settings.glade:6268
-msgid "Sample Rate"
+#: ../ui/settings.ui:1572
+msgid "The devices used for recording and playback of audio attachments. If available, select pulse as input and output device."
 msgstr ""
 
-#: ../ui/settings.glade:6279
+#: ../ui/settings.ui:1575
+#, fuzzy
+msgid "Input device"
+msgstr "Ingen enhet"
+
+#: ../ui/settings.ui:1585
+#, fuzzy
+msgid "Output device"
+msgstr "Ingen enhet"
+
+#: ../ui/settings.ui:1597
+#, fuzzy
+msgid "Recording quality"
+msgstr "Bildekvalitet"
+
+#: ../ui/settings.ui:1598
+msgid "Changes only take effect on new recordings and playbacks."
+msgstr ""
+
+#: ../ui/settings.ui:1601
+msgid "Sample rate"
+msgstr ""
+
+#: ../ui/settings.ui:1605
+msgid "16000 Hz"
+msgstr ""
+
+#: ../ui/settings.ui:1606
+msgid "44100 Hz"
+msgstr ""
+
+#: ../ui/settings.ui:1607
+msgid "96000 Hz"
+msgstr ""
+
+#: ../ui/settings.ui:1608
+msgid "192000 Hz"
+msgstr ""
+
+#: ../ui/settings.ui:1616
 msgid "Gain"
 msgstr "Økning"
 
-#: ../ui/settings.glade:6326
-msgid "Recording Quality"
-msgstr ""
-
-#: ../ui/settings.glade:6352
-msgid "Default Seek Time (in seconds)"
-msgstr "Standard søketid (i sekunder)"
-
-#: ../ui/settings.glade:6365
-msgid "1,00"
-msgstr ""
-
-#: ../ui/settings.glade:6384
-msgid "Playback Settings"
+#: ../ui/settings.ui:1626
+#, fuzzy
+msgid "Playback"
 msgstr "Innstillinger for avspilling"
 
-#: ../ui/settings.glade:6398
-msgid "<i>Changes take only effect on new recordings and playbacks.</i>"
+#: ../ui/settings.ui:1629
+#, fuzzy
+msgid "Default seek time"
+msgstr "Standard lagringsnavn"
+
+#: ../ui/settings.ui:1630
+msgid "Seconds"
 msgstr ""
 
-#: ../ui/settings.glade:6429
-msgid "Audio Recording"
-msgstr "Lydopptak"
-
-#: ../ui/settings.glade:6502
-msgid "<i>Select language (requires restart)</i>"
-msgstr ""
-
-#: ../ui/settings.glade:6534 ../ui/settings.glade:6580
+#: ../ui/settings.ui:1642 ../ui/settings.ui:1650
 msgid "Language"
 msgstr ""
 
-#: ../ui/settings.glade:6550
-msgid "Language Settings"
+#: ../ui/settings.ui:1646
+msgid "Interface language"
 msgstr ""
 
-#: ../ui/settings.glade:6604
-msgid "Palette"
+#: ../ui/settings.ui:1647
+msgid "Changing the language requires a restart."
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:20
+#: ../ui/settingsButtonConfig.ui:13
 msgid "Device"
 msgstr "Enhet"
 
-#: ../ui/settingsButtonConfig.glade:44
+#: ../ui/settingsButtonConfig.ui:21
 msgid "Disable drawing for this device"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:138
+#: ../ui/settingsButtonConfig.ui:24
+#, fuzzy
+msgid "Tool"
+msgstr "Verktøyfelt"
+
+#: ../ui/settingsButtonConfig.ui:32
+#, fuzzy
+msgid "Thickness"
+msgstr "Tykk"
+
+#: ../ui/settingsButtonConfig.ui:60
+#, fuzzy
+msgid "Drawing type"
+msgstr "Tegn linje"
+
+#: ../ui/settingsButtonConfig.ui:69
+#, fuzzy
+msgid "Eraser type"
+msgstr "Viskelær"
+
+#: ../ui/settingsButtonConfig.ui:74
 msgid "Eraser Type - don't change"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:139 ../ui/settingsButtonConfig.glade:157
+#: ../ui/settingsButtonConfig.ui:75 ../ui/settingsButtonConfig.ui:89
 msgid "Standard"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:140
+#: ../ui/settingsButtonConfig.ui:76
 msgid "Whiteout"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:141
+#: ../ui/settingsButtonConfig.ui:77
 msgid "Delete stroke"
 msgstr "Slett strek"
 
-#: ../ui/settingsButtonConfig.glade:156
+#: ../ui/settingsButtonConfig.ui:83
+msgid "Stroke type"
+msgstr ""
+
+#: ../ui/settingsButtonConfig.ui:88
 msgid "Stroke Type - don't change"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:158
+#: ../ui/settingsButtonConfig.ui:90
 msgid "Dashed"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:159
+#: ../ui/settingsButtonConfig.ui:91
 msgid "Dash-dotted"
 msgstr ""
 
-#: ../ui/settingsDeviceClassConfig.glade:34
-msgid "Disabled"
+#: ../ui/settingsDeviceClassConfig.ui:14
+#, fuzzy
+msgid "Device class"
+msgstr "Enhet"
+
+#: ../ui/sidebar.ui:15
+msgid "Swap the current page with the one above"
 msgstr ""
 
-#: ../ui/settingsDeviceClassConfig.glade:54
-msgid "Apply"
+#: ../ui/sidebar.ui:29
+msgid "Swap the current page with the one below"
 msgstr ""
 
-#: ../ui/toolbarCustomizeDialog.glade:30
-msgid "Drag and drop Components from here to the toolbars and back."
+#: ../ui/sidebar.ui:43
+msgid "Insert a copy of the current page below"
 msgstr ""
 
-#: ../ui/toolbarManageDialog.glade:28
-msgid "Manage Toolbar"
+#: ../ui/sidebar.ui:57
+#, fuzzy
+msgid "Delete this page"
+msgstr "Slett gjeldende side"
+
+#: ../ui/sidebar.ui:69
+#, fuzzy
+msgid "Insert Page Before"
+msgstr "Sett inn side"
+
+#: ../ui/sidebar.ui:73
+#, fuzzy
+msgid "Insert Page After"
+msgstr "Sett inn side"
+
+#: ../ui/sidebar.ui:77 ../ui/sidebar.ui:174
+msgid "Duplicate"
+msgstr ""
+
+#: ../ui/sidebar.ui:83 ../ui/sidebar.ui:162
+#, fuzzy
+msgid "Move Up"
+msgstr "Flytt"
+
+#: ../ui/sidebar.ui:87 ../ui/sidebar.ui:166
+#, fuzzy
+msgid "Move Down"
+msgstr "Flytt"
+
+#: ../ui/sidebar.ui:108
+msgid "Swap the current layer with the one above"
+msgstr ""
+
+#: ../ui/sidebar.ui:122
+msgid "Swap the current layer with the one below"
+msgstr ""
+
+#: ../ui/sidebar.ui:136
+msgid "Insert a copy of the current layer below"
+msgstr ""
+
+#: ../ui/sidebar.ui:150
+#, fuzzy
+msgid "Delete this layer"
+msgstr "Slett lag"
+
+#: ../ui/sidebar.ui:170
+msgid "Merge Down"
 msgstr ""
 
 #: ../ui/mainmenubar.xml:5
 msgid "_File"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:13
-msgid "Open"
-msgstr ""
+#: ../ui/mainmenubar.xml:8
+msgid "New"
+msgstr "Ny"
 
 #. Filled dynamically
 #: ../ui/mainmenubar.xml:19
@@ -4192,444 +4915,492 @@ msgstr ""
 msgid "Bring to Front"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:122
+#: ../ui/mainmenubar.xml:123
 msgid "Bring Forward"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:127
+#: ../ui/mainmenubar.xml:129
 msgid "Send Backward"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:132
+#: ../ui/mainmenubar.xml:135
 msgid "Send to Back"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:141
+#: ../ui/mainmenubar.xml:145
 msgid "Move Selection Layer Up"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:145
+#: ../ui/mainmenubar.xml:149
 msgid "Move Selection Layer Down"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:161
-msgid "Preferences"
+#: ../ui/mainmenubar.xml:163
+msgid "Touch Drawing"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:166
-msgid "T_oolbars"
-msgstr ""
-
-#: ../ui/mainmenubar.xml:169
-msgid "_Manage"
-msgstr ""
-
-#: ../ui/mainmenubar.xml:173
-msgid "_Customize"
-msgstr ""
-
-#: ../ui/mainmenubar.xml:181
+#: ../ui/mainmenubar.xml:177
 msgid "_View"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:184
+#: ../ui/mainmenubar.xml:180
 msgid "_Pair Pages"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:188
+#: ../ui/mainmenubar.xml:184
 msgid "_Presentation Mode"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:200
+#: ../ui/mainmenubar.xml:196
 msgid "Show Toolbars"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:217
-msgid "Layout"
+#: ../ui/mainmenubar.xml:201
+msgid "Show Sidebar"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:220
+#: ../ui/mainmenubar.xml:211
 msgid "_Horizontal"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:225
+#: ../ui/mainmenubar.xml:216
 msgid "_Vertical"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:232
+#: ../ui/mainmenubar.xml:223
 msgid "_Left to Right"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:237
+#: ../ui/mainmenubar.xml:228
 msgid "_Right to Left"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:244
+#: ../ui/mainmenubar.xml:235
 msgid "_Top to Bottom"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:249
+#: ../ui/mainmenubar.xml:240
 msgid "_Bottom to Top"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:256
+#: ../ui/mainmenubar.xml:247
 msgid "_Cols/Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:259
+#: ../ui/mainmenubar.xml:250
 msgid "Set Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:263
+#: ../ui/mainmenubar.xml:254
 msgid "_1 Column"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:268
+#: ../ui/mainmenubar.xml:259
 msgid "_2 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:273
+#: ../ui/mainmenubar.xml:264
 msgid "_3 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:278
+#: ../ui/mainmenubar.xml:269
 msgid "_4 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:283
+#: ../ui/mainmenubar.xml:274
 msgid "_5 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:288
+#: ../ui/mainmenubar.xml:279
 msgid "_6 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:293
+#: ../ui/mainmenubar.xml:284
 msgid "_7 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:298
+#: ../ui/mainmenubar.xml:289
 msgid "_8 Columns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:305
+#: ../ui/mainmenubar.xml:296
 msgid "Set Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:309
+#: ../ui/mainmenubar.xml:300
 msgid "_1 Row"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:314
+#: ../ui/mainmenubar.xml:305
 msgid "_2 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:319
+#: ../ui/mainmenubar.xml:310
 msgid "_3 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:324
+#: ../ui/mainmenubar.xml:315
 msgid "_4 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:329
+#: ../ui/mainmenubar.xml:320
 msgid "_5 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:334
+#: ../ui/mainmenubar.xml:325
 msgid "_6 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:339
+#: ../ui/mainmenubar.xml:330
 msgid "_7 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:344
+#: ../ui/mainmenubar.xml:335
 msgid "_8 Rows"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:355
+#: ../ui/mainmenubar.xml:346
 msgid "Zoom In"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:360
+#: ../ui/mainmenubar.xml:351
 msgid "Zoom Out"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:365
+#: ../ui/mainmenubar.xml:356
 msgid "Normal Size"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:369
+#: ../ui/mainmenubar.xml:360
 msgid "Zoom to Fit"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:375
+#: ../ui/mainmenubar.xml:366
+msgid "T_oolbars"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:371
 msgid "_Navigation"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:378
+#: ../ui/mainmenubar.xml:374
 msgid "_First Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:383
+#: ../ui/mainmenubar.xml:379
 msgid "_Previous Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:388
+#: ../ui/mainmenubar.xml:384
 msgid "Jump _Back"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:392
+#: ../ui/mainmenubar.xml:388
 msgid "_Goto Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:397
+#: ../ui/mainmenubar.xml:393
 msgid "Jump _Forward"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:401
+#: ../ui/mainmenubar.xml:397
 msgid "_Next Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:406
+#: ../ui/mainmenubar.xml:402
 msgid "_Last Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:413
+#: ../ui/mainmenubar.xml:409
 msgid "_Previous Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:418
+#: ../ui/mainmenubar.xml:414
 msgid "_Next Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:423
+#: ../ui/mainmenubar.xml:419
 msgid "_Top Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:429
+#: ../ui/mainmenubar.xml:425
 msgid "N_ext Annotated Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:434
+#: ../ui/mainmenubar.xml:430
 msgid "P_revious Annotated Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:444
+#: ../ui/mainmenubar.xml:440
 msgid "New Page _Before"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:448
+#: ../ui/mainmenubar.xml:444
 msgid "New Page _After"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:453
+#: ../ui/mainmenubar.xml:449
 msgid "New Page at _End"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:457
+#: ../ui/mainmenubar.xml:453
 msgid "Duplicate Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:461
+#: ../ui/mainmenubar.xml:457
 msgid "Move Page _Up"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:465
+#: ../ui/mainmenubar.xml:461
 msgid "Move Page _Down"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:469
+#: ../ui/mainmenubar.xml:465
 msgid "Append New PDF Pages"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:473
+#: ../ui/mainmenubar.xml:469
 msgid "Configure Page Template"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:477
+#: ../ui/mainmenubar.xml:473
 msgid "_Delete Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:484
+#: ../ui/mainmenubar.xml:480
 msgid "Add a _Layer above the active layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:493
+#: ../ui/mainmenubar.xml:485
+msgid "Add a layer below the active layer"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:489
 msgid "Delete Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:498
+#: ../ui/mainmenubar.xml:494
 msgid "Merge Layer Down"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:503
+#: ../ui/mainmenubar.xml:499
 msgid "Rename Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:510
+#: ../ui/mainmenubar.xml:506
 msgid "Paper _Format"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:514
+#: ../ui/mainmenubar.xml:510
 msgid "Paper _Color"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:523
+#: ../ui/mainmenubar.xml:519
 msgid "_Tools"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:526
+#: ../ui/mainmenubar.xml:522
 msgid "_Pen"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:532
+#: ../ui/mainmenubar.xml:528
 msgid "_Eraser"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:538
+#: ../ui/mainmenubar.xml:534
 msgid "Select Linear Text"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:544
+#: ../ui/mainmenubar.xml:540
 msgid "Select Text In Rectangle"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:550
+#: ../ui/mainmenubar.xml:546
 msgid "_Highlighter"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:556
+#: ../ui/mainmenubar.xml:552
 msgid "_Text"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:562
+#: ../ui/mainmenubar.xml:558
 msgid "_Link"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:568
+#: ../ui/mainmenubar.xml:564
 msgid "LaTe_X"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:574
+#: ../ui/mainmenubar.xml:570
 msgid "_Image"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:580
+#: ../ui/mainmenubar.xml:576
 msgid "_Default Tool"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:587
+#: ../ui/mainmenubar.xml:583
 msgid "Drawing Type"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:589
+#: ../ui/mainmenubar.xml:585
 msgid "_Shape Recognizer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:619
+#: ../ui/mainmenubar.xml:615
 msgid "Draw _Line"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:660
+#: ../ui/mainmenubar.xml:661
 msgid "_Vertical Space"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:672
+#: ../ui/mainmenubar.xml:673
 msgid "H_and Tool"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:688
+#: ../ui/mainmenubar.xml:689
 msgid "Pen _Options"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:691 ../ui/mainmenubar.xml:753
-#: ../ui/mainmenubar.xml:800
+#: ../ui/mainmenubar.xml:692 ../ui/mainmenubar.xml:754
+#: ../ui/mainmenubar.xml:801
 msgid "_very fine"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:696 ../ui/mainmenubar.xml:758
-#: ../ui/mainmenubar.xml:805
+#: ../ui/mainmenubar.xml:697 ../ui/mainmenubar.xml:759
+#: ../ui/mainmenubar.xml:806
 msgid "_fine"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:701 ../ui/mainmenubar.xml:763
-#: ../ui/mainmenubar.xml:810
+#: ../ui/mainmenubar.xml:702 ../ui/mainmenubar.xml:764
+#: ../ui/mainmenubar.xml:811
 msgid "_medium"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:706 ../ui/mainmenubar.xml:768
-#: ../ui/mainmenubar.xml:815
+#: ../ui/mainmenubar.xml:707 ../ui/mainmenubar.xml:769
+#: ../ui/mainmenubar.xml:816
 msgid "_thick"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:711 ../ui/mainmenubar.xml:773
-#: ../ui/mainmenubar.xml:820
+#: ../ui/mainmenubar.xml:712 ../ui/mainmenubar.xml:774
+#: ../ui/mainmenubar.xml:821
 msgid "ver_y thick"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:740 ../ui/mainmenubar.xml:827
+#: ../ui/mainmenubar.xml:741 ../ui/mainmenubar.xml:828
 msgid "Fi_ll"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:744 ../ui/mainmenubar.xml:831
+#: ../ui/mainmenubar.xml:745 ../ui/mainmenubar.xml:832
 msgid "Fill opacity"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:750
+#: ../ui/mainmenubar.xml:751
 msgid "Eraser Optio_ns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:780
+#: ../ui/mainmenubar.xml:781
 msgid "_standard"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:785
+#: ../ui/mainmenubar.xml:786
 msgid "_whiteout"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:790
+#: ../ui/mainmenubar.xml:791
 msgid "_delete strokes"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:797
+#: ../ui/mainmenubar.xml:798
 msgid "Highlighter Opti_ons"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:837
+#: ../ui/mainmenubar.xml:838
 msgid "Select PDF Text Options"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:840
+#: ../ui/mainmenubar.xml:841
 msgid "Marker Opacity"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:846
-msgid "Text Font..."
+#: ../ui/mainmenubar.xml:847
+msgid "Text Formatting"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:851
-msgid "Record / Stop"
+#: ../ui/mainmenubar.xml:850
+msgid "Bold"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:856
-msgid "Pause"
+#: ../ui/mainmenubar.xml:854
+msgid "Italic"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:878
-msgid "_Help"
+#: ../ui/mainmenubar.xml:858
+msgid "Underline"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:882
-msgid "Help"
+#: ../ui/mainmenubar.xml:862
+msgid "Strikethrough"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:866
+msgid "Superscript"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:870
+msgid "Subscript"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:876
+msgid "Align Left"
 msgstr ""
 
 #: ../ui/mainmenubar.xml:886
+msgid "Align Right"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:891
+msgid "Justify"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:897
+msgid "Pick Color from Page"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:901
+msgid "Text Font..."
+msgstr ""
+
+#: ../ui/mainmenubar.xml:906
+msgid "Record / Stop"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:911
+msgid "Pause"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:933
+msgid "_Help"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:937
+msgid "Command Palette"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:942
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:949
+msgid "Help"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:953
 msgid "Run Gtk3 demo"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:890
+#: ../ui/mainmenubar.xml:957
 msgid "About"
 msgstr ""
 
@@ -4646,43 +5417,20 @@ msgid "Graph with border (bold every 5th)"
 msgstr ""
 
 #: ../resources-templates/toolbar.ini.in:50
-msgid "All Tools"
-msgstr ""
+#, fuzzy
+msgid "Keyboard"
+msgstr "tastatur"
 
 #: ../resources-templates/toolbar.ini.in:55
-msgid "Portrait"
+msgid "Keyboard (more tools)"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:61
-msgid "Minimal Left"
+#: ../resources-templates/toolbar.ini.in:60
+msgid "Minimal"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:65
-msgid "Minimal Top"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:69
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:4
 msgid "Xournal++"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:77
-msgid "Tablet mode"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:83
-msgid "Right hand Note Taking"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:86
-msgid "Toolbar Left"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:92
-msgid "Toolbar Right"
-msgstr ""
-
-#: ../resources-templates/toolbar.ini.in:107
-msgid "Empty Toolbar"
 msgstr ""
 
 #: ../desktop/com.github.xournalpp.xournalpp.desktop.in:5
@@ -4837,3 +5585,59 @@ msgstr ""
 msgid "Xournal++ page template file"
 msgstr ""
 
+#~ msgid "eraser"
+#~ msgstr "viskelær"
+
+#~ msgid "GNU GPLv2 or later"
+#~ msgstr "GNU GPLv2 eller senere"
+
+#~ msgid "Predefined"
+#~ msgstr "Forhåndsdefinert"
+
+#~ msgid "Customized"
+#~ msgstr "Tilpasset"
+
+#~ msgctxt "Item category in toolbar customization dialog"
+#~ msgid "Colors"
+#~ msgstr "Farger"
+
+#~ msgid "Manage Toolbars"
+#~ msgstr "Tilpass verktøylinjer"
+
+#~ msgctxt "as a noun: a copy of"
+#~ msgid "Copy"
+#~ msgstr "Kopier"
+
+#~ msgid "Range"
+#~ msgstr "Område"
+
+#~ msgid "Go to Page"
+#~ msgstr "Gå til side"
+
+#~ msgid "Height:"
+#~ msgstr "Høyde:"
+
+#~ msgid "<b>Background</b>"
+#~ msgstr "<b>Bakgrunn</b>"
+
+#~ msgid "Enable Autosaving"
+#~ msgstr "Aktivér automatisk lagring"
+
+#~ msgid "Global"
+#~ msgstr "Global"
+
+#~ msgid "Cursor icon for pen"
+#~ msgstr "Markørikon for penn"
+
+#~ msgid "Border Color"
+#~ msgstr "Kantlinjefarge"
+
+#~ msgid ""
+#~ "All three conditions must be met before stroke is ignored.\n"
+#~ "It must be short in time and length and we can't have ignored another stroke recently."
+#~ msgstr ""
+#~ "Alle tre kravene må være oppfylt før strekene blir ignorert.\n"
+#~ "Den må være kort i tid og lengde, og vi kan ikke nylig ha ignorert en annen strek."
+
+#~ msgid "Default Seek Time (in seconds)"
+#~ msgstr "Standard søketid (i sekunder)"

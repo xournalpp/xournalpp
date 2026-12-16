@@ -11,6 +11,9 @@
 
 #pragma once
 
+#include <memory>
+#include <mutex>
+
 #include <poppler.h>  // for PopplerDocument, Popple...
 
 #include "pdf/base/XojPdfBookmarkIterator.h"  // for XojPdfBookmarkIterator
@@ -20,7 +23,8 @@ class XojPdfAction;
 
 class PopplerGlibPageBookmarkIterator: public XojPdfBookmarkIterator {
 public:
-    PopplerGlibPageBookmarkIterator(PopplerIndexIter* iter, PopplerDocument* document);
+    PopplerGlibPageBookmarkIterator(PopplerIndexIter* iter, PopplerDocument* document,
+                                    std::shared_ptr<std::mutex> mutex = nullptr, bool lockAlreadyHeld = false);
     ~PopplerGlibPageBookmarkIterator() override;
 
 public:
@@ -32,4 +36,5 @@ public:
 private:
     PopplerIndexIter* iter;
     PopplerDocument* document;
+    std::shared_ptr<std::mutex> mutex;
 };

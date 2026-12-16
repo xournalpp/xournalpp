@@ -18,7 +18,8 @@
 #include "model/Element.h"        // for ELEMENT_TEXT, Eleme...
 #include "model/Font.h"           // for XojFont
 #include "pdf/base/XojPdfPage.h"  // for XojPdfRectangle
-#include "util/Rectangle.h"       // for Rectangle
+#include "util/Range.h"          // for Range
+#include "util/Rectangle.h"      // for Rectangle
 #include "util/Stacktrace.h"      // for Stacktrace
 #include "util/StringUtils.h"
 #include "util/matrix/RectangleMultiply.h"
@@ -663,9 +664,45 @@ void Text::readSerialized(ObjectInputStream& in) {
 }
 
 auto Text::findText(const std::string& search) const -> std::vector<XojPdfRectangle> {
-    size_t patternLength = search.length();
-    if (patternLength == 0) {
+    if (search.empty() || this->text.empty()) {
         return {};
+    }
+    if (!g_utf8_validate(this->text.data(), static_cast<gssize>(this->text.size()), nullptr) ||
+        !g_utf8_validate(search.data(), static_cast<gssize>(search.size()), nullptr)) {
+        return {};
+    }
+
+    gchar* rawPattern = g_utf8_casefold(search.data(), static_cast<gssize>(search.size()));
+    std::string foldedPattern = rawPattern ? rawPattern : "";
+    g_free(rawPattern);
+    if (foldedPattern.empty()) {
+        return {};
+    }
+
+    // Casefold each UTF-8 codepoint individually and record the original byte span [origStart, origEnd)
+    // corresponding to each byte of foldedText. Length-changing foldings (e.g. Turkish 'İ', German 'ß')
+    // then map back to valid UTF-8 character boundaries in `this->text`.
+    std::string foldedText;
+    foldedText.reserve(this->text.size());
+    std::vector<std::pair<size_t, size_t>> foldedByteToOrigRange;
+    foldedByteToOrigRange.reserve(this->text.size());
+
+    const char* const base = this->text.data();
+    const char* const endPtr = base + this->text.size();
+    for (const char* cur = base; cur < endPtr;) {
+        const char* next = g_utf8_next_char(cur);
+        const size_t origStart = static_cast<size_t>(cur - base);
+        const size_t origEnd = static_cast<size_t>(next - base);
+        gchar* foldedChar = g_utf8_casefold(cur, static_cast<gssize>(origEnd - origStart));
+        if (foldedChar) {
+            const size_t foldedLen = std::strlen(foldedChar);
+            foldedText.append(foldedChar, foldedLen);
+            for (size_t i = 0; i < foldedLen; ++i) {
+                foldedByteToOrigRange.emplace_back(origStart, origEnd);
+            }
+            g_free(foldedChar);
+        }
+        cur = next;
     }
 
     auto layout = this->createPangoLayout();
@@ -673,26 +710,38 @@ auto Text::findText(const std::string& search) const -> std::vector<XojPdfRectan
     auto attributes = createPangoAttrList();
     pango_layout_set_attributes(layout.get(), attributes.get());
 
-
-    std::string text = StringUtils::toLowerCase(this->text);
-    std::string pattern = StringUtils::toLowerCase(search);
-
-    const auto& origin = this->getOrigin();
-
+    const auto& matrix = this->getTransformation();
     std::vector<XojPdfRectangle> list;
 
-    for (size_t pos = text.find(pattern); pos != std::string::npos; pos = text.find(pattern, pos + 1)) {
-        XojPdfRectangle mark;
-        PangoRectangle rect = {0};
-        pango_layout_index_to_pos(layout.get(), static_cast<int>(pos), &rect);
-        mark.x1 = (static_cast<double>(rect.x)) / PANGO_SCALE + origin.x;
-        mark.y1 = (static_cast<double>(rect.y)) / PANGO_SCALE + origin.y;
+    for (size_t pos = foldedText.find(foldedPattern); pos != std::string::npos;
+         pos = foldedText.find(foldedPattern, pos + 1)) {
+        // Require the match to begin on an original character boundary to avoid duplicate/mid-char hits.
+        if (pos > 0 && foldedByteToOrigRange[pos].first == foldedByteToOrigRange[pos - 1].first) {
+            continue;
+        }
+        const size_t endPos = pos + foldedPattern.size();
+        const size_t origStart = foldedByteToOrigRange[pos].first;
+        const size_t origEnd = foldedByteToOrigRange[endPos - 1].second;
 
-        pango_layout_index_to_pos(layout.get(), static_cast<int>(pos + patternLength - 1), &rect);
-        mark.x2 = (static_cast<double>(rect.x) + rect.width) / PANGO_SCALE + origin.x;
-        mark.y2 = (static_cast<double>(rect.y) + rect.height) / PANGO_SCALE + origin.y;
+        Range localRange;
+        for (size_t idx = origStart; idx < origEnd;) {
+            PangoRectangle rect = {0};
+            pango_layout_index_to_pos(layout.get(), static_cast<int>(idx), &rect);
+            const double rx1 = static_cast<double>(rect.x) / PANGO_SCALE;
+            const double ry1 = static_cast<double>(rect.y) / PANGO_SCALE;
+            const double rx2 = static_cast<double>(rect.x + rect.width) / PANGO_SCALE;
+            const double ry2 = static_cast<double>(rect.y + rect.height) / PANGO_SCALE;
+            localRange.addPoint(rx1, ry1);
+            localRange.addPoint(rx2, ry2);
+            const char* next = g_utf8_next_char(base + idx);
+            idx = static_cast<size_t>(next - base);
+        }
 
-        list.push_back(mark);
+        if (localRange.isValid()) {
+            const auto transformed = matrix * xoj::util::Rectangle<double>(localRange);
+            list.push_back(XojPdfRectangle{transformed.x, transformed.y, transformed.x + transformed.width,
+                                           transformed.y + transformed.height});
+        }
     }
 
     return list;

@@ -3,6 +3,7 @@
 #include <bitset>
 #include <sstream>
 
+#include <adwaita.h>
 #include <config-git.h>
 #include <config.h>
 #include <zip.h>
@@ -20,7 +21,7 @@
 #include "util/PopupWindowWrapper.h"
 #include "util/VersionInfo.h"
 #include "util/glib_casts.h"
-#include "util/gtk4_helper.h"  // for gtk_box_append, ...
+#include <gtk/gtk.h>
 #include "util/i18n.h"
 #include "util/raii/GtkWindowUPtr.h"
 
@@ -28,7 +29,7 @@
 #include "DeviceListDialog.h"
 #include "filesystem.h"
 
-constexpr auto UI_FILE_NAME = "deviceTestingArea.glade";
+constexpr auto UI_FILE_NAME = "deviceTestingArea.ui";
 constexpr auto UI_MAIN_ID = "mainBox";
 
 static constexpr double PRESSURE_FACTOR = 20;
@@ -78,7 +79,7 @@ enum class DevCategory : size_t {
 struct DeviceTestingArea::Data {
     CircularBuffer<Ev> lastEvs{20};
     EnumIndexedArray<std::bitset<MAX_NB_BUTTONS>, DevCategory> buttonsStatus;
-    size_t nbTouchSequences;
+    size_t nbTouchSequences = 0;
     std::stringstream log;            ///< all the events as received (after conversion) by the handlers
     std::stringstream ellipsizedLog;  ///< Same as log, but sequences of MOTION_EVENT's are ellipsized
     std::stringstream allGdkEvents;   ///< all the events, as emitted by GDK
@@ -92,15 +93,6 @@ static void draw(GtkDrawingArea*, cairo_t* cr, int width, int height, gpointer l
     cairo_paint(cr);
     cairo_set_source_rgb(cr, 0., 0., 0.);
     cairo_set_line_width(cr, 2);
-
-    // Draw a frame - using CSS seems not to work for GtkDrawingArea's
-    cairo_set_line_cap(cr, CAIRO_LINE_CAP_SQUARE);
-    cairo_line_to(cr, 0., 0.);
-    cairo_line_to(cr, width, 0.);
-    cairo_line_to(cr, width, height);
-    cairo_line_to(cr, 0., height);
-    cairo_close_path(cr);
-    cairo_stroke(cr);
 
     cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
 
@@ -207,20 +199,12 @@ DeviceTestingArea::DeviceTestingArea(GladeSearchpath* gladeSearchPath, GtkBox* p
                           xoj::util::closure_notify_cb<D>, GConnectFlags(0));
 
     auto* cbEmulateTipContactOnButtonPress = builder.get("cbEmulateTipContactOnButtonPress");
-    gtk_check_button_set_active(GTK_CHECK_BUTTON(cbEmulateTipContactOnButtonPress), emulateTipContactOnButtonPress);
-    g_signal_connect(cbEmulateTipContactOnButtonPress, "toggled",
-                     G_CALLBACK(+[]
-#if GTK_MAJOR_VERSION == 3
-                                (GtkToggleButton* btn, gpointer d) {
-                                    static_cast<DeviceTestingArea*>(d)->emulateTipContactOnButtonPress =
-                                            gtk_toggle_button_get_active(btn);
-                                }),
-#else
-                             (GtkCheckButton* btn, gpointer d) {
-                                 static_cast<DeviceTestingArea*>(d)->emulateTipContactOnButtonPress =
-                                         gtk_check_button_get_active(btn);
-                             }),
-#endif
+    adw_switch_row_set_active(ADW_SWITCH_ROW(cbEmulateTipContactOnButtonPress), emulateTipContactOnButtonPress);
+    g_signal_connect(cbEmulateTipContactOnButtonPress, "notify::active",
+                     G_CALLBACK(+[](GObject* row, GParamSpec*, gpointer d) {
+                         static_cast<DeviceTestingArea*>(d)->emulateTipContactOnButtonPress =
+                                 adw_switch_row_get_active(ADW_SWITCH_ROW(row));
+                     }),
                      this);
 
     g_signal_connect(builder.get("btnExportLogs"), "clicked", G_CALLBACK(+[](GtkButton* btn, gpointer d) {
@@ -230,7 +214,7 @@ DeviceTestingArea::DeviceTestingArea(GladeSearchpath* gladeSearchPath, GtkBox* p
                      }),
                      this);
 
-    g_signal_connect(builder.get("btnAllDevices"), "clicked", G_CALLBACK(+[](GtkButton* btn, gpointer d) {
+    g_signal_connect(builder.get("btnAllDevices"), "activated", G_CALLBACK(+[](AdwActionRow* btn, gpointer d) {
                          auto* self = static_cast<DeviceTestingArea*>(d);
                          auto dlg = xoj::popup::PopupWindowWrapper<DeviceListDialog>(self->gladeSearchPath,
                                                                                      self->settings);
@@ -375,7 +359,7 @@ bool DeviceTestingArea::handle(const InputEvent& e, HandlerType handlerType) {
             }
         } else if (handlerType == TOUCH) {
             data->nbTouchSequences++;
-            if (data->nbTouchSequences <= 5) {
+            if (data->nbTouchSequences <= touchIndicators.size()) {
                 gtk_widget_add_css_class(touchIndicators[data->nbTouchSequences - 1].get(), "pressed");
             }
             data->buttonsStatus[DevCategory::TOUCHSCREEN].set(CONTACT_BUTTON_INDEX);
@@ -389,10 +373,12 @@ bool DeviceTestingArea::handle(const InputEvent& e, HandlerType handlerType) {
         } else if (handlerType == TOUCH) {
             if (data->nbTouchSequences == 0) {
                 data->log << "ERROR: Terminating more touch sequences than had been started" << std::endl;
-            } else if (data->nbTouchSequences <= 5) {
-                gtk_widget_remove_css_class(touchIndicators[data->nbTouchSequences - 1].get(), "pressed");
+            } else {
+                if (data->nbTouchSequences <= touchIndicators.size()) {
+                    gtk_widget_remove_css_class(touchIndicators[data->nbTouchSequences - 1].get(), "pressed");
+                }
                 if (--data->nbTouchSequences == 0) {
-                    data->buttonsStatus[DevCategory::TOUCHSCREEN].reset(0);
+                    data->buttonsStatus[DevCategory::TOUCHSCREEN].reset(CONTACT_BUTTON_INDEX);
                 }
             }
         } else {
@@ -428,5 +414,11 @@ bool DeviceTestingArea::handle(const InputEvent& e, HandlerType handlerType) {
 
 void DeviceTestingArea::saveSettings() const {
     this->settings->setInputSystemTPCButtonEnabled(this->emulateTipContactOnButtonPress);
-    this->lastDeviceClassConfig->saveSettings();
+    // The class of the last device used is saved as soon as it is changed (see DeviceClassConfigGui)
+}
+
+size_t DeviceTestingArea::getTouchSequenceCount() const noexcept { return data->nbTouchSequences; }
+
+bool DeviceTestingArea::isTouchContactPressed() const noexcept {
+    return data->buttonsStatus[DevCategory::TOUCHSCREEN].test(CONTACT_BUTTON_INDEX);
 }

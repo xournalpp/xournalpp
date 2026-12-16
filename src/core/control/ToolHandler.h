@@ -377,7 +377,7 @@ public:
     bool acceptsOutOfPageEvents() const;
 
     /**
-     * @brief Whether the tool supports short taps filtering (for floating toolbox or selection)
+     * @brief Whether the tool supports short taps filtering (for selection)
      * see Preferences->Drawing Area->Action on Tool tap
      */
     bool supportsTapFilter() const;
@@ -387,6 +387,7 @@ protected:
 
 private:
     std::array<std::unique_ptr<Tool>, TOOL_COUNT> tools;
+    std::unique_ptr<Tool> noneTool;
 
     /**
      * @brief Get the Button Tool pointer based on enum

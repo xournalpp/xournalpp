@@ -42,6 +42,7 @@ public:
 
     // Get the current zoom.
     virtual double getZoom() const = 0;
+    virtual int getDpiScaleFactor() const { return 1; }
     virtual ZoomControl* getZoomControl() const = 0;
 
     // Width and height, in local coordinates

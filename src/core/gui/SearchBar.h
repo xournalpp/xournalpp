@@ -11,8 +11,7 @@
 
 #pragma once
 
-#include <gtk/gtk.h>             // for GtkButton, GtkEntry
-#include <gtk/gtkcssprovider.h>  // for GtkCssProvider
+#include <gtk/gtk.h>  // for GtkButton, GtkSearchEntry
 
 class Control;
 class XojPdfRectangle;
@@ -58,7 +57,6 @@ private:
 
 private:
     Control* control;
-    GtkCssProvider* cssTextFild;
     size_t page = 0;
     size_t indexInPage = 0;
     size_t occurrences = 0;

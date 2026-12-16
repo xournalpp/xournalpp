@@ -13,10 +13,9 @@
 
 #include <string>  // for string
 
-#include <cairo.h>               // for cairo_t
-#include <gtk/gtk.h>             // for GtkWidget, GtkTextBuffer, GtkWindow
-#include <gtk/gtkcssprovider.h>  // for GtkCssProvider
-#include <poppler.h>             // for PopplerDocument, PopplerPage
+#include <cairo.h>    // for cairo_t
+#include <gtk/gtk.h>  // for GtkWidget, GtkTextBuffer, GtkWindow, GtkCssProvider
+#include <poppler.h>  // for PopplerDocument, PopplerPage
 
 #include "util/raii/GObjectSPtr.h"
 
@@ -43,6 +42,7 @@ public:
 private:
     // Text field
     xoj::util::GObjectSPtr<GtkCssProvider> cssProvider;  ///< For tex code display font and size
+    bool cssProviderInstalled = false;
     GtkWidget* texBox;
     GtkTextBuffer* textBuffer;
 

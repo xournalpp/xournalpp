@@ -106,7 +106,7 @@ auto Stroke::cloneStroke() const -> std::unique_ptr<Stroke> {
     s->points = this->points;
     s->boundingBox = this->boundingBox;
     s->snappedBounds = this->snappedBounds;
-    s->sizeCalculated = this->sizeCalculated;
+    s->sizeCalculated.store(this->sizeCalculated.load(std::memory_order_acquire), std::memory_order_relaxed);
     return s;
 }
 
@@ -914,7 +914,8 @@ auto Stroke::getStrokeCapStyle() const -> StrokeCapStyle { return this->capStyle
 void Stroke::setStrokeCapStyle(const StrokeCapStyle capStyle) { this->capStyle = capStyle; }
 
 void Stroke::debugPrint() const {
-    g_message("%s", FC(FORMAT_STR("Stroke {1} / hasPressure() = {2}") % (int64_t)this % this->hasPressure()));
+    const std::string msg = FS(FORMAT_STR("Stroke {1} / hasPressure() = {2}") % (int64_t)this % this->hasPressure());
+    g_message("%s", msg.c_str());
 
     for (auto&& p: points) {
         g_message("%lf / %lf / %lf", p.x, p.y, p.z);

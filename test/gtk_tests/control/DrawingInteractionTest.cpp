@@ -1,8 +1,10 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
+#include <utility>
 #include <vector>
 
+#include <adwaita.h>
 #include <cairo-pdf.h>
 #include <config-test.h>
 #include <glib/gstdio.h>
@@ -11,6 +13,9 @@
 
 #include "control/Control.h"
 #include "control/ToolHandler.h"
+#include "control/actions/ActionDatabase.h"
+#include "control/layer/LayerController.h"
+#include "control/ScrollHandler.h"
 #include "control/jobs/XournalScheduler.h"
 #include "control/settings/Settings.h"
 #include "control/tools/ArrowHandler.h"
@@ -28,10 +33,12 @@
 #include "gui/PdfFloatingToolbox.h"
 #include "gui/XournalView.h"
 #include "gui/XournalppCursor.h"
+#include "gui/inputdevices/BareKeyShortcuts.h"
 #include "gui/inputdevices/MouseInputHandler.h"
 #include "gui/inputdevices/PositionInputData.h"
 #include "gui/scroll/ScrollHandling.h"
 #include "gui/widgets/XournalWidget.h"
+#include "gui/toolbarMenubar/model/ColorPalette.h"
 #include "model/Document.h"
 #include "model/Stroke.h"
 #include "model/Text.h"
@@ -57,13 +64,18 @@ public:
 class DrawingInteractionTest: public ::testing::Test {
 protected:
     void SetUp() override {
-        if (!gtk_init_check(nullptr, nullptr)) {
+        if (!gtk_init_check()) {
             GTEST_SKIP() << "Requires a GTK display";
         }
+        adw_init();
         paths.addSearchDirectory(fs::path(PROJECT_BINARY_DIR) / "ui");
         paths.addSearchDirectory(fs::path(PROJECT_SOURCE_DIR) / "ui");
-        app = gtk_application_new("com.github.xournalpp.DrawingInteractionTest", G_APPLICATION_NON_UNIQUE);
-        ASSERT_TRUE(g_application_register(G_APPLICATION(app), nullptr, nullptr));
+        static int appCounter = 0;
+        const std::string appId = "com.github.xournalpp.DrawingInteractionTest.t" + std::to_string(++appCounter);
+        app = gtk_application_new(appId.c_str(), G_APPLICATION_NON_UNIQUE);
+        GError* regErr = nullptr;
+        ASSERT_TRUE(g_application_register(G_APPLICATION(app), nullptr, &regErr))
+                << (regErr ? regErr->message : "unknown error");
         control = std::make_unique<Control>(G_APPLICATION(app), &paths);
         control->getSettings()->setAutosaveEnabled(false);
         control->getSettings()->setDrawDirModsEnabled(false);
@@ -91,10 +103,13 @@ protected:
         }
         // Keep Control alive while the window's views unregister their listeners.
         window.reset();
+        while (g_main_context_iteration(nullptr, false)) {}
         control.reset();
         if (app) {
             g_object_unref(app);
+            app = nullptr;
         }
+        while (g_main_context_iteration(nullptr, false)) {}
     }
 
     PositionInputData pos(double x, double y, GdkModifierType state = GdkModifierType(0)) {
@@ -132,10 +147,9 @@ TEST_F(DrawingInteractionTest, selectionCursorTracksHoverPressAndReleaseAcrossTo
     event.absolute = {130, 130};
     event.relative = {double(pagePosition.x + 130), double(pagePosition.y + 130)};
     auto expectCursor = [&](const char* name) {
-        auto* expected = gdk_cursor_new_from_name(display, name);
-        ASSERT_NE(expected, nullptr);
-        EXPECT_EQ(gdk_window_get_cursor(gtk_widget_get_window(view->getWidget())), expected) << name;
-        g_object_unref(expected);
+        GdkCursor* current = gtk_widget_get_cursor(view->getWidget());
+        ASSERT_NE(current, nullptr) << name;
+        EXPECT_STREQ(gdk_cursor_get_name(current), name) << name;
     };
     for (const auto tool: {TOOL_SMART_SELECT, TOOL_SELECT_OBJECT, TOOL_SELECT_RECT, TOOL_TEXT, TOOL_PEN}) {
         SCOPED_TRACE(int(tool));
@@ -152,11 +166,11 @@ TEST_F(DrawingInteractionTest, selectionCursorTracksHoverPressAndReleaseAcrossTo
         event.type = MOTION_EVENT;
         mouse.move(event);
         expectCursor("all-scroll");
-        auto* moveCursor = gdk_window_get_cursor(gtk_widget_get_window(view->getWidget()));
+        auto* moveCursor = gtk_widget_get_cursor(view->getWidget());
         g_object_ref(moveCursor);
         event.relative = {double(pagePosition.x + 80), double(pagePosition.y + 80)};
         mouse.move(event);
-        EXPECT_NE(gdk_window_get_cursor(gtk_widget_get_window(view->getWidget())), moveCursor);
+        EXPECT_NE(gtk_widget_get_cursor(view->getWidget()), moveCursor);
         g_object_unref(moveCursor);
         event.relative = {double(pagePosition.x + 130), double(pagePosition.y + 130)};
         mouse.move(event);
@@ -197,10 +211,9 @@ TEST_F(DrawingInteractionTest, smartSelectTextCursorStaysInsideTheEditor) {
     pageView->getTextEditor()->mouseReleased();
     auto* display = gtk_widget_get_display(view->getWidget());
     auto expectCursor = [&](const char* name) {
-        auto* expected = gdk_cursor_new_from_name(display, name);
-        ASSERT_NE(expected, nullptr);
-        EXPECT_EQ(gdk_window_get_cursor(gtk_widget_get_window(view->getWidget())), expected) << name;
-        g_object_unref(expected);
+        GdkCursor* current = gtk_widget_get_cursor(view->getWidget());
+        ASSERT_NE(current, nullptr) << name;
+        EXPECT_STREQ(gdk_cursor_get_name(current), name) << name;
     };
     expectCursor("text");
     pageView->updateHover(pos(105, 105));
@@ -269,6 +282,7 @@ TEST_F(DrawingInteractionTest, shiftLocksSelectionMovementAndModifiersUpdateWith
 }
 
 TEST_F(DrawingInteractionTest, shiftMovementPreservesTheLockedCoordinateWithGridSnappingAndAlt) {
+    page->setBackgroundType(PageType(PageTypeFormat::Plain));
     auto* view = window->getXournal();
     auto stroke = std::make_unique<Stroke>();
     stroke->setWidth(2);
@@ -292,7 +306,7 @@ TEST_F(DrawingInteractionTest, shiftMovementPreservesTheLockedCoordinateWithGrid
     ASSERT_TRUE(view->onKeyPressEvent(key(GDK_KEY_Alt_L, GDK_SHIFT_MASK)));
     EXPECT_NEAR(selected->getSnappedBounds().x, start.x + 36, 1e-8);
     EXPECT_NEAR(selected->getSnappedBounds().y, start.y, 1e-8);
-    ASSERT_TRUE(view->onKeyReleaseEvent(key(GDK_KEY_Alt_L, GdkModifierType(GDK_SHIFT_MASK | GDK_MOD1_MASK))));
+    ASSERT_TRUE(view->onKeyReleaseEvent(key(GDK_KEY_Alt_L, GdkModifierType(GDK_SHIFT_MASK | GDK_ALT_MASK))));
     EXPECT_NEAR(std::remainder(selected->getSnappedBounds().x, 20), 0, 1e-8);
     EXPECT_NEAR(selected->getSnappedBounds().y, start.y, 1e-8);
     selected->mouseUp();
@@ -387,7 +401,7 @@ TEST_F(DrawingInteractionTest, rectangleModifiersChangeTheLivePreview) {
     shape.onKeyPressEvent(key(GDK_KEY_Alt_L, GDK_SHIFT_MASK));
     EXPECT_DOUBLE_EQ(shape.getShape().front().x, 60);
     EXPECT_DOUBLE_EQ(shape.getShape().front().y, 60);
-    shape.onKeyReleaseEvent(key(GDK_KEY_Shift_L, GdkModifierType(GDK_SHIFT_MASK | GDK_MOD1_MASK)));
+    shape.onKeyReleaseEvent(key(GDK_KEY_Shift_L, GdkModifierType(GDK_SHIFT_MASK | GDK_ALT_MASK)));
     EXPECT_DOUBLE_EQ(shape.getShape().front().y, 80);
     shape.onSequenceCancelEvent();
 }
@@ -395,7 +409,7 @@ TEST_F(DrawingInteractionTest, rectangleModifiersChangeTheLivePreview) {
 TEST_F(DrawingInteractionTest, centeredCircleFitsItsDragBox) {
     EllipseHandler shape(control.get(), page);
     shape.onButtonPressEvent(pos(100, 100), 1);
-    shape.onMotionNotifyEvent(pos(140, 120, GdkModifierType(GDK_SHIFT_MASK | GDK_MOD1_MASK)), 1);
+    shape.onMotionNotifyEvent(pos(140, 120, GdkModifierType(GDK_SHIFT_MASK | GDK_ALT_MASK)), 1);
     const auto& points = shape.getShape();
     EXPECT_DOUBLE_EQ(points.front().x, 140);
     EXPECT_DOUBLE_EQ(points.front().y, 100);
@@ -412,7 +426,7 @@ TEST_F(DrawingInteractionTest, centeredCircleFitsItsDragBox) {
 TEST_F(DrawingInteractionTest, linesSnapToDiagonalAndSupportCenteredDrawing) {
     RulerHandler shape(control.get(), page);
     shape.onButtonPressEvent(pos(100, 100), 1);
-    shape.onMotionNotifyEvent(pos(140, 130, GdkModifierType(GDK_SHIFT_MASK | GDK_MOD1_MASK)), 1);
+    shape.onMotionNotifyEvent(pos(140, 130, GdkModifierType(GDK_SHIFT_MASK | GDK_ALT_MASK)), 1);
     const auto& points = shape.getShape();
     EXPECT_NEAR(points[1].x - 100, points[1].y - 100, 1e-8);
     EXPECT_NEAR((points[0].x + points[1].x) / 2, 100, 1e-8);
@@ -498,13 +512,123 @@ TEST_F(DrawingInteractionTest, heldSpaceAndWidthShortcutsPreserveTheTool) {
     view->releaseSpacePan();
 }
 
+TEST_F(DrawingInteractionTest, bareKeysSelectToolsAndChangeDrawingState) {
+    auto* canvas = window->getXournal()->getWidget();
+    ASSERT_TRUE(gtk_widget_grab_focus(canvas));
+    auto* tools = control->getToolHandler();
+    const auto press = [&](guint keyval, GdkModifierType state = GdkModifierType(0)) {
+        return xoj::keys::handleBareKey(control.get(), keyval, state);
+    };
+    const std::pair<guint, ToolType> toolKeys[] = {
+            {GDK_KEY_v, TOOL_SMART_SELECT}, {GDK_KEY_g, TOOL_HAND}, {GDK_KEY_h, TOOL_HIGHLIGHTER},
+            {GDK_KEY_e, TOOL_ERASER}, {GDK_KEY_t, TOOL_TEXT}, {GDK_KEY_m, TOOL_LATEX},
+            {GDK_KEY_i, TOOL_IMAGE}, {GDK_KEY_l, TOOL_LASER_POINTER_PEN}, {GDK_KEY_p, TOOL_PEN},
+    };
+    for (const auto& [keyval, tool]: toolKeys) {
+        EXPECT_TRUE(press(keyval)) << keyval;
+        EXPECT_EQ(tools->getToolType(), tool);
+    }
+    EXPECT_FALSE(press(GDK_KEY_h, GDK_CONTROL_MASK));
+    EXPECT_FALSE(press(GDK_KEY_H, GDK_SHIFT_MASK));
+    EXPECT_EQ(tools->getToolType(), TOOL_PEN);
+
+    EXPECT_TRUE(press(GDK_KEY_r));
+    EXPECT_EQ(tools->getDrawingType(), DRAWING_TYPE_RECTANGLE);
+    EXPECT_TRUE(press(GDK_KEY_o));
+    EXPECT_EQ(tools->getDrawingType(), DRAWING_TYPE_ELLIPSE);
+    EXPECT_TRUE(press(GDK_KEY_a));
+    EXPECT_EQ(tools->getDrawingType(), DRAWING_TYPE_ARROW);
+    EXPECT_TRUE(press(GDK_KEY_p));
+    EXPECT_EQ(tools->getDrawingType(), DRAWING_TYPE_DEFAULT);
+
+    const auto& palette = control->getPalette();
+    for (guint i = 0; i < 10; ++i) {
+        EXPECT_TRUE(press(GDK_KEY_0 + (i + 1) % 10));
+        EXPECT_EQ(tools->getColorMaskAlpha(), palette.getColorAt(i % palette.size()).getColor());
+    }
+    tools->setSize(TOOL_SIZE_VERY_FINE);
+    EXPECT_TRUE(press(GDK_KEY_bracketleft));
+    EXPECT_EQ(tools->getSize(), TOOL_SIZE_VERY_FINE);
+    EXPECT_TRUE(press(GDK_KEY_bracketright));
+    EXPECT_EQ(tools->getSize(), TOOL_SIZE_FINE);
+    tools->setSize(TOOL_SIZE_VERY_THICK);
+    EXPECT_TRUE(press(GDK_KEY_bracketright));
+    EXPECT_EQ(tools->getSize(), TOOL_SIZE_VERY_THICK);
+
+    const bool wasFilled = tools->getFill() != -1;
+    EXPECT_TRUE(press(GDK_KEY_f));
+    EXPECT_NE(tools->getFill() != -1, wasFilled);
+    EXPECT_TRUE(press(GDK_KEY_f));
+    EXPECT_EQ(tools->getFill() != -1, wasFilled);
+}
+
+TEST_F(DrawingInteractionTest, bareQuestionMarkDispatchesTheOptionalShortcutSheetAction) {
+    auto* view = window->getXournal();
+    ASSERT_TRUE(gtk_widget_grab_focus(view->getWidget()));
+    auto* actions = G_ACTION_MAP(window->getWindow());
+    g_action_map_remove_action(actions, "show-shortcuts");
+    EXPECT_FALSE(view->onKeyPressEvent(key(GDK_KEY_question, GDK_SHIFT_MASK)));
+    bool activated = false;
+    auto* action = g_simple_action_new("show-shortcuts", nullptr);
+    g_signal_connect(action, "activate", G_CALLBACK(+[](GSimpleAction*, GVariant*, gpointer data) {
+                         *static_cast<bool*>(data) = true;
+                     }),
+                     &activated);
+    g_action_map_add_action(actions, G_ACTION(action));
+    g_object_unref(action);
+
+    EXPECT_TRUE(view->onKeyPressEvent(key(GDK_KEY_question, GDK_SHIFT_MASK)));
+    EXPECT_TRUE(activated);
+    g_action_map_remove_action(actions, "show-shortcuts");
+}
+
+TEST_F(DrawingInteractionTest, bareKeysRespectTextAndSearchFocus) {
+    auto* view = window->getXournal();
+    ASSERT_TRUE(gtk_widget_grab_focus(view->getWidget()));
+    auto* pageView = view->getViewFor(0);
+    ASSERT_TRUE(view->onKeyPressEvent(key(GDK_KEY_t)));
+    pageView->onButtonPressEvent(pos(120, 120));
+    pageView->onButtonReleaseEvent(pos(120, 120));
+    ASSERT_NE(control->getTextEditor(), nullptr);
+    EXPECT_FALSE(xoj::keys::handleBareKey(control.get(), GDK_KEY_p, GdkModifierType(0)));
+    EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(window->get("statusHint"))), "Esc finish · Ctrl+B bold");
+    view->onKeyPressEvent(key(GDK_KEY_Escape));
+    ASSERT_EQ(control->getTextEditor(), nullptr);
+
+    control->getActionDatabase()->fireActivateAction(Action::SEARCH);
+    EXPECT_FALSE(xoj::keys::handleBareKey(control.get(), GDK_KEY_p, GdkModifierType(0)));
+    EXPECT_EQ(control->getToolHandler()->getToolType(), TOOL_TEXT);
+}
+
+TEST_F(DrawingInteractionTest, statusLineReportsToolPageLayerAndZoom) {
+    auto* view = window->getXournal();
+    ASSERT_TRUE(gtk_widget_grab_focus(view->getWidget()));
+    ASSERT_TRUE(view->onKeyPressEvent(key(GDK_KEY_g)));
+    EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(window->get("statusTool"))), "Hand");
+    EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(window->get("statusHint"))), "Drag to pan");
+    EXPECT_STREQ(gtk_button_get_label(GTK_BUTTON(window->get("statusPage"))), "Page 1 of 1");
+
+    auto* zoom = control->getZoomControl();
+    zoom->setZoom(zoom->getZoom100Value() * 1.25);
+    EXPECT_STREQ(gtk_button_get_label(GTK_BUTTON(window->get("statusZoom"))), "125%");
+
+    control->getActionDatabase()->fireActivateAction(Action::NEW_PAGE_AFTER);
+    control->getScrollHandler()->scrollToPage(1);
+    EXPECT_STREQ(gtk_button_get_label(GTK_BUTTON(window->get("statusPage"))), "Page 2 of 2");
+
+    auto* layerBox = gtk_widget_get_first_child(window->get("statusLayer"));
+    auto* layerMenu = GTK_MENU_BUTTON(gtk_widget_get_first_child(layerBox));
+    auto* layerName = GTK_LABEL(gtk_menu_button_get_child(layerMenu));
+    control->getLayerController()->setCurrentLayerName("Notes");
+    EXPECT_STREQ(gtk_label_get_text(layerName), "Notes");
+}
+
 TEST_F(DrawingInteractionTest, pdfColorControlsDoNotChangeTheSelectedTool) {
     control->selectTool(TOOL_SMART_SELECT);
     const auto penColor = control->getToolHandler()->getTool(TOOL_PEN).getColor();
-    const GdkRGBA blue{0.1, 0.3, 0.9, 1};
+    const GdkRGBA blue{0.1f, 0.3f, 0.9f, 1.0f};
     auto* swatch = window->get("pdfTbHighlightColor");
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(swatch), &blue);
-    g_signal_emit_by_name(swatch, "color-set");
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(swatch), &blue);
     EXPECT_EQ(control->getToolHandler()->getToolType(), TOOL_SMART_SELECT);
     EXPECT_EQ(control->getToolHandler()->getTool(TOOL_HIGHLIGHTER).getColor().blue, 230);
     EXPECT_EQ(control->getToolHandler()->getTool(TOOL_PEN).getColor(), penColor);
@@ -532,8 +656,7 @@ TEST_F(DrawingInteractionTest, existingHighlightCanBeRecoloredWithoutReselecting
     EXPECT_FALSE(gtk_widget_get_visible(window->get("pdfTbTextActions")));
     auto* swatch = window->get("pdfTbHighlightColor");
     const GdkRGBA green{0, 1, 0, 1};
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(swatch), &green);
-    g_signal_emit_by_name(swatch, "color-set");
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(swatch), &green);
     EXPECT_EQ(raw->getColor(), Color(0, 255, 0));
     EXPECT_EQ(raw->getFill(), 80);
     EXPECT_EQ(control->getToolHandler()->getToolType(), TOOL_SMART_SELECT);
@@ -692,8 +815,7 @@ TEST_F(DrawingInteractionTest, pdfTextCanBeHighlightedInAChosenColorWithoutLeavi
     toolbox->show(200, 200);
     auto* swatch = window->get("pdfTbHighlightColor");
     const GdkRGBA pink{1, 0, 1, 1};
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(swatch), &pink);
-    g_signal_emit_by_name(swatch, "color-set");
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(swatch), &pink);
     EXPECT_FALSE(toolbox->hasSelection());
     const auto elements = control->getCurrentPage()->getSelectedLayer()->getElementsView();
     ASSERT_GT(elements.size(), 0);
@@ -720,7 +842,7 @@ TEST_F(DrawingInteractionTest, presetColorHighlightsPdfTextInOneClickAndSupports
     ASSERT_TRUE(selected->finalizeSelectionAndRepaint(XojPdfPageSelectionStyle::Linear));
     toolbox->show(200, 200);
     ASSERT_TRUE(gtk_widget_get_visible(window->get("pdfTbTextActions")));
-    gtk_button_clicked(GTK_BUTTON(window->get("pdfTbPresetBlue")));
+    g_signal_emit_by_name(window->get("pdfTbPresetBlue"), "clicked");
     EXPECT_FALSE(toolbox->hasSelection());
     const auto elements = control->getCurrentPage()->getSelectedLayer()->getElementsView();
     ASSERT_GT(elements.size(), 0);

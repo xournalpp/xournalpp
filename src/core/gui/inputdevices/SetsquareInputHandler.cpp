@@ -18,9 +18,51 @@ SetsquareInputHandler::SetsquareInputHandler(XournalView* xournal, GeometryToolC
 
 SetsquareInputHandler::~SetsquareInputHandler() noexcept = default;
 
+void SetsquareInputHandler::cancelActiveInput() {
+    GeometryToolInputHandler::cancelActiveInput();
+    auto* setsquareController = static_cast<SetsquareController*>(controller);
+    if (setsquareController->existsEdgeStroke()) {
+        setsquareController->finalizeEdgeStroke();
+    } else if (setsquareController->existsRadialStroke()) {
+        setsquareController->finalizeRadialStroke();
+    }
+}
+
 auto SetsquareInputHandler::handlePointer(InputEvent const& event) -> bool {
     const auto coords = getCoords(event);
     SetsquareController* setsquareController = static_cast<SetsquareController*>(controller);
+
+    // Handle active strokes/scrolling regardless of mid-drag tool changes.
+    if (this->handScrolling) {
+        if (event.type == MOTION_EVENT) {
+            scrollMotion(event);
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            this->handScrolling = false;
+            return true;
+        }
+    }
+    if (setsquareController->existsEdgeStroke()) {
+        if (event.type == MOTION_EVENT) {
+            const auto proj = setsquareController->posRelToSide(HYPOTENUSE, coords.x, coords.y).x;
+            setsquareController->updateEdgeStroke(proj);
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            setsquareController->finalizeEdgeStroke();
+            return true;
+        }
+    } else if (setsquareController->existsRadialStroke()) {
+        if (event.type == MOTION_EVENT) {
+            setsquareController->updateRadialStroke(coords.x, coords.y);
+            return true;
+        }
+        if (event.type == BUTTON_RELEASE_EVENT || event.type == GRAB_BROKEN_EVENT) {
+            setsquareController->finalizeRadialStroke();
+            return true;
+        }
+    }
 
     const auto toolHandler = xournal->getControl()->getToolHandler();
     switch (toolHandler->getToolType()) {
@@ -43,44 +85,18 @@ auto SetsquareInputHandler::handlePointer(InputEvent const& event) -> bool {
                 } else {
                     return false;
                 }
-
-            } else if (event.type == MOTION_EVENT) {
-                // update range and paint
-                if (setsquareController->existsEdgeStroke()) {
-                    const auto proj = setsquareController->posRelToSide(HYPOTENUSE, coords.x, coords.y).x;
-                    setsquareController->updateEdgeStroke(proj);
-                    return true;
-                } else if (setsquareController->existsRadialStroke()) {
-                    setsquareController->updateRadialStroke(coords.x, coords.y);
-                    return true;
-                }
-                return false;
-            } else if (event.type == BUTTON_RELEASE_EVENT) {
-                // add stroke to layer and reset
-                if (setsquareController->existsEdgeStroke()) {
-                    setsquareController->finalizeEdgeStroke();
-                    return true;
-                } else if (setsquareController->existsRadialStroke()) {
-                    setsquareController->finalizeRadialStroke();
-                    return true;
-                }
             }
             return false;
         case TOOL_HAND:
             if (event.type == BUTTON_PRESS_EVENT) {
                 if (!controller->isInsideGeometryTool(coords.x, coords.y, 0)) {
                     return false;
-                } else {
-                    sequenceStart(event);
-                    this->handScrolling = true;
-                    return true;
                 }
-            } else if (event.type == MOTION_EVENT && this->handScrolling) {
-                scrollMotion(event);
+                sequenceStart(event);
+                this->handScrolling = true;
                 return true;
-            } else if (event.type == BUTTON_RELEASE_EVENT && this->handScrolling) {
-                this->handScrolling = false;
             }
+            return false;
         default:
             return false;
     }

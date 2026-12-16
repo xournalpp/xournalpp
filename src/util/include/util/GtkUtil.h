@@ -12,7 +12,10 @@
 
 #include <optional>
 
+#include <cairo.h>
 #include <gtk/gtk.h>
+
+#include "util/raii/GObjectSPtr.h"
 
 namespace xoj::util::gtk {
 /**
@@ -22,6 +25,13 @@ namespace xoj::util::gtk {
  * different state).
  */
 void setToggleButtonUnreleasable(GtkToggleButton* btn);
+
+/**
+ * @brief Same as gtk_widget_insert_action_group(), but also remembers the group on the widget so that
+ * setToggleButtonUnreleasable() can find actions whose prefix is neither "win" nor "app" (GTK4 offers no public way
+ * to fetch a previously inserted group). Use it for every group a "unreleasable" toggle button relies on.
+ */
+void insertActionGroup(GtkWidget* widget, const char* prefix, GActionGroup* group);
 
 /**
  * @brief Make so a widget is automatically enabled/disabled whenever the given action is
@@ -35,21 +45,9 @@ void setWidgetFollowActionEnabled(GtkWidget* w, GAction* a);
  */
 std::optional<double> getWidgetDPI(GtkWidget* w);
 
-#if GTK_MAJOR_VERSION == 3
 /**
- * @brief RadioButton's and GAction don't work as expected in GTK3:
- * * Without setting the group, the RadioButtons are simply always ticked (all of them)
- * * With the group properly set, when a RadioButton is "un-selected" (because we selected another one), it still
- *   changes the GAction's state (it should only do that when being selected). This leads to infinite callback loops
- *
- * To circumvent this, we make our own GAction/RadioButton interactions. Don't forget to group the buttons together.
+ * @brief Convert a Cairo image surface into an immutable GdkTexture backed by copied pixel bytes.
+ * Returns an empty GObjectSPtr if `surface` is null or has non-positive dimensions.
  */
-void setRadioButtonActionName(GtkRadioButton* btn, const char* actionNamespace, const char* actionName);
-
-/**
- * @brief some Gtk3 GtkActionable implementations (e.g. GtkMEnuItem) do not set their sensitivity properly on startup
- * Fixes that
- */
-void fixActionableInitialSensitivity(GtkActionable* w);
-#endif
+xoj::util::GObjectSPtr<GdkTexture> cairoSurfaceToGdkTexture(cairo_surface_t* surface);
 };  // namespace xoj::util::gtk

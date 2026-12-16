@@ -41,6 +41,18 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # enable clang tidy to use correct includes
 set_directory_properties(PROPERTIES EP_BASE "${PROJECT_BINARY_DIR}/external")
 
+option(ENABLE_LTO "Enable Link-Time Optimization (IPO)" OFF)
+if (ENABLE_LTO)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT _LTO_SUPPORTED OUTPUT _LTO_ERROR)
+    if (_LTO_SUPPORTED)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
+        message(STATUS "Link-Time Optimization (IPO) enabled")
+    else()
+        message(WARNING "ENABLE_LTO is ON, but IPO is not supported: ${_LTO_ERROR}")
+    endif()
+endif()
+
 add_definitions(-D_USE_MATH_DEFINES)
 add_definitions(-DGDK_DISABLE_DEPRECATED -DGTK_DISABLE_DEPRECATED)
 
@@ -138,8 +150,9 @@ endif()
 ##############################
 
 set(pkg-module-spec "")
-list(APPEND pkg-module-spec "glib-2.0 >= 2.32.0")
-list(APPEND pkg-module-spec "gtk+-3.0 >= 3.18.9")
+list(APPEND pkg-module-spec "glib-2.0 >= 2.74.0")
+list(APPEND pkg-module-spec "gtk4 >= 4.10.0")
+list(APPEND pkg-module-spec "libadwaita-1 >= 1.4.0")
 list(APPEND pkg-module-spec "poppler-glib >= 0.41.0")
 if (APPLE)
   list(APPEND pkg-module-spec "poppler-cpp >= 0.41.0")
@@ -148,6 +161,10 @@ list(APPEND pkg-module-spec "gthread-2.0 >= 2.4.0")
 list(APPEND pkg-module-spec "libxml-2.0 >= 2.0.0")
 list(APPEND pkg-module-spec "libzip >= 1.0.1")
 list(APPEND pkg-module-spec "librsvg-2.0 >= 2.46")
+if (UNIX AND NOT APPLE)
+  # GtkPrintUnixDialog / GtkPrintJob: print with GTK's own dialog instead of the xdg-desktop-portal Print portal
+  list(APPEND pkg-module-spec "gtk4-unix-print >= 4.10.0")
+endif ()
 
 # Profiling
 option (ENABLE_PROFILING "Link with gperftools" OFF)
@@ -157,6 +174,7 @@ if (ENABLE_PROFILING)
 endif (ENABLE_PROFILING)
 
 pkg_check_modules(ExternalModules REQUIRED IMPORTED_TARGET ${pkg-module-spec})
+pkg_check_modules(ThumbnailerModules REQUIRED IMPORTED_TARGET "glib-2.0 >= 2.74.0" "libzip >= 1.0.1" "librsvg-2.0 >= 2.46" "cairo")
 
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
@@ -198,7 +216,7 @@ endif ()
 
 option(ENABLE_GTK_SOURCEVIEW "Enable syntax highlighting in TeX editor" ON)
 if (ENABLE_GTK_SOURCEVIEW)
-    pkg_check_modules(GtkSourceView REQUIRED IMPORTED_TARGET "gtksourceview-4 >= 4.0.0")
+    pkg_check_modules(GtkSourceView REQUIRED IMPORTED_TARGET "gtksourceview-5 >= 5.0.0")
     message(STATUS "Enable GtkSourceView TeX syntax highlighting")
 else ()
     message(STATUS "Disable GtkSourceView TeX syntax highlighting")
@@ -277,11 +295,9 @@ target_link_libraries(external_modules INTERFACE
         )
 
 target_compile_definitions(external_modules INTERFACE
-        GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_40
-        GDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_18
-        )
-target_link_options(external_modules INTERFACE
-        $<$<AND:$<NOT:$<PLATFORM_ID:Windows>>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-rdynamic>
+        GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_74
+        GDK_VERSION_MIN_REQUIRED=GDK_VERSION_4_10
+        ADW_VERSION_MIN_REQUIRED=ADW_VERSION_1_4
         )
 add_library(xoj::external_modules ALIAS external_modules)
 
@@ -326,7 +342,7 @@ option(DEV_ENABLE_GCOV "Build with gcov support" OFF) # Enabel gcov support – 
 
 mark_as_advanced(FORCE
         DEV_TOOLBAR_CONFIG DEV_SETTINGS_XML_FILE DEV_PRINT_CONFIG_FILE DEV_METADATA_FILE
-        DEV_ENABLE_GCOV DEV_CHECK_GTK3_COMPAT
+        DEV_ENABLE_GCOV
         )
 
 configure_file(
@@ -464,6 +480,7 @@ Configuration:
     Compiler:                   ${CMAKE_CXX_COMPILER}
     X11 support enabled:        ${X11_FOUND}
     GTEST enabled:              ${ENABLE_GTEST}
+    LTO enabled:                ${ENABLE_LTO}
     GCOV enabled:               ${DEV_ENABLE_GCOV}
     Profiling enabled:          ${ENABLE_PROFILING}
 ")
@@ -501,7 +518,7 @@ if (CPACK_GENERATOR MATCHES "DEB")
     endif ()
 endif ()
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-        "libglib2.0-0 (>= 2.32), libgtk-3-0 (>= 3.18), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-4-0")
+        "libglib2.0-0 (>= 2.74), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-5-0")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "texlive-base, texlive-latex-extra")  # Latex tool
 # Use debian's arch scheme; we only care about x86/amd64 for now but feel free to add more
 if (${PACKAGE_ARCH} STREQUAL "x86_64")

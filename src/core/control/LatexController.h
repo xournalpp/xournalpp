@@ -17,13 +17,15 @@
 #include <memory>  // for unique_ptr
 #include <string>  // for string
 
-#include <gio/gio.h>  // for GAsyncResult, GCancellable
-#include <gtk/gtk.h>  // for GtkTextBuffer
-#include <poppler.h>  // for GObject
+#include <gio/gio.h>      // for GAsyncResult, GCancellable
+#include <glib-object.h>  // for GObject
+#include <gtk/gtk.h>      // for GtkTextBuffer
 
 #include "control/latex/LatexGenerator.h"  // for LatexGenerator
 #include "gui/dialog/AbstractLatexDialog.h"
 #include "model/PageRef.h"  // for PageRef
+#include "util/raii/AliveFlag.h"
+#include "util/raii/GObjectSPtr.h"
 
 #include "filesystem.h"  // for path
 
@@ -93,7 +95,7 @@ private:
      * If the Latex text has changed since the last update, triggerPreviewUpdate
      * will be called again.
      */
-    static void onPdfRenderComplete(GObject* procObj, GAsyncResult* res, LatexController* self);
+    static void onPdfRenderComplete(GObject* procObj, GAsyncResult* res, gpointer data);
 
     void updateStatus();
     bool isUpdating();
@@ -147,7 +149,7 @@ private:
     /**
      * Whether a preview is currently being generated.
      */
-    GCancellable* updating_cancellable = nullptr;
+    xoj::util::GObjectSPtr<GCancellable> updatingCancellable;
 
     /**
      * The output of the last run of the
@@ -194,4 +196,5 @@ private:
     std::unique_ptr<TexImage> temporaryRender;
 
     LatexGenerator generator;
+    xoj::util::AliveFlag aliveFlag;
 };

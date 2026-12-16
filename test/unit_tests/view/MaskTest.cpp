@@ -2,8 +2,12 @@
 
 #include <gtest/gtest.h>
 
+#include "model/Point.h"
+#include "model/Stroke.h"
 #include "util/Range.h"
 #include "view/Mask.h"
+#include "view/StrokeView.h"
+#include "view/View.h"
 
 TEST(Mask, TracksEstimatedMemoryAndReset) {
     const Range extent(10.0, 20.0, 110.0, 220.0);
@@ -55,4 +59,42 @@ TEST(Mask, FastPreviewFilterAppliesToThePaintedSurfaceAndPreservesTargetState) {
     EXPECT_EQ(render(CAIRO_FILTER_FAST, true), render(CAIRO_FILTER_FAST, false));
     EXPECT_EQ(render(CAIRO_FILTER_GOOD, true), render(CAIRO_FILTER_GOOD, false));
     EXPECT_NE(render(CAIRO_FILTER_FAST, true), render(CAIRO_FILTER_GOOD, true));
+}
+
+TEST(Mask, CreateForTargetUsesFallbackDpiScaleOnRecordingSurface) {
+    const cairo_rectangle_t extents{0.0, 0.0, 100.0, 100.0};
+    xoj::util::CairoSurfaceSPtr recording(cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA, &extents),
+                                          xoj::util::adopt);
+    EXPECT_DOUBLE_EQ(xoj::view::Mask::targetDpiScale(recording.get(), 2), 2.0);
+
+    auto recMask = xoj::view::Mask::createForTarget(recording.get(), 2, Range(0.0, 0.0, 50.0, 50.0), 1.0,
+                                                    CAIRO_CONTENT_ALPHA);
+    EXPECT_TRUE(recMask.isInitialized());
+    EXPECT_DOUBLE_EQ(recMask.getDpiScale(), 2.0);
+    EXPECT_EQ(recMask.getEstimatedMemoryBytes(), 10000U);
+
+    xoj::util::CairoSurfaceSPtr img(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64), xoj::util::adopt);
+    cairo_surface_set_device_scale(img.get(), 3.0, 3.0);
+    EXPECT_DOUBLE_EQ(xoj::view::Mask::targetDpiScale(img.get(), 1), 3.0);
+    auto imgMask = xoj::view::Mask::createForTarget(img.get(), 1, Range(0.0, 0.0, 10.0, 10.0), 1.0,
+                                                    CAIRO_CONTENT_ALPHA);
+    EXPECT_TRUE(imgMask.isInitialized());
+    EXPECT_DOUBLE_EQ(imgMask.getDpiScale(), 3.0);
+}
+
+TEST(Mask, StrokeViewContextDpiScaleAppliesToRecordingSurface) {
+    Stroke s;
+    s.setToolType(StrokeTool::HIGHLIGHTER);
+    s.setFill(128);
+    s.setWidth(4.0);
+    s.addPoint(Point(10, 10));
+    s.addPoint(Point(40, 40));
+
+    const cairo_rectangle_t extents{0.0, 0.0, 60.0, 60.0};
+    xoj::util::CairoSurfaceSPtr recording(cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA, &extents),
+                                          xoj::util::adopt);
+    xoj::util::CairoSPtr cr(cairo_create(recording.get()), xoj::util::adopt);
+    xoj::view::StrokeView sv(&s);
+    sv.draw(xoj::view::Context::createDefault(cr.get(), 2));
+    EXPECT_EQ(cairo_status(cr.get()), CAIRO_STATUS_SUCCESS);
 }

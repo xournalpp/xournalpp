@@ -1,5 +1,7 @@
 #include "PaperFormatUtils.h"
 
+#include <cstdio>
+
 #include "util/GListView.h"
 #include "util/StringUtils.h"
 #include "util/raii/GObjectSPtr.h"
@@ -23,35 +25,45 @@ void PaperFormatUtils::loadDefaultPaperSizes(PaperFormatMenuOptionVector& paperS
     paperSizes.emplace_back(GtkPaperSizeUPtr(gtk_paper_size_new("custom_16x9_320x180mm")));
     paperSizes.emplace_back(GtkPaperSizeUPtr(gtk_paper_size_new("custom_4x3_320x240mm")));
 }
-void PaperFormatUtils::fillPaperFormatDropDown(const PaperFormatMenuOptionVector& menuOptions,
-                                               GtkComboBox* paperFormatComboBox) {
-    // Todo (gtk4) Use GtkDropDown instead and use another model accordingly
-    GtkCellRenderer* cell = gtk_cell_renderer_text_new();
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(paperFormatComboBox), cell, true);
-    gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(paperFormatComboBox), cell, "text", 0, nullptr);
 
-    GtkListStore* store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_POINTER);
-    gtk_combo_box_set_model(GTK_COMBO_BOX(paperFormatComboBox), GTK_TREE_MODEL(store));
-    g_object_unref(store);  // store is now owned by paperFormatComboBox
+xoj::util::GObjectSPtr<GListModel> PaperFormatUtils::createPaperFormatModel(
+        const PaperFormatMenuOptionVector& menuOptions) {
+    xoj::util::GObjectSPtr<GtkStringList> store(gtk_string_list_new(nullptr), xoj::util::adopt);
 
-    for (auto& menuOption: menuOptions) {
-        GtkTreeIter iter;
-        gtk_list_store_append(store, &iter);
-
-        if (menuOption.index()) {
-            auto& size = std::get<GtkPaperSizeUPtr>(menuOption);
+    for (const auto& menuOption: menuOptions) {
+        if (std::holds_alternative<GtkPaperSizeUPtr>(menuOption)) {
+            const auto& size = std::get<GtkPaperSizeUPtr>(menuOption);
 
             std::string displayName = gtk_paper_size_get_display_name(size.get());
             if (StringUtils::startsWith(displayName, "custom_")) {
                 displayName = displayName.substr(7);
             }
-            gtk_list_store_set(store, &iter, 0, displayName.c_str(), -1);
-            gtk_list_store_set(store, &iter, 1, size.get(), -1);
+            gtk_string_list_append(store.get(), displayName.c_str());
         } else {
-            // When special non-GtkPaperSize option
-            const std::string_view displayName = std::get<std::string>(menuOption);
-            gtk_list_store_set(store, &iter, 0, displayName.data(), -1);
-            gtk_list_store_set(store, &iter, 1, nullptr, -1);
+            // Special non-GtkPaperSize option
+            const std::string& displayName = std::get<std::string>(menuOption);
+            gtk_string_list_append(store.get(), displayName.c_str());
         }
     }
+
+    return xoj::util::GObjectSPtr<GListModel>(G_LIST_MODEL(store.get()), xoj::util::ref);
+}
+
+void PaperFormatUtils::fillPaperFormatDropDown(const PaperFormatMenuOptionVector& menuOptions,
+                                               GtkDropDown* paperFormatDropDown) {
+    auto model = createPaperFormatModel(menuOptions);
+    gtk_drop_down_set_model(paperFormatDropDown, model.get());
+}
+
+std::string PaperFormatUtils::formatDimension(double v) {
+    char buffer[64];
+    std::snprintf(buffer, sizeof(buffer), "%.2f", v);
+    std::string str = buffer;
+    while (!str.empty() && str.back() == '0' && str.find_first_of(".,") != std::string::npos) {
+        str.pop_back();
+    }
+    if (!str.empty() && (str.back() == '.' || str.back() == ',')) {
+        str.pop_back();
+    }
+    return str;
 }

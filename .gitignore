@@ -63,3 +63,7 @@ Debug
 # Miscellaneous
 .DS_STORE
 *~
+
+# Local agent tooling
+.agents/
+skills-lock.json

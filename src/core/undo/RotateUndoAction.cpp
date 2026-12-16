@@ -1,6 +1,7 @@
 #include "RotateUndoAction.h"
 
 #include <memory>  // for allocator, __shared_ptr_access, __share...
+#include <mutex>   // for unique_lock
 
 #include "control/Control.h"
 #include "model/Document.h"
@@ -41,15 +42,15 @@ void RotateUndoAction::applyRotation(double rotation, Document* doc) {
     }
 
     Range r;
-    doc->lock();
+    {
+        std::unique_lock<Document> lock(*doc);
 
-    for (Element* e: this->elements) {
-        r = r.unite(Range(e->getBoundingBox()));
-        e->rotate(this->x0, this->y0, rotation);
-        r = r.unite(Range(e->getBoundingBox()));
+        for (Element* e: this->elements) {
+            r = r.unite(Range(e->getBoundingBox()));
+            e->rotate(this->x0, this->y0, rotation);
+            r = r.unite(Range(e->getBoundingBox()));
+        }
     }
-
-    doc->unlock();
 
     xoj_assert(!r.empty());
     this->page->fireRangeChanged(r);

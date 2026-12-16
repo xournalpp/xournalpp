@@ -8,7 +8,8 @@ set -o pipefail
 LOCKFILE="$(dirname "$0")"/jhbuild-version.lock
 MODULEFILE="$(dirname "$0")"/xournalpp.modules
 GTK_OSX_PATCHFILE="$(dirname "$0")"/gtk-osx.patch
-GTK_MODULES="meta-gtk-osx-gtk3 gtksourceview3"
+# GTK4 stack (note: libadwaita-1 and gtksourceview-5 require matching module definitions in xournalpp.modules or gtk-osx)
+GTK_MODULES="gtk-4 adwaita-icon-theme libadwaita-1 gtksourceview-5"
 
 get_lockfile_entry() {
     local key="$1"

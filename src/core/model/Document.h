@@ -13,24 +13,26 @@
 
 #pragma once
 
+#include <atomic>         // for atomic
 #include <cstddef>        // for size_t
 #include <memory>         // for unique_ptr
 #include <shared_mutex>   // for shared_mutex
 #include <string>         // for string
+#include <thread>         // for thread
 #include <unordered_map>  // for unordered_map
 #include <vector>         // for vector
 
-#include <cairo.h>    // for cairo_surface_t
-#include <glib.h>     // for gpointer, gsize
-#include <gtk/gtk.h>  // for GtkTreeModel, GtkTreeIter, GtkT...
+#include <cairo.h>  // for cairo_surface_t
+#include <glib.h>   // for gpointer, gsize
 
 #include "pdf/base/XojPdfDocument.h"  // for XojPdfDocument
 #include "pdf/base/XojPdfPage.h"      // for XojPdfPageSPtr
 #include "util/PathUtil.h"            // for PathStorageMode
-#include "util/raii/GObjectSPtr.h"    // for GObjectSptr
+#include "util/raii/CairoWrappers.h"
 
-#include "PageRef.h"     // for PageRef
-#include "filesystem.h"  // for path
+#include "LinkDestination.h"  // for TocEntry
+#include "PageRef.h"          // for PageRef
+#include "filesystem.h"       // for path
 
 class DocumentHandler;
 class XojPdfBookmarkIterator;
@@ -84,7 +86,7 @@ public:
 
     fs::path getEvMetadataFilename() const;
 
-    GtkTreeModel* getContentsModel() const;
+    const std::vector<TocEntry>& getContents() const;
 
     void setCreateBackupOnSave(bool backup);
     bool shouldCreateBackupOnSave() const;
@@ -109,11 +111,9 @@ public:
 private:
     void buildContentsModel();
     void freeTreeContentModel();
-    static bool freeTreeContentEntry(GtkTreeModel* treeModel, GtkTreePath* path, GtkTreeIter* iter, Document* doc);
-
-    void buildTreeContentsModel(GtkTreeIter* parent, XojPdfBookmarkIterator* iter);
+    void buildTreeContentsModel(std::vector<TocEntry>& entries, XojPdfBookmarkIterator* iter);
     void updateIndexPageNumbers();
-    static bool fillPageLabels(GtkTreeModel* treeModel, GtkTreePath* path, GtkTreeIter* iter, Document* doc);
+    void fillPageLabels(std::vector<TocEntry>& entries);
 
 private:
     DocumentHandler* handler = nullptr;
@@ -156,9 +156,9 @@ private:
     void indexPdfPages();
 
     /**
-     * The bookmark contents model
+     * The bookmark contents model (table of contents tree)
      */
-    xoj::util::GObjectSPtr<GtkTreeModel> contentsModel;
+    std::vector<TocEntry> contents;
 
     /**
      *  create a backup before save
@@ -174,6 +174,7 @@ private:
      * The lock of the document
      */
     std::shared_mutex documentLock;
+    std::atomic<std::thread::id> exclusiveOwner{};
 };
 
 template <class InputIter>

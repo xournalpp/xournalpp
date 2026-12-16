@@ -58,18 +58,15 @@ jobs:
           ref: ${{ inputs.head_sha }}
       - name: 'Install dependencies (for AppImage)'
         if: ${{ inputs.build_appimage }}
-        # Building the appimage requires extra packages (to add them to the appimage)
+        # Building the appimage requires extra packages (to add them to the appimage).
+        # GTK4 has built-in Wayland/XIM input methods; include the available GTK4 Fcitx5/IBus IM modules.
         uses: ./.github/actions/install_deps_ubuntu
         with:
           gcc_version: ${{inputs.gcc_version}}
           extra_packages: >-
             ${{ inputs.extra_packages }}
-            fcitx-frontend-gtk3
-            fcitx5-frontend-gtk3
-            gcin-gtk3-immodule
-            ibus-gtk3
-            uim-data
-            uim-gtk3-immodule
+            fcitx5-frontend-gtk4
+            ibus-gtk4
       - name: 'Install dependencies (no AppImage)'
         if: ${{ ! inputs.build_appimage }}
         uses: ./.github/actions/install_deps_ubuntu

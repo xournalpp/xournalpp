@@ -1,9 +1,8 @@
 #include "VorbisConsumer.h"
 
 #include <algorithm>  // for for_each, min, max
+#include <cmath>      // for isfinite
 #include <cstddef>    // for size_t
-#include <deque>      // for _Deque_iterator
-#include <iterator>   // for back_insert_iterator, back_in...
 #include <memory>     // for unique_ptr
 #include <string>     // for string
 #include <utility>    // for move
@@ -20,15 +19,20 @@
 
 using namespace xoj;
 
+VorbisConsumer::~VorbisConsumer() { this->stop(); }
+
 auto VorbisConsumer::start(fs::path const& file) -> bool {
+    join();
+    this->stopConsumer.store(false);
+
     auto [sampleRate, channels] = this->audioQueue.getAudioAttributes();
 
-    if (sampleRate == -1) {
+    if (!std::isfinite(sampleRate) || sampleRate <= 0.0 || channels <= 0) {
         g_warning("VorbisConsumer: Timing issue - Sample rate requested before known");
         return false;
     }
 
-    SF_INFO sfInfo;
+    SF_INFO sfInfo{};
     sfInfo.channels = channels;
     sfInfo.format = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
     sfInfo.samplerate = static_cast<int>(this->settings.getAudioSampleRate());
@@ -41,24 +45,21 @@ auto VorbisConsumer::start(fs::path const& file) -> bool {
     }
 
     this->consumerThread = std::thread([this, sfFile = std::move(sfFile), channels = channels] {
-        auto lock{audioQueue.acquire_lock()};
-        auto buffer_size{size_t(64 * channels)};
+        const auto bufferSize = static_cast<size_t>(64) * static_cast<size_t>(channels);
         std::vector<float> buffer;
-        buffer.reserve(buffer_size);  // efficiency
-        float audioGain = static_cast<float>(this->settings.getAudioGain());
+        buffer.reserve(bufferSize);
+        const float audioGain = static_cast<float>(this->settings.getAudioGain());
 
-        while (!(this->stopConsumer || (audioQueue.hasStreamEnded() && audioQueue.empty()))) {
-            audioQueue.waitForProducer(lock);
-            while (audioQueue.size() > buffer_size || (audioQueue.hasStreamEnded() && !audioQueue.empty())) {
-                buffer.resize(0);
-                this->audioQueue.pop(std::back_inserter(buffer), buffer_size);
-                // apply gain
-                if (audioGain != 1.0f) {
-                    std::for_each(begin(buffer), end(buffer), [audioGain](auto& val) { val *= audioGain; });
-                }
-                sf_writef_float(sfFile.get(), buffer.data(),
-                                std::min<sf_count_t>(sf_count_t(buffer.size()) / channels, 64));
+        while (this->audioQueue.waitAndPop(buffer, bufferSize, bufferSize,
+                                           [this] { return this->stopConsumer.load(); })) {
+            if (buffer.empty()) {
+                continue;
             }
+            if (audioGain != 1.0f) {
+                std::for_each(begin(buffer), end(buffer), [audioGain](float& val) { val *= audioGain; });
+            }
+            sf_writef_float(sfFile.get(), buffer.data(),
+                            std::min<sf_count_t>(static_cast<sf_count_t>(buffer.size()) / channels, 64));
         }
     });
     return true;
@@ -72,9 +73,7 @@ void VorbisConsumer::join() {
 }
 
 void VorbisConsumer::stop() {
-    // Stop consumer
+    // Stop consumer after draining or waking immediately if needed
     this->audioQueue.signalEndOfStream();
-
-    // Wait for consumer to finish
     join();
 }

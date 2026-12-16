@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="GtkListBox" id="deviceClassBox">
+    <property name="selection-mode">none</property>
+    <property name="valign">start</property>
+    <property name="hexpand">True</property>
+    <style>
+      <class name="boxed-list" />
+    </style>
+    <child>
+      <object class="AdwComboRow" id="cbDeviceClass">
+        <property name="title" translatable="yes">Device class</property>
+        <property name="use-markup">False</property>
+        <property name="model">
+          <object class="GtkStringList">
+            <items>
+              <item translatable="yes">Disabled</item>
+              <item translatable="yes">Mouse</item>
+              <item translatable="yes">Pen</item>
+              <item translatable="yes">Eraser</item>
+              <item translatable="yes">Touchscreen</item>
+            </items>
+          </object>
+        </property>
+      </object>
+    </child>
+  </object>
+</interface>

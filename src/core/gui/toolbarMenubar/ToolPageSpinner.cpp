@@ -4,13 +4,14 @@
 #include <utility>    // for move
 
 #include <glib-object.h>  // for g_object_ref_sink
+#include <gtk/gtk.h>
 
 #include "gui/toolbarMenubar/AbstractToolItem.h"  // for AbstractToolItem
-#include "gui/widgets/SpinPageAdapter.h"          // for SpinPageAdapter
-#include "util/Assert.h"                          // for xoj_assert
+#include "gui/toolbarMenubar/ToolbarIcon.h"
+#include "gui/widgets/SpinPageAdapter.h"  // for SpinPageAdapter
+#include "util/Assert.h"                  // for xoj_assert
 #include "util/Util.h"
-#include "util/gtk4_helper.h"  // for gtk_box_append
-#include "util/i18n.h"         // for FS, _, _F, C_F
+#include "util/i18n.h"  // for FS, _, _F, C_F
 
 class ToolPageSpinner::Instance final {
 public:
@@ -109,7 +110,7 @@ void ToolPageSpinner::setPageInfo(size_t currentPage, size_t pageCount, size_t p
 auto ToolPageSpinner::getToolDisplayName() const -> std::string { return _("Page number"); }
 
 auto ToolPageSpinner::getNewToolIcon() const -> GtkWidget* {
-    return gtk_image_new_from_icon_name(iconNameHelper.iconName("page-spinner").c_str(), GTK_ICON_SIZE_SMALL_TOOLBAR);
+    return xoj::toolbar::newToolbarIcon(iconNameHelper.iconName("page-spinner").c_str());
 }
 
 auto ToolPageSpinner::createItem(bool horizontal) -> xoj::util::WidgetSPtr {

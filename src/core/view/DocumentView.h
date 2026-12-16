@@ -11,10 +11,13 @@
 
 #pragma once
 
+#include <vector>  // for vector
+
 #include <cairo.h>  // for cairo_t
 
 #include "model/PageRef.h"  // for ConstPageRef
 #include "util/ElementRange.h"
+#include "view/View.h"
 #include "view/background/BackgroundFlags.h"
 
 class PdfCache;
@@ -59,6 +62,7 @@ public:
     // API for special drawing, usually you won't call this methods
 public:
     void setPdfCache(PdfCache* cache);
+    void setMediaOverrides(const std::vector<xoj::view::MediaRenderOverride>* overrides);
 
     /**
      * Drawing first step
@@ -87,6 +91,7 @@ private:
     cairo_t* cr = nullptr;
     ConstPageRef page = nullptr;
     PdfCache* pdfCache = nullptr;
+    const std::vector<xoj::view::MediaRenderOverride>* mediaOverrides = nullptr;
     bool dontRenderEditingStroke = false;
     bool markAudioStroke = false;
 

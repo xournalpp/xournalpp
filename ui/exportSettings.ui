@@ -1,0 +1,200 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.10" />
+  <requires lib="libadwaita" version="1.4" />
+  <object class="GtkAdjustment" id="adjustmentDpi">
+    <property name="lower">72</property>
+    <property name="upper">1200</property>
+    <property name="value">300</property>
+    <property name="step-increment">10</property>
+    <property name="page-increment">10</property>
+  </object>
+  <object class="GtkAdjustment" id="adjustmentHeightWidth">
+    <property name="lower">100</property>
+    <property name="upper">10000</property>
+    <property name="value">1000</property>
+    <property name="step-increment">100</property>
+    <property name="page-increment">1000</property>
+  </object>
+  <object class="AdwWindow" id="exportDialog">
+    <property name="default-widget">btOk</property>
+    <property name="title" translatable="1">Export</property>
+    <property name="modal">1</property>
+    <property name="destroy-with-parent">1</property>
+    <property name="default-width">520</property>
+    <property name="default-height">620</property>
+    <child>
+      <object class="GtkShortcutController">
+        <child>
+          <object class="GtkShortcut">
+            <property name="trigger">Escape</property>
+            <property name="action">action(window.close)</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">0</property>
+            <property name="show-end-title-buttons">0</property>
+            <property name="title-widget">
+              <object class="AdwWindowTitle">
+                <property name="title" translatable="1">Export</property>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkButton" id="btCancel">
+                <property name="label" translatable="1">Cancel</property>
+                <property name="action-name">window.close</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="btOk">
+                <property name="label" translatable="1">Export</property>
+                <style>
+                  <class name="suggested-action" />
+                </style>
+                <child>
+                  <object class="GtkShortcutController">
+                    <property name="scope">managed</property>
+                    <child>
+                      <object class="GtkShortcut">
+                        <property name="trigger">&lt;Control&gt;Return|&lt;Control&gt;KP_Enter</property>
+                        <property name="action">signal(activate)</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwComboRow" id="cbtExportFormat">
+                    <property name="title" translatable="1">Format</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item>PDF</item>
+                          <item>PNG</item>
+                          <item>SVG</item>
+                          <item>XOJ</item>
+                        </items>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="groupPages">
+                <property name="title" translatable="1">Pages</property>
+                <child>
+                  <object class="AdwActionRow" id="rowRangeAll">
+                    <property name="title" translatable="1">All pages</property>
+                    <property name="activatable-widget">rdRangeAll</property>
+                    <child type="prefix">
+                      <object class="GtkCheckButton" id="rdRangeAll">
+                        <property name="active">1</property>
+                        <property name="valign">center</property>
+                        <property name="focusable">0</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="rowRangeCurrent">
+                    <property name="title" translatable="1">Current page</property>
+                    <property name="activatable-widget">rdRangeCurrent</property>
+                    <child type="prefix">
+                      <object class="GtkCheckButton" id="rdRangeCurrent">
+                        <property name="group">rdRangeAll</property>
+                        <property name="valign">center</property>
+                        <property name="focusable">0</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="txtPages">
+                    <property name="title" translatable="1">Custom range, such as 1-3 or 1,3,5-7</property>
+                    <property name="activates-default">1</property>
+                    <child type="prefix">
+                      <object class="GtkCheckButton" id="rdRangePages">
+                        <property name="group">rdRangeAll</property>
+                        <property name="valign">center</property>
+                        <property name="focusable">0</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup" id="groupOptions">
+                <property name="title" translatable="1">Options</property>
+                <child>
+                  <object class="AdwComboRow" id="cbBackgroundType">
+                    <property name="title" translatable="1">Background</property>
+                    <property name="tooltip-text" translatable="1" comments="Keep the order the same as in listBackgroundType and use the translation of these types in parentheses.">Export the document without any background (None) or with PDF and image backgrounds only (No ruling) or with all background types (All).</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item translatable="yes">None</item>
+                          <item translatable="yes">No ruling</item>
+                          <item translatable="yes">All</item>
+                        </items>
+                      </object>
+                    </property>
+                    <property name="selected">2</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSwitchRow" id="cbProgressiveMode">
+                    <property name="title" translatable="1">Export layers progressively</property>
+                    <property name="subtitle" translatable="1">Add the layers of each page one by one, for presentations</property>
+                    <property name="tooltip-text" translatable="1">If enabled, the layers of each page will be added one by one. The resulting PDF file can be used for a presentation.</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="cbtPdfExportBackend">
+                    <property name="title" translatable="1">Backend</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="cbQuality">
+                    <property name="title" translatable="1">Image quality</property>
+                    <property name="selected">0</property>
+                    <property name="model">
+                      <object class="GtkStringList">
+                        <items>
+                          <item translatable="yes">Resolution</item>
+                          <item translatable="yes">Width</item>
+                          <item translatable="yes">Height</item>
+                        </items>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwSpinRow" id="sbQualityValue">
+                    <property name="title" translatable="1">Resolution</property>
+                    <property name="subtitle">dpi</property>
+                    <property name="adjustment">adjustmentDpi</property>
+                    <property name="numeric">1</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

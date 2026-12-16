@@ -62,6 +62,7 @@ public:
 
     ToolType getAction() const;
     bool getDisableDrawing() const;
+    void setDisableDrawing(bool disable);
     DrawingType getDrawingType() const;
 
 private:

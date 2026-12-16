@@ -4,7 +4,6 @@
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect, g_si...
 
 #include "gui/Shadow.h"  // for Shadow
-#include "util/gtk4_helper.h"
 
 #include "SidebarPreviewLayers.h"  // for SidebarPreviewLayers
 
@@ -17,14 +16,10 @@ SidebarPreviewLayerEntry::SidebarPreviewLayerEntry(SidebarPreviewLayers* sidebar
         box(gtk_box_new(GTK_ORIENTATION_VERTICAL, 4), xoj::util::adopt),
         stacked(stacked) {
 
-#if GTK_CHECK_VERSION(4, 8, 0)
     cbVisible = gtk_check_button_new();
     GtkWidget* lbl = gtk_label_new(layerName.c_str());
     gtk_label_set_ellipsize(GTK_LABEL(lbl), PANGO_ELLIPSIZE_END);
     gtk_check_button_set_child(GTK_CHECK_BUTTON(cbVisible), lbl);
-#else
-    cbVisible = gtk_check_button_new_with_label(layerName.c_str());
-#endif
 
     callbackId = g_signal_connect(
             cbVisible, "toggled", G_CALLBACK(+[](GtkCheckButton* btn, gpointer d) {
@@ -35,12 +30,11 @@ SidebarPreviewLayerEntry::SidebarPreviewLayerEntry(SidebarPreviewLayers* sidebar
             this);
     gtk_widget_set_margin_start(cbVisible, Shadow::getShadowTopLeftSize());
 
-    // This doesn't really do it. gtk_widget_get_allocated_height() always returns 1...
-    toolbarHeight = gtk_widget_get_allocated_height(cbVisible) + Shadow::getShadowTopLeftSize() + 20;
+    int minHeight = 0;
+    gtk_widget_measure(cbVisible, GTK_ORIENTATION_VERTICAL, -1, &minHeight, nullptr, nullptr, nullptr);
+    toolbarHeight = minHeight + Shadow::getShadowTopLeftSize() + 20;
     gtk_box_append(GTK_BOX(box.get()), this->button.get());
     gtk_box_append(GTK_BOX(box.get()), cbVisible);
-
-    gtk_widget_show_all(box.get());
 }
 
 SidebarPreviewLayerEntry::~SidebarPreviewLayerEntry() {

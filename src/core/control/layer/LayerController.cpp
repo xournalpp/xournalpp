@@ -142,7 +142,9 @@ void LayerController::fireLayerVisibilityChanged() {
     for (LayerCtrlListener* l: this->listener) { l->layerVisibilityChanged(); }
 
     // Rerenders the page - Todo: make this another listener
-    control->getWindow()->getXournal()->layerChanged(selectedPage);
+    if (auto* win = control->getWindow()) {
+        win->getXournal()->layerChanged(selectedPage);
+    }
 }
 
 void LayerController::fireSelectedLayerChanged() {
@@ -166,10 +168,14 @@ void LayerController::hideAllLayer() { showOrHideAllLayer(false); }
  * Show / Hide all layer on the current page
  */
 void LayerController::showOrHideAllLayer(bool show) {
-    auto lock = std::unique_lock(*control->getDocument());
-    PageRef page = getCurrentPage();
-    for (Layer::Index i = 1; i <= page->getLayerCount(); i++) { page->setLayerVisible(i, show); }
-    lock.unlock();
+    {
+        auto lock = std::unique_lock(*control->getDocument());
+        PageRef page = getCurrentPage();
+        if (!page) {
+            return;
+        }
+        for (Layer::Index i = 1; i <= page->getLayerCount(); i++) { page->setLayerVisible(i, show); }
+    }
 
     fireLayerVisibilityChanged();
 }
@@ -356,7 +362,14 @@ auto LayerController::getCurrentPage() const -> PageRef { return control->getDoc
 auto LayerController::getCurrentPageId() const -> size_t { return selectedPage; }
 
 void LayerController::setLayerVisible(Layer::Index layerId, bool visible) {
-    getCurrentPage()->setLayerVisible(layerId, visible);
+    {
+        auto lock = std::unique_lock(*control->getDocument());
+        PageRef page = getCurrentPage();
+        if (!page) {
+            return;
+        }
+        page->setLayerVisible(layerId, visible);
+    }
     fireLayerVisibilityChanged();
 }
 
