@@ -24,7 +24,8 @@ void GeometryToolView::draw(cairo_t* cr) const {
 
     if (!mask.isInitialized() ||
         mask.getDpiScale() != Mask::targetDpiScale(cairo_get_target(cr), this->parent->getDpiScaleFactor())) {
-        // Initialize the mask on first call, when the geometry tool changes size, when zooming, or on HiDPI scale change
+        // Initialize the mask on first call, when the geometry tool changes size, when zooming, or on HiDPI scale
+        // change
         mask = createMask(cr);
         this->drawGeometryTool(mask.get());
     }

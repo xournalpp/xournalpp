@@ -28,7 +28,6 @@
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
-
 #include <wayland-client.h>
 #include <xkbcommon/xkbcommon.h>
 
@@ -75,14 +74,18 @@ static int setup_keymap(void) {
     xctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
     struct xkb_rule_names names = {.rules = "evdev", .model = "pc105", .layout = "us", .variant = "", .options = ""};
     xmap = xkb_keymap_new_from_names(xctx, &names, XKB_KEYMAP_COMPILE_NO_FLAGS);
-    if (!xmap) return -1;
+    if (!xmap)
+        return -1;
     char* str = xkb_keymap_get_as_string(xmap, XKB_KEYMAP_FORMAT_TEXT_V1);
-    if (!str) return -1;
+    if (!str)
+        return -1;
     size_t len = strlen(str) + 1;
     int fd = memfd_create("xopp-inject-keymap", MFD_CLOEXEC);
-    if (fd < 0 || ftruncate(fd, (off_t)len) < 0) return -1;
+    if (fd < 0 || ftruncate(fd, (off_t)len) < 0)
+        return -1;
     void* m = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (m == MAP_FAILED) return -1;
+    if (m == MAP_FAILED)
+        return -1;
     memcpy(m, str, len);
     munmap(m, len);
     free(str);
@@ -124,7 +127,8 @@ static xkb_keysym_t sym_from_name(const char* name) {
 /* A wlroots virtual keyboard does not derive wl_keyboard.modifiers from raw key events: track the modifier state
  * ourselves with xkbcommon and push it explicitly, exactly like a physical keyboard's compositor would. */
 static void send_key(uint32_t evcode, int down) {
-    zwp_virtual_keyboard_v1_key(kbd, now_ms(), evcode, down ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED);
+    zwp_virtual_keyboard_v1_key(kbd, now_ms(), evcode,
+                                down ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED);
     xkb_state_update_key(xstate, evcode + 8, down ? XKB_KEY_DOWN : XKB_KEY_UP);
     uint32_t dep = xkb_state_serialize_mods(xstate, XKB_STATE_MODS_DEPRESSED);
     uint32_t lat = xkb_state_serialize_mods(xstate, XKB_STATE_MODS_LATCHED);
@@ -132,7 +136,10 @@ static void send_key(uint32_t evcode, int down) {
     uint32_t grp = xkb_state_serialize_layout(xstate, XKB_STATE_LAYOUT_EFFECTIVE);
     if (dep != last_dep || lat != last_lat || lock != last_lock || grp != last_grp) {
         zwp_virtual_keyboard_v1_modifiers(kbd, dep, lat, lock, grp);
-        last_dep = dep; last_lat = lat; last_lock = lock; last_grp = grp;
+        last_dep = dep;
+        last_lat = lat;
+        last_lock = lock;
+        last_grp = grp;
     }
 }
 
@@ -140,7 +147,8 @@ static int key_event(const char* name, int down) {
     xkb_keysym_t s = sym_from_name(name);
     uint32_t code;
     int lvl;
-    if (s == XKB_KEY_NoSymbol || find_key(s, &code, &lvl)) return -1;
+    if (s == XKB_KEY_NoSymbol || find_key(s, &code, &lvl))
+        return -1;
     send_key(code, down);
     wl_display_flush(display);
     return 0;
@@ -150,7 +158,8 @@ static int key_tap(const char* name) {
     xkb_keysym_t s = sym_from_name(name);
     uint32_t code, shift;
     int lvl, shiftlvl;
-    if (s == XKB_KEY_NoSymbol || find_key(s, &code, &lvl)) return -1;
+    if (s == XKB_KEY_NoSymbol || find_key(s, &code, &lvl))
+        return -1;
     int needShift = lvl == 1;
     if (needShift) {
         find_key(XKB_KEY_Shift_L, &shift, &shiftlvl);
@@ -160,7 +169,8 @@ static int key_tap(const char* name) {
     wl_display_flush(display);
     sleep_ms(8);
     send_key(code, 0);
-    if (needShift) send_key(shift, 0);
+    if (needShift)
+        send_key(shift, 0);
     wl_display_flush(display);
     return 0;
 }
@@ -185,15 +195,19 @@ static const char* utf8_name(const char** p, char* buf) {
 }
 
 static int parse_btn(const char* s) {
-    if (!strcmp(s, "left")) return 0x110;
-    if (!strcmp(s, "right")) return 0x111;
-    if (!strcmp(s, "middle")) return 0x112;
+    if (!strcmp(s, "left"))
+        return 0x110;
+    if (!strcmp(s, "right"))
+        return 0x111;
+    if (!strcmp(s, "middle"))
+        return 0x112;
     return (int)strtol(s, NULL, 0);
 }
 
 static void handle(char* line) {
     char* nl = strchr(line, '\n');
-    if (nl) *nl = 0;
+    if (nl)
+        *nl = 0;
     char cmd[32] = {0};
     char a1[256] = {0}, a2[64] = {0};
     int n = sscanf(line, "%31s %255s %63s", cmd, a1, a2);
@@ -214,7 +228,8 @@ static void handle(char* line) {
         double v = atof(a2);
         if (!strcmp(cmd, "s")) {
             zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_WHEEL);
-            zwlr_virtual_pointer_v1_axis_discrete(ptr, now_ms(), axis, wl_fixed_from_double(v * 15.0), (int32_t)(v < 0 ? -1 : 1) * (int32_t)(v < 0 ? -v : v));
+            zwlr_virtual_pointer_v1_axis_discrete(ptr, now_ms(), axis, wl_fixed_from_double(v * 15.0),
+                                                  (int32_t)(v < 0 ? -1 : 1) * (int32_t)(v < 0 ? -v : v));
         } else {
             zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_FINGER);
             zwlr_virtual_pointer_v1_axis(ptr, now_ms(), axis, wl_fixed_from_double(v));
@@ -240,12 +255,15 @@ static void handle(char* line) {
         }
     } else if (!strcmp(cmd, "type")) {
         const char* p = line + 4;
-        if (*p == ' ') p++;
+        if (*p == ' ')
+            p++;
         while (*p) {
             char nm[16];
             const char* name = utf8_name(&p, nm);
-            if (!strcmp(name, " ")) name = "space";
-            else if (!strcmp(name, "\t")) name = "Tab";
+            if (!strcmp(name, " "))
+                name = "space";
+            else if (!strcmp(name, "\t"))
+                name = "Tab";
             if (key_tap(name)) {
                 printf("err keysym %s\n", name);
                 fflush(stdout);
@@ -273,8 +291,10 @@ static void handle(char* line) {
 
 int main(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; i += 2) {
-        if (!strcmp(argv[i], "-W")) ext_w = (uint32_t)atoi(argv[i + 1]);
-        else if (!strcmp(argv[i], "-H")) ext_h = (uint32_t)atoi(argv[i + 1]);
+        if (!strcmp(argv[i], "-W"))
+            ext_w = (uint32_t)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "-H"))
+            ext_h = (uint32_t)atoi(argv[i + 1]);
     }
     display = wl_display_connect(NULL);
     if (!display) {

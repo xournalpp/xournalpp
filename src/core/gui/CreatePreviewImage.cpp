@@ -17,8 +17,7 @@ auto createPreviewImage(const PageType& pt) -> GtkWidget* {
 
     cairo_scale(cr, zoom, zoom);
 
-    xoj::view::BackgroundView::drawRuled(cr, PREVIEW_WIDTH / zoom, PREVIEW_HEIGHT / zoom, Colors::white, pt,
-                                         1. / zoom);
+    xoj::view::BackgroundView::drawRuled(cr, PREVIEW_WIDTH / zoom, PREVIEW_HEIGHT / zoom, Colors::white, pt, 1. / zoom);
 
     cairo_identity_matrix(cr);
 

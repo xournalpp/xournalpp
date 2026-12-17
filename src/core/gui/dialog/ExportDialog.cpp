@@ -98,9 +98,8 @@ ExportDialog::ExportDialog(GladeSearchpath* gladeSearchPath, size_t currentPage,
 
     // The format is the first thing to settle
     // (grabbed once mapped: a list box only tracks its cursor row from real focus changes)
-    g_signal_connect_after(window.get(), "map", G_CALLBACK(+[](GtkWidget*, gpointer format) {
-                               gtk_widget_grab_focus(GTK_WIDGET(format));
-                           }),
+    g_signal_connect_after(window.get(), "map",
+                           G_CALLBACK(+[](GtkWidget*, gpointer format) { gtk_widget_grab_focus(GTK_WIDGET(format)); }),
                            builder.get("cbtExportFormat"));
 
     /**
@@ -183,7 +182,8 @@ void ExportDialog::onSuccessCallback(ExportDialog* self) {
 
     self->confirmed = true;
     self->parameters = std::make_unique<ExportParameters>();
-    self->parameters->progressiveMode = adw_switch_row_get_active(ADW_SWITCH_ROW(self->builder.get("cbProgressiveMode")));
+    self->parameters->progressiveMode =
+            adw_switch_row_get_active(ADW_SWITCH_ROW(self->builder.get("cbProgressiveMode")));
     self->parameters->backgroundType = static_cast<ExportBackgroundType>(
             adw_combo_row_get_selected(ADW_COMBO_ROW(self->builder.get("cbBackgroundType"))));
     self->parameters->pageRanges = [self]() {
@@ -209,7 +209,8 @@ void ExportDialog::onSuccessCallback(ExportDialog* self) {
                                                                         PdfExportBackend::DEFAULT_ID_STRING;
     self->parameters->pdfExportBackend = PdfExportBackend::fromString(backendId);
     self->parameters->qualityParameter = RasterImageQualityParameter(
-            static_cast<ExportQualityCriterion>(adw_combo_row_get_selected(ADW_COMBO_ROW(self->builder.get("cbQuality")))),
+            static_cast<ExportQualityCriterion>(
+                    adw_combo_row_get_selected(ADW_COMBO_ROW(self->builder.get("cbQuality")))),
             static_cast<int>(adw_spin_row_get_value(ADW_SPIN_ROW(self->builder.get("sbQualityValue")))));
     self->parameters->format = readFormat(ADW_COMBO_ROW(self->builder.get("cbtExportFormat")));
     gtk_window_close(self->window.get());

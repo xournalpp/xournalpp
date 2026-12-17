@@ -14,11 +14,12 @@
 #include <cstdint>   // for uint64_t
 #include <optional>  // for optional
 
-#include <cairo.h>   // for cairo_surface_t
+#include <cairo.h>    // for cairo_surface_t
 #include <gtk/gtk.h>  // for GtkWidget
 
-#include "Job.h"  // for Job, JobType
 #include "gui/MediaAnimationController.h"
+
+#include "Job.h"  // for Job, JobType
 
 class XojPageView;
 namespace xoj::util {

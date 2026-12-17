@@ -71,8 +71,7 @@ public:
     }
 
     [[nodiscard]] constexpr bool empty() const {
-        return this->minX == std::numeric_limits<double>::max() &&
-               this->minY == std::numeric_limits<double>::max() &&
+        return this->minX == std::numeric_limits<double>::max() && this->minY == std::numeric_limits<double>::max() &&
                this->maxX == std::numeric_limits<double>::lowest() &&
                this->maxY == std::numeric_limits<double>::lowest();
     }

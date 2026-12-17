@@ -7,7 +7,7 @@
 #include <string>  // for string
 
 #include "control/jobs/Scheduler.h"  // for JOB_PRIORITY_URGENT, JOB_PRIORIT...
-#include "gui/PageView.h"              // for XojPageView
+#include "gui/PageView.h"            // for XojPageView
 
 #include "PreviewJob.h"  // for PreviewJob
 #include "RenderJob.h"   // for RenderJob

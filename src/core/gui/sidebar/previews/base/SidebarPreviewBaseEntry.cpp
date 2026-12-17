@@ -76,8 +76,7 @@ SidebarPreviewBaseEntry::SidebarPreviewBaseEntry(SidebarPreviewBase* sidebar, co
     gtk_widget_add_controller(this->button.get(), GTK_EVENT_CONTROLLER(rightClick));
 
     this->scaleNotifyId = g_signal_connect(
-            this->button.get(), "notify::scale-factor",
-            G_CALLBACK(+[](GObject* obj, GParamSpec*, gpointer self) {
+            this->button.get(), "notify::scale-factor", G_CALLBACK(+[](GObject* obj, GParamSpec*, gpointer self) {
                 auto* entry = static_cast<SidebarPreviewBaseEntry*>(self);
                 if (!gtk_widget_get_root(GTK_WIDGET(obj))) {
                     return;

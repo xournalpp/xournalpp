@@ -1,11 +1,11 @@
 #include "SelectOpacityDialog.h"
 
+#include <string>
+
 #include <adwaita.h>
 #include <cairo.h>        // for cairo_set_operator, cairo_rectangle, cairo_...
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 #include <glib.h>         // for gdouble
-
-#include <string>
 
 #include "gui/Builder.h"
 #include "util/GtkUtil.h"

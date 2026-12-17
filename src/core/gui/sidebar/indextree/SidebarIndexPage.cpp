@@ -271,14 +271,13 @@ void SidebarIndexPage::documentChanged(DocumentChangeType type) {
         }
 
         // gtk_single_selection_new takes ownership of its model argument, so ref treeModel
-        this->selectionModel.reset(
-                gtk_single_selection_new(G_LIST_MODEL(g_object_ref(this->treeModel.get()))), xoj::util::adopt);
+        this->selectionModel.reset(gtk_single_selection_new(G_LIST_MODEL(g_object_ref(this->treeModel.get()))),
+                                   xoj::util::adopt);
         gtk_single_selection_set_autoselect(this->selectionModel.get(), FALSE);
         gtk_single_selection_set_can_unselect(this->selectionModel.get(), TRUE);
 
-        this->selectHandler =
-                g_signal_connect(this->selectionModel.get(), "notify::selected-item", G_CALLBACK(onSelectionChanged),
-                                 this);
+        this->selectHandler = g_signal_connect(this->selectionModel.get(), "notify::selected-item",
+                                               G_CALLBACK(onSelectionChanged), this);
 
         gtk_list_view_set_model(GTK_LIST_VIEW(this->listViewBookmarks.get()),
                                 GTK_SELECTION_MODEL(this->selectionModel.get()));

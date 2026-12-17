@@ -196,8 +196,7 @@ static void setPagePdfBackground(const PageRef& page, size_t pdfPageNr, Document
             page->setBackgroundPdfPageNr(pdfPageNr);
             page->setSize(p->getWidth(), p->getHeight());
         } else {
-            g_warning("PageBackgroundChangeController::setPagePdfBackground(): failed to load PDF page %zu",
-                      pdfPageNr);
+            g_warning("PageBackgroundChangeController::setPagePdfBackground(): failed to load PDF page %zu", pdfPageNr);
         }
     } else {
         g_warning("PageBackgroundChangeController::setPagePdfBackground() with past-the-end PDF page number");

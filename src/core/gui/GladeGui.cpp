@@ -37,8 +37,8 @@ GladeGui::GladeGui(GladeSearchpath* gladeSearchPath, const std::string& glade, c
     builder.reset(gtk_builder_new(), xoj::util::adopt);
 
     if (!gtk_builder_add_from_file(builder.get(), char_cast(filepath.u8string().c_str()), &error)) {
-        std::string msg = FS(_F("Error loading UI file \"{1}\" (try to load \"{2}\")") % glade %
-                             char_cast(filepath.u8string()));
+        std::string msg =
+                FS(_F("Error loading UI file \"{1}\" (try to load \"{2}\")") % glade % char_cast(filepath.u8string()));
 
         if (error != nullptr) {
             msg += "\n";

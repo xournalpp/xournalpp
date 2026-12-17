@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include <atomic>   // for atomic
+#include <atomic>  // for atomic
 #include <cstddef>  // for ptrdiff_t
 #include <memory>   // for unique_ptr
 #include <mutex>    // for mutex

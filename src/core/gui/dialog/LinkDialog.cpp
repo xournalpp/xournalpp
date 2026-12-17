@@ -8,8 +8,8 @@
 #include "control/Control.h"           // for Control
 #include "gui/Builder.h"               // for Builder
 #include "gui/GladeSearchpath.h"       // for GladeSearchPath
-#include "util/i18n.h"                 // for _
 #include "util/glib_casts.h"           // for wrap_for_g_callback_v
+#include "util/i18n.h"                 // for _
 #include "util/raii/CStringWrapper.h"  // for OwnedCString
 
 constexpr auto UI_FILE = "linkDialog.ui";
@@ -101,21 +101,21 @@ LinkDialog::LinkDialog(Control* control, std::function<void(LinkDialog*)> callba
 
     // Enter adds a line break in the text field: Ctrl+Enter inserts the link from there
     auto* keys = gtk_event_controller_key_new();
-    g_signal_connect(keys, "key-pressed",
-                     G_CALLBACK(+[](GtkEventControllerKey*, guint key, guint, GdkModifierType state,
-                                    gpointer data) -> gboolean {
-                         if ((state & gtk_accelerator_get_default_mod_mask()) == GDK_CONTROL_MASK &&
-                             (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter || key == GDK_KEY_ISO_Enter)) {
-                             static_cast<LinkDialog*>(data)->okButtonPressed();
-                             return true;
-                         }
-                         return false;
-                     }),
-                     this);
+    g_signal_connect(
+            keys, "key-pressed",
+            G_CALLBACK(+[](GtkEventControllerKey*, guint key, guint, GdkModifierType state, gpointer data) -> gboolean {
+                if ((state & gtk_accelerator_get_default_mod_mask()) == GDK_CONTROL_MASK &&
+                    (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter || key == GDK_KEY_ISO_Enter)) {
+                    static_cast<LinkDialog*>(data)->okButtonPressed();
+                    return true;
+                }
+                return false;
+            }),
+            this);
     gtk_widget_add_controller(GTK_WIDGET(this->textInput), keys);
 
-    g_signal_connect_swapped(this->fontButton, "notify::font-desc", G_CALLBACK(+[](LinkDialog* self) { self->updateStyleSummary(); }),
-                             this);
+    g_signal_connect_swapped(this->fontButton, "notify::font-desc",
+                             G_CALLBACK(+[](LinkDialog* self) { self->updateStyleSummary(); }), this);
     this->updateStyleSummary();
     gtk_window_set_focus(this->linkDialog.get(), GTK_WIDGET(this->textInput));
 

@@ -44,10 +44,8 @@ ImagesDialog::ImagesDialog(GladeSearchpath* gladeSearchPath, Document* doc, Sett
     gtk_box_append(optionsBox, fileList);
     fileChooserRow = fileRow;
 
-    g_signal_connect(fileRow, "activated", G_CALLBACK(+[](AdwActionRow*, gpointer d) {
-                         static_cast<ImagesDialog*>(d)->chooseFile();
-                     }),
-                     this);
+    g_signal_connect(fileRow, "activated",
+                     G_CALLBACK(+[](AdwActionRow*, gpointer d) { static_cast<ImagesDialog*>(d)->chooseFile(); }), this);
 
     if (!entries.empty()) {
         GtkWidget* lbl = gtk_label_new(_("Used in this document"));
@@ -119,8 +117,7 @@ auto ImagesDialog::isImageAlreadyInTheList(BackgroundImage& image) -> bool {
 void ImagesDialog::chooseFile() {
     auto* dlg = this;
     xoj::OpenDlg::showOpenImageDialog(
-            dlg->window.get(), dlg->settings, true,
-            [dlg, alive = aliveFlag.token()](fs::path p, bool attach) {
+            dlg->window.get(), dlg->settings, true, [dlg, alive = aliveFlag.token()](fs::path p, bool attach) {
                 if (!alive) {
                     return;
                 }

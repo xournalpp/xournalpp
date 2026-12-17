@@ -48,13 +48,10 @@ auto tokenCount(const std::string& q) -> int {
 }
 
 auto isRecentFileEntry(const xoj::menu::MenuCommand& c) -> bool {
-    return c.action == "win.open-file-at" || c.action == "win.remove-file-at" ||
-           c.action == "win.clear-recent-files";
+    return c.action == "win.open-file-at" || c.action == "win.remove-file-at" || c.action == "win.clear-recent-files";
 }
 
-auto rowIndex(GtkListBoxRow* row) -> int {
-    return GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), INDEX_KEY)) - 1;
-}
+auto rowIndex(GtkListBoxRow* row) -> int { return GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), INDEX_KEY)) - 1; }
 }  // namespace
 
 CommandPalette::CommandPalette(GtkWindow* window, GtkWidget* anchor, std::function<GMenuModel*()> model,
@@ -127,9 +124,9 @@ CommandPalette::CommandPalette(GtkWindow* window, GtkWidget* anchor, std::functi
 
     gtk_popover_set_child(GTK_POPOVER(popover), box);
 
-    g_signal_connect(entry, "search-changed",
-                     G_CALLBACK(+[](GtkSearchEntry*, gpointer self) { static_cast<CommandPalette*>(self)->refilter(); }),
-                     this);
+    g_signal_connect(
+            entry, "search-changed",
+            G_CALLBACK(+[](GtkSearchEntry*, gpointer self) { static_cast<CommandPalette*>(self)->refilter(); }), this);
     g_signal_connect(entry, "activate", G_CALLBACK(+[](GtkSearchEntry*, gpointer self) {
                          auto* p = static_cast<CommandPalette*>(self);
                          // Enter runs the selected row only; with no confident match nothing is preselected.

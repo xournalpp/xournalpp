@@ -12,7 +12,7 @@
 #include "control/Control.h"                      // for Control
 #include "control/settings/Settings.h"            // for Settings
 #include "control/tools/CursorSelectionType.h"    // for CURSOR_SELECTION_TO...
-#include "gui/MediaAnimationController.h"          // for MediaAnimationController
+#include "gui/MediaAnimationController.h"         // for MediaAnimationController
 #include "gui/PageView.h"                         // for XojPageView
 #include "gui/XournalView.h"                      // for XournalView
 #include "model/Element.h"                        // for Element, Element::I...
@@ -55,8 +55,7 @@ EditSelectionContents::EditSelectionContents(Rectangle<double> bounds, Rectangle
         sourceView(sourceView),
         xournal(sourceView ? sourceView->getXournal() : nullptr) {
 
-    this->restoreLineWidth =
-            this->xournal->getControl()->getSettings()->getRestoreLineWidthEnabled();
+    this->restoreLineWidth = this->xournal->getControl()->getSettings()->getRestoreLineWidthEnabled();
 }
 
 EditSelectionContents::~EditSelectionContents() {

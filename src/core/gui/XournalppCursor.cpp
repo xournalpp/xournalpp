@@ -15,11 +15,11 @@
 #include "control/settings/SettingsEnums.h"  // for STYLUS_CURSOR_BIG, STYLU...
 #include "control/zoom/ZoomControl.h"        // for ZoomControl
 #include "gui/EraserCursor.h"
-#include "gui/MainWindow.h"        // for MainWindow
-#include "util/Color.h"            // for argb_to_GdkRGBA, rgb_to_...
-#include "util/GtkUtil.h"          // for cairoSurfaceToGdkTexture
+#include "gui/MainWindow.h"         // for MainWindow
+#include "util/Color.h"             // for argb_to_GdkRGBA, rgb_to_...
+#include "util/GtkUtil.h"           // for cairoSurfaceToGdkTexture
 #include "util/raii/GObjectSPtr.h"  // for GObjectSPtr
-#include "util/safe_casts.h"       // for ceil_cast, round_cast
+#include "util/safe_casts.h"        // for ceil_cast, round_cast
 
 #include "XournalView.h"  // for XournalView
 

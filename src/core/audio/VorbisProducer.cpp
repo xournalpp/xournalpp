@@ -39,7 +39,8 @@ auto VorbisProducer::start(fs::path const& file, unsigned int timestamp) -> bool
         return false;
     }
 
-    const sf_count_t seekPosition = (static_cast<sf_count_t>(sfInfo.samplerate) * static_cast<sf_count_t>(timestamp)) / 1000;
+    const sf_count_t seekPosition =
+            (static_cast<sf_count_t>(sfInfo.samplerate) * static_cast<sf_count_t>(timestamp)) / 1000;
 
     if (seekPosition < sfInfo.frames) {
         sf_seek(sfFile.get(), seekPosition, SEEK_SET);
@@ -62,8 +63,7 @@ auto VorbisProducer::start(fs::path const& file, unsigned int timestamp) -> bool
             }
             sampleBuffer.resize(size_t(numFrames * sfInfo.channels));
 
-            if (!this->audioQueue.waitUntilBelow(sample_buffer_size,
-                                                 [this] { return this->stopProducer.load(); })) {
+            if (!this->audioQueue.waitUntilBelow(sample_buffer_size, [this] { return this->stopProducer.load(); })) {
                 break;
             }
 

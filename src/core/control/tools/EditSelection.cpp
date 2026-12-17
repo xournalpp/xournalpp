@@ -1069,7 +1069,8 @@ auto EditSelection::getPaintBoundsInView() const -> Range {
     const double sinA = std::sin(this->rotation);
 
     Range rg;
-    const std::array<std::pair<double, double>, 4> corners{{{left, top}, {right, top}, {right, bottom}, {left, bottom}}};
+    const std::array<std::pair<double, double>, 4> corners{
+            {{left, top}, {right, top}, {right, bottom}, {left, bottom}}};
     for (const auto& [cx, cy]: corners) {
         const double dx = cx - rx;
         const double dy = cy - ry;

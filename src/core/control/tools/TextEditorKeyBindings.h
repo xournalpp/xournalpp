@@ -14,11 +14,11 @@
 #include <cstdint>
 #include <unordered_map>
 
+#include <gdk/gdk.h>
 #include <gdk/gdkevents.h>
 #include <gdk/gdkkeysyms.h>
 
 #include "gui/inputdevices/InputEvents.h"
-#include <gdk/gdk.h>
 
 #include "TextEditor.h"
 

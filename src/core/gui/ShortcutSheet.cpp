@@ -1,16 +1,14 @@
 #include "ShortcutSheet.h"
 
 #include <algorithm>
-
 #include <map>
 #include <string>
 #include <vector>
 
 #include <glib/gi18n.h>
 
-#include "gui/menus/MenuIndex.h"
-
 #include "gui/inputdevices/BareKeyShortcuts.h"
+#include "gui/menus/MenuIndex.h"
 
 namespace {
 constexpr const char* SEARCH_KEY = "xopp-shortcut-search";

@@ -11,15 +11,15 @@
 
 #pragma once
 
-#include <atomic>   // for atomic
-#include <cstddef>  // for size_t
-#include <cstdint>  // for uint64_t
-#include <limits>   // for numeric_limits
-#include <memory>   // for unique_ptr
+#include <atomic>    // for atomic
+#include <cstddef>   // for size_t
+#include <cstdint>   // for uint64_t
+#include <limits>    // for numeric_limits
+#include <memory>    // for unique_ptr
 #include <optional>  // for optional
-#include <string>   // for string
-#include <utility>  // for pair
-#include <vector>   // for vector
+#include <string>    // for string
+#include <utility>   // for pair
+#include <vector>    // for vector
 
 #include <gdk/gdk.h>  // for GdkEventKey, GdkEventExpose
 #include <glib.h>     // for gboolean
@@ -27,6 +27,7 @@
 
 #include "control/zoom/ZoomListener.h"     // for ZoomListener
 #include "gui/inputdevices/InputEvents.h"  // for KeyEvent
+#include "gui/widgets/ColorPickLoupe.h"    // for ColorPickLoupe
 #include "model/DocumentChangeType.h"      // for DocumentChangeType
 #include "model/DocumentListener.h"        // for DocumentListener
 #include "model/PageRef.h"                 // for PageRef
@@ -35,9 +36,8 @@
 #include "util/Point.h"                    // for Point
 #include "util/Range.h"                    // for Range
 #include "util/Rectangle.h"                // for Rectangle
-#include "gui/widgets/ColorPickLoupe.h"      // for ColorPickLoupe
-#include "util/raii/CairoWrappers.h"          // for CairoSurfaceSPtr
 #include "util/Util.h"                     // for npos
+#include "util/raii/CairoWrappers.h"       // for CairoSurfaceSPtr
 #include "util/raii/GObjectSPtr.h"
 #include "util/raii/GSourceURef.h"
 

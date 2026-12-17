@@ -4,8 +4,8 @@
 #include <iostream>
 
 auto ViewMode::operator==(const ViewMode& other) const -> bool {
-    return (this->goFullscreen == other.goFullscreen) &&
-           (this->showToolbar == other.showToolbar) && (this->showSidebar == other.showSidebar);
+    return (this->goFullscreen == other.goFullscreen) && (this->showToolbar == other.showToolbar) &&
+           (this->showSidebar == other.showSidebar);
 }
 
 struct ViewMode settingsStringToViewMode(std::string viewModeString) {

@@ -67,8 +67,8 @@ TEST(Mask, CreateForTargetUsesFallbackDpiScaleOnRecordingSurface) {
                                           xoj::util::adopt);
     EXPECT_DOUBLE_EQ(xoj::view::Mask::targetDpiScale(recording.get(), 2), 2.0);
 
-    auto recMask = xoj::view::Mask::createForTarget(recording.get(), 2, Range(0.0, 0.0, 50.0, 50.0), 1.0,
-                                                    CAIRO_CONTENT_ALPHA);
+    auto recMask =
+            xoj::view::Mask::createForTarget(recording.get(), 2, Range(0.0, 0.0, 50.0, 50.0), 1.0, CAIRO_CONTENT_ALPHA);
     EXPECT_TRUE(recMask.isInitialized());
     EXPECT_DOUBLE_EQ(recMask.getDpiScale(), 2.0);
     EXPECT_EQ(recMask.getEstimatedMemoryBytes(), 10000U);
@@ -76,8 +76,8 @@ TEST(Mask, CreateForTargetUsesFallbackDpiScaleOnRecordingSurface) {
     xoj::util::CairoSurfaceSPtr img(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64), xoj::util::adopt);
     cairo_surface_set_device_scale(img.get(), 3.0, 3.0);
     EXPECT_DOUBLE_EQ(xoj::view::Mask::targetDpiScale(img.get(), 1), 3.0);
-    auto imgMask = xoj::view::Mask::createForTarget(img.get(), 1, Range(0.0, 0.0, 10.0, 10.0), 1.0,
-                                                    CAIRO_CONTENT_ALPHA);
+    auto imgMask =
+            xoj::view::Mask::createForTarget(img.get(), 1, Range(0.0, 0.0, 10.0, 10.0), 1.0, CAIRO_CONTENT_ALPHA);
     EXPECT_TRUE(imgMask.isInitialized());
     EXPECT_DOUBLE_EQ(imgMask.getDpiScale(), 3.0);
 }

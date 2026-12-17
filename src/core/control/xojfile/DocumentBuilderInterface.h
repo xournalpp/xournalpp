@@ -63,8 +63,7 @@ public:
     virtual void finalizeText() = 0;
     virtual void addImageLegacy(double left, double top, double right, double bottom,
                                 std::optional<xoj::util::Size<double>> size) = 0;
-    virtual void addImage(xoj::util::Matrix matrix,
-                          std::optional<xoj::util::Size<double>> size = std::nullopt) = 0;
+    virtual void addImage(xoj::util::Matrix matrix, std::optional<xoj::util::Size<double>> size = std::nullopt) = 0;
     virtual void setImageData(std::string data) = 0;
     virtual void setImageAttachment(const fs::path& filename) = 0;
     virtual void finalizeImage() = 0;

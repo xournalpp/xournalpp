@@ -76,5 +76,6 @@ private:
     std::shared_ptr<LinksCache> linksCache = std::make_shared<LinksCache>();
     PopplerPage* page;
     PopplerDocument* document;
-    std::shared_ptr<std::mutex> mutex;  ///< Poppler doesn't support parallel operations. Lock this mutex for Poppler calls
+    std::shared_ptr<std::mutex>
+            mutex;  ///< Poppler doesn't support parallel operations. Lock this mutex for Poppler calls
 };

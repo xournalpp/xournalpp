@@ -28,9 +28,7 @@ public:
     AliveToken() noexcept = default;
     explicit AliveToken(std::shared_ptr<const std::atomic<bool>> flag) noexcept: flag(std::move(flag)) {}
 
-    [[nodiscard]] bool isAlive() const noexcept {
-        return flag != nullptr && flag->load(std::memory_order_acquire);
-    }
+    [[nodiscard]] bool isAlive() const noexcept { return flag != nullptr && flag->load(std::memory_order_acquire); }
     explicit operator bool() const noexcept { return isAlive(); }
 
 private:
@@ -53,9 +51,7 @@ public:
 
     [[nodiscard]] AliveToken token() const noexcept { return AliveToken{flag}; }
 
-    [[nodiscard]] bool isAlive() const noexcept {
-        return flag != nullptr && flag->load(std::memory_order_acquire);
-    }
+    [[nodiscard]] bool isAlive() const noexcept { return flag != nullptr && flag->load(std::memory_order_acquire); }
 
     void invalidate() noexcept {
         if (flag) {

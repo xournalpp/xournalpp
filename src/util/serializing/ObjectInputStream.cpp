@@ -20,8 +20,7 @@ T ObjectInputStream::readType() {
     static_assert(std::is_trivially_copyable_v<T>);
     if (remaining() < sizeof(T)) {
         std::ostringstream oss;
-        oss << "End reached: trying to read " << sizeof(T) << " bytes while only " << remaining()
-            << " bytes available";
+        oss << "End reached: trying to read " << sizeof(T) << " bytes while only " << remaining() << " bytes available";
         throw InputStreamException(oss.str(), __FILE__, __LINE__);
     }
     T output;
@@ -172,9 +171,9 @@ auto ObjectInputStream::readImage() -> std::string {
 
 void ObjectInputStream::checkType(char type) {
     if (remaining() < 2) {
-        throw InputStreamException(
-                FS(FORMAT_STR("End reached, but try to read {1}, index {2} of {3}") % getType(type) % pos % buffer.size()),
-                __FILE__, __LINE__);
+        throw InputStreamException(FS(FORMAT_STR("End reached, but try to read {1}, index {2} of {3}") % getType(type) %
+                                      pos % buffer.size()),
+                                   __FILE__, __LINE__);
     }
 
     const char underscore = static_cast<char>(buffer[pos]);

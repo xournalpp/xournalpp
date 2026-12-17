@@ -98,8 +98,8 @@ public:
 
 class TestPage: public XojPage {
 public:
-    using XojPage::XojPage;
     using XojPage::insertLayer;
+    using XojPage::XojPage;
 };
 
 }  // namespace

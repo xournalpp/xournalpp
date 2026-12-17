@@ -1,6 +1,6 @@
 #include "ToolbarData.h"
 
-#include <algorithm>    // for none_of
+#include <algorithm>  // for none_of
 #include <cstring>    // for strcmp, strncmp
 #include <string>     // for string
 #include <utility>    // for move

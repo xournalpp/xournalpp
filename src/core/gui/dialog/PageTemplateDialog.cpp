@@ -14,8 +14,8 @@
 #include "control/pagetype/PageTypeHandler.h"     // for PageTypeInfo, PageType...
 #include "control/settings/Settings.h"            // for Settings
 #include "gui/Builder.h"                          // for Builder
+#include "gui/PaperFormatUtils.h"                 // for PaperFormatUtils
 #include "gui/dialog/FileChooserFiltersHelper.h"  // for addFilterXopt
-#include "gui/PaperFormatUtils.h"                   // for PaperFormatUtils
 #include "gui/dialog/XojOpenDlg.h"                // for XojOpenDlg
 #include "gui/menus/popoverMenus/PageTypeSelectionPopoverGridOnly.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
@@ -207,19 +207,19 @@ void PageTemplateDialog::updatePageSize() {
 }
 
 void PageTemplateDialog::showPageSizeDialog() {
-    auto popup = xoj::popup::PopupWindowWrapper<xoj::popup::FormatDialog>(gladeSearchPath, settings,
-                                                                          model.getPageWidth(), model.getPageHeight(),
-                                                                          [self = std::weak_ptr<PageTemplateDialog*>(selfRef)](double width, double height) {
-                                                                              auto lock = self.lock();
-                                                                              if (!lock) {
-                                                                                  return;
-                                                                              }
-                                                                              PageTemplateDialog* dlg = *lock;
-                                                                              dlg->model.setPageWidth(width);
-                                                                              dlg->model.setPageHeight(height);
+    auto popup = xoj::popup::PopupWindowWrapper<xoj::popup::FormatDialog>(
+            gladeSearchPath, settings, model.getPageWidth(), model.getPageHeight(),
+            [self = std::weak_ptr<PageTemplateDialog*>(selfRef)](double width, double height) {
+                auto lock = self.lock();
+                if (!lock) {
+                    return;
+                }
+                PageTemplateDialog* dlg = *lock;
+                dlg->model.setPageWidth(width);
+                dlg->model.setPageHeight(height);
 
-                                                                              dlg->updatePageSize();
-                                                                          });
+                dlg->updatePageSize();
+            });
     popup.show(this->getWindow());
 }
 

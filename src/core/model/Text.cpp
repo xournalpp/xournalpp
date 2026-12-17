@@ -18,8 +18,8 @@
 #include "model/Element.h"        // for ELEMENT_TEXT, Eleme...
 #include "model/Font.h"           // for XojFont
 #include "pdf/base/XojPdfPage.h"  // for XojPdfRectangle
-#include "util/Range.h"          // for Range
-#include "util/Rectangle.h"      // for Rectangle
+#include "util/Range.h"           // for Range
+#include "util/Rectangle.h"       // for Rectangle
 #include "util/Stacktrace.h"      // for Stacktrace
 #include "util/StringUtils.h"
 #include "util/matrix/RectangleMultiply.h"

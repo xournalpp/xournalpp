@@ -44,7 +44,8 @@ void TouchDrawingInputHandler::cancelActiveStroke(InputEvent const& event) {
         if (this->lastEvent || !event) {
             this->cancelActiveInput();
         } else {
-            if (XojPageView* page = this->sequenceStartPage ? this->sequenceStartPage : this->getPageAtCurrentPosition(event)) {
+            if (XojPageView* page =
+                        this->sequenceStartPage ? this->sequenceStartPage : this->getPageAtCurrentPosition(event)) {
                 page->onSequenceCancelEvent(event.deviceId);
             }
             this->sequenceStartPage = nullptr;

@@ -44,7 +44,8 @@ __attribute__((constructor(101))) void isolateXdgDirectories() {
     const struct {
         const char* var;
         const char* sub;
-    } dirs[] = {{"XDG_CONFIG_HOME", "config"}, {"XDG_DATA_HOME", "data"}, {"XDG_CACHE_HOME", "cache"}, {"TMPDIR", "tmp"}};
+    } dirs[] = {
+            {"XDG_CONFIG_HOME", "config"}, {"XDG_DATA_HOME", "data"}, {"XDG_CACHE_HOME", "cache"}, {"TMPDIR", "tmp"}};
     for (const auto& d: dirs) {
         gchar* path = g_build_filename(root, d.sub, nullptr);
         g_mkdir_with_parents(path, 0700);

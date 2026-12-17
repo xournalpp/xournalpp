@@ -30,14 +30,15 @@ PluginDialog::PluginDialog(GladeSearchpath* gladeSearchPath, Settings* settings,
 
     // Alphabetical, so that a plugin is easy to find regardless of the order the folders were scanned in
     std::vector<Plugin*> sorted;
-    for (auto& p: pluginList) { sorted.push_back(p.get()); }
+    for (auto& p: pluginList) {
+        sorted.push_back(p.get());
+    }
     std::stable_sort(sorted.begin(), sorted.end(), [](Plugin* a, Plugin* b) {
         return g_utf8_collate(a->getName().c_str(), b->getName().c_str()) < 0;
     });
     for (Plugin* p: sorted) {
-        this->plugins.push_back(std::make_unique<PluginDialogEntry>(p, gladeSearchPath, group, [this]() {
-            updateApplyButton();
-        }));
+        this->plugins.push_back(
+                std::make_unique<PluginDialogEntry>(p, gladeSearchPath, group, [this]() { updateApplyButton(); }));
     }
 
     auto* stack = GTK_STACK(builder.get("contentStack"));

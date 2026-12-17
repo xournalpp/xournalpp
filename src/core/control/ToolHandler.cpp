@@ -64,8 +64,8 @@ void ToolHandler::initTools() {
             tools[i - TOOL_PEN] =
                     std::make_unique<ToolSelectPDFText>(std::string(spec.name), spec.type, spec.defaultColor);
         } else {
-            tools[i - TOOL_PEN] = std::make_unique<Tool>(std::string(spec.name), spec.type, spec.defaultColor,
-                                                         spec.defaultThickness);
+            tools[i - TOOL_PEN] =
+                    std::make_unique<Tool>(std::string(spec.name), spec.type, spec.defaultColor, spec.defaultThickness);
         }
     }
 

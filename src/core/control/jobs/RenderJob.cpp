@@ -1,13 +1,13 @@
 #include "RenderJob.h"
 
-#include <memory>   // for shared_ptr
+#include <memory>  // for shared_ptr
 #include <mutex>    // for mutex
 #include <utility>  // for move
 #include <vector>   // for vector
 
 #include <cairo.h>  // for cairo_create, cairo_destroy, cairo_...
 #include <glib-object.h>  // for GWeakRef
-#include <gtk/gtk.h>  // for GtkWidget
+#include <gtk/gtk.h>      // for GtkWidget
 
 #include "control/Control.h"            // for Control
 #include "control/ToolEnums.h"          // for TOOL_PLAY_OBJECT
@@ -23,7 +23,7 @@
 #include "util/Rectangle.h"             // for Rectangle
 #include "util/Util.h"                  // for execInUiThread
 #include "util/raii/CairoWrappers.h"    // for CairoSurfaceSPtr, CairoSPtr
-#include "util/raii/GObjectSPtr.h"       // for GObjectSPtr
+#include "util/raii/GObjectSPtr.h"      // for GObjectSPtr
 #include "util/safe_casts.h"            // for strict_cast, as_signed, as_si...
 #include "view/DocumentView.h"          // for DocumentView
 #include "view/Mask.h"                  // for Mask
@@ -197,8 +197,9 @@ void RenderJob::repaintPage(double jobZoom) const {
 
 void RenderJob::repaintPageArea(double x1, double y1, double x2, double y2, double jobZoom) const {
     auto p = this->view->getPixelPosition();
-    repaintWidgetArea(view->xournal->getWidget(), p.x + floor_cast<int>(jobZoom * x1), p.y + floor_cast<int>(jobZoom * y1),
-                      p.x + ceil_cast<int>(jobZoom * x2), p.y + ceil_cast<int>(jobZoom * y2));
+    repaintWidgetArea(view->xournal->getWidget(), p.x + floor_cast<int>(jobZoom * x1),
+                      p.y + floor_cast<int>(jobZoom * y1), p.x + ceil_cast<int>(jobZoom * x2),
+                      p.y + ceil_cast<int>(jobZoom * y2));
 }
 
 void RenderJob::renderToBuffer(cairo_t* cr,

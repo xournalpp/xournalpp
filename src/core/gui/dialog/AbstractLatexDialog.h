@@ -12,7 +12,7 @@
 
 #include <memory>  // for unique_ptr
 
-#include <adwaita.h>   // for AdwWindowTitle
+#include <adwaita.h>  // for AdwWindowTitle
 #include <poppler.h>  // for PopplerDocument
 
 #include "gui/Builder.h"              // for Builder

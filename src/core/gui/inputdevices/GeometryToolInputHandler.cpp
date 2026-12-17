@@ -44,7 +44,8 @@ auto GeometryToolInputHandler::handle(InputEvent const& event) -> bool {
     }
     const auto device = event.deviceClass;
     if ((device == INPUT_DEVICE_MOUSE && isBlocked[InputContext::DeviceType::MOUSE]) ||
-        ((device == INPUT_DEVICE_PEN || device == INPUT_DEVICE_ERASER) && isBlocked[InputContext::DeviceType::STYLUS]) ||
+        ((device == INPUT_DEVICE_PEN || device == INPUT_DEVICE_ERASER) &&
+         isBlocked[InputContext::DeviceType::STYLUS]) ||
         (device == INPUT_DEVICE_TOUCHSCREEN && isBlocked[InputContext::DeviceType::TOUCHSCREEN])) {
         return false;  // don't intervene
     }

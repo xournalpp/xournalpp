@@ -186,7 +186,7 @@ struct RenderedImage {
 
     ColorU8 rgb(int x, int y) const {
         const auto* row = reinterpret_cast<const uint32_t*>(cairo_image_surface_get_data(surf.get()) +
-                                                         y * cairo_image_surface_get_stride(surf.get()));
+                                                            y * cairo_image_surface_get_stride(surf.get()));
         const uint32_t px = row[x];
         return ColorU8{static_cast<uint8_t>((px >> 16) & 0xffU), static_cast<uint8_t>((px >> 8) & 0xffU),
                        static_cast<uint8_t>(px & 0xffU)};
@@ -530,8 +530,7 @@ TEST_F(PhaseB2MediaAnimationTest, ZeroRenderJobGpuOverlayTransparencyAndOcclusio
     // Left half [40..80, 40..80]: Frame 0 = RED, Frame 1 = TRANSPARENT
     // Right half [80..120, 40..80]: Frame 0 = TRANSPARENT, Frame 1 = BLUE
     const std::string gifBytes = makeTransparentTwoFrameGif(8);  // 80ms per frame
-    const Image* imgPtr = addAnimatedGifToPage(
-            0, gifBytes, xoj::util::Matrix::SCALING(10.0, 10.0).translate(4.0, 4.0));
+    const Image* imgPtr = addAnimatedGifToPage(0, gifBytes, xoj::util::Matrix::SCALING(10.0, 10.0).translate(4.0, 4.0));
 
     // Wait for initial tile cleanup RenderJob (if any) to settle
     ASSERT_TRUE(waitForMainLoopCondition([&]() {
@@ -551,11 +550,13 @@ TEST_F(PhaseB2MediaAnimationTest, ZeroRenderJobGpuOverlayTransparencyAndOcclusio
         const ColorU8 leftPx = frame0Img.rgb(orig.x + 55, orig.y + 55);
         const ColorU8 rightPx = frame0Img.rgb(orig.x + 95, orig.y + 55);
         EXPECT_GT(leftPx.red, 220U) << "bg=" << int(bgPx.red) << "," << int(bgPx.green) << "," << int(bgPx.blue)
-                                    << " left=" << int(leftPx.red) << "," << int(leftPx.green) << "," << int(leftPx.blue)
-                                    << " right=" << int(rightPx.red) << "," << int(rightPx.green) << "," << int(rightPx.blue)
-                                    << " orig=" << orig.x << "," << orig.y;
-        EXPECT_LT(leftPx.blue, 30U) << "left=" << int(leftPx.red) << "," << int(leftPx.green) << "," << int(leftPx.blue);
-        EXPECT_GT(rightPx.red, 230U) << "right=" << int(rightPx.red) << "," << int(rightPx.green) << "," << int(rightPx.blue);
+                                    << " left=" << int(leftPx.red) << "," << int(leftPx.green) << ","
+                                    << int(leftPx.blue) << " right=" << int(rightPx.red) << "," << int(rightPx.green)
+                                    << "," << int(rightPx.blue) << " orig=" << orig.x << "," << orig.y;
+        EXPECT_LT(leftPx.blue, 30U) << "left=" << int(leftPx.red) << "," << int(leftPx.green) << ","
+                                    << int(leftPx.blue);
+        EXPECT_GT(rightPx.red, 230U) << "right=" << int(rightPx.red) << "," << int(rightPx.green) << ","
+                                     << int(rightPx.blue);
         EXPECT_GT(rightPx.green, 230U);
         EXPECT_GT(rightPx.blue, 230U);
     }
@@ -563,12 +564,15 @@ TEST_F(PhaseB2MediaAnimationTest, ZeroRenderJobGpuOverlayTransparencyAndOcclusio
     // Record baseline RenderJobs count, then let the REAL GSource timer advance frames on the main loop!
     const uint64_t jobsBeforePlayback = scheduler->getRenderJobsEnqueuedCount();
     const gint64 tStart = g_get_monotonic_time();
-    ASSERT_TRUE(waitForMainLoopCondition([&]() {
-        const RenderedImage img = renderCanvas(1);
-        const auto orig = pageOriginInWidget(0);
-        const ColorU8 rightPx = img.rgb(orig.x + 95, orig.y + 55);
-        return rightPx.blue > 220U && rightPx.red < 30U;
-    }, 1500)) << "Real monotonic timer must advance GIF to frame 1 (blue right half)";
+    ASSERT_TRUE(waitForMainLoopCondition(
+            [&]() {
+                const RenderedImage img = renderCanvas(1);
+                const auto orig = pageOriginInWidget(0);
+                const ColorU8 rightPx = img.rgb(orig.x + 95, orig.y + 55);
+                return rightPx.blue > 220U && rightPx.red < 30U;
+            },
+            1500))
+            << "Real monotonic timer must advance GIF to frame 1 (blue right half)";
 
     // CRITICAL INVARIANT: ZERO RenderJobs enqueued during unobstructed GPU overlay playback!
     EXPECT_EQ(scheduler->getRenderJobsEnqueuedCount(), jobsBeforePlayback);
@@ -616,7 +620,8 @@ TEST_F(PhaseB2MediaAnimationTest, ZeroRenderJobGpuOverlayTransparencyAndOcclusio
         EXPECT_GT(overlapPx.green, 200U) << "Higher-z stroke must composite cleanly on top of occluded GIF";
     }
 
-    // Remove the overlapping stroke -> must transition cleanly back to unobstructed GPU overlay (0 RenderJobs on ticks!)
+    // Remove the overlapping stroke -> must transition cleanly back to unobstructed GPU overlay (0 RenderJobs on
+    // ticks!)
     control->getDocument()->lock();
     page0->getSelectedLayer()->removeElement(strokePtr);
     control->getDocument()->unlock();
@@ -642,14 +647,12 @@ TEST_F(PhaseB2MediaAnimationTest, TransformedOverlayAndRecolorizeMainView) {
     // before advanceForTesting() is called.
     const std::string gifBytes = makeTransparentTwoFrameGif(50);
     // 1. Non-uniform scale + rotation + translation (maps 8x4 -> rotated rect near (120, 120))
-    const xoj::util::Matrix tfRot =
-            xoj::util::Matrix::TRANSLATION(120.0, 120.0).rotate(0.4).scale(12.0, 8.0);
+    const xoj::util::Matrix tfRot = xoj::util::Matrix::TRANSLATION(120.0, 120.0).rotate(0.4).scale(12.0, 8.0);
     addAnimatedGifToPage(0, gifBytes, tfRot);
 
     // 2. Negative X scale (horizontal flip) at [120..200, 240..280]:
     //    Frame 0 RED left half [0..4] maps to RIGHT [160..200], Frame 1 BLUE right half [4..8] maps to LEFT [120..160].
-    const xoj::util::Matrix tfFlip =
-            xoj::util::Matrix::TRANSLATION(200.0, 240.0).scale(-10.0, 10.0);
+    const xoj::util::Matrix tfFlip = xoj::util::Matrix::TRANSLATION(200.0, 240.0).scale(-10.0, 10.0);
     addAnimatedGifToPage(0, gifBytes, tfFlip);
 
     drainMainContext();
@@ -666,12 +669,10 @@ TEST_F(PhaseB2MediaAnimationTest, TransformedOverlayAndRecolorizeMainView) {
         const auto normalStats = gtk_xournal_get_last_snapshot_stats(canvas());
         EXPECT_EQ(normalStats.animatedMediaOverlayNodes, 2U);
 
-        const ColorU8 rotLeft0 =
-                normalImg.rgb(orig.x + static_cast<int>(std::round(rotLeftCenter.x)),
-                              orig.y + static_cast<int>(std::round(rotLeftCenter.y)));
-        const ColorU8 rotRight0 =
-                normalImg.rgb(orig.x + static_cast<int>(std::round(rotRightCenter.x)),
-                              orig.y + static_cast<int>(std::round(rotRightCenter.y)));
+        const ColorU8 rotLeft0 = normalImg.rgb(orig.x + static_cast<int>(std::round(rotLeftCenter.x)),
+                                               orig.y + static_cast<int>(std::round(rotLeftCenter.y)));
+        const ColorU8 rotRight0 = normalImg.rgb(orig.x + static_cast<int>(std::round(rotRightCenter.x)),
+                                                orig.y + static_cast<int>(std::round(rotRightCenter.y)));
         EXPECT_GT(rotLeft0.red, 220U);
         EXPECT_LT(rotLeft0.blue, 30U);
         EXPECT_GT(rotRight0.red, 230U);
@@ -694,9 +695,8 @@ TEST_F(PhaseB2MediaAnimationTest, TransformedOverlayAndRecolorizeMainView) {
     drainMainContext();
 
     const RenderedImage frame1Normal = renderCanvas(1);
-    const ColorU8 rotRight1 =
-            frame1Normal.rgb(orig.x + static_cast<int>(std::round(rotRightCenter.x)),
-                             orig.y + static_cast<int>(std::round(rotRightCenter.y)));
+    const ColorU8 rotRight1 = frame1Normal.rgb(orig.x + static_cast<int>(std::round(rotRightCenter.x)),
+                                               orig.y + static_cast<int>(std::round(rotRightCenter.y)));
     const ColorU8 flipLeft1 = frame1Normal.rgb(orig.x + 140, orig.y + 260);
     EXPECT_GT(rotRight1.blue, 220U);
     EXPECT_LT(rotRight1.red, 30U);
@@ -721,15 +721,14 @@ TEST_F(PhaseB2MediaAnimationTest, TransformedOverlayAndRecolorizeMainView) {
 
     const ColorU8 actualRecoloredFlipLeft = recoloredImg.rgb(orig.x + 140, orig.y + 260);
     const ColorU8 expectedRecoloredFlipLeft = recolorMap.convertColor(flipLeft1);
-    EXPECT_LE(std::abs(static_cast<int>(actualRecoloredFlipLeft.red) -
-                       static_cast<int>(expectedRecoloredFlipLeft.red)),
+    EXPECT_LE(std::abs(static_cast<int>(actualRecoloredFlipLeft.red) - static_cast<int>(expectedRecoloredFlipLeft.red)),
               4);
     EXPECT_LE(std::abs(static_cast<int>(actualRecoloredFlipLeft.green) -
                        static_cast<int>(expectedRecoloredFlipLeft.green)),
               4);
-    EXPECT_LE(std::abs(static_cast<int>(actualRecoloredFlipLeft.blue) -
-                       static_cast<int>(expectedRecoloredFlipLeft.blue)),
-              4);
+    EXPECT_LE(
+            std::abs(static_cast<int>(actualRecoloredFlipLeft.blue) - static_cast<int>(expectedRecoloredFlipLeft.blue)),
+            4);
     EXPECT_NE(flipLeft1.blue, actualRecoloredFlipLeft.blue);
 
     settings->setRecolorParameters(std::move(savedRecolor));
@@ -745,8 +744,7 @@ TEST_F(PhaseB2MediaAnimationTest, EditSelectionAnimatesAndResumesGpuOverlayOnDes
     auto* scheduler = control->getScheduler();
 
     const std::string gifBytes = makeTransparentTwoFrameGif(50);
-    const Image* imgPtr =
-            addAnimatedGifToPage(0, gifBytes, xoj::util::Matrix::SCALING(10.0, 10.0).translate(4.0, 4.0));
+    const Image* imgPtr = addAnimatedGifToPage(0, gifBytes, xoj::util::Matrix::SCALING(10.0, 10.0).translate(4.0, 4.0));
     ASSERT_EQ(mc()->getActiveSessionCount(), 1U);
     ASSERT_EQ(mc()->getUnobstructedOverlayCount(), 1U);
 

@@ -54,11 +54,11 @@ ColorU8 recolorViaGrapheneMatrix(const Recolor& recolor, ColorU8 src) {
 
 TEST(RecolorTest, GrapheneColorMatrixMatchesCairoThreePassAcrossRgbCube) {
     const std::vector<Recolor> palettes{
-            Recolor(ColorU8{245, 240, 230}, ColorU8{20, 30, 40}),       // normal light >= dark
+            Recolor(ColorU8{245, 240, 230}, ColorU8{20, 30, 40}),           // normal light >= dark
             Recolor(ColorU8{0x1e, 0x1e, 0x2e}, ColorU8{0xe6, 0xe6, 0xee}),  // dark-inverted light < dark
-            Recolor(ColorU8{20, 240, 128}, ColorU8{220, 30, 128}),      // mixed per-channel
-            Recolor(ColorU8{255, 255, 255}, ColorU8{0, 0, 0}),          // identity
-            Recolor(ColorU8{0, 0, 0}, ColorU8{255, 255, 255}),          // full inversion
+            Recolor(ColorU8{20, 240, 128}, ColorU8{220, 30, 128}),          // mixed per-channel
+            Recolor(ColorU8{255, 255, 255}, ColorU8{0, 0, 0}),              // identity
+            Recolor(ColorU8{0, 0, 0}, ColorU8{255, 255, 255}),              // full inversion
     };
 
     for (const auto& palette: palettes) {

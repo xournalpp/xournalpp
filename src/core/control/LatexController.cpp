@@ -1,7 +1,7 @@
 #include "LatexController.h"
 
-#include <atomic>    // for atomic
-#include <cstdint>   // for uint64_t
+#include <atomic>   // for atomic
+#include <cstdint>  // for uint64_t
 #include <cstdlib>   // for free
 #include <fstream>   // for ifstream, basic_istream
 #include <iterator>  // for istreambuf_iterator, ope...

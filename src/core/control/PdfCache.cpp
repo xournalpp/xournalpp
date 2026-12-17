@@ -20,9 +20,7 @@
 class PdfCacheEntry {
 public:
     PdfCacheEntry(size_t pdfPageNo, XojPdfPageSPtr popplerPage, xoj::view::Mask&& buffer):
-            pdfPageNo(pdfPageNo),
-            popplerPage(std::move(popplerPage)),
-            buffer(std::forward<xoj::view::Mask>(buffer)) {}
+            pdfPageNo(pdfPageNo), popplerPage(std::move(popplerPage)), buffer(std::forward<xoj::view::Mask>(buffer)) {}
 
     ~PdfCacheEntry() = default;
 
@@ -171,11 +169,9 @@ void PdfCache::render(cairo_t* cr, size_t pdfPageNo, double zoom, double pageWid
             // If we do have a cached result, check whether its resolution is too low (zoom-in) or bloated (zoom-out)
             const double cachedZoom = cacheResult->buffer.getZoom();
             const size_t entryBytes = cacheResult->buffer.getEstimatedMemoryBytes();
-            const bool upscaleNeeded =
-                    desiredRenderZoom > cachedZoom &&
-                    getPercentZoomChange(cachedZoom, desiredRenderZoom) > this->zoomRefreshThreshold;
-            const bool downscaleNeeded =
-                    cachedZoom > desiredRenderZoom * 2.0 && entryBytes > this->maxBytes / 4;
+            const bool upscaleNeeded = desiredRenderZoom > cachedZoom &&
+                                       getPercentZoomChange(cachedZoom, desiredRenderZoom) > this->zoomRefreshThreshold;
+            const bool downscaleNeeded = cachedZoom > desiredRenderZoom * 2.0 && entryBytes > this->maxBytes / 4;
             needsRefresh = upscaleNeeded || downscaleNeeded;
         }
 

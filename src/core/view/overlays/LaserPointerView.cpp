@@ -72,10 +72,8 @@ void xoj::view::LaserPointerView::on(FinishStrokeRequest, const Range& strokeBox
     if (!pts.empty()) {
         this->finishedStrokes.push_back({this->activeStrokeView->getStrokeColor(),
                                          this->activeStrokeView->getLineStyle(),
-                                         this->activeStrokeView->getStrokeWidth(),
-                                         this->activeStrokeView->getCairoOp(),
-                                         this->activeStrokeView->isSingleDot(),
-                                         std::move(pts)});
+                                         this->activeStrokeView->getStrokeWidth(), this->activeStrokeView->getCairoOp(),
+                                         this->activeStrokeView->isSingleDot(), std::move(pts)});
     }
     this->activeStrokeView.reset();
     this->extents = this->extents.unite(strokeBox);

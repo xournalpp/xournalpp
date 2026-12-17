@@ -19,25 +19,25 @@
 #include <glib-object.h>  // for g_object_unref, G_CALLBACK, g_signa...
 #include <glib.h>         // for GError, g_error_free, g_warning
 
-#include "model/Document.h"          // for Document
-#include "model/PageRef.h"           // for PageRef
-#include "model/PageType.h"          // for PageType
-#include "model/XojPage.h"           // for XojPage
-#include "pdf/base/XojPdfDocument.h" // for XojPdfDocument
-#include "pdf/base/XojPdfPage.h"     // for XojPdfPageSPtr, XojPdfPage
-#include "util/Assert.h"             // for xoj_assert
-#include "util/PathUtil.h"           // for getConfigFile, ensureFolderExists, safeRenameFile
-#include "util/StringUtils.h"        // for char_cast
-#include "util/Util.h"               // for execInUiThread, getPid
-#include "util/XojMsgBox.h"          // for XojMsgBox
-#include "util/i18n.h"               // for _
-#include "util/raii/AliveFlag.h"     // for AliveFlag, AliveToken
-#include "util/raii/GLibGuards.h"    // for GErrorGuard
-#include "util/raii/GObjectSPtr.h"   // for GObjectSPtr
-#include "util/raii/GSourceURef.h"   // for GSourceURef
-#include "util/raii/GtkWindowUPtr.h" // for GtkWindowUPtr
-#include "util/safe_casts.h"         // for strict_cast
-#include "view/DocumentView.h"       // for DocumentView
+#include "model/Document.h"           // for Document
+#include "model/PageRef.h"            // for PageRef
+#include "model/PageType.h"           // for PageType
+#include "model/XojPage.h"            // for XojPage
+#include "pdf/base/XojPdfDocument.h"  // for XojPdfDocument
+#include "pdf/base/XojPdfPage.h"      // for XojPdfPageSPtr, XojPdfPage
+#include "util/Assert.h"              // for xoj_assert
+#include "util/PathUtil.h"            // for getConfigFile, ensureFolderExists, safeRenameFile
+#include "util/StringUtils.h"         // for char_cast
+#include "util/Util.h"                // for execInUiThread, getPid
+#include "util/XojMsgBox.h"           // for XojMsgBox
+#include "util/i18n.h"                // for _
+#include "util/raii/AliveFlag.h"      // for AliveFlag, AliveToken
+#include "util/raii/GLibGuards.h"     // for GErrorGuard
+#include "util/raii/GObjectSPtr.h"    // for GObjectSPtr
+#include "util/raii/GSourceURef.h"    // for GSourceURef
+#include "util/raii/GtkWindowUPtr.h"  // for GtkWindowUPtr
+#include "util/safe_casts.h"          // for strict_cast
+#include "view/DocumentView.h"        // for DocumentView
 
 #include "filesystem.h"  // for exists, remove, path
 
@@ -118,8 +118,7 @@ bool PrintHandler::savePrintSettingsAtomically(GtkPrintSettings* settings, const
 
     xoj::util::GErrorGuard error{};
     if (!gtk_print_settings_to_file(settings, char_cast(tmpPath.u8string().c_str()), xoj::util::out_ptr(error))) {
-        g_warning("Saving print settings to temporary file failed: %s",
-                  error ? error->message : "unknown error");
+        g_warning("Saving print settings to temporary file failed: %s", error ? error->message : "unknown error");
         std::error_code ec;
         fs::remove(tmpPath, ec);
         return false;
@@ -150,9 +149,8 @@ void setSurfacePageSize(cairo_surface_t* surface, double width, double height) {
         case CAIRO_SURFACE_TYPE_PS:
             cairo_ps_surface_set_size(surface, width, height);
             cairo_ps_surface_dsc_begin_page_setup(surface);
-            cairo_ps_surface_dsc_comment(surface,
-                                         width > height ? "%%PageOrientation: Landscape" :
-                                                          "%%PageOrientation: Portrait");
+            cairo_ps_surface_dsc_comment(
+                    surface, width > height ? "%%PageOrientation: Landscape" : "%%PageOrientation: Portrait");
             break;
         case CAIRO_SURFACE_TYPE_PDF:
             cairo_pdf_surface_set_size(surface, width, height);
@@ -200,8 +198,9 @@ std::vector<size_t> collectPages(GtkPrintJob* job, size_t pageCount, size_t curr
     if (pageSet != GTK_PAGE_SET_ALL) {
         // Odd/even refer to the page numbers (starting at 1), i.e. index 0 is odd
         const bool keepEven = pageSet == GTK_PAGE_SET_EVEN;
-        pages.erase(std::remove_if(pages.begin(), pages.end(), [&](size_t p) { return ((p + 1) % 2 == 0) != keepEven; }),
-                    pages.end());
+        pages.erase(
+                std::remove_if(pages.begin(), pages.end(), [&](size_t p) { return ((p + 1) % 2 == 0) != keepEven; }),
+                pages.end());
     }
 
     if (gtk_print_job_get_reverse(job)) {
@@ -272,9 +271,10 @@ public:
         // What we can do ourselves when the printer can not. The dialog only offers a control if the printer or this
         // flag set provides it. (No GTK_PRINT_CAPABILITY_PREVIEW: there is no preview window, so there is no button.)
         gtk_print_unix_dialog_set_manual_capabilities(
-                printDialog, static_cast<GtkPrintCapabilities>(GTK_PRINT_CAPABILITY_PAGE_SET | GTK_PRINT_CAPABILITY_COPIES |
-                                                               GTK_PRINT_CAPABILITY_COLLATE | GTK_PRINT_CAPABILITY_REVERSE |
-                                                               GTK_PRINT_CAPABILITY_SCALE));
+                printDialog,
+                static_cast<GtkPrintCapabilities>(GTK_PRINT_CAPABILITY_PAGE_SET | GTK_PRINT_CAPABILITY_COPIES |
+                                                  GTK_PRINT_CAPABILITY_COLLATE | GTK_PRINT_CAPABILITY_REVERSE |
+                                                  GTK_PRINT_CAPABILITY_SCALE));
         gtk_print_unix_dialog_set_embed_page_setup(printDialog, true);
         gtk_print_unix_dialog_set_support_selection(printDialog, false);
         gtk_print_unix_dialog_set_has_selection(printDialog, false);
@@ -287,23 +287,20 @@ public:
         }
 
         dialogWindow.reset(GTK_WINDOW(dialog));
-        dialogResponseHandlerId = g_signal_connect(
-                dialog, "response",
-                G_CALLBACK(+[](GtkDialog*, int response, gpointer data) {
-                    static_cast<UnixPrintSession*>(data)->onDialogResponse(response);
-                }),
-                this);
-        dialogDestroyHandlerId = g_signal_connect(
-                dialog, "destroy",
-                G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                    auto* self = static_cast<UnixPrintSession*>(data);
-                    self->dialogResponseHandlerId = 0;
-                    self->dialogDestroyHandlerId = 0;
-                    if (!self->cancelling && !self->workerThread.joinable()) {
-                        self->active = false;
-                    }
-                }),
-                this);
+        dialogResponseHandlerId =
+                g_signal_connect(dialog, "response", G_CALLBACK(+[](GtkDialog*, int response, gpointer data) {
+                                     static_cast<UnixPrintSession*>(data)->onDialogResponse(response);
+                                 }),
+                                 this);
+        dialogDestroyHandlerId = g_signal_connect(dialog, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+                                                      auto* self = static_cast<UnixPrintSession*>(data);
+                                                      self->dialogResponseHandlerId = 0;
+                                                      self->dialogDestroyHandlerId = 0;
+                                                      if (!self->cancelling && !self->workerThread.joinable()) {
+                                                          self->active = false;
+                                                      }
+                                                  }),
+                                                  this);
 
         gtk_window_present(dialogWindow.get());
     }
@@ -563,27 +560,25 @@ private:
         progressCancelHandlerId = g_signal_connect(
                 cancelBtn, "clicked",
                 G_CALLBACK(+[](GtkButton*, gpointer data) { static_cast<UnixPrintSession*>(data)->cancel(); }), this);
-        progressCloseHandlerId = g_signal_connect(
-                win, "close-request", G_CALLBACK(+[](GtkWindow*, gpointer data) -> gboolean {
-                    static_cast<UnixPrintSession*>(data)->cancel();
-                    return TRUE;
-                }),
-                this);
-        progressDestroyHandlerId = g_signal_connect(
-                win, "destroy",
-                G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                    auto* self = static_cast<UnixPrintSession*>(data);
-                    self->progressCancelHandlerId = 0;
-                    self->progressCancelButton = nullptr;
-                    self->progressCloseHandlerId = 0;
-                    self->progressDestroyHandlerId = 0;
-                    self->progressBar = nullptr;
-                    self->progressLabel = nullptr;
-                    if (!self->cancelling && self->active) {
-                        self->cancel();
-                    }
-                }),
-                this);
+        progressCloseHandlerId =
+                g_signal_connect(win, "close-request", G_CALLBACK(+[](GtkWindow*, gpointer data) -> gboolean {
+                                     static_cast<UnixPrintSession*>(data)->cancel();
+                                     return TRUE;
+                                 }),
+                                 this);
+        progressDestroyHandlerId = g_signal_connect(win, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+                                                        auto* self = static_cast<UnixPrintSession*>(data);
+                                                        self->progressCancelHandlerId = 0;
+                                                        self->progressCancelButton = nullptr;
+                                                        self->progressCloseHandlerId = 0;
+                                                        self->progressDestroyHandlerId = 0;
+                                                        self->progressBar = nullptr;
+                                                        self->progressLabel = nullptr;
+                                                        if (!self->cancelling && self->active) {
+                                                            self->cancel();
+                                                        }
+                                                    }),
+                                                    this);
 
         updateProgress(renderedCount);
         gtk_window_present(progressWindow.get());
@@ -611,8 +606,7 @@ private:
 
         auto parent = getParent();
         if (status != CAIRO_STATUS_SUCCESS) {
-            showError(FS(_F("Running print operation failed with {1}") % cairo_status_to_string(status)),
-                      parent.get());
+            showError(FS(_F("Running print operation failed with {1}") % cairo_status_to_string(status)), parent.get());
             job.reset();
             surface = nullptr;
             printSettings.reset();
@@ -765,8 +759,8 @@ std::unique_ptr<PrintHandler::PrintSession> PrintHandler::print(Document* doc, s
     g_signal_connect(op.get(), "request-page-setup", G_CALLBACK(requestPageSetup), &ctx);
 
     xoj::util::GErrorGuard error{};
-    GtkPrintOperationResult res =
-            gtk_print_operation_run(op.get(), GTK_PRINT_OPERATION_ACTION_PRINT_DIALOG, parent, xoj::util::out_ptr(error));
+    GtkPrintOperationResult res = gtk_print_operation_run(op.get(), GTK_PRINT_OPERATION_ACTION_PRINT_DIALOG, parent,
+                                                          xoj::util::out_ptr(error));
     if (GTK_PRINT_OPERATION_RESULT_APPLY == res) {
         xoj_assert(!error);
         savePrintSettingsAtomically(gtk_print_operation_get_print_settings(op.get()), filepath);

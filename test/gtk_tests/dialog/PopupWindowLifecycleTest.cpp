@@ -50,8 +50,8 @@ struct TestNativePopupDialog {
     int* destroyCount = nullptr;
 
     explicit TestNativePopupDialog(int* destroyCount):
-            dialog(GTK_NATIVE_DIALOG(gtk_file_chooser_native_new("Test", nullptr, GTK_FILE_CHOOSER_ACTION_OPEN,
-                                                                 "OK", "Cancel"))),
+            dialog(GTK_NATIVE_DIALOG(
+                    gtk_file_chooser_native_new("Test", nullptr, GTK_FILE_CHOOSER_ACTION_OPEN, "OK", "Cancel"))),
             destroyCount(destroyCount) {}
 
     ~TestNativePopupDialog() {
@@ -93,8 +93,7 @@ class PopupWindowLifecycleTest: public GtkTest {
             {
                 xoj::popup::PopupWindowWrapper<TestPopupDialog> popup(&destroyCount, true);
                 childWin = popup.getPopup()->getWindow();
-                g_signal_connect(childWin, "close-request",
-                                 G_CALLBACK(+[](GtkWindow*, gpointer flag) -> gboolean {
+                g_signal_connect(childWin, "close-request", G_CALLBACK(+[](GtkWindow*, gpointer flag) -> gboolean {
                                      *static_cast<bool*>(flag) = true;
                                      return false;
                                  }),

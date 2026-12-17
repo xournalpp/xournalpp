@@ -9,7 +9,7 @@
 
 #include <pango/pango.h>
 
-#include "control/ToolEnums.h"                // for TOOL_TEXT
+#include "control/ToolEnums.h"               // for TOOL_TEXT
 #include "control/actions/ActionDatabase.h"  // for ActionDatabase
 #include "gui/toolbarMenubar/ToolbarIcon.h"  // for newToolbarIcon
 #include "util/GVariantTemplate.h"           // for getGVariantValue
@@ -87,8 +87,7 @@ GtkWidget* stepButton(const char* icon, const char* tooltip, GAction* fontAction
 }
 }  // namespace
 
-SizeOrFontItem::SizeOrFontItem(std::string id, ActionDatabase& db,
-                               std::vector<std::unique_ptr<AbstractToolItem>> sizes,
+SizeOrFontItem::SizeOrFontItem(std::string id, ActionDatabase& db, std::vector<std::unique_ptr<AbstractToolItem>> sizes,
                                std::unique_ptr<AbstractToolItem> font):
         AbstractToolItem(std::move(id), Category::TOOLS),
         sizes(std::move(sizes)),
@@ -143,7 +142,8 @@ auto SizeOrFontItem::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
     g_object_weak_ref(
             G_OBJECT(stack),
             +[](gpointer, GObject* dead) { std::erase(liveStacks, reinterpret_cast<GtkStack*>(dead)); }, nullptr);
-    g_signal_connect_object(selectTool.get(), "notify::state", G_CALLBACK(+[](GObject* action, GParamSpec*, gpointer s) {
+    g_signal_connect_object(selectTool.get(), "notify::state",
+                            G_CALLBACK(+[](GObject* action, GParamSpec*, gpointer s) {
                                 showPageForTool(GTK_STACK(s), G_ACTION(action));
                             }),
                             stack, GConnectFlags(0));

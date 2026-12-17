@@ -54,12 +54,12 @@ void BaseElementView::build() {
     this->drawingArea = gtk_drawing_area_new();
     gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(drawingArea), w);
     gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(drawingArea), h);
-    gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(drawingArea),
-                                   GtkDrawingAreaDrawFunc(+[](GtkDrawingArea*, cairo_t* cr, int width, int height,
-                                                              gpointer element) {
-                                       static_cast<BaseElementView*>(element)->paint(cr, width, height);
-                                   }),
-                                   this, nullptr);
+    gtk_drawing_area_set_draw_func(
+            GTK_DRAWING_AREA(drawingArea),
+            GtkDrawingAreaDrawFunc(+[](GtkDrawingArea*, cairo_t* cr, int width, int height, gpointer element) {
+                static_cast<BaseElementView*>(element)->paint(cr, width, height);
+            }),
+            this, nullptr);
     gtk_box_append(GTK_BOX(card), drawingArea);
 
     this->titleLabel = gtk_label_new(nullptr);

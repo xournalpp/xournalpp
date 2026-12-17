@@ -13,90 +13,89 @@
 #include <tuple>      // for tuple, tie
 #include <utility>    // for move
 
+#include <adwaita.h>         // for AdwToast
 #include <gdk/gdk.h>         // for GdkRectangle, Gdk...
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_Escape
 #include <glib-object.h>     // for G_CALLBACK, g_sig...
 #include <glib.h>            // for gint, g_free, g_g...
 #include <graphene.h>        // for graphene_rect_t
 #include <gtk/gtk.h>         // for GtkWidget, gtk_co...
-#include <adwaita.h>          // for AdwToast
 
-#include "control/AudioController.h"                // for AudioController
-#include "control/Control.h"                        // for Control
-#include "control/LatexController.h"                // for LatexController
-#include "control/ScrollHandler.h"                  // for ScrollHandler
-#include "enums/Action.enum.h"                       // for Action::NAVIGATE_BACK
-#include "model/LinkDestination.h"                  // for LinkDestination
-#include "control/SearchControl.h"                  // for SearchControl
-#include "control/Tool.h"                           // for Tool
-#include "control/ToolEnums.h"                      // for DRAWING_TYPE_SPLINE
-#include "control/ToolHandler.h"                    // for ToolHandler
-#include "control/jobs/XournalScheduler.h"          // for XournalScheduler
-#include "control/layer/LayerController.h"          // for LayerControl
-#include "control/settings/Settings.h"              // for Settings
+#include "control/AudioController.h"                  // for AudioController
+#include "control/Control.h"                          // for Control
+#include "control/LatexController.h"                  // for LatexController
+#include "control/ScrollHandler.h"                    // for ScrollHandler
+#include "control/SearchControl.h"                    // for SearchControl
+#include "control/Tool.h"                             // for Tool
+#include "control/ToolEnums.h"                        // for DRAWING_TYPE_SPLINE
+#include "control/ToolHandler.h"                      // for ToolHandler
+#include "control/jobs/XournalScheduler.h"            // for XournalScheduler
+#include "control/layer/LayerController.h"            // for LayerControl
+#include "control/settings/Settings.h"                // for Settings
 #include "control/shaperecognizer/ShapeRecognizer.h"  // for ShapeRecognizer
-#include "control/tools/ArrowHandler.h"             // for ArrowHandler
-#include "control/tools/CoordinateSystemHandler.h"  // for CoordinateSystemH...
-#include "control/tools/EditSelection.h"            // for EditSelection
-#include "control/tools/EllipseHandler.h"           // for EllipseHandler
-#include "control/tools/EraseHandler.h"             // for EraseHandler
-#include "control/tools/ImageHandler.h"             // for ImageHandler
-#include "control/tools/ImageSizeSelection.h"       // for ImageSizeSelection
-#include "control/tools/InputHandler.h"             // for InputHandler
-#include "control/tools/LaserPointerHandler.h"      // for LaserPointerHandler
-#include "control/tools/LinkHandler.h"              // for LinkHandler
-#include "control/tools/PdfElemSelection.h"         // for PdfElemSelection
-#include "control/tools/RectangleHandler.h"         // for RectangleHandler
-#include "control/tools/RulerHandler.h"             // for RulerHandler
-#include "control/tools/Selector.h"                 // for RectangularSelector
-#include "control/tools/SplineHandler.h"            // for SplineHandler
-#include "control/tools/StrokeHandler.h"            // for StrokeHandler
-#include "control/tools/TextEditor.h"               // for TextEditor, TextE...
-#include "control/tools/VerticalToolHandler.h"      // for VerticalToolHandler
-#include "gui/MainWindow.h"                         // for MainWindow
-#include "gui/MediaAnimationController.h"           // for MediaAnimationController
-#include "gui/PdfFloatingToolbox.h"                 // for PdfFloatingToolbox
-#include "gui/SearchBar.h"                          // for SearchBar
-#include "gui/inputdevices/PositionInputData.h"     // for PositionInputData
-#include "gui/scroll/ScrollHandling.h"              // for ScrollHandling
-#include "gui/widgets/CanvasProfiler.h"             // for CanvasProfiler
-#include "gui/widgets/XournalWidget.h"              // for gtk_xournal_get_profiler
-#include "model/Document.h"                         // for Document
-#include "model/Element.h"                          // for Element, ELEMENT_...
-#include "model/Layer.h"                            // for Layer, Layer::Index
-#include "model/LinkDestination.h"                  // for LinkDestination
-#include "model/PageRef.h"                          // for PageRef
-#include "model/PageType.h"                         // for PageType
-#include "model/Stroke.h"                           // for Stroke
-#include "model/TexImage.h"                         // for TexImage
-#include "model/Text.h"                             // for Text
-#include "model/XojPage.h"                          // for XojPage
-#include "pdf/base/XojPdfAction.h"                  // for XojPdfAction
-#include "pdf/base/XojPdfDocument.h"                // for XojPdfDocument
-#include "pdf/base/XojPdfPage.h"                    // for XojPdfRectangle
-#include "undo/DeleteUndoAction.h"                  // for DeleteUndoAction
-#include "undo/InsertUndoAction.h"                  // for InsertUndoAction
-#include "undo/MoveUndoAction.h"                    // for MoveUndoAction
-#include "undo/TextBoxUndoAction.h"                 // for TextBoxUndoAction
-#include "undo/UndoRedoHandler.h"                   // for UndoRedoHandler
-#include "util/Assert.h"                            // for xoj_assert
-#include "util/Color.h"                             // for rgb_to_GdkRGBA
-#include "util/Range.h"                             // for Range
-#include "util/Rectangle.h"                         // for Rectangle
-#include "util/Util.h"                              // for npos
-#include "util/XojMsgBox.h"                         // for XojMsgBox
-#include "util/glib_casts.h"                        // for closure_notify_cb
-#include "util/i18n.h"                              // for _F, FC, FS, _
-#include "util/raii/CLibrariesSPtr.h"               // for adopt
-#include "util/safe_casts.h"                        // for ceil_cast, floor_cast, round_cast
-#include "util/serdesstream.h"                      // for serdes_stream
-#include "view/DebugShowRepaintBounds.h"            // for IF_DEBUG_REPAINT
-#include "view/background/BackgroundView.h"         // for BackgroundView
-#include "view/overlays/OverlayView.h"              // for OverlayView, Tool...
-#include "view/overlays/PdfElementSelectionView.h"  // for PdfElementSelecti...
-#include "view/overlays/SearchResultView.h"         // for SearchResultView
-#include "view/overlays/SelectorView.h"             // for SelectionView
-#include "view/overlays/TextEditionView.h"          // for TextEditionView
+#include "control/tools/ArrowHandler.h"               // for ArrowHandler
+#include "control/tools/CoordinateSystemHandler.h"    // for CoordinateSystemH...
+#include "control/tools/EditSelection.h"              // for EditSelection
+#include "control/tools/EllipseHandler.h"             // for EllipseHandler
+#include "control/tools/EraseHandler.h"               // for EraseHandler
+#include "control/tools/ImageHandler.h"               // for ImageHandler
+#include "control/tools/ImageSizeSelection.h"         // for ImageSizeSelection
+#include "control/tools/InputHandler.h"               // for InputHandler
+#include "control/tools/LaserPointerHandler.h"        // for LaserPointerHandler
+#include "control/tools/LinkHandler.h"                // for LinkHandler
+#include "control/tools/PdfElemSelection.h"           // for PdfElemSelection
+#include "control/tools/RectangleHandler.h"           // for RectangleHandler
+#include "control/tools/RulerHandler.h"               // for RulerHandler
+#include "control/tools/Selector.h"                   // for RectangularSelector
+#include "control/tools/SplineHandler.h"              // for SplineHandler
+#include "control/tools/StrokeHandler.h"              // for StrokeHandler
+#include "control/tools/TextEditor.h"                 // for TextEditor, TextE...
+#include "control/tools/VerticalToolHandler.h"        // for VerticalToolHandler
+#include "enums/Action.enum.h"                        // for Action::NAVIGATE_BACK
+#include "gui/MainWindow.h"                           // for MainWindow
+#include "gui/MediaAnimationController.h"             // for MediaAnimationController
+#include "gui/PdfFloatingToolbox.h"                   // for PdfFloatingToolbox
+#include "gui/SearchBar.h"                            // for SearchBar
+#include "gui/inputdevices/PositionInputData.h"       // for PositionInputData
+#include "gui/scroll/ScrollHandling.h"                // for ScrollHandling
+#include "gui/widgets/CanvasProfiler.h"               // for CanvasProfiler
+#include "gui/widgets/XournalWidget.h"                // for gtk_xournal_get_profiler
+#include "model/Document.h"                           // for Document
+#include "model/Element.h"                            // for Element, ELEMENT_...
+#include "model/Layer.h"                              // for Layer, Layer::Index
+#include "model/LinkDestination.h"                    // for LinkDestination
+#include "model/PageRef.h"                            // for PageRef
+#include "model/PageType.h"                           // for PageType
+#include "model/Stroke.h"                             // for Stroke
+#include "model/TexImage.h"                           // for TexImage
+#include "model/Text.h"                               // for Text
+#include "model/XojPage.h"                            // for XojPage
+#include "pdf/base/XojPdfAction.h"                    // for XojPdfAction
+#include "pdf/base/XojPdfDocument.h"                  // for XojPdfDocument
+#include "pdf/base/XojPdfPage.h"                      // for XojPdfRectangle
+#include "undo/DeleteUndoAction.h"                    // for DeleteUndoAction
+#include "undo/InsertUndoAction.h"                    // for InsertUndoAction
+#include "undo/MoveUndoAction.h"                      // for MoveUndoAction
+#include "undo/TextBoxUndoAction.h"                   // for TextBoxUndoAction
+#include "undo/UndoRedoHandler.h"                     // for UndoRedoHandler
+#include "util/Assert.h"                              // for xoj_assert
+#include "util/Color.h"                               // for rgb_to_GdkRGBA
+#include "util/Range.h"                               // for Range
+#include "util/Rectangle.h"                           // for Rectangle
+#include "util/Util.h"                                // for npos
+#include "util/XojMsgBox.h"                           // for XojMsgBox
+#include "util/glib_casts.h"                          // for closure_notify_cb
+#include "util/i18n.h"                                // for _F, FC, FS, _
+#include "util/raii/CLibrariesSPtr.h"                 // for adopt
+#include "util/safe_casts.h"                          // for ceil_cast, floor_cast, round_cast
+#include "util/serdesstream.h"                        // for serdes_stream
+#include "view/DebugShowRepaintBounds.h"              // for IF_DEBUG_REPAINT
+#include "view/background/BackgroundView.h"           // for BackgroundView
+#include "view/overlays/OverlayView.h"                // for OverlayView, Tool...
+#include "view/overlays/PdfElementSelectionView.h"    // for PdfElementSelecti...
+#include "view/overlays/SearchResultView.h"           // for SearchResultView
+#include "view/overlays/SelectorView.h"               // for SelectionView
+#include "view/overlays/TextEditionView.h"            // for TextEditionView
 
 #include "PageViewFindObjectHelper.h"  // for SelectObject, Pla...
 #include "RepaintHandler.h"            // for RepaintHandler
@@ -830,9 +829,7 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
     return true;
 }
 
-auto XojPageView::onButtonClickEvent(const PositionInputData& pos) -> bool {
-    return pos.x >= 0 && pos.y >= 0;
-}
+auto XojPageView::onButtonClickEvent(const PositionInputData& pos) -> bool { return pos.x >= 0 && pos.y >= 0; }
 
 auto XojPageView::onButtonDoublePressEvent(const PositionInputData& pos) -> bool {
     // This method assumes that it is called after onButtonPressEvent but before
@@ -986,18 +983,17 @@ void XojPageView::updateHover(const PositionInputData& pos) {
     auto* tools = xournal->getControl()->getToolHandler();
     const double zoom = getZoom();
     const HoverSampleCache sample{pos.x,
-                                 pos.y,
-                                 zoom,
-                                 tools->getToolType(),
-                                 tools->getEraserType(),
-                                 pos.isControlDown(),
-                                 this->textEditor != nullptr,
-                                 this->xournal->getSelection() != nullptr,
-                                 static_cast<bool>(this->currentSequenceDeviceId),
-                                 this->page->getPdfPageNr()};
+                                  pos.y,
+                                  zoom,
+                                  tools->getToolType(),
+                                  tools->getEraserType(),
+                                  pos.isControlDown(),
+                                  this->textEditor != nullptr,
+                                  this->xournal->getSelection() != nullptr,
+                                  static_cast<bool>(this->currentSequenceDeviceId),
+                                  this->page->getPdfPageNr()};
     if (this->lastHoverSample && this->lastHoverSample->zoom == sample.zoom &&
-        this->lastHoverSample->toolType == sample.toolType &&
-        this->lastHoverSample->eraserType == sample.eraserType &&
+        this->lastHoverSample->toolType == sample.toolType && this->lastHoverSample->eraserType == sample.eraserType &&
         this->lastHoverSample->controlDown == sample.controlDown &&
         this->lastHoverSample->hasTextEditor == sample.hasTextEditor &&
         this->lastHoverSample->hasSelection == sample.hasSelection &&
@@ -1933,8 +1929,8 @@ bool XojPageView::syncAndCollectTextureTiles(double zoom, int dpiScale, std::vec
     const int rows = (imgH + tileDevSize - 1) / tileDevSize;
 
     bool fullSync = this->bufferFullDirty || textureCache.tiles.empty() || textureCache.imgW != imgW ||
-                    textureCache.imgH != imgH || textureCache.zoom != bufZoom ||
-                    textureCache.dpiScale != bufDpiScale || textureCache.tileDevSize != tileDevSize;
+                    textureCache.imgH != imgH || textureCache.zoom != bufZoom || textureCache.dpiScale != bufDpiScale ||
+                    textureCache.tileDevSize != tileDevSize;
     const bool generationChanged = (textureCache.syncedGeneration != this->bufferGeneration);
 
     int devMinX = 0;
@@ -1966,9 +1962,9 @@ bool XojPageView::syncAndCollectTextureTiles(double zoom, int dpiScale, std::vec
             const int px = col * tileDevSize;
             const int pw = std::min(tileDevSize, imgW - px);
             auto& tile = textureCache.tiles[static_cast<size_t>(row) * cols + col];
-            const bool dirty = !tile || fullSync ||
-                               (generationChanged && px < devMaxX && px + pw > devMinX && py < devMaxY &&
-                                py + ph > devMinY);
+            const bool dirty =
+                    !tile || fullSync ||
+                    (generationChanged && px < devMaxX && px + pw > devMinX && py < devMaxY && py + ph > devMinY);
             if (dirty) {
                 const size_t dstStride = static_cast<size_t>(pw) * 4U;
                 const size_t totalBytes = dstStride * static_cast<size_t>(ph);
@@ -2021,9 +2017,8 @@ void XojPageView::emitLoadingPlaceholderNodes(GtkSnapshot* snapshot, double posX
         const double vx1 = std::min(viewportW, posX + displayWidth);
         const double vy1 = std::min(viewportH, posY + displayHeight);
         if (vx1 > vx0 && vy1 > vy0) {
-            const auto visBounds =
-                    GRAPHENE_RECT_INIT(static_cast<float>(vx0), static_cast<float>(vy0),
-                                       static_cast<float>(vx1 - vx0), static_cast<float>(vy1 - vy0));
+            const auto visBounds = GRAPHENE_RECT_INIT(static_cast<float>(vx0), static_cast<float>(vy0),
+                                                      static_cast<float>(vx1 - vx0), static_cast<float>(vy1 - vy0));
             auto* cr = gtk_snapshot_append_cairo(snapshot, &visBounds);
             cairo_rectangle(cr, posX, posY, displayWidth, displayHeight);
             cairo_clip(cr);
@@ -2083,8 +2078,8 @@ Range XojPageView::getOverlayBoundsInLayout(xoj::util::Point<int> pos, double zo
     for (const auto& v: this->overlayViews) {
         const Range ob = v->getOverlayBounds();
         if (ob.isValid() && !ob.empty()) {
-            rg = rg.unite(Range(pos.x + ob.minX * zoom - 4, pos.y + ob.minY * zoom - 4,
-                                pos.x + ob.maxX * zoom + 4, pos.y + ob.maxY * zoom + 4));
+            rg = rg.unite(Range(pos.x + ob.minX * zoom - 4, pos.y + ob.minY * zoom - 4, pos.x + ob.maxX * zoom + 4,
+                                pos.y + ob.maxY * zoom + 4));
         }
     }
     return rg;

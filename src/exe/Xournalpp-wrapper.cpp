@@ -29,8 +29,8 @@
 #include "util/PathUtil.h"
 #include "util/VersionInfo.h"
 #include "util/XojMsgBox.h"
-#include "util/i18n.h"
 #include "util/glib_casts.h"
+#include "util/i18n.h"
 #include "util/raii/CStringWrapper.h"
 #include "util/raii/GObjectSPtr.h"
 
@@ -114,16 +114,14 @@ static void activate(GtkApplication* app, std::string* str) {
         adw_action_row_set_subtitle(row, res[1].str().c_str());
         gtk_widget_add_css_class(icon, "success");
 
+        g_signal_connect_data(copyPathBtn, "clicked", G_CALLBACK(+[](GtkButton* btn, gpointer path) {
+                                  gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(btn)),
+                                                         static_cast<std::string*>(path)->c_str());
+                              }),
+                              new std::string(res[1].str()), xoj::util::closure_notify_cb<std::string>,
+                              GConnectFlags(0));
         g_signal_connect_data(
-                copyPathBtn, "clicked",
-                G_CALLBACK(+[](GtkButton* btn, gpointer path) {
-                    gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(btn)),
-                                           static_cast<std::string*>(path)->c_str());
-                }),
-                new std::string(res[1].str()), xoj::util::closure_notify_cb<std::string>, GConnectFlags(0));
-        g_signal_connect_data(
-                showFolderBtn, "clicked",
-                G_CALLBACK(+[](GtkButton* btn, gpointer path) {
+                showFolderBtn, "clicked", G_CALLBACK(+[](GtkButton* btn, gpointer path) {
                     // Show the folder; the file manager of the system decides how
                     auto folder = fs::path(static_cast<std::string*>(path)->c_str()).parent_path();
                     if (auto uri = Util::toUri(folder); uri) {

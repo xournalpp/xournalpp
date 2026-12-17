@@ -255,17 +255,16 @@ TEST(PhaseC4SettingsPdfPluginTest, PageTemplateSettingsMalformedNumbersDoNotThro
     const double defaultH = tp.getPageHeight();
     const Color defaultColor = tp.getBackgroundColor();
 
-    EXPECT_NO_THROW(EXPECT_TRUE(tp.parse(
-            "xoj/template\n"
-            "size=bad\n"
-            "size=100\n"
-            "size=abcxdef\n"
-            "size=-10x20\n"
-            "size=100xnan\n"
-            "backgroundColor=\n"
-            "backgroundColor=#\n"
-            "backgroundColor=#zzzzzz\n"
-            "backgroundColor=#1234567890abcdef\n")));
+    EXPECT_NO_THROW(EXPECT_TRUE(tp.parse("xoj/template\n"
+                                         "size=bad\n"
+                                         "size=100\n"
+                                         "size=abcxdef\n"
+                                         "size=-10x20\n"
+                                         "size=100xnan\n"
+                                         "backgroundColor=\n"
+                                         "backgroundColor=#\n"
+                                         "backgroundColor=#zzzzzz\n"
+                                         "backgroundColor=#1234567890abcdef\n")));
 
     EXPECT_DOUBLE_EQ(tp.getPageWidth(), defaultW);
     EXPECT_DOUBLE_EQ(tp.getPageHeight(), defaultH);
@@ -379,7 +378,9 @@ TEST(PhaseC4SettingsPdfPluginTest, LuaAddImagesFailureKeepsStackBalancedAndOrder
         std::ofstream luaFile(tmp.dir / "main.lua");
         luaFile << "local pngFile = nil\n"
                    "do\n"
-                   "  local f = assert(io.open([[" << pngInputPath.string() << "]], 'rb'))\n"
+                   "  local f = assert(io.open([["
+                << pngInputPath.string()
+                << "]], 'rb'))\n"
                    "  pngFile = f:read('*all')\n"
                    "  f:close()\n"
                    "end\n"
@@ -393,8 +394,12 @@ TEST(PhaseC4SettingsPdfPluginTest, LuaAddImagesFailureKeepsStackBalancedAndOrder
                    "  local res, sentinel = app.addImages({\n"
                    "    images = {\n"
                    "      { data = pngFile, x = 10, y = 10 },\n"
-                   "      { path = [[" << missingPath.string() << "]], x = 20, y = 20 },\n"
-                   "      { path = [[" << pngInputPath.string() << "]], x = 30, y = 30 },\n"
+                   "      { path = [["
+                << missingPath.string()
+                << "]], x = 20, y = 20 },\n"
+                   "      { path = [["
+                << pngInputPath.string()
+                << "]], x = 30, y = 30 },\n"
                    "    },\n"
                    "    allowUndoRedoAction = 'grouped'\n"
                    "  }), 'ok'\n"
@@ -404,7 +409,9 @@ TEST(PhaseC4SettingsPdfPluginTest, LuaAddImagesFailureKeepsStackBalancedAndOrder
                    "  assert(type(res[1]) == 'string')\n"
                    "  assert(type(res[2]) == 'string')\n"
                    "  assert(type(res[3]) == 'string')\n"
-                   "  app.export({ outputFile = [[" << exportedPng.string() << "]], pngHeight = 64 })\n"
+                   "  app.export({ outputFile = [["
+                << exportedPng.string()
+                << "]], pngHeight = 64 })\n"
                    "end\n";
     }
 
@@ -456,13 +463,14 @@ TEST(PhaseC4SettingsPdfPluginTest, RecentManagerSortsNewestBeforeTruncatingToMax
             const std::string uri = "file:///tmp/phasec4-recent-" + std::to_string(i) + ".xopp";
             uris.push_back(uri);
             const std::string ts = i <= 10 ? ("2024-01-" + (i < 10 ? std::string("0") : std::string()) +
-                                              std::to_string(i) + "T12:00:00Z")
-                                           : ("2025-06-0" + std::to_string(i - 10) + "T12:00:00Z");
+                                              std::to_string(i) + "T12:00:00Z") :
+                                             ("2025-06-0" + std::to_string(i - 10) + "T12:00:00Z");
             xbel << "  <bookmark href=\"" << uri << "\" added=\"" << ts << "\" modified=\"" << ts << "\" visited=\""
                  << ts << "\">\n"
                  << "    <info><metadata owner=\"http://freedesktop.org\">\n"
                  << "      <mime:mime-type type=\"application/x-xoj\"/>\n"
-                 << "      <bookmark:applications><bookmark:application name=\"xournalpp\" exec=\"&apos;xournalpp %u&apos;\" "
+                 << "      <bookmark:applications><bookmark:application name=\"xournalpp\" exec=\"&apos;xournalpp "
+                    "%u&apos;\" "
                     "modified=\""
                  << ts << "\" count=\"1\"/></bookmark:applications>\n"
                  << "    </metadata></info>\n"

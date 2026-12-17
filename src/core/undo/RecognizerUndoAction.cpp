@@ -1,7 +1,7 @@
 #include "RecognizerUndoAction.h"
 
-#include <memory>   // for __shared_ptr_access, __shared_ptr_acces...
-#include <mutex>    // for unique_lock
+#include <memory>  // for __shared_ptr_access, __shared_ptr_acces...
+#include <mutex>   // for unique_lock
 #include <utility>
 
 #include <glib.h>  // for g_warning

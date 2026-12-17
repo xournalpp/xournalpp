@@ -144,7 +144,8 @@ void Recolor::recolorCurrentCairoRegion(cairo_t* cr) const {
                     cairo_rectangle_int_t rect{};
                     cairo_region_get_rectangle(region.get(), ri, &rect);
                     for (int y = rect.y; y < rect.y + rect.height; ++y) {
-                        auto* row = reinterpret_cast<uint32_t*>(data + static_cast<size_t>(y) * static_cast<size_t>(stride));
+                        auto* row = reinterpret_cast<uint32_t*>(data +
+                                                                static_cast<size_t>(y) * static_cast<size_t>(stride));
                         for (int x = rect.x; x < rect.x + rect.width; ++x) {
                             const uint32_t px = row[x];
                             const uint8_t a = static_cast<uint8_t>(px >> 24U);

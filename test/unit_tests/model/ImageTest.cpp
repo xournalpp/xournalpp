@@ -22,11 +22,11 @@
 #include <config-test.h>
 #include <gtest/gtest.h>
 
+#include "control/xml/XmlImageNode.h"
 #include "control/xojfile/LoadHandler.h"
 #include "control/xojfile/SaveHandler.h"
-#include "control/xojfile/XojExportHandler.h"
 #include "control/xojfile/XmlTags.h"
-#include "control/xml/XmlImageNode.h"
+#include "control/xojfile/XojExportHandler.h"
 #include "model/Document.h"
 #include "model/DocumentHandler.h"
 #include "model/Image.h"
@@ -167,9 +167,9 @@ TEST(Image, lazyAnimatedGifDetectedBeforeDecodeAndClonesAreZeroCopyIndependent) 
     const uint32_t origCurrentPx = sampleTopLeftArgb(img.getImage().get());
     const uint32_t origStaticPx = sampleTopLeftArgb(img.getStaticImage().get());
     const uint32_t clonePx = sampleTopLeftArgb(cloneImg->getImage().get());
-    EXPECT_EQ(origStaticPx & 0x00FFFFFFU, 0x00FF0000U);  // Red
+    EXPECT_EQ(origStaticPx & 0x00FFFFFFU, 0x00FF0000U);   // Red
     EXPECT_EQ(origCurrentPx & 0x00FFFFFFU, 0x000000FFU);  // Blue
-    EXPECT_EQ(clonePx & 0x00FFFFFFU, 0x00FF0000U);       // Clone still at frame 0 (Red)
+    EXPECT_EQ(clonePx & 0x00FFFFFFU, 0x00FF0000U);        // Clone still at frame 0 (Red)
 }
 
 TEST(Image, setImagePixbufAndClonePreserveFormatMetadata) {

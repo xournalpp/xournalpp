@@ -162,8 +162,8 @@ auto XojPreviewExtractor::readFile(const fs::path& file) -> PreviewExtractResult
         return PREVIEW_RESULT_ERROR_READING_PREVIEW;
     }
 
-    std::unique_ptr<zip_file_t, decltype(&zip_fclose)> thumb(
-            zip_fopen(zipFp.get(), "thumbnails/thumbnail.png", 0), zip_fclose);
+    std::unique_ptr<zip_file_t, decltype(&zip_fclose)> thumb(zip_fopen(zipFp.get(), "thumbnails/thumbnail.png", 0),
+                                                             zip_fclose);
     if (!thumb) {
         return PREVIEW_RESULT_ERROR_READING_PREVIEW;
     }

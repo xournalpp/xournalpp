@@ -1,6 +1,6 @@
 #include "RecentManager.h"
 
-#include <algorithm>   // for sort, max, min
+#include <algorithm>  // for sort, max, min
 #include <ctime>       // for time_t
 #include <functional>  // for greater, less
 #include <string>      // for string, allocator, operator+

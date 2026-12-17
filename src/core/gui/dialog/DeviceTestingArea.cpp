@@ -6,6 +6,7 @@
 #include <adwaita.h>
 #include <config-git.h>
 #include <config.h>
+#include <gtk/gtk.h>
 #include <zip.h>
 
 #include "control/settings/Settings.h"
@@ -21,7 +22,6 @@
 #include "util/PopupWindowWrapper.h"
 #include "util/VersionInfo.h"
 #include "util/glib_casts.h"
-#include <gtk/gtk.h>
 #include "util/i18n.h"
 #include "util/raii/GtkWindowUPtr.h"
 

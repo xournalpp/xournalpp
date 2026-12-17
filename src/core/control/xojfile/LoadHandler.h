@@ -109,8 +109,7 @@ private:
     void finalizeText() override;
     void addImageLegacy(double left, double top, double right, double bottom,
                         std::optional<xoj::util::Size<double>> size) override;
-    void addImage(xoj::util::Matrix matrix,
-                  std::optional<xoj::util::Size<double>> size = std::nullopt) override;
+    void addImage(xoj::util::Matrix matrix, std::optional<xoj::util::Size<double>> size = std::nullopt) override;
     void setImageData(std::string data) override;
     void setImageAttachment(const fs::path& filename) override;
     void finalizeImage() override;

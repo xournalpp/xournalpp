@@ -4,7 +4,7 @@
 #include <gdk/gdk.h>                // for gdk_cairo_s...
 
 #include "util/StringUtils.h"  // for char_cast
-#include "util/i18n.h"      // for _, FS
+#include "util/i18n.h"         // for _, FS
 
 #include "filesystem.h"
 

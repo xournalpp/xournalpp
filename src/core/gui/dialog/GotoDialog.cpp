@@ -34,17 +34,17 @@ GotoDialog::GotoDialog(GladeSearchpath* gladeSearchPath, size_t initialPage, siz
     // Submit from the spin row on the same Enter press that commits the typed number.
     auto* keys = gtk_event_controller_key_new();
     gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
-    g_signal_connect(keys, "key-pressed",
-                     G_CALLBACK(+[](GtkEventControllerKey*, guint key, guint, GdkModifierType state,
-                                    gpointer data) -> gboolean {
-                         if ((state & gtk_accelerator_get_default_mod_mask()) == 0 &&
-                             (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter || key == GDK_KEY_ISO_Enter)) {
-                             static_cast<GotoDialog*>(data)->accept();
-                             return true;
-                         }
-                         return false;
-                     }),
-                     this);
+    g_signal_connect(
+            keys, "key-pressed",
+            G_CALLBACK(+[](GtkEventControllerKey*, guint key, guint, GdkModifierType state, gpointer data) -> gboolean {
+                if ((state & gtk_accelerator_get_default_mod_mask()) == 0 &&
+                    (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter || key == GDK_KEY_ISO_Enter)) {
+                    static_cast<GotoDialog*>(data)->accept();
+                    return true;
+                }
+                return false;
+            }),
+            this);
     gtk_widget_add_controller(GTK_WIDGET(this->spinRow), keys);
 }
 

@@ -148,13 +148,12 @@ void checkForEmergencySave(Control* control) {
                 if (response == DELETE_FILE) {
                     deleteFile(file, ctrl->getGtkWindow());
                 } else if (response == RESTORE_FILE) {
-                    ctrl->openFileWithoutSavingTheCurrentDocument(file, false, -1,
-                                                                  [ctrl, alive, file](bool loaded) {
-                                                                      if (!alive) {
-                                                                          return;
-                                                                      }
-                                                                      ctrl->finishEmergencySaveRestore(file, loaded);
-                                                                  });
+                    ctrl->openFileWithoutSavingTheCurrentDocument(file, false, -1, [ctrl, alive, file](bool loaded) {
+                        if (!alive) {
+                            return;
+                        }
+                        ctrl->finishEmergencySaveRestore(file, loaded);
+                    });
                 }
             });
 }

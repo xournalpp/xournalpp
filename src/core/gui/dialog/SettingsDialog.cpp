@@ -8,6 +8,7 @@
 #include <adwaita.h>
 #include <gdk/gdk.h>      // for GdkRGBA, GdkRectangle
 #include <glib-object.h>  // for G_CALLBACK, g_signal...
+#include <gtk/gtk.h>
 
 #include "control/AudioController.h"             // for AudioController
 #include "control/Control.h"                     // for Control
@@ -25,7 +26,6 @@
 #include "util/GtkUtil.h"                           // for getWidgetDPI
 #include "util/PathUtil.h"                          // for fromGFile
 #include "util/Util.h"                              // for systemWithMessage
-#include <gtk/gtk.h>
 #include "util/i18n.h"                              // for _
 
 #include "config-features.h"  // for ENABLE_GTK_SOURCEVIEW
@@ -115,10 +115,10 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
     g_signal_connect_swapped(builder.get("cbSettingPresureSensitivity"), "notify::active",
                              G_CALLBACK(+[](SettingsDialog* self) { self->updatePressureSensitivityOptions(); }), this);
 
-    g_signal_connect_swapped(
-            builder.get("cbAutosave"), "notify::active",
-            G_CALLBACK(+[](SettingsDialog* self) { self->enableWithCheckbox("cbAutosave", "spAutosaveTimeout"); }),
-            this);
+    g_signal_connect_swapped(builder.get("cbAutosave"), "notify::active", G_CALLBACK(+[](SettingsDialog* self) {
+                                 self->enableWithCheckbox("cbAutosave", "spAutosaveTimeout");
+                             }),
+                             this);
 
     g_signal_connect_swapped(builder.get("cbIgnoreFirstStylusEvents"), "notify::active",
                              G_CALLBACK(+[](SettingsDialog* self) {
@@ -318,8 +318,8 @@ void SettingsDialog::trackChanges(GtkWidget* widget) {
         g_signal_connect_swapped(widget, "selected-rows-changed", markChanged, this);
     } else if (GTK_IS_CHECK_BUTTON(widget)) {
         g_signal_connect_swapped(widget, "toggled", markChanged, this);
-    } else if (const char* id = GTK_IS_BUILDABLE(widget) ? gtk_buildable_get_buildable_id(GTK_BUILDABLE(widget)) :
-                                                           nullptr) {
+    } else if (const char* id =
+                       GTK_IS_BUILDABLE(widget) ? gtk_buildable_get_buildable_id(GTK_BUILDABLE(widget)) : nullptr) {
         // Rows showing a chosen file or folder
         if (std::string_view(id) == "fcAudioPath") {
             g_signal_connect_swapped(widget, "notify::subtitle", markChanged, this);
@@ -329,8 +329,8 @@ void SettingsDialog::trackChanges(GtkWidget* widget) {
     }
 #ifdef ENABLE_GTK_SOURCEVIEW
     if (GTK_SOURCE_IS_STYLE_SCHEME_CHOOSER(widget)) {
-        g_signal_connect_swapped(widget, "notify::style-scheme", G_CALLBACK(+[](SettingsDialog* self) { self->changed = true; }),
-                                 this);
+        g_signal_connect_swapped(widget, "notify::style-scheme",
+                                 G_CALLBACK(+[](SettingsDialog* self) { self->changed = true; }), this);
     }
 #endif
 
@@ -356,7 +356,8 @@ void SettingsDialog::applyOnClose(bool runCallback) {
 
 void SettingsDialog::initMouseButtonEvents(GladeSearchpath* gladeSearchPath) {
     auto emplaceButton = [gladeSearchPath, &btns = buttonConfigs, settings = settings, &bld = builder](
-                                 const char* group, Button button, const char* title = nullptr, bool withDevice = false) {
+                                 const char* group, Button button, const char* title = nullptr,
+                                 bool withDevice = false) {
         btns.emplace_back(std::make_unique<ButtonConfigGui>(gladeSearchPath, bld.get(group), settings, button,
                                                             withDevice, title));
     };
@@ -530,8 +531,7 @@ void SettingsDialog::load() {
     gtk_widget_set_sensitive(builder.get("sbNumberOfSpacesForTab"), settings->getUseSpacesAsTab());
 
     // Laser pointer
-    setSpin(builder.get("sbLaserFadeOutTime"),
-                              settings->getLaserPointerFadeOutTime());
+    setSpin(builder.get("sbLaserFadeOutTime"), settings->getLaserPointerFadeOutTime());
 
     /**
      * Stabilizer related settings
@@ -540,8 +540,7 @@ void SettingsDialog::load() {
     loadCheckbox("cbStabilizerEnableFinalizeStroke", settings->getStabilizerFinalizeStroke());
 
     GtkWidget* sbStabilizerBuffersize = builder.get("sbStabilizerBuffersize");
-    setSpin(sbStabilizerBuffersize,
-                              static_cast<double>(settings->getStabilizerBuffersize()));
+    setSpin(sbStabilizerBuffersize, static_cast<double>(settings->getStabilizerBuffersize()));
     GtkWidget* sbStabilizerDeadzoneRadius = builder.get("sbStabilizerDeadzoneRadius");
     setSpin(sbStabilizerDeadzoneRadius, settings->getStabilizerDeadzoneRadius());
     GtkWidget* sbStabilizerDrag = builder.get("sbStabilizerDrag");
@@ -709,10 +708,8 @@ void SettingsDialog::load() {
     gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("cursorHighlightColor")), &color);
     color = Util::argb_to_GdkRGBA(settings->getCursorHighlightBorderColor());
     gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(builder.get("cursorHighlightBorderColor")), &color);
-    setSpin(builder.get("cursorHighlightRadius"),
-                              settings->getCursorHighlightRadius());
-    setSpin(builder.get("cursorHighlightBorderWidth"),
-                              settings->getCursorHighlightBorderWidth());
+    setSpin(builder.get("cursorHighlightRadius"), settings->getCursorHighlightRadius());
+    setSpin(builder.get("cursorHighlightBorderWidth"), settings->getCursorHighlightBorderWidth());
 
     switch (settings->getStylusCursorType()) {
         case STYLUS_CURSOR_NONE:
@@ -785,10 +782,8 @@ void SettingsDialog::load() {
     loadCheckbox("cbShowFilepathInTitlebar", settings->isFilepathInTitlebarShown());
     loadCheckbox("cbShowPageNumberInTitlebar", settings->isPageNumberInTitlebarShown());
 
-    setSpin(builder.get("preloadPagesBefore"),
-                              static_cast<double>(settings->getPreloadPagesBefore()));
-    setSpin(builder.get("preloadPagesAfter"),
-                              static_cast<double>(settings->getPreloadPagesAfter()));
+    setSpin(builder.get("preloadPagesBefore"), static_cast<double>(settings->getPreloadPagesBefore()));
+    setSpin(builder.get("preloadPagesAfter"), static_cast<double>(settings->getPreloadPagesAfter()));
     loadCheckbox("cbEagerPageCleanup", settings->isEagerPageCleanup());
 
     disableWithCheckbox("cbUnlimitedScrolling", "cbAddVerticalSpace");
@@ -894,8 +889,7 @@ void SettingsDialog::load() {
         setSpin(builder.get("spDefaultSeekTime"), settings->getDefaultSeekTime());
     }
 #else
-    adw_preferences_window_remove(ADW_PREFERENCES_WINDOW(window.get()),
-                                  ADW_PREFERENCES_PAGE(builder.get("pageAudio")));
+    adw_preferences_window_remove(ADW_PREFERENCES_WINDOW(window.get()), ADW_PREFERENCES_PAGE(builder.get("pageAudio")));
 #endif
 
     this->latexPanel.load(settings->latexSettings);
@@ -935,11 +929,9 @@ void SettingsDialog::save() {
      * Tab size relate settings
      */
     settings->setUseSpacesAsTab(getCheckbox("cbUseSpacesAsTab"));
-    settings->setNumberOfSpacesForTab(static_cast<unsigned int>(
-            spinInt(builder.get("sbNumberOfSpacesForTab"))));
+    settings->setNumberOfSpacesForTab(static_cast<unsigned int>(spinInt(builder.get("sbNumberOfSpacesForTab"))));
 
-    settings->setLaserPointerFadeOutTime(static_cast<unsigned int>(
-            spinInt(builder.get("sbLaserFadeOutTime"))));
+    settings->setLaserPointerFadeOutTime(static_cast<unsigned int>(spinInt(builder.get("sbLaserFadeOutTime"))));
 
     /**
      * Stabilizer related settings
@@ -948,10 +940,8 @@ void SettingsDialog::save() {
             adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbStabilizerAveragingMethods")))));
     settings->setStabilizerPreprocessor(static_cast<StrokeStabilizer::Preprocessor>(
             adw_combo_row_get_selected(ADW_COMBO_ROW(builder.get("cbStabilizerPreprocessors")))));
-    settings->setStabilizerBuffersize(static_cast<size_t>(
-            spinInt(builder.get("sbStabilizerBuffersize"))));
-    settings->setStabilizerDeadzoneRadius(
-            spinValue(builder.get("sbStabilizerDeadzoneRadius")));
+    settings->setStabilizerBuffersize(static_cast<size_t>(spinInt(builder.get("sbStabilizerBuffersize"))));
+    settings->setStabilizerDeadzoneRadius(spinValue(builder.get("sbStabilizerDeadzoneRadius")));
     settings->setStabilizerDrag(spinValue(builder.get("sbStabilizerDrag")));
     settings->setStabilizerMass(spinValue(builder.get("sbStabilizerMass")));
     settings->setStabilizerSigma(spinValue(builder.get("sbStabilizerSigma")));
@@ -1085,8 +1075,7 @@ void SettingsDialog::save() {
 
     if (getCheckbox("cbIgnoreFirstStylusEvents")) {
         GtkWidget* spNumIgnoredStylusEvents = builder.get("spNumIgnoredStylusEvents");
-        int numIgnoredStylusEvents =
-                static_cast<int>(spinValue(spNumIgnoredStylusEvents));
+        int numIgnoredStylusEvents = static_cast<int>(spinValue(spNumIgnoredStylusEvents));
         settings->setIgnoredStylusEvents(numIgnoredStylusEvents);
     } else {
         settings->setIgnoredStylusEvents(0);  // This means nothing will be ignored
@@ -1123,23 +1112,19 @@ void SettingsDialog::save() {
     settings->setForceZoomToFitOnLoad(getCheckbox("cbForceZoomToFitOnLoad"));
 
     GtkWidget* spAddHorizontalSpaceRight = builder.get("spAddHorizontalSpaceRight");
-    const int addHorizontalSpaceAmountRight =
-            static_cast<int>(spinValue(spAddHorizontalSpaceRight));
+    const int addHorizontalSpaceAmountRight = static_cast<int>(spinValue(spAddHorizontalSpaceRight));
     settings->setAddHorizontalSpaceAmountRight(addHorizontalSpaceAmountRight);
 
     GtkWidget* spAddVerticalSpaceAbove = builder.get("spAddVerticalSpaceAbove");
-    const int addVerticalSpaceAmountAbove =
-            static_cast<int>(spinValue(spAddVerticalSpaceAbove));
+    const int addVerticalSpaceAmountAbove = static_cast<int>(spinValue(spAddVerticalSpaceAbove));
     settings->setAddVerticalSpaceAmountAbove(addVerticalSpaceAmountAbove);
 
     GtkWidget* spAddHorizontalSpaceLeft = builder.get("spAddHorizontalSpaceLeft");
-    const int addHorizontalSpaceAmountLeft =
-            static_cast<int>(spinValue(spAddHorizontalSpaceLeft));
+    const int addHorizontalSpaceAmountLeft = static_cast<int>(spinValue(spAddHorizontalSpaceLeft));
     settings->setAddHorizontalSpaceAmountLeft(addHorizontalSpaceAmountLeft);
 
     GtkWidget* spAddVerticalSpaceBelow = builder.get("spAddVerticalSpaceBelow");
-    const int addVerticalSpaceAmountBelow =
-            static_cast<int>(spinValue(spAddVerticalSpaceBelow));
+    const int addVerticalSpaceAmountBelow = static_cast<int>(spinValue(spAddVerticalSpaceBelow));
     settings->setAddVerticalSpaceAmountBelow(addVerticalSpaceAmountBelow);
 
 
@@ -1189,19 +1174,13 @@ void SettingsDialog::save() {
     touch.setString("cmdEnable", gtk_editable_get_text(GTK_EDITABLE(builder.get("txtEnableTouchCommand"))));
     touch.setString("cmdDisable", gtk_editable_get_text(GTK_EDITABLE(builder.get("txtDisableTouchCommand"))));
 
-    touch.setInt(
-            "timeout",
-            static_cast<int>(spinValue(builder.get("spTouchDisableTimeout")) * 1000));
+    touch.setInt("timeout", static_cast<int>(spinValue(builder.get("spTouchDisableTimeout")) * 1000));
 
-    settings->setSnapRotationTolerance(
-            static_cast<double>(spinValue(builder.get("spSnapRotationTolerance"))));
-    settings->setSnapGridTolerance(
-            static_cast<double>(spinValue(builder.get("spSnapGridTolerance"))));
-    settings->setSnapGridSize(static_cast<double>(
-            spinValue(builder.get("spSnapGridSize")) * DEFAULT_GRID_SIZE));
+    settings->setSnapRotationTolerance(static_cast<double>(spinValue(builder.get("spSnapRotationTolerance"))));
+    settings->setSnapGridTolerance(static_cast<double>(spinValue(builder.get("spSnapGridTolerance"))));
+    settings->setSnapGridSize(static_cast<double>(spinValue(builder.get("spSnapGridSize")) * DEFAULT_GRID_SIZE));
 
-    settings->setStrokeRecognizerMinSize(
-            static_cast<double>(spinValue(builder.get("spStrokeRecognizerMinSize"))));
+    settings->setStrokeRecognizerMinSize(static_cast<double>(spinValue(builder.get("spStrokeRecognizerMinSize"))));
 
 #ifdef ENABLE_AUDIO
     settings->setAudioFolder(audioRecordingsFolder);
@@ -1237,8 +1216,7 @@ void SettingsDialog::save() {
     }
 
     settings->setAudioGain(static_cast<double>(spinValue(builder.get("spAudioGain"))));
-    settings->setDefaultSeekTime(
-            static_cast<unsigned int>(spinValue(builder.get("spDefaultSeekTime"))));
+    settings->setDefaultSeekTime(static_cast<unsigned int>(spinValue(builder.get("spDefaultSeekTime"))));
 #endif
 
     const std::optional<std::filesystem::path> selectedPalette = paletteTab.getSelectedPalette();

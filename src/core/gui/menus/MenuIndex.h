@@ -19,12 +19,12 @@
 namespace xoj::menu {
 
 struct MenuCommand {
-    std::string label;           ///< Mnemonic-free label, e.g. "Export as PDF"
-    std::string path;            ///< Parent submenus, e.g. "File" or "View › Layout"
-    std::string action;          ///< Prefixed action name, e.g. "win.export-as-pdf"
+    std::string label;               ///< Mnemonic-free label, e.g. "Export as PDF"
+    std::string path;                ///< Parent submenus, e.g. "File" or "View › Layout"
+    std::string action;              ///< Prefixed action name, e.g. "win.export-as-pdf"
     xoj::util::GVariantSPtr target;  ///< Optional action target
-    std::string detailedAction;  ///< g_action_print_detailed_name(action, target)
-    size_t order = 0;            ///< Position in menu order
+    std::string detailedAction;      ///< g_action_print_detailed_name(action, target)
+    size_t order = 0;                ///< Position in menu order
 };
 
 /// Walk the menu model (sections and submenus) and return every item that names an action.

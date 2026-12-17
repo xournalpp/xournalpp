@@ -104,9 +104,8 @@ void AbstractLatexDialog::populateStandardWidgetsFromBuilder(Builder& builder) {
     // The command output is folded away until asked for, either with the header bar toggle or from the error notice.
     g_object_bind_property(btToggleOutput, "active", builder.get("texOutputRevealer"), "reveal-child",
                            GBindingFlags(G_BINDING_SYNC_CREATE));
-    g_signal_connect_swapped(builder.get("btErrorDetails"), "clicked", G_CALLBACK(+[](GtkToggleButton* toggle) {
-                                 gtk_toggle_button_set_active(toggle, true);
-                             }),
+    g_signal_connect_swapped(builder.get("btErrorDetails"), "clicked",
+                             G_CALLBACK(+[](GtkToggleButton* toggle) { gtk_toggle_button_set_active(toggle, true); }),
                              btToggleOutput);
 }
 
@@ -126,9 +125,10 @@ void AbstractLatexDialog::connectStandardSignals() {
                 this, nullptr);
         gtk_shortcut_controller_add_shortcut(
                 GTK_SHORTCUT_CONTROLLER(shortcuts),
-                gtk_shortcut_new(gtk_alternative_trigger_new(gtk_keyval_trigger_new(GDK_KEY_Return, GDK_CONTROL_MASK),
-                                                             gtk_keyval_trigger_new(GDK_KEY_KP_Enter, GDK_CONTROL_MASK)),
-                                 action));
+                gtk_shortcut_new(
+                        gtk_alternative_trigger_new(gtk_keyval_trigger_new(GDK_KEY_Return, GDK_CONTROL_MASK),
+                                                    gtk_keyval_trigger_new(GDK_KEY_KP_Enter, GDK_CONTROL_MASK)),
+                        action));
         gtk_widget_add_controller(GTK_WIDGET(window.get()), shortcuts);
     }
 

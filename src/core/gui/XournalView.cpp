@@ -10,12 +10,13 @@
 #include <gdk/gdk.h>         // for GdkEventKey, GDK_SHIF...
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_Page_Down
 #include <glib-object.h>     // for g_object_ref_sink
+#include <gtk/gtk.h>
 
-#include "control/Control.h"                            // for Control
-#include "control/PdfCache.h"                           // for PdfCache
+#include "control/Control.h"   // for Control
+#include "control/PdfCache.h"  // for PdfCache
 #include "control/ScrollHandler.h"
-#include "control/actions/ActionDatabase.h"                      // for ScrollHandler
 #include "control/ToolHandler.h"                        // for ToolHandler
+#include "control/actions/ActionDatabase.h"             // for ScrollHandler
 #include "control/jobs/XournalScheduler.h"              // for XournalScheduler
 #include "control/settings/MetadataManager.h"           // for MetadataManager
 #include "control/settings/Settings.h"                  // for Settings
@@ -25,7 +26,7 @@
 #include "gui/MainWindow.h"                             // for MainWindow
 #include "gui/MediaAnimationController.h"               // for MediaAnimationController
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
-#include "gui/inputdevices/BareKeyShortcuts.h"                   // for handleBareKey
+#include "gui/inputdevices/BareKeyShortcuts.h"          // for handleBareKey
 #include "gui/inputdevices/GeometryToolInputHandler.h"  // for GeometryToolInputHandler
 #include "gui/inputdevices/HandRecognition.h"           // for HandRecognition
 #include "gui/inputdevices/InputContext.h"              // for InputContext
@@ -45,12 +46,11 @@
 #include "util/Point.h"                                 // for Point
 #include "util/Rectangle.h"                             // for Rectangle
 #include "util/Util.h"                                  // for npos
-#include "util/raii/CairoWrappers.h"                     // for CairoSurfaceSPtr, CairoSPtr
-#include "view/DocumentView.h"                         // for DocumentView
 #include "util/glib_casts.h"                            // for wrap_v
-#include <gtk/gtk.h>
 #include "util/i18n.h"
-#include "util/safe_casts.h"  // for round_cast
+#include "util/raii/CairoWrappers.h"  // for CairoSurfaceSPtr, CairoSPtr
+#include "util/safe_casts.h"          // for round_cast
+#include "view/DocumentView.h"        // for DocumentView
 
 #include "Layout.h"           // for Layout
 #include "PageView.h"         // for XojPageView
@@ -735,7 +735,7 @@ void XournalView::pageSelected(size_t page) {
     control->updateBackgroundSizeButton();
 
     if (auto* layout = this->getLayout(); layout && layout->isPresentationMode() && page != npos &&
-        page < viewPages.size() && layout->getPresentedPage() != page) {
+                                          page < viewPages.size() && layout->getPresentedPage() != page) {
         layout->setPresentedPage(page);
         if (auto* zoom = control->getZoomControl(); zoom && zoom->isZoomPresentationMode()) {
             zoom->updateZoomPresentationValue(page);

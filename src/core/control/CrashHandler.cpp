@@ -176,8 +176,7 @@ extern "C" void crashHandler(int sig) {
             ::alarm(5);
             try {
                 emergencySave();
-            } catch (...) {
-            }
+            } catch (...) {}
             ::alarm(0);
         }
     }

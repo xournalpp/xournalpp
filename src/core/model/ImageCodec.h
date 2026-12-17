@@ -28,7 +28,7 @@
 
 namespace xoj::media {
 
-inline constexpr size_t DEFAULT_MAX_SINGLE_FRAME_PIXELS = size_t{1} << 25;         ///< 32M pixels per frame
+inline constexpr size_t DEFAULT_MAX_SINGLE_FRAME_PIXELS = size_t{1} << 25;        ///< 32M pixels per frame
 inline constexpr size_t DEFAULT_MAX_ANIMATION_BYTES = 64ULL * 1024ULL * 1024ULL;  ///< 64 MiB cumulative frame budget
 
 enum class ImageFormat {

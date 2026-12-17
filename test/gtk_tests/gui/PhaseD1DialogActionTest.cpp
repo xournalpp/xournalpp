@@ -224,7 +224,8 @@ TEST_F(PhaseD1DialogActionTest, actionDatabaseDisablesAndRestoresChromeOverlayAc
 }
 
 TEST_F(PhaseD1DialogActionTest, latexSettingsPanelCheckDepsIsAsyncAndTeardownSafe) {
-    ScopedTempFile tmpl("template.tex", "\\documentclass{standalone}\\begin{document}%%XPP_TOOL_INPUT%%\\end{document}");
+    ScopedTempFile tmpl("template.tex",
+                        "\\documentclass{standalone}\\begin{document}%%XPP_TOOL_INPUT%%\\end{document}");
     ASSERT_FALSE(tmpl.path.empty());
 
     LatexSettings latex;

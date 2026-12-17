@@ -288,9 +288,9 @@ static void gtk_xournal_measure(GtkWidget* widget, GtkOrientation orientation, i
     GtkXournal* xournal = GTK_XOURNAL(widget);
 
     // No layout (or no view to compute it) once the widget has been detached from its XournalView
-    const int size = !xournal->layout || !xournal->view ? 0 :
-                     (orientation == GTK_ORIENTATION_HORIZONTAL)  ? xournal->layout->getMinimalPixelWidth() :
-                                                                    xournal->layout->getMinimalPixelHeight();
+    const int size = !xournal->layout || !xournal->view          ? 0 :
+                     (orientation == GTK_ORIENTATION_HORIZONTAL) ? xournal->layout->getMinimalPixelWidth() :
+                                                                   xournal->layout->getMinimalPixelHeight();
     if (minimum) {
         *minimum = size;
     }
@@ -516,8 +516,7 @@ static void snapshotTransform2dAffine(GtkSnapshot* snapshot, const xoj::util::Ma
     const double shearX = c * m.xy + s * m.yy;
     const double sy = -s * m.xy + c * m.yy;
     if (std::abs(sy) > 1e-12 && std::abs(shearX) > 1e-12) {
-        GskTransform* skewTf =
-                gsk_transform_skew(nullptr, static_cast<float>(std::atan(shearX / sy) * kRadToDeg), 0.f);
+        GskTransform* skewTf = gsk_transform_skew(nullptr, static_cast<float>(std::atan(shearX / sy) * kRadToDeg), 0.f);
         gtk_snapshot_transform(snapshot, skewTf);
         gsk_transform_unref(skewTf);
     }
@@ -641,9 +640,8 @@ static void gtk_xournal_snapshot(GtkWidget* widget, GtkSnapshot* snapshot) {
                 if (tx + t.width <= 0.0 || ty + t.height <= 0.0 || tx >= width || ty >= height) {
                     continue;
                 }
-                const auto tileBounds =
-                        GRAPHENE_RECT_INIT(static_cast<float>(tx), static_cast<float>(ty),
-                                           static_cast<float>(t.width), static_cast<float>(t.height));
+                const auto tileBounds = GRAPHENE_RECT_INIT(static_cast<float>(tx), static_cast<float>(ty),
+                                                           static_cast<float>(t.width), static_cast<float>(t.height));
                 if (exactOneToOne) {
                     gtk_snapshot_append_texture(snapshot, t.texture, &tileBounds);
                 } else {
@@ -716,10 +714,9 @@ static void gtk_xournal_snapshot(GtkWidget* widget, GtkSnapshot* snapshot) {
                                        [pv](const auto& entry) { return entry.view == pv; });
             if (prevIt == cache.activeOverlayPages.end() || prevIt->pos != pos || prevIt->bufferGeneration != gen) {
                 const Range ovRg = pv->getOverlayBoundsInLayout(pos, zoom);
-                const cairo_rectangle_int_t ovRect{
-                        floor_cast<int>(ovRg.minX), floor_cast<int>(ovRg.minY),
-                        std::max(1, ceil_cast<int>(ovRg.maxX) - floor_cast<int>(ovRg.minX)),
-                        std::max(1, ceil_cast<int>(ovRg.maxY) - floor_cast<int>(ovRg.minY))};
+                const cairo_rectangle_int_t ovRect{floor_cast<int>(ovRg.minX), floor_cast<int>(ovRg.minY),
+                                                   std::max(1, ceil_cast<int>(ovRg.maxX) - floor_cast<int>(ovRg.minX)),
+                                                   std::max(1, ceil_cast<int>(ovRg.maxY) - floor_cast<int>(ovRg.minY))};
                 cairo_region_union_rectangle(damage.get(), &ovRect);
             }
         }
@@ -781,8 +778,8 @@ static void gtk_xournal_snapshot(GtkWidget* widget, GtkSnapshot* snapshot) {
             auto it = cache.overlayTiles.find(key);
             const bool missing = (it == cache.overlayTiles.end() || !it->second);
             const cairo_rectangle_int_t tileLayoutRect{x0, y0, tileSize, tileSize};
-            const bool damaged =
-                    !missing && (cairo_region_contains_rectangle(damage.get(), &tileLayoutRect) != CAIRO_REGION_OVERLAP_OUT);
+            const bool damaged = !missing && (cairo_region_contains_rectangle(damage.get(), &tileLayoutRect) !=
+                                              CAIRO_REGION_OVERLAP_OUT);
             if (missing || damaged) {
                 staleList.push_back({key, px0, py0, std::max(1, px1 - px0), std::max(1, py1 - py0), missing});
             }
@@ -853,10 +850,9 @@ static void gtk_xournal_snapshot(GtkWidget* widget, GtkSnapshot* snapshot) {
 
                 if (staleList.size() == 1) {
                     const auto& item = staleList.front();
-                    cache.overlayTiles[item.key].reset(
-                            rasterizeSingleOverlayTile(recording.get(), item.px0, item.py0, item.pw, item.ph,
-                                                       surfaceScale),
-                            xoj::util::adopt);
+                    cache.overlayTiles[item.key].reset(rasterizeSingleOverlayTile(recording.get(), item.px0, item.py0,
+                                                                                  item.pw, item.ph, surfaceScale),
+                                                       xoj::util::adopt);
                     ++stats.overlayTilesRasterized;
                     ++stats.texturesUpdated;
                     tileRasterPixels += static_cast<gint64>(item.pw) * item.ph;
@@ -932,11 +928,9 @@ static void gtk_xournal_snapshot(GtkWidget* widget, GtkSnapshot* snapshot) {
             const int py0 = static_cast<int>(std::llround(y0 * surfaceScale));
             const int px1 = static_cast<int>(std::llround((x0 + tileSize) * surfaceScale));
             const int py1 = static_cast<int>(std::llround((y0 + tileSize) * surfaceScale));
-            const auto tileBounds =
-                    GRAPHENE_RECT_INIT(static_cast<float>(px0 / surfaceScale - scrollX),
-                                       static_cast<float>(py0 / surfaceScale - scrollY),
-                                       static_cast<float>((px1 - px0) / surfaceScale),
-                                       static_cast<float>((py1 - py0) / surfaceScale));
+            const auto tileBounds = GRAPHENE_RECT_INIT(
+                    static_cast<float>(px0 / surfaceScale - scrollX), static_cast<float>(py0 / surfaceScale - scrollY),
+                    static_cast<float>((px1 - px0) / surfaceScale), static_cast<float>((py1 - py0) / surfaceScale));
             gtk_snapshot_append_texture(snapshot, it->second.get(), &tileBounds);
         }
         stats.overlayTilesCached = cache.overlayTiles.size();

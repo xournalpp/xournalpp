@@ -18,9 +18,10 @@
 
 #include "control/PdfCache.h"
 #include "control/settings/Settings.h"
-#include "filesystem.h"
 #include "pdf/base/XojPdfDocument.h"
 #include "util/raii/CairoWrappers.h"
+
+#include "filesystem.h"
 
 namespace {
 
@@ -33,8 +34,8 @@ XojPdfDocument createInMemoryPdf(int pageCount, double width = 400.0, double hei
     };
 
     {
-        xoj::util::CairoSurfaceSPtr surf(
-                cairo_pdf_surface_create_for_stream(writeFunc, pdfData.get(), width, height), xoj::util::adopt);
+        xoj::util::CairoSurfaceSPtr surf(cairo_pdf_surface_create_for_stream(writeFunc, pdfData.get(), width, height),
+                                         xoj::util::adopt);
         xoj::util::CairoSPtr cr(cairo_create(surf.get()), xoj::util::adopt);
         for (int i = 0; i < pageCount; ++i) {
             cairo_set_source_rgb(cr.get(), 0.1 * ((i + 1) % 5), 0.2 * ((i + 2) % 4), 0.3);
@@ -61,8 +62,7 @@ std::pair<xoj::util::CairoSurfaceSPtr, xoj::util::CairoSPtr> makeTarget(int w = 
 struct TempSettingsFile {
     fs::path path;
     Settings settings;
-    explicit TempSettingsFile(const char* name):
-            path(fs::temp_directory_path() / name), settings(path) {}
+    explicit TempSettingsFile(const char* name): path(fs::temp_directory_path() / name), settings(path) {}
     ~TempSettingsFile() {
         std::error_code ec;
         fs::remove(path, ec);

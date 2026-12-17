@@ -212,9 +212,8 @@ void ExtEdLatexDialog::editorWaitCallback(GObject* processObj, GAsyncResult* res
 
     if (!finished) {
         if (!err || !g_error_matches(err.get(), G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
-            XojMsgBox::showErrorToUser(
-                    self->getWindow(),
-                    FS(_F("Could not wait for editor: {1}") % (err ? err->message : _("Unknown error"))));
+            XojMsgBox::showErrorToUser(self->getWindow(), FS(_F("Could not wait for editor: {1}") %
+                                                             (err ? err->message : _("Unknown error"))));
         }
         return;
     }

@@ -10,7 +10,6 @@
 #include <gio/gio.h>                // for g_cancellable_is_cancelled
 #include <gtk/gtk.h>
 
-
 #include "control/AudioController.h"                    // for AudioController
 #include "control/Control.h"                            // for Control
 #include "control/DeviceListHelper.h"                   // for getSourceMapping
@@ -21,14 +20,14 @@
 #include "control/settings/Settings.h"                  // for Settings
 #include "control/settings/SettingsEnums.h"             // for SCROLLBAR_HIDE_HORIZONTAL
 #include "control/zoom/ZoomControl.h"                   // for ZoomControl
-#include "gui/Layout.h"                                  // for Layout
+#include "gui/CommandPalette.h"                         // for CommandPalette
 #include "gui/GladeGui.h"                               // for GladeGui
+#include "gui/Layout.h"                                 // for Layout
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/SearchBar.h"                              // for SearchBar
-#include "gui/inputdevices/InputEvents.h"               // for INPUT_DEVICE_TOUCHSCREEN
-#include "gui/CommandPalette.h"                         // for CommandPalette
 #include "gui/ShortcutSheet.h"                          // for ShortcutSheet
 #include "gui/inputdevices/BareKeyShortcuts.h"          // for handleBareKey
+#include "gui/inputdevices/InputEvents.h"               // for INPUT_DEVICE_TOUCHSCREEN
 #include "gui/menus/menubar/Menubar.h"                  // for Menubar
 #include "gui/menus/menubar/ToolbarSelectionSubmenu.h"  // for ToolbarSelectionSubmenu
 #include "gui/scroll/ScrollHandling.h"                  // for ScrollHandling
@@ -70,7 +69,7 @@ void registerMenuAccelerators(GtkApplication* application, GMenuModel* model) {
         }
 
         xoj::util::GVariantSPtr accel(g_menu_model_get_item_attribute_value(model, i, "accel", G_VARIANT_TYPE_STRING),
-                                     xoj::util::adopt);
+                                      xoj::util::adopt);
         xoj::util::GVariantSPtr action(
                 g_menu_model_get_item_attribute_value(model, i, G_MENU_ATTRIBUTE_ACTION, G_VARIANT_TYPE_STRING),
                 xoj::util::adopt);
@@ -118,8 +117,8 @@ void onDropPixbufReady(GObject* source, GAsyncResult* res, gpointer userData) {
     std::unique_ptr<DropFileAsyncState> st(static_cast<DropFileAsyncState*>(userData));
     st->timeoutId.cancel();
     xoj::util::GErrorGuard err{};
-    xoj::util::GObjectSPtr<GdkPixbuf> pixbuf(
-            gdk_pixbuf_new_from_stream_finish(res, xoj::util::out_ptr(err)), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GdkPixbuf> pixbuf(gdk_pixbuf_new_from_stream_finish(res, xoj::util::out_ptr(err)),
+                                             xoj::util::adopt);
     if (!st->alive) {
         return;
     }
@@ -188,8 +187,8 @@ void readNextDropChunk(DropFileAsyncState* st) {
 void onDropFileReadReady(GObject* source, GAsyncResult* res, gpointer userData) {
     auto* st = static_cast<DropFileAsyncState*>(userData);
     xoj::util::GErrorGuard err{};
-    xoj::util::GObjectSPtr<GFileInputStream> fileIn(
-            g_file_read_finish(G_FILE(source), res, xoj::util::out_ptr(err)), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GFileInputStream> fileIn(g_file_read_finish(G_FILE(source), res, xoj::util::out_ptr(err)),
+                                                    xoj::util::adopt);
     if (!st->alive) {
         delete st;
         return;
@@ -294,8 +293,7 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
 
     setSidebarVisible(control->getSettings()->isSidebarVisible());
 
-    g_signal_connect(this->splitView, "notify::show-sidebar",
-                     G_CALLBACK(+[](GObject* obj, GParamSpec*, gpointer self) {
+    g_signal_connect(this->splitView, "notify::show-sidebar", G_CALLBACK(+[](GObject* obj, GParamSpec*, gpointer self) {
                          auto* win = static_cast<MainWindow*>(self);
                          win->sidebarVisible = adw_overlay_split_view_get_show_sidebar(ADW_OVERLAY_SPLIT_VIEW(obj));
                      }),
@@ -307,36 +305,34 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
                      this);
 
     // Monitor change detection via GdkSurface::enter-monitor
-    g_signal_connect(
-            this->window, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer self) {
-                auto* win = static_cast<MainWindow*>(self);
-                win->disconnectSurfaceMonitor();
-                GdkSurface* surface = gtk_native_get_surface(GTK_NATIVE(widget));
-                if (!surface) {
-                    return;
-                }
-                win->monitoredSurface = surface;
-                GdkDisplay* display = gdk_surface_get_display(surface);
-                GdkMonitor* monitor = display ? gdk_display_get_monitor_at_surface(display, surface) : nullptr;
-                // The page size depends on the screen DPI, and on Wayland the monitor (hence the DPI) is only known
-                // once the compositor reports it, after the first frame. Keep the canvas hidden until then, so the
-                // page appears once at its final size instead of jumping from a guessed size.
-                if (win->getControl()->getSettings()->getDisplayDpi() != -1) {
-                    win->setDPI();  // a calibrated DPI does not depend on the monitor
-                    win->revealCanvas();
-                } else if (!monitor) {
-                    win->hideCanvasUntilDpiKnown();
-                }
-                win->onMonitorChanged(monitor);
-                win->enterMonitorHandlerId = g_signal_connect(
-                        surface, "enter-monitor", G_CALLBACK(+[](GdkSurface*, GdkMonitor* m, gpointer data) {
-                            static_cast<MainWindow*>(data)->onMonitorChanged(m);
-                        }),
-                        win);
-            }),
-            this);
-    g_signal_connect(this->window, "unrealize",
-                     G_CALLBACK(+[](GtkWidget*, gpointer self) {
+    g_signal_connect(this->window, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer self) {
+                         auto* win = static_cast<MainWindow*>(self);
+                         win->disconnectSurfaceMonitor();
+                         GdkSurface* surface = gtk_native_get_surface(GTK_NATIVE(widget));
+                         if (!surface) {
+                             return;
+                         }
+                         win->monitoredSurface = surface;
+                         GdkDisplay* display = gdk_surface_get_display(surface);
+                         GdkMonitor* monitor = display ? gdk_display_get_monitor_at_surface(display, surface) : nullptr;
+                         // The page size depends on the screen DPI, and on Wayland the monitor (hence the DPI) is only
+                         // known once the compositor reports it, after the first frame. Keep the canvas hidden until
+                         // then, so the page appears once at its final size instead of jumping from a guessed size.
+                         if (win->getControl()->getSettings()->getDisplayDpi() != -1) {
+                             win->setDPI();  // a calibrated DPI does not depend on the monitor
+                             win->revealCanvas();
+                         } else if (!monitor) {
+                             win->hideCanvasUntilDpiKnown();
+                         }
+                         win->onMonitorChanged(monitor);
+                         win->enterMonitorHandlerId = g_signal_connect(
+                                 surface, "enter-monitor", G_CALLBACK(+[](GdkSurface*, GdkMonitor* m, gpointer data) {
+                                     static_cast<MainWindow*>(data)->onMonitorChanged(m);
+                                 }),
+                                 win);
+                     }),
+                     this);
+    g_signal_connect(this->window, "unrealize", G_CALLBACK(+[](GtkWidget*, gpointer self) {
                          static_cast<MainWindow*>(self)->disconnectSurfaceMonitor();
                      }),
                      this);
@@ -462,12 +458,15 @@ void MainWindow::hideCanvasUntilDpiKnown() {
     }
     gtk_widget_set_opacity(this->winXournal, 0.0);
     // Fallback for platforms that never report the monitor: show the canvas with the default DPI
-    this->revealCanvasTimeoutId = g_timeout_add(400, +[](gpointer data) -> gboolean {
-        auto* self = static_cast<MainWindow*>(data);
-        self->revealCanvasTimeoutId = 0;
-        self->revealCanvas();
-        return G_SOURCE_REMOVE;
-    }, this);
+    this->revealCanvasTimeoutId = g_timeout_add(
+            400,
+            +[](gpointer data) -> gboolean {
+                auto* self = static_cast<MainWindow*>(data);
+                self->revealCanvasTimeoutId = 0;
+                self->revealCanvas();
+                return G_SOURCE_REMOVE;
+            },
+            this);
 }
 
 void MainWindow::revealCanvas() {
@@ -604,9 +603,8 @@ auto MainWindow::dropReceivedCallback(GtkDropTarget* /*target*/, const GValue* v
                                       MainWindow* win) -> gboolean {
     if (G_VALUE_HOLDS(value, GDK_TYPE_FILE_LIST)) {
         // Prune already-completed/cancelled drop cancellables to avoid unbounded growth
-        std::erase_if(win->activeDropCancellables, [](const auto& c) {
-            return !c || g_cancellable_is_cancelled(c.get());
-        });
+        std::erase_if(win->activeDropCancellables,
+                      [](const auto& c) { return !c || g_cancellable_is_cancelled(c.get()); });
 
         auto* fileList = static_cast<GdkFileList*>(g_value_get_boxed(value));
         GSList* files = fileList ? gdk_file_list_get_files(fileList) : nullptr;
@@ -807,9 +805,8 @@ void MainWindow::openMainMenu() {
         gtk_popover_set_has_arrow(GTK_POPOVER(anchoredMainMenu), false);
         gtk_popover_set_position(GTK_POPOVER(anchoredMainMenu), GTK_POS_BOTTOM);
         gtk_widget_set_parent(anchoredMainMenu, popoverAnchor);
-        g_signal_connect(anchoredMainMenu, "closed", G_CALLBACK(+[](GtkPopover*, gpointer self) {
-                             static_cast<MainWindow*>(self)->focusCanvas();
-                         }),
+        g_signal_connect(anchoredMainMenu, "closed",
+                         G_CALLBACK(+[](GtkPopover*, gpointer self) { static_cast<MainWindow*>(self)->focusCanvas(); }),
                          this);
     }
     gtk_popover_popup(GTK_POPOVER(anchoredMainMenu));

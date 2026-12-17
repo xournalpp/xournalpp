@@ -35,8 +35,7 @@ public:
 
 private:
     static void draw(GtkDrawingArea*, cairo_t* cr, int width, int height, gpointer self);
-    static gboolean onGetChildPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation,
-                                       gpointer self);
+    static gboolean onGetChildPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation, gpointer self);
 
     GtkOverlay* overlay = nullptr;
     GtkWidget* area = nullptr;

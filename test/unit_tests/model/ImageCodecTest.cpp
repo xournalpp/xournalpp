@@ -113,8 +113,8 @@ void appendSolidGifImageData(std::string& out, uint64_t pixelCount, uint8_t colo
     out.push_back(0x00);  // Sub-block terminator
 }
 
-std::string makeTestGifWithLogicalAndFrameSizes(uint16_t logicalW, uint16_t logicalH, uint16_t frameW,
-                                                uint16_t frameH, size_t frameCount, uint16_t delayCs = 10) {
+std::string makeTestGifWithLogicalAndFrameSizes(uint16_t logicalW, uint16_t logicalH, uint16_t frameW, uint16_t frameH,
+                                                size_t frameCount, uint16_t delayCs = 10) {
     using namespace std::string_view_literals;
     std::string gif;
     gif += "GIF89a";
@@ -148,12 +148,12 @@ std::string makeTestGifWithLogicalAndFrameSizes(uint16_t logicalW, uint16_t logi
 
         // Frame 0 uses logicalW x logicalH when logicalW/H are small? Caller controls frameW/frameH;
         // for crafted-bypass tests, frame 0 can be 1x1 while frames 1..N are oversized, or all frameW x frameH.
-        const uint16_t w = (i == 0 && logicalW > 0 && logicalH > 0 && (logicalW < frameW || logicalH < frameH))
-                                   ? logicalW
-                                   : frameW;
-        const uint16_t h = (i == 0 && logicalW > 0 && logicalH > 0 && (logicalW < frameW || logicalH < frameH))
-                                   ? logicalH
-                                   : frameH;
+        const uint16_t w = (i == 0 && logicalW > 0 && logicalH > 0 && (logicalW < frameW || logicalH < frameH)) ?
+                                   logicalW :
+                                   frameW;
+        const uint16_t h = (i == 0 && logicalW > 0 && logicalH > 0 && (logicalW < frameW || logicalH < frameH)) ?
+                                   logicalH :
+                                   frameH;
         gif.push_back(0x2C);
         appendLE16(gif, 0);
         appendLE16(gif, 0);
@@ -314,7 +314,8 @@ TEST(ImageCodec, probeDetectsFormatsAndAnimationWithoutDecoding) {
     const auto bmpInfo = xoj::media::probeEncodedImage(bmp);
     EXPECT_EQ(bmpInfo.format, xoj::media::ImageFormat::Bmp);
 
-    const auto svgInfo = xoj::media::probeEncodedImage("  <?xml version=\"1.0\"?><svg xmlns=\"http://www.w3.org/2000/svg\"/>");
+    const auto svgInfo =
+            xoj::media::probeEncodedImage("  <?xml version=\"1.0\"?><svg xmlns=\"http://www.w3.org/2000/svg\"/>");
     EXPECT_EQ(svgInfo.format, xoj::media::ImageFormat::Svg);
     EXPECT_EQ(svgInfo.mimeType, "image/svg+xml");
 }
@@ -350,8 +351,8 @@ TEST(ImageCodec, oversizedMultiFrameGifDegradesSafelyToStaticFirstFrame) {
 
 TEST(ImageCodec, smallLogicalScreenWithOversizedFrameDescriptorsCannotBypassBudget) {
     // 1x1 logical screen with frame 0 = 1x1 and frames 1..5 = 2000x2000 (5 frames * 16MB > 64 MiB).
-    const auto crafted = std::make_shared<const std::string>(
-            makeTestGifWithLogicalAndFrameSizes(1, 1, 2000, 2000, 6, 10));
+    const auto crafted =
+            std::make_shared<const std::string>(makeTestGifWithLogicalAndFrameSizes(1, 1, 2000, 2000, 6, 10));
     const auto probe = xoj::media::probeEncodedImage(*crafted);
     ASSERT_TRUE(probe.isAnimated);
     EXPECT_EQ(probe.width, 1U);

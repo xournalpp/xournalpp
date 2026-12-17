@@ -100,8 +100,7 @@ public:
     void recordViewBufferCleared(const XojPageView* pageView);
 
     /// Snapshot of current frames for animated images currently inside `EditSelection` (UI thread).
-    std::vector<xoj::view::MediaRenderOverride> snapshotSelectionOverrides(
-            const std::vector<Element*>& elements) const;
+    std::vector<xoj::view::MediaRenderOverride> snapshotSelectionOverrides(const std::vector<Element*>& elements) const;
 
     /// Introspection / testing helpers
     size_t getActiveSessionCount() const;

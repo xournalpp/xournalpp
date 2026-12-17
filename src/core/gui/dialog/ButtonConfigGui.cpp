@@ -219,7 +219,8 @@ ButtonConfigGui::ButtonConfigGui(GladeSearchpath* gladeSearchPath, GtkWidget* gr
     // collapsed in an expander row whose subtitle summarizes the chosen tool.
     auto* prefGroup = ADW_PREFERENCES_GROUP(group);
     const bool inlineRows = title == nullptr;
-    GtkWidget* rows[] = {cbDevice, cbDisableDrawing, cbTool, cbThickness, cbColor, cbDrawingType, cbEraserType, cbStrokeType};
+    GtkWidget* rows[] = {cbDevice, cbDisableDrawing, cbTool,       cbThickness,
+                         cbColor,  cbDrawingType,    cbEraserType, cbStrokeType};
     if (inlineRows) {
         for (GtkWidget* row: rows) {
             if (!withDevice && (row == cbDevice || row == cbDisableDrawing)) {

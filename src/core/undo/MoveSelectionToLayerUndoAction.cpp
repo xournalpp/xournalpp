@@ -24,9 +24,7 @@ MoveSelectionToLayerUndoAction::MoveSelectionToLayerUndoAction(const PageRef& pa
     this->page = page;
 }
 
-auto MoveSelectionToLayerUndoAction::getText() -> std::string {
-    return _("Move selection to layer");
-}
+auto MoveSelectionToLayerUndoAction::getText() -> std::string { return _("Move selection to layer"); }
 
 auto MoveSelectionToLayerUndoAction::undo(Control* control) -> bool {
     if (elements.empty()) {

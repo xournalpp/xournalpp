@@ -13,9 +13,7 @@
 
 namespace xoj::util::gtk {
 
-static std::string actionGroupDataKey(std::string_view prefix) {
-    return "xoj-action-group:" + std::string(prefix);
-}
+static std::string actionGroupDataKey(std::string_view prefix) { return "xoj-action-group:" + std::string(prefix); }
 
 void insertActionGroup(GtkWidget* widget, const char* prefix, GActionGroup* group) {
     gtk_widget_insert_action_group(widget, prefix, group);
@@ -23,11 +21,12 @@ void insertActionGroup(GtkWidget* widget, const char* prefix, GActionGroup* grou
     if (group) {
         auto* weak = new GWeakRef;
         g_weak_ref_init(weak, group);
-        g_object_set_data_full(G_OBJECT(widget), key.c_str(), weak, +[](gpointer data) {
-            auto* w = static_cast<GWeakRef*>(data);
-            g_weak_ref_clear(w);
-            delete w;
-        });
+        g_object_set_data_full(
+                G_OBJECT(widget), key.c_str(), weak, +[](gpointer data) {
+                    auto* w = static_cast<GWeakRef*>(data);
+                    g_weak_ref_clear(w);
+                    delete w;
+                });
     } else {
         g_object_set_data(G_OBJECT(widget), key.c_str(), nullptr);
     }

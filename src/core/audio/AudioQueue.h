@@ -115,9 +115,7 @@ public:
     }
 
     void wakeAll() {
-        {
-            std::lock_guard<std::mutex> lock(mutex);
-        }
+        { std::lock_guard<std::mutex> lock(mutex); }
         this->notEmptyCv.notify_all();
         this->notFullCv.notify_all();
     }
@@ -188,8 +186,7 @@ private:
         if (this->ring.size() >= required) {
             return;
         }
-        const size_t newCap =
-                std::max<size_t>({DEFAULT_INITIAL_CAPACITY, this->ring.size() * 2, required});
+        const size_t newCap = std::max<size_t>({DEFAULT_INITIAL_CAPACITY, this->ring.size() * 2, required});
         std::vector<T> newRing(newCap);
         if (this->count > 0) {
             const size_t cap = this->ring.size();

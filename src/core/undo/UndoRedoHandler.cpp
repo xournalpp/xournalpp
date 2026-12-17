@@ -53,10 +53,7 @@ auto UndoRedoHandler::UndoStack::prev(std::vector<Entry>::const_iterator it) con
 }
 
 UndoRedoHandler::UndoStack::UndoStack():
-        operations(UNDO_STACK_MAX_SIZE),
-        start(operations.begin()),
-        head(operations.begin()),
-        end(operations.begin()) {}
+        operations(UNDO_STACK_MAX_SIZE), start(operations.begin()), head(operations.begin()), end(operations.begin()) {}
 
 
 void UndoRedoHandler::printContents() {

@@ -34,7 +34,7 @@
 #include "gui/Builder.h"
 #include "model/Font.h"        // for XojFont
 #include "util/StringUtils.h"  // for replace_pair, StringUtils
-#include "util/i18n.h"        // for _
+#include "util/i18n.h"         // for _
 #include "util/raii/CStringWrapper.h"
 
 class GladeSearchpath;
@@ -139,11 +139,10 @@ IntEdLatexDialog::IntEdLatexDialog(GladeSearchpath* gladeSearchPath, std::unique
     g_object_set_data_full(G_OBJECT(this->textBuffer), "xopp-scheme-id", g_strdup(settings.sourceViewThemeId.c_str()),
                            g_free);
     applySchemeForStyle(GTK_SOURCE_BUFFER(this->textBuffer));
-    g_signal_connect_object(adw_style_manager_get_default(), "notify::dark",
-                            G_CALLBACK(+[](GObject*, GParamSpec*, gpointer buffer) {
-                                applySchemeForStyle(GTK_SOURCE_BUFFER(buffer));
-                            }),
-                            this->textBuffer, G_CONNECT_DEFAULT);
+    g_signal_connect_object(
+            adw_style_manager_get_default(), "notify::dark",
+            G_CALLBACK(+[](GObject*, GParamSpec*, gpointer buffer) { applySchemeForStyle(GTK_SOURCE_BUFFER(buffer)); }),
+            this->textBuffer, G_CONNECT_DEFAULT);
 #endif
 
     // Enable/disable word-wrap.

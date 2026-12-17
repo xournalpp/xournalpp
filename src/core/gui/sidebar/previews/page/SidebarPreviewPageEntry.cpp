@@ -1,11 +1,12 @@
 #include "SidebarPreviewPageEntry.h"
 
+#include <gtk/gtk.h>
+
 #include "control/Control.h"                                // for Control
 #include "control/ScrollHandler.h"                          // for ScrollHan...
 #include "control/settings/Settings.h"                      // for Settings
 #include "gui/PagePreviewDecoration.h"                      // for Drawing  ...
 #include "gui/sidebar/previews/page/SidebarPreviewPages.h"  // for SidebarPr...
-#include <gtk/gtk.h>
 
 SidebarPreviewPageEntry::SidebarPreviewPageEntry(SidebarPreviewPages* sidebar, const PageRef& page, size_t index):
         SidebarPreviewBaseEntry(sidebar, page), sidebar(sidebar), index(index) {

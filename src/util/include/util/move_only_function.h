@@ -63,9 +63,10 @@ private:
     };
 
 public:
-    template <class F, std::enable_if_t<!std::is_same_v<std::decay_t<F>, move_only_function> &&
-                                                !std::is_same_v<std::decay_t<F>, std::nullptr_t>,
-                                        bool> = true,
+    template <class F,
+              std::enable_if_t<!std::is_same_v<std::decay_t<F>, move_only_function> &&
+                                       !std::is_same_v<std::decay_t<F>, std::nullptr_t>,
+                               bool> = true,
               std::enable_if_t<std::is_invocable_r_v<R, std::decay_t<F>&, Args...>, bool> = true>
     move_only_function(F&& f) {
         bind<std::decay_t<F>>(std::forward<F>(f));

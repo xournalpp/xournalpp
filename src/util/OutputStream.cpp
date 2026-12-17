@@ -1,6 +1,6 @@
 #include "util/OutputStream.h"
 
-#include <algorithm>    // for min
+#include <algorithm>  // for min
 #include <cassert>
 #include <cerrno>
 #include <cstring>      // for strlen

@@ -39,7 +39,8 @@ DeviceClassConfigGui::DeviceClassConfigGui(GladeSearchpath* gladeSearchPath, Gtk
     }
 }
 
-DeviceClassConfigGui::DeviceClassConfigGui(GladeSearchpath* gladeSearchPath, AdwPreferencesGroup* group, Settings* settings):
+DeviceClassConfigGui::DeviceClassConfigGui(GladeSearchpath* gladeSearchPath, AdwPreferencesGroup* group,
+                                           Settings* settings):
         settings(settings), compactRow(true) {
     Builder builder(gladeSearchPath, UI_FILE);
     GtkWidget* listBox = builder.get(UI_WIDGET_NAME);

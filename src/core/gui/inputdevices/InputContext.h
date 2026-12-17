@@ -14,7 +14,7 @@
 #include <cstddef>  // for size_t
 #include <cstdint>  // for uint64_t
 #include <functional>
-#include <memory>   // for unique_ptr
+#include <memory>  // for unique_ptr
 #include <optional>
 #include <set>            // for set
 #include <string>         // for string

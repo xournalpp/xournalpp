@@ -13,8 +13,9 @@
 
 #include <gtk/gtk.h>  // for GtkButton, GtkWindow
 
+#include "util/raii/AliveFlag.h"  // for AliveFlag
+
 #include "BackgroundSelectDialogBase.h"  // for BackgroundSelectDialogBase
-#include "util/raii/AliveFlag.h"         // for AliveFlag
 
 struct BackgroundImage;
 class Document;

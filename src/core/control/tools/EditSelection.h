@@ -26,12 +26,12 @@
 #include "model/PageRef.h"                   // for PageRef
 #include "undo/UndoAction.h"                 // for UndoAction (ptr only)
 #include "util/Color.h"                      // for Color
-#include "util/PointerContainerView.h"       // for PointerContainerView
 #include "util/Point.h"
+#include "util/PointerContainerView.h"  // for PointerContainerView
 #include "util/Range.h"
-#include "util/Rectangle.h"                  // for Rectangle
-#include "util/raii/GSourceURef.h"           // for GSourceURef
-#include "util/serializing/Serializable.h"   // for Serializable
+#include "util/Rectangle.h"                 // for Rectangle
+#include "util/raii/GSourceURef.h"          // for GSourceURef
+#include "util/serializing/Serializable.h"  // for Serializable
 
 #include "CursorSelectionType.h"     // for CursorSelectionType, CURS...
 #include "SnapToGridInputHandler.h"  // for SnapToGridInputHandler

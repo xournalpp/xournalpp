@@ -11,8 +11,8 @@
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 
 #include "control/Control.h"            // for Control
-#include "control/zoom/ZoomControl.h"   // for ZoomControl
 #include "control/settings/Settings.h"  // for Settings
+#include "control/zoom/ZoomControl.h"   // for ZoomControl
 #include "gui/LayoutMapper.h"           // for LayoutMapper, GridPosition
 #include "gui/PageView.h"               // for XojPageView
 #include "gui/scroll/ScrollHandling.h"  // for ScrollHandling

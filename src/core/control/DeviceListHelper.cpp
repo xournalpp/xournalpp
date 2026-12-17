@@ -37,9 +37,9 @@ void addDevicesToList(std::vector<InputDevice>& deviceList, GListView<GdkDevice>
             continue;
         }
 #ifdef GDK_WINDOWING_X11
-        if (GdkDisplay* display = gdk_device_get_display(&dev);
-            display && GDK_IS_X11_DISPLAY(display) && gdk_device_get_vendor_id(&dev) == nullptr &&
-            gdk_device_get_product_id(&dev) == nullptr) {
+        if (GdkDisplay* display = gdk_device_get_display(&dev); display && GDK_IS_X11_DISPLAY(display) &&
+                                                                gdk_device_get_vendor_id(&dev) == nullptr &&
+                                                                gdk_device_get_product_id(&dev) == nullptr) {
             continue;
         }
 #endif

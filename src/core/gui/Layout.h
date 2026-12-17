@@ -108,7 +108,8 @@ public:
     std::optional<size_t> getPresentedPage() const;
     void setPresentedPage(size_t page);
 
-    /// Width (px) at the left edge covered by a floating panel (the color card): pages and zoom-to-fit keep clear of it.
+    /// Width (px) at the left edge covered by a floating panel (the color card): pages and zoom-to-fit keep clear of
+    /// it.
     void setLeftInset(int px);
     [[nodiscard]] int getLeftInset() const { return leftInset; }
     [[nodiscard]] size_t getDelayDepth() const { return delayDepth; }

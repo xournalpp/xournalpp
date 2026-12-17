@@ -1,8 +1,8 @@
 #include "Control.h"
 
 #include <algorithm>
-#include <cstring>   // for max
 #include <cstdlib>     // for size_t
+#include <cstring>     // for max
 #include <exception>   // for exce...
 #include <functional>  // for bind
 #include <iterator>    // for end
@@ -442,9 +442,7 @@ void Control::cancelPrintSession() {
     }
 }
 
-bool Control::hasActivePrintSession() const {
-    return this->printSession && this->printSession->isActive();
-}
+bool Control::hasActivePrintSession() const { return this->printSession && this->printSession->isActive(); }
 
 void Control::setStatusTextEditing(bool editing) {
     xoj::font::setTextEditing(editing);
@@ -2561,22 +2559,23 @@ void Control::close(std::function<void(bool)> callback, const bool allowDestroy,
         if (allowCancel) {
             buttons.emplace_back(_("Cancel"), CANCEL);
         }
-        XojMsgBox::askQuestion(getGtkWindow(), message, std::string(), std::move(buttons),
-                               [ctrl = this, saveAs, allowDestroy, callback = std::move(callback)](int response) {
-                                   auto execAfter = [allowDestroy, ctrl, cb = std::move(callback)](bool saved) {
-                                       if (saved && allowDestroy) {
-                                           ctrl->closeDocument();
-                                       }
-                                       cb(saved);
-                                   };
-                                   if (response == SAVE) {
-                                       ctrl->saveImpl(saveAs, std::move(execAfter));
-                                       return;
-                                   }
-                                   bool safeToClose = response == DISCARD;
-                                   execAfter(safeToClose);
-                               },
-                               SAVE);
+        XojMsgBox::askQuestion(
+                getGtkWindow(), message, std::string(), std::move(buttons),
+                [ctrl = this, saveAs, allowDestroy, callback = std::move(callback)](int response) {
+                    auto execAfter = [allowDestroy, ctrl, cb = std::move(callback)](bool saved) {
+                        if (saved && allowDestroy) {
+                            ctrl->closeDocument();
+                        }
+                        cb(saved);
+                    };
+                    if (response == SAVE) {
+                        ctrl->saveImpl(saveAs, std::move(execAfter));
+                        return;
+                    }
+                    bool safeToClose = response == DISCARD;
+                    execAfter(safeToClose);
+                },
+                SAVE);
     } else {
         if (allowDestroy) {
             this->closeDocument();
@@ -2986,9 +2985,7 @@ auto Control::getScheduler() const -> XournalScheduler* { return this->scheduler
 
 auto Control::getWindow() const -> MainWindow* { return this->win; }
 
-auto Control::getGtkWindow() const -> GtkWindow* {
-    return this->win ? GTK_WINDOW(this->win->getWindow()) : nullptr;
-}
+auto Control::getGtkWindow() const -> GtkWindow* { return this->win ? GTK_WINDOW(this->win->getWindow()) : nullptr; }
 
 void Control::setRotationSnapping(bool enable) {
     settings->setSnapRotation(enable);

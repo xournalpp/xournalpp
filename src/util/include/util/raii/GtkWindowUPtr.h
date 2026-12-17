@@ -66,13 +66,12 @@ public:
         }
         if (w) {
             window = w;
-            destroyHandlerId = g_signal_connect(
-                    w, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                        auto* self = static_cast<GtkWindowUPtr*>(data);
-                        self->window = nullptr;
-                        self->destroyHandlerId = 0;
-                    }),
-                    this);
+            destroyHandlerId = g_signal_connect(w, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+                                                    auto* self = static_cast<GtkWindowUPtr*>(data);
+                                                    self->window = nullptr;
+                                                    self->destroyHandlerId = 0;
+                                                }),
+                                                this);
         }
     }
 

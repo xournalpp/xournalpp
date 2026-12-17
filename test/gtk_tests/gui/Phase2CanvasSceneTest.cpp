@@ -40,7 +40,7 @@ struct RenderedImage {
 
     uint32_t pixel(int x, int y) const {
         const auto* row = reinterpret_cast<const uint32_t*>(cairo_image_surface_get_data(surf.get()) +
-                                                         y * cairo_image_surface_get_stride(surf.get()));
+                                                            y * cairo_image_surface_get_stride(surf.get()));
         return row[x];
     }
 

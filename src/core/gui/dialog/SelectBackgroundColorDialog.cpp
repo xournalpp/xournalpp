@@ -34,10 +34,12 @@ struct Preset {
 
 // Paper colors: light tints that stay readable under ink, then a few dark pages. Names are translated when shown.
 const Preset PRESETS[] = {
-        {N_("White"), 0xFFFFFF},    {N_("Cream"), 0xFAF3DC},     {N_("Yellow"), 0xFFF8B8}, {N_("Peach"), 0xFFE1C0},
-        {N_("Rose"), 0xFFD0D6},     {N_("Lilac"), 0xEAD9F5},     {N_("Sky"), 0xD6E6FF},    {N_("Mint"), 0xD2F1E4},
-        {N_("Lime"), 0xE0F2C8},     {N_("Light gray"), 0xECECEC}, {N_("Silver"), 0xC0BFBC}, {N_("Slate"), 0x5E5C64},
-        {N_("Charcoal"), 0x333333}, {N_("Black"), 0x000000},     {N_("Night blue"), 0x1C2333}, {N_("Dark green"), 0x1E2A22},
+        {N_("White"), 0xFFFFFF},      {N_("Cream"), 0xFAF3DC},  {N_("Yellow"), 0xFFF8B8},
+        {N_("Peach"), 0xFFE1C0},      {N_("Rose"), 0xFFD0D6},   {N_("Lilac"), 0xEAD9F5},
+        {N_("Sky"), 0xD6E6FF},        {N_("Mint"), 0xD2F1E4},   {N_("Lime"), 0xE0F2C8},
+        {N_("Light gray"), 0xECECEC}, {N_("Silver"), 0xC0BFBC}, {N_("Slate"), 0x5E5C64},
+        {N_("Charcoal"), 0x333333},   {N_("Black"), 0x000000},  {N_("Night blue"), 0x1C2333},
+        {N_("Dark green"), 0x1E2A22},
 };
 
 GdkRGBA fromRgb(uint32_t rgb) {
@@ -103,7 +105,9 @@ SelectBackgroundColorDialog::SelectBackgroundColorDialog(Control* control, std::
 
     loadLastUsedValuesFromSettings();
 
-    for (const Preset& p: PRESETS) { addSwatch(presetBox, fromRgb(p.rgb), _(p.name)); }
+    for (const Preset& p: PRESETS) {
+        addSwatch(presetBox, fromRgb(p.rgb), _(p.name));
+    }
 
     // Recent colors that are not paper colors anyway
     bool anyRecent = false;
@@ -117,11 +121,12 @@ SelectBackgroundColorDialog::SelectBackgroundColorDialog(Control* control, std::
     }
     gtk_widget_set_visible(recentGroup, anyRecent);
 
-    gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(preview),
-                                   +[](GtkDrawingArea*, cairo_t* cr, int w, int h, gpointer d) {
-                                       static_cast<SelectBackgroundColorDialog*>(d)->drawPreview(cr, w, h);
-                                   },
-                                   this, nullptr);
+    gtk_drawing_area_set_draw_func(
+            GTK_DRAWING_AREA(preview),
+            +[](GtkDrawingArea*, cairo_t* cr, int w, int h, gpointer d) {
+                static_cast<SelectBackgroundColorDialog*>(d)->drawPreview(cr, w, h);
+            },
+            this, nullptr);
 
     for (GtkFlowBox* box: {presetBox, recentBox}) {
         g_signal_connect(box, "selected-children-changed", G_CALLBACK(+[](GtkFlowBox* box, gpointer d) {
@@ -200,16 +205,13 @@ SelectBackgroundColorDialog::SelectBackgroundColorDialog(Control* control, std::
                          }
                      }),
                      this);
-    g_signal_connect_swapped(builder.get("btPick"), "clicked", G_CALLBACK(+[](SelectBackgroundColorDialog* self) {
-                                 self->chooseWithSystemDialog();
-                             }),
+    g_signal_connect_swapped(builder.get("btPick"), "clicked",
+                             G_CALLBACK(+[](SelectBackgroundColorDialog* self) { self->chooseWithSystemDialog(); }),
                              this);
 
     g_signal_connect_swapped(builder.get("btCancel"), "clicked", G_CALLBACK(gtk_window_close), window.get());
-    g_signal_connect_swapped(builder.get("btOk"), "clicked", G_CALLBACK(+[](SelectBackgroundColorDialog* self) {
-                                 self->apply();
-                             }),
-                             this);
+    g_signal_connect_swapped(builder.get("btOk"), "clicked",
+                             G_CALLBACK(+[](SelectBackgroundColorDialog* self) { self->apply(); }), this);
 
     setCurrent(current);
 
@@ -238,7 +240,9 @@ SelectBackgroundColorDialog::~SelectBackgroundColorDialog() {
         g_cancellable_cancel(cancellable.get());  // the chooser's answer would find nobody home
     }
     // The draw functions point into this object
-    for (Swatch& s: swatches) { gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(s.area), nullptr, nullptr, nullptr); }
+    for (Swatch& s: swatches) {
+        gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(s.area), nullptr, nullptr, nullptr);
+    }
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(preview), nullptr, nullptr, nullptr);
 }
 
@@ -252,13 +256,13 @@ void SelectBackgroundColorDialog::addSwatch(GtkFlowBox* box, const GdkRGBA& colo
     swatches.push_back(Swatch{this, color, area, child, box});
     Swatch& s = swatches.back();
 
-    gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(area),
-                                   +[](GtkDrawingArea* a, cairo_t* cr, int w, int h, gpointer d) {
-                                       auto* swatch = static_cast<Swatch*>(d);
-                                       drawSwatch(cr, w, h, *swatch, sameColor(swatch->color, swatch->dlg->current),
-                                                  GTK_WIDGET(a));
-                                   },
-                                   &s, nullptr);
+    gtk_drawing_area_set_draw_func(
+            GTK_DRAWING_AREA(area),
+            +[](GtkDrawingArea* a, cairo_t* cr, int w, int h, gpointer d) {
+                auto* swatch = static_cast<Swatch*>(d);
+                drawSwatch(cr, w, h, *swatch, sameColor(swatch->color, swatch->dlg->current), GTK_WIDGET(a));
+            },
+            &s, nullptr);
 
     std::string label = std::string(name) + " " + toHex(color);
     gtk_widget_set_tooltip_text(child, label.c_str());
@@ -351,7 +355,9 @@ void SelectBackgroundColorDialog::setCurrent(const GdkRGBA& color, bool updateHe
         syncing = false;
         gtk_widget_remove_css_class(hexRow, "error");
     }
-    for (Swatch& s: swatches) { gtk_widget_queue_draw(s.area); }
+    for (Swatch& s: swatches) {
+        gtk_widget_queue_draw(s.area);
+    }
     gtk_widget_queue_draw(preview);
 }
 
@@ -381,9 +387,8 @@ void SelectBackgroundColorDialog::onHexChanged() {
     std::string text = gtk_editable_get_text(GTK_EDITABLE(hexRow));
     // Accept "ffcc00" and "fc0" as well as "#ffcc00"
     auto isHex = [](const std::string& s) {
-        return (s.size() == 3 || s.size() == 6) && std::all_of(s.begin(), s.end(), [](unsigned char ch) {
-                   return std::isxdigit(ch);
-               });
+        return (s.size() == 3 || s.size() == 6) &&
+               std::all_of(s.begin(), s.end(), [](unsigned char ch) { return std::isxdigit(ch); });
     };
     if (isHex(text)) {
         text = "#" + text;

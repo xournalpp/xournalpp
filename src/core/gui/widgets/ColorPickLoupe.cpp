@@ -5,13 +5,13 @@
 #include <cstdio>
 
 namespace {
-constexpr int CELL = 11;                                 // on-screen size of one source pixel
-constexpr int DIAMETER = ColorPickLoupe::GRID * CELL;    // 121
+constexpr int CELL = 11;                               // on-screen size of one source pixel
+constexpr int DIAMETER = ColorPickLoupe::GRID * CELL;  // 121
 constexpr int LABEL_HEIGHT = 24;
 constexpr int PADDING = 4;
 constexpr int WIDTH = DIAMETER + 2 * PADDING;
 constexpr int HEIGHT = DIAMETER + LABEL_HEIGHT + 3 * PADDING;
-constexpr double OFFSET = 22.0;                          // gap between the pointer and the loupe
+constexpr double OFFSET = 22.0;  // gap between the pointer and the loupe
 }  // namespace
 
 ColorPickLoupe::ColorPickLoupe(GtkOverlay* overlay): overlay(overlay), area(gtk_drawing_area_new()) {

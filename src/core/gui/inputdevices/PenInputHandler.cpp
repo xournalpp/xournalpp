@@ -88,12 +88,12 @@ void PenInputHandler::cancelActiveInput() {
     this->scrollOffsetVector = xoj::util::Point<double>(0., 0.);
     this->scrollDispatchPending = false;
 
-    const bool hadActiveSequence = this->deviceClassPressed || this->inputRunning || this->sequenceStartPage != nullptr ||
-                                   this->temporaryPan;
+    const bool hadActiveSequence =
+            this->deviceClassPressed || this->inputRunning || this->sequenceStartPage != nullptr || this->temporaryPan;
     if (hadActiveSequence) {
         const DeviceId deviceId = this->lastEvent.deviceId;
-        if (XojPageView* page =
-                    this->sequenceStartPage ? this->sequenceStartPage : this->getPageAtCurrentPosition(this->lastEvent)) {
+        if (XojPageView* page = this->sequenceStartPage ? this->sequenceStartPage :
+                                                          this->getPageAtCurrentPosition(this->lastEvent)) {
             page->onSequenceCancelEvent(deviceId);
         }
         if (auto* view = this->inputContext ? this->inputContext->getView() : nullptr) {
@@ -646,7 +646,8 @@ auto PenInputHandler::actionEnd(InputEvent const& event) -> bool {
         }
         if (!(event.state & GDK_SHIFT_MASK) || !isSelectToolTypeSingleLayer(toolHandler->getToolType())) {
             auto pos = getInputDataRelativeToCurrentPage(activeSelection->getView(), event);
-            cursor->setMouseSelectionType(activeSelection->getSelectionTypeForPos(pos.x, pos.y, xournal->view->getZoom()));
+            cursor->setMouseSelectionType(
+                    activeSelection->getSelectionTypeForPos(pos.x, pos.y, xournal->view->getZoom()));
         }
         if (isSmartSelectToolType(toolHandler->getToolType())) {
             auto scroll = xournal->view->getScrollHandling()->getPosition();

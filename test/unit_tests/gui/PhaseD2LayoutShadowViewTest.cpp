@@ -61,9 +61,8 @@ std::string makeSolidPngBytes(int w, int h, double r, double g, double b) {
 
 uint32_t readPixel(cairo_surface_t* surf, int x, int y) {
     cairo_surface_flush(surf);
-    const auto* row = reinterpret_cast<const uint32_t*>(cairo_image_surface_get_data(surf) +
-                                                     static_cast<std::ptrdiff_t>(y) *
-                                                             cairo_image_surface_get_stride(surf));
+    const auto* row = reinterpret_cast<const uint32_t*>(
+            cairo_image_surface_get_data(surf) + static_cast<std::ptrdiff_t>(y) * cairo_image_surface_get_stride(surf));
     return row[x];
 }
 
@@ -313,9 +312,9 @@ TEST(PhaseD2LayoutShadowViewTest, ElementViewZeroAllocDispatchRendersAllElementT
 }
 
 TEST(PhaseD2LayoutShadowViewTest, BackgroundViewZeroAllocDispatchHandlesRuledAndUnknownTypes) {
-    for (PageTypeFormat fmt: {PageTypeFormat::Plain, PageTypeFormat::Ruled, PageTypeFormat::Lined,
-                              PageTypeFormat::Graph, PageTypeFormat::Staves, PageTypeFormat::Dotted,
-                              PageTypeFormat::IsoGraph, PageTypeFormat::IsoDotted}) {
+    for (PageTypeFormat fmt:
+         {PageTypeFormat::Plain, PageTypeFormat::Ruled, PageTypeFormat::Lined, PageTypeFormat::Graph,
+          PageTypeFormat::Staves, PageTypeFormat::Dotted, PageTypeFormat::IsoGraph, PageTypeFormat::IsoDotted}) {
         PageType pt(fmt);
         EXPECT_TRUE(xoj::view::BackgroundView::isSupportedRuledFormat(pt));
         xoj::util::CairoSurfaceSPtr surf(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 64, 64), xoj::util::adopt);

@@ -545,7 +545,7 @@ bool Util::safeRenameFile(fs::path const& from, fs::path const& to) {
     fs::path stagingTemplate = to;
     stagingTemplate += ".xpp-tmp-XXXXXX";
     std::string stagingBuf = GFilename(stagingTemplate).c_str() ? std::string(GFilename(stagingTemplate).c_str()) :
-                                                                 stagingTemplate.string();
+                                                                  stagingTemplate.string();
     const int fd = g_mkstemp(stagingBuf.data());
     if (fd == -1) {
         g_warning("Failed to create staging file for %s", char_cast(to.u8string().c_str()));

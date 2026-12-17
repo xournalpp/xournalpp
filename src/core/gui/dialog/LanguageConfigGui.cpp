@@ -67,8 +67,9 @@ LanguageConfigGui::LanguageConfigGui(GtkWidget* comboRow, Settings* settings): c
 
 void LanguageConfigGui::saveSettings() {
     guint pos = adw_combo_row_get_selected(ADW_COMBO_ROW(comboBox));
-    auto pref = (pos == 0 || pos == GTK_INVALID_LIST_POSITION || pos >= availableLocales.size()) ? "" :
-                                                                                                   availableLocales[pos];
+    auto pref = (pos == 0 || pos == GTK_INVALID_LIST_POSITION || pos >= availableLocales.size()) ?
+                        "" :
+                        availableLocales[pos];
 
     settings->setPreferredLocale(pref);
     settings->customSettingsChanged();

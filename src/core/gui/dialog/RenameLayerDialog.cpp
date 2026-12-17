@@ -4,12 +4,12 @@
 #include <string>  // for string
 
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
+#include <gtk/gtk.h>
 
 #include "control/layer/LayerController.h"  // for LayerController
 #include "gui/Builder.h"
 #include "undo/LayerRenameUndoAction.h"  // for LayerRenameUndoAction
 #include "undo/UndoRedoHandler.h"        // for UndoRedoHandler
-#include <gtk/gtk.h>
 
 class GladeSearchpath;
 class Layer;

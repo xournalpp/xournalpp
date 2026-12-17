@@ -118,8 +118,8 @@ bool Image::hasNaturalSize() const {
     return this->naturalSizeKnown;
 }
 
-auto Image::renderBufferLocked(size_t maxSingleFramePixels, size_t maxAnimationBytes,
-                                 gint64 startMonotonicUs) const -> std::optional<std::string> {
+auto Image::renderBufferLocked(size_t maxSingleFramePixels, size_t maxAnimationBytes, gint64 startMonotonicUs) const
+        -> std::optional<std::string> {
     if (this->staticImage) {
         return std::nullopt;
     }

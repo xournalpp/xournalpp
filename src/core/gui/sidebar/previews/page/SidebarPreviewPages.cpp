@@ -6,6 +6,7 @@
 #include <utility>    // for pair
 
 #include <glib-object.h>  // for g_obj...
+#include <gtk/gtk.h>
 
 #include "control/Control.h"                                    // for Control
 #include "gui/sidebar/previews/base/SidebarPreviewBaseEntry.h"  // for Sideb...
@@ -13,9 +14,8 @@
 #include "model/PageRef.h"                                      // for PageRef
 #include "util/Assert.h"                                        // for xoj_assert
 #include "util/Util.h"                                          // for npos
-#include <gtk/gtk.h>
-#include "util/i18n.h"        // for _
-#include "util/safe_casts.h"  // for as_signed
+#include "util/i18n.h"                                          // for _
+#include "util/safe_casts.h"                                    // for as_signed
 
 #include "SidebarPreviewPageEntry.h"  // for Sideb...
 

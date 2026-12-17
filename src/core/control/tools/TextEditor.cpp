@@ -10,6 +10,7 @@
 
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_B, GDK_KEY_ISO_Enter, GDK_...
 #include <glib-object.h>     // for g_object_get, g_object_unref, G_CA...
+#include <gtk/gtk.h>
 
 #include "control/AudioController.h"
 #include "control/Control.h"  // for Control
@@ -30,11 +31,10 @@
 #include "util/DispatchPool.h"
 #include "util/Range.h"
 #include "util/glib_casts.h"  // for wrap_for_once_v
-#include <gtk/gtk.h>
 #include "util/matrix/RectangleMultiply.h"
 #include "util/raii/CStringWrapper.h"
 #include "util/raii/GLibGuards.h"  // for GErrorGuard, out_ptr
-#include "util/safe_casts.h"  // for round_cast, as_unsigned
+#include "util/safe_casts.h"       // for round_cast, as_unsigned
 #include "view/overlays/TextEditionView.h"
 
 #include "TextEditorKeyBindings.h"
@@ -203,12 +203,11 @@ TextEditor::TextEditor(Control* control, const PageRef& page, GtkWidget* xournal
         GtkGesture* drag = gtk_gesture_drag_new();
         gtk_widget_add_controller(w, GTK_EVENT_CONTROLLER(drag));
 
-        icon->addSignal(G_OBJECT(drag),
-                        g_signal_connect(drag, "drag-begin",
-                                         G_CALLBACK(+[](GtkGestureDrag*, gdouble, gdouble, gpointer p) {
-                                             static_cast<TextEditor*>(p)->prepareTextEditHistory();
-                                         }),
-                                         this));
+        icon->addSignal(G_OBJECT(drag), g_signal_connect(drag, "drag-begin",
+                                                         G_CALLBACK(+[](GtkGestureDrag*, gdouble, gdouble, gpointer p) {
+                                                             static_cast<TextEditor*>(p)->prepareTextEditHistory();
+                                                         }),
+                                                         this));
         icon->addSignal(
                 G_OBJECT(drag),
                 g_signal_connect(drag, "drag-update",
@@ -233,12 +232,11 @@ TextEditor::TextEditor(Control* control, const PageRef& page, GtkWidget* xournal
                                      }
                                  }),
                                  this));
-        icon->addSignal(G_OBJECT(drag),
-                        g_signal_connect(drag, "drag-end",
-                                         G_CALLBACK(+[](GtkGestureDrag*, gdouble, gdouble, gpointer p) {
-                                             static_cast<TextEditor*>(p)->recordTextEditHistory();
-                                         }),
-                                         this));
+        icon->addSignal(G_OBJECT(drag), g_signal_connect(drag, "drag-end",
+                                                         G_CALLBACK(+[](GtkGestureDrag*, gdouble, gdouble, gpointer p) {
+                                                             static_cast<TextEditor*>(p)->recordTextEditHistory();
+                                                         }),
+                                                         this));
         return icon;
     }();
     this->extendIcon = [&]() {
@@ -562,8 +560,8 @@ GtkTextTag* TextEditor::getFontTag(const XojFont& font) {
 
     GtkTextTag* tag = gtk_text_buffer_create_tag(this->buffer.get(), nullptr, "font", key.c_str(), nullptr);
     xoj_assert(tag != nullptr);
-    g_object_set_qdata_full(G_OBJECT(tag), fontTagQuark(), new XojFont(font),
-                            +[](gpointer p) { delete static_cast<XojFont*>(p); });
+    g_object_set_qdata_full(
+            G_OBJECT(tag), fontTagQuark(), new XojFont(font), +[](gpointer p) { delete static_cast<XojFont*>(p); });
     this->fontTags.emplace(key, tag);
     return tag;
 }
@@ -577,8 +575,8 @@ GtkTextTag* TextEditor::getColorTag(Color color) {
     const auto rgba = Util::argb_to_GdkRGBA(color);
     GtkTextTag* tag = gtk_text_buffer_create_tag(this->buffer.get(), nullptr, "foreground-rgba", &rgba, nullptr);
     xoj_assert(tag != nullptr);
-    g_object_set_qdata_full(G_OBJECT(tag), colorTagQuark(), new Color(color),
-                            +[](gpointer p) { delete static_cast<Color*>(p); });
+    g_object_set_qdata_full(
+            G_OBJECT(tag), colorTagQuark(), new Color(color), +[](gpointer p) { delete static_cast<Color*>(p); });
     this->colorTags.emplace(key, tag);
     return tag;
 }
@@ -1266,8 +1264,8 @@ void TextEditor::selectAtCursor(TextEditor::SelectType ty) {
 
     gtk_text_buffer_select_range(this->buffer.get(), &startPos, &endPos);
     if (this->mouseDown && ty != TextEditor::SelectType::ALL) {
-        this->multiClickAnchor = MultiClickAnchor{ty, gtk_text_iter_get_offset(&startPos),
-                                                  gtk_text_iter_get_offset(&endPos)};
+        this->multiClickAnchor =
+                MultiClickAnchor{ty, gtk_text_iter_get_offset(&startPos), gtk_text_iter_get_offset(&endPos)};
     }
 
     control->setCopyCutEnabled(gtk_text_buffer_get_has_selection(this->buffer.get()));
@@ -1432,8 +1430,7 @@ void TextEditor::updateTextElementContent() {
         const auto attributes = getAttributesAtIterator(iter);
         if (currentFont.getName() != defaultFont.getName() || currentFont.getSize() != defaultFont.getSize() ||
             currentColor || attributes) {
-            if (!runs.empty() && runs.back().end == byteOffset &&
-                runs.back().font.getName() == currentFont.getName() &&
+            if (!runs.empty() && runs.back().end == byteOffset && runs.back().font.getName() == currentFont.getName() &&
                 runs.back().font.getSize() == currentFont.getSize() && runs.back().color == currentColor &&
                 runs.back().attributes == attributes) {
                 runs.back().end = finishByte;

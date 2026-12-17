@@ -56,8 +56,7 @@ LatexSettingsPanel::LatexSettingsPanel(GladeSearchpath* gladeSearchPath):
                          auto* self = static_cast<LatexSettingsPanel*>(d);
                          xoj::OpenDlg::showOpenTexDialog(
                                  GTK_WINDOW(gtk_widget_get_ancestor(GTK_WIDGET(btn), GTK_TYPE_WINDOW)),
-                                 self->latexTemplateFile,
-                                 [self, alive = self->aliveFlag.token()](fs::path p) {
+                                 self->latexTemplateFile, [self, alive = self->aliveFlag.token()](fs::path p) {
                                      if (!alive) {
                                          return;
                                      }
@@ -138,7 +137,7 @@ void LatexSettingsPanel::load(const LatexSettings& settings) {
     // External editor
     adw_switch_row_set_active(ADW_SWITCH_ROW(builder.get("cbUseExternalEditor")), settings.useExternalEditor);
     adw_switch_row_set_active(ADW_SWITCH_ROW(builder.get("cbExternalEditorAutoConfirm")),
-                                settings.externalEditorAutoConfirm);
+                              settings.externalEditorAutoConfirm);
     gtk_editable_set_text(GTK_EDITABLE(builder.get("latexExternalEditorCmd")), settings.externalEditorCmd.c_str());
     gtk_editable_set_text(GTK_EDITABLE(builder.get("latexTemporaryFileExt")), settings.temporaryFileExt.c_str());
 
@@ -159,11 +158,9 @@ void LatexSettingsPanel::save(LatexSettings& settings) {
     }
 #endif
 
-    settings.sourceViewShowLineNumbers =
-            adw_switch_row_get_active(ADW_SWITCH_ROW(builder.get("cbShowLineNumbers")));
+    settings.sourceViewShowLineNumbers = adw_switch_row_get_active(ADW_SWITCH_ROW(builder.get("cbShowLineNumbers")));
     settings.sourceViewAutoIndent = adw_switch_row_get_active(ADW_SWITCH_ROW(builder.get("cbAutoIndent")));
-    settings.sourceViewSyntaxHighlight =
-            adw_switch_row_get_active(ADW_SWITCH_ROW(builder.get("cbSyntaxHighlight")));
+    settings.sourceViewSyntaxHighlight = adw_switch_row_get_active(ADW_SWITCH_ROW(builder.get("cbSyntaxHighlight")));
 
     auto* fontSelector = GTK_FONT_DIALOG_BUTTON(builder.get("selBtnEditorFont"));
     if (const PangoFontDescription* fontDesc = gtk_font_dialog_button_get_font_desc(fontSelector)) {

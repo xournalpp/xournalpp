@@ -36,8 +36,7 @@ static void zoomcallib_init(ZoomCallib* zc) {
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(zc), zoomcallib_draw, nullptr, nullptr);
 }
 
-static void zoomcallib_draw(GtkDrawingArea* area, cairo_t* cr, int areaWidth, int areaHeight,
-                            gpointer /*user_data*/) {
+static void zoomcallib_draw(GtkDrawingArea* area, cairo_t* cr, int areaWidth, int areaHeight, gpointer /*user_data*/) {
     GtkWidget* widget = GTK_WIDGET(area);
     if (!IS_ZOOM_CALLIB(widget)) {
         g_message("zoomcallib_draw without a ZoomCallib");

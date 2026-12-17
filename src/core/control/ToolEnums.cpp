@@ -40,14 +40,14 @@ constexpr std::array<ToolSpec, TOOL_END_ENTRY> TOOL_SPECS{{
          false, false, false, false},
         {TOOL_SELECT_RECT, "selectRect", N_("Select Rectangle"), TOOL_CAP_NONE, Colors::black, std::nullopt, true, true,
          false, false, false, false, true, false, false},
-        {TOOL_SELECT_REGION, "selectRegion", N_("Select Region"), TOOL_CAP_NONE, Colors::black, std::nullopt, true, true,
-         false, false, false, false, true, false, false},
+        {TOOL_SELECT_REGION, "selectRegion", N_("Select Region"), TOOL_CAP_NONE, Colors::black, std::nullopt, true,
+         true, false, false, false, false, true, false, false},
         {TOOL_SELECT_MULTILAYER_RECT, "selectMultiLayerRect", N_("Select Rectangle Across Layers"), TOOL_CAP_NONE,
          Colors::black, std::nullopt, true, false, false, false, false, false, true, false, false},
         {TOOL_SELECT_MULTILAYER_REGION, "selectMultiLayerRegion", N_("Select Region Across Layers"), TOOL_CAP_NONE,
          Colors::black, std::nullopt, true, false, false, false, false, false, true, false, false},
-        {TOOL_SELECT_OBJECT, "selectObject", N_("Select Object"), TOOL_CAP_NONE, Colors::black, std::nullopt, true, true,
-         false, false, false, false, true, false, false},
+        {TOOL_SELECT_OBJECT, "selectObject", N_("Select Object"), TOOL_CAP_NONE, Colors::black, std::nullopt, true,
+         true, false, false, false, false, true, false, false},
         {TOOL_PLAY_OBJECT, "playObject", N_("Play Object"), TOOL_CAP_NONE, Colors::black},
         {TOOL_VERTICAL_SPACE, "verticalSpace", N_("Vertical Space"), TOOL_CAP_NONE, Colors::black, std::nullopt, false,
          false, false, false, true, false, false, false, false},
@@ -55,12 +55,12 @@ constexpr std::array<ToolSpec, TOOL_END_ENTRY> TOOL_SPECS{{
          false, false, false, true},
         {TOOL_DRAW_RECT, "drawRect", N_("Rectangle"), TOOL_CAP_NONE, Colors::black, std::nullopt, false, false, false,
          false, false, false, true, false, true},
-        {TOOL_DRAW_ELLIPSE, "drawEllipse", N_("Ellipse"), TOOL_CAP_NONE, Colors::black, std::nullopt, false, false, false,
-         false, false, false, true, false, true},
+        {TOOL_DRAW_ELLIPSE, "drawEllipse", N_("Ellipse"), TOOL_CAP_NONE, Colors::black, std::nullopt, false, false,
+         false, false, false, false, true, false, true},
         {TOOL_DRAW_ARROW, "drawArrow", N_("Arrow"), TOOL_CAP_NONE, Colors::black, std::nullopt, false, false, false,
          false, false, false, true, false, true},
-        {TOOL_DRAW_DOUBLE_ARROW, "drawDoubleArrow", N_("Double Arrow"), TOOL_CAP_NONE, Colors::black, std::nullopt, false,
-         false, false, false, false, false, true, false, true},
+        {TOOL_DRAW_DOUBLE_ARROW, "drawDoubleArrow", N_("Double Arrow"), TOOL_CAP_NONE, Colors::black, std::nullopt,
+         false, false, false, false, false, false, true, false, true},
         {TOOL_DRAW_COORDINATE_SYSTEM, "drawCoordinateSystem", N_("Coordinate System"), TOOL_CAP_NONE, Colors::black,
          std::nullopt, false, false, false, false, false, false, true, false, true},
         {TOOL_DRAW_SPLINE, "drawSpline", N_("Spline"), TOOL_CAP_NONE, Colors::black, std::nullopt, false, false, false,
@@ -145,9 +145,7 @@ auto isSelectToolTypeSingleLayer(ToolType type) -> bool { return xoj::tool::getT
 
 auto isSmartSelectToolType(ToolType type) -> bool { return type == TOOL_SMART_SELECT; }
 
-auto requiresClearedSelection(ToolType type) -> bool {
-    return xoj::tool::getToolSpec(type).requiresClearedSelection;
-}
+auto requiresClearedSelection(ToolType type) -> bool { return xoj::tool::getToolSpec(type).requiresClearedSelection; }
 
 std::string_view toolTypeToString(ToolType type) { return xoj::tool::getToolSpec(type).name; }
 

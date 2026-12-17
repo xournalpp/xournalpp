@@ -68,10 +68,10 @@
 #include "util/PopupWindowWrapper.h"  // for PopupWindowWrapper
 #include "util/StringUtils.h"
 #include "util/XojMsgBox.h"
-#include "util/raii/GVariantSPtr.h"
 #include "util/i18n.h"              // for _
 #include "util/raii/GObjectSPtr.h"  // for GObjectSPtr (font validation)
-#include "util/safe_casts.h"        // for round_cast, as_signed, as_unsigned
+#include "util/raii/GVariantSPtr.h"
+#include "util/safe_casts.h"  // for round_cast, as_signed, as_unsigned
 
 extern "C" {
 #include <lauxlib.h>  // for luaL_Reg, luaL_newstate, luaL_requiref
@@ -3391,7 +3391,7 @@ static int applib_addImages(lua_State* L) {
         // store the image to later build the undo/redo action chain
         images.push_back(ptr);
         lua_pushlightuserdata(L, static_cast<void*>(ptr));  // value
-        lua_settable(L, -4);                               // insert
+        lua_settable(L, -4);                                // insert
     }
     // Check how the user wants to handle undoing
     lua_getfield(L, 1, "allowUndoRedoAction");

@@ -100,9 +100,9 @@ Image upscaleNearest(const Image& src, int factor) {
 }
 
 struct Diff {
-    double mean = 0;     ///< mean absolute channel difference over the pixels that are not white in either image
-    int max = 0;         ///< max absolute channel difference
-    size_t inked = 0;    ///< number of pixels that are not white in either image
+    double mean = 0;   ///< mean absolute channel difference over the pixels that are not white in either image
+    int max = 0;       ///< max absolute channel difference
+    size_t inked = 0;  ///< number of pixels that are not white in either image
 };
 
 Diff diff(const Image& a, const Image& b) {
@@ -292,7 +292,8 @@ TEST_P(CanvasHiDpiRenderingTest, strokesAreRenderedAtDeviceResolutionWhileDrawin
     EXPECT_TRUE(pv->isVisible());
 
     const int scale = gtk_widget_get_scale_factor(canvas());
-    const std::string tag = "z" + std::to_string(static_cast<int>(std::lround(zoom * 100))) + "_s" + std::to_string(scale);
+    const std::string tag =
+            "z" + std::to_string(static_cast<int>(std::lround(zoom * 100))) + "_s" + std::to_string(scale);
     RecordProperty("scale", scale);
 
     auto* scroll = xv->getScrollHandling();

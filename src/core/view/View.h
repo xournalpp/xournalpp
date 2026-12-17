@@ -33,7 +33,7 @@ struct MediaRenderOverride {
     const void* payloadPtr = nullptr;  ///< Image::getSharedData().get() for ABA validation
     std::weak_ptr<const std::string> payloadWeak;
     xoj::util::Rectangle<double> bounds{};
-    bool skipInStaticTile = false;     ///< True while composited via GPU GdkTexture overlay
+    bool skipInStaticTile = false;  ///< True while composited via GPU GdkTexture overlay
     xoj::util::raii::CairoSurfaceSPtr frame;
 };
 

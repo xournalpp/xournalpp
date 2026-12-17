@@ -9,14 +9,14 @@
 #include <graphene.h>     // for graphene_point_t, GRAPHENE_POINT_INIT
 
 #include "control/Control.h"  // for Control
-#include "control/actions/ActionDatabase.h"
 #include "control/ScrollHandler.h"
+#include "control/actions/ActionDatabase.h"
 #include "control/jobs/XournalScheduler.h"
 #include "control/settings/Settings.h"  // for Settings
 #include "control/zoom/ZoomListener.h"  // for ZoomListener
 #include "gui/Layout.h"                 // for Layout
 #include "gui/MainWindow.h"
-#include "gui/PageView.h"               // for XojPageView
+#include "gui/PageView.h"                   // for XojPageView
 #include "gui/XournalView.h"                // for XournalView
 #include "gui/inputdevices/InputContext.h"  // for InputContext
 #include "gui/scroll/ScrollHandling.h"      // for ScrollHandling
@@ -247,78 +247,75 @@ void ZoomControl::initZoomHandler(GtkWidget* window, GtkWidget* widget, XournalV
     GtkGesture* pinchGesture = gtk_gesture_zoom_new();
     gtk_event_controller_set_propagation_phase(GTK_EVENT_CONTROLLER(pinchGesture), GTK_PHASE_CAPTURE);
 
-    g_signal_connect(
-            pinchGesture, "begin", G_CALLBACK((+[](GtkGesture* gesture, GdkEventSequence*, gpointer d) {
-                auto* zoom = static_cast<ZoomControl*>(d);
-                auto* ctrl = GTK_EVENT_CONTROLLER(gesture);
-                GdkEvent* ev = gtk_event_controller_get_current_event(ctrl);
-                GdkDevice* dev = gtk_event_controller_get_current_event_device(ctrl);
-                // Only claim genuine 2-finger touchpad pinch events. GtkGestureZoom also emits "begin" on
-                // normal GDK_BUTTON_PRESS / GDK_TOUCH_BEGIN events, so matching GDK_SOURCE_TOUCHPAD here
-                // would claim and swallow regular laptop touchpad clicks and drags in capture phase!
-                if (!ev || gdk_event_get_event_type(ev) != GDK_TOUCHPAD_PINCH ||
-                    gdk_touchpad_event_get_n_fingers(ev) != 2) {
-                    gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_DENIED);
-                    return;
-                }
+    g_signal_connect(pinchGesture, "begin", G_CALLBACK((+[](GtkGesture* gesture, GdkEventSequence*, gpointer d) {
+                         auto* zoom = static_cast<ZoomControl*>(d);
+                         auto* ctrl = GTK_EVENT_CONTROLLER(gesture);
+                         GdkEvent* ev = gtk_event_controller_get_current_event(ctrl);
+                         GdkDevice* dev = gtk_event_controller_get_current_event_device(ctrl);
+                         // Only claim genuine 2-finger touchpad pinch events. GtkGestureZoom also emits "begin" on
+                         // normal GDK_BUTTON_PRESS / GDK_TOUCH_BEGIN events, so matching GDK_SOURCE_TOUCHPAD here
+                         // would claim and swallow regular laptop touchpad clicks and drags in capture phase!
+                         if (!ev || gdk_event_get_event_type(ev) != GDK_TOUCHPAD_PINCH ||
+                             gdk_touchpad_event_get_n_fingers(ev) != 2) {
+                             gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_DENIED);
+                             return;
+                         }
 
-                gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED);
-                zoom->control->getScheduler()->beginZoomGesture();
-                GtkWidget* scrolled = gtk_event_controller_get_widget(ctrl);
-                zoom->touchpadZoomGuard.begin(GTK_SCROLLED_WINDOW(scrolled), dev);
-                if (zoom->isZoomFitMode()) {
-                    zoom->setZoomFitMode(false);
-                }
-                auto center = GTK_XOURNAL(zoom->view->getWidget())->input->getLastPointerPosition();
-                double cx = 0.0;
-                double cy = 0.0;
-                if (gtk_gesture_get_bounding_box_center(gesture, &cx, &cy)) {
-                    graphene_point_t src = GRAPHENE_POINT_INIT(static_cast<float>(cx), static_cast<float>(cy));
-                    graphene_point_t dst{};
-                    if (gtk_widget_compute_point(scrolled, zoom->view->getWidget(), &src, &dst)) {
-                        center = {dst.x, dst.y};
-                    }
-                }
-                zoom->startZoomSequence(center);
-            })),
-            this);
+                         gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED);
+                         zoom->control->getScheduler()->beginZoomGesture();
+                         GtkWidget* scrolled = gtk_event_controller_get_widget(ctrl);
+                         zoom->touchpadZoomGuard.begin(GTK_SCROLLED_WINDOW(scrolled), dev);
+                         if (zoom->isZoomFitMode()) {
+                             zoom->setZoomFitMode(false);
+                         }
+                         auto center = GTK_XOURNAL(zoom->view->getWidget())->input->getLastPointerPosition();
+                         double cx = 0.0;
+                         double cy = 0.0;
+                         if (gtk_gesture_get_bounding_box_center(gesture, &cx, &cy)) {
+                             graphene_point_t src = GRAPHENE_POINT_INIT(static_cast<float>(cx), static_cast<float>(cy));
+                             graphene_point_t dst{};
+                             if (gtk_widget_compute_point(scrolled, zoom->view->getWidget(), &src, &dst)) {
+                                 center = {dst.x, dst.y};
+                             }
+                         }
+                         zoom->startZoomSequence(center);
+                     })),
+                     this);
 
-    g_signal_connect(
-            pinchGesture, "scale-changed", G_CALLBACK((+[](GtkGestureZoom* gesture, gdouble scale, gpointer d) {
-                auto* zoom = static_cast<ZoomControl*>(d);
-                if (!zoom->touchpadZoomGuard.isActive()) {
-                    return;
-                }
-                double dx = 0.0, dy = 0.0;
-                if (GdkEvent* ev = gtk_event_controller_get_current_event(GTK_EVENT_CONTROLLER(gesture));
-                    ev && gdk_event_get_event_type(ev) == GDK_TOUCHPAD_PINCH) {
-                    gdk_touchpad_event_get_deltas(ev, &dx, &dy);
-                }
-                zoom->zoomSequenceChange(scale, true, {dx, dy});
-            })),
-            this);
+    g_signal_connect(pinchGesture, "scale-changed",
+                     G_CALLBACK((+[](GtkGestureZoom* gesture, gdouble scale, gpointer d) {
+                         auto* zoom = static_cast<ZoomControl*>(d);
+                         if (!zoom->touchpadZoomGuard.isActive()) {
+                             return;
+                         }
+                         double dx = 0.0, dy = 0.0;
+                         if (GdkEvent* ev = gtk_event_controller_get_current_event(GTK_EVENT_CONTROLLER(gesture));
+                             ev && gdk_event_get_event_type(ev) == GDK_TOUCHPAD_PINCH) {
+                             gdk_touchpad_event_get_deltas(ev, &dx, &dy);
+                         }
+                         zoom->zoomSequenceChange(scale, true, {dx, dy});
+                     })),
+                     this);
 
-    g_signal_connect(
-            pinchGesture, "end", G_CALLBACK((+[](GtkGesture*, GdkEventSequence*, gpointer d) {
-                auto* zoom = static_cast<ZoomControl*>(d);
-                if (zoom->touchpadZoomGuard.isActive()) {
-                    zoom->touchpadZoomGuard.end();
-                    zoom->endZoomSequence();
-                    zoom->control->getScheduler()->endZoomGesture();
-                }
-            })),
-            this);
+    g_signal_connect(pinchGesture, "end", G_CALLBACK((+[](GtkGesture*, GdkEventSequence*, gpointer d) {
+                         auto* zoom = static_cast<ZoomControl*>(d);
+                         if (zoom->touchpadZoomGuard.isActive()) {
+                             zoom->touchpadZoomGuard.end();
+                             zoom->endZoomSequence();
+                             zoom->control->getScheduler()->endZoomGesture();
+                         }
+                     })),
+                     this);
 
-    g_signal_connect(
-            pinchGesture, "cancel", G_CALLBACK((+[](GtkGesture*, GdkEventSequence*, gpointer d) {
-                auto* zoom = static_cast<ZoomControl*>(d);
-                if (zoom->touchpadZoomGuard.isActive()) {
-                    zoom->touchpadZoomGuard.end();
-                    zoom->cancelZoomSequence();
-                    zoom->control->getScheduler()->endZoomGesture();
-                }
-            })),
-            this);
+    g_signal_connect(pinchGesture, "cancel", G_CALLBACK((+[](GtkGesture*, GdkEventSequence*, gpointer d) {
+                         auto* zoom = static_cast<ZoomControl*>(d);
+                         if (zoom->touchpadZoomGuard.isActive()) {
+                             zoom->touchpadZoomGuard.end();
+                             zoom->cancelZoomSequence();
+                             zoom->control->getScheduler()->endZoomGesture();
+                         }
+                     })),
+                     this);
 
     gtk_widget_add_controller(widget, GTK_EVENT_CONTROLLER(pinchGesture));
 

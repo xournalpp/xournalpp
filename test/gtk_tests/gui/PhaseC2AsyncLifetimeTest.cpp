@@ -179,7 +179,8 @@ TEST_F(PhaseC2AsyncLifetimeTest, AsyncDialogsDestroyWhilePendingWithoutUaf) {
         gtk_window_set_transient_for(dlg->getWindow(), GTK_WINDOW(window->getWindow()));
         gtk_window_present(dlg->getWindow());
         drainMainContext(20);
-        if (GtkWidget* row = findWidget(GTK_WIDGET(dlg->getWindow()), [](GtkWidget* w) { return ADW_IS_ACTION_ROW(w); })) {
+        if (GtkWidget* row =
+                    findWidget(GTK_WIDGET(dlg->getWindow()), [](GtkWidget* w) { return ADW_IS_ACTION_ROW(w); })) {
             g_signal_emit_by_name(row, "activated");
         }
         drainMainContext(20);
@@ -187,10 +188,12 @@ TEST_F(PhaseC2AsyncLifetimeTest, AsyncDialogsDestroyWhilePendingWithoutUaf) {
         drainMainContext();
     }
 
-    // 3. SettingsDialog: map queues idle; destroy before idle runs, and also destroy while fcAudioPath chooser is pending.
+    // 3. SettingsDialog: map queues idle; destroy before idle runs, and also destroy while fcAudioPath chooser is
+    // pending.
     {
         std::vector<fs::path> paletteDirs = {fs::path(PROJECT_SOURCE_DIR) / "resources-templates"};
-        auto dlg = std::make_unique<SettingsDialog>(&paths, control->getSettings(), control.get(), paletteDirs, []() {});
+        auto dlg =
+                std::make_unique<SettingsDialog>(&paths, control->getSettings(), control.get(), paletteDirs, []() {});
         gtk_window_set_transient_for(dlg->getWindow(), GTK_WINDOW(window->getWindow()));
         gtk_window_present(dlg->getWindow());
         // Destroy immediately BEFORE draining main context so "map" idle finishes after dtor!
@@ -199,7 +202,8 @@ TEST_F(PhaseC2AsyncLifetimeTest, AsyncDialogsDestroyWhilePendingWithoutUaf) {
     }
     {
         std::vector<fs::path> paletteDirs = {fs::path(PROJECT_SOURCE_DIR) / "resources-templates"};
-        auto dlg = std::make_unique<SettingsDialog>(&paths, control->getSettings(), control.get(), paletteDirs, []() {});
+        auto dlg =
+                std::make_unique<SettingsDialog>(&paths, control->getSettings(), control.get(), paletteDirs, []() {});
         gtk_window_set_transient_for(dlg->getWindow(), GTK_WINDOW(window->getWindow()));
         gtk_window_present(dlg->getWindow());
         drainMainContext(20);
@@ -263,7 +267,8 @@ TEST_F(PhaseC2AsyncLifetimeTest, LinkPopoverEscapesSpecialMarkupAndHandlesNullPa
     popover.linkTo(&link);
 
     GtkWidget* labelWidget = findWidget(window->getXournal()->getWidget(), [](GtkWidget* w) {
-        return GTK_IS_LABEL(w) && std::string_view(gtk_label_get_text(GTK_LABEL(w))).find("example.com") != std::string_view::npos;
+        return GTK_IS_LABEL(w) &&
+               std::string_view(gtk_label_get_text(GTK_LABEL(w))).find("example.com") != std::string_view::npos;
     });
     // LinkPopover parents its GtkPopover directly to XournalView widget; check all popover children too.
     if (!labelWidget) {
@@ -406,7 +411,8 @@ TEST_F(PhaseC2AsyncLifetimeTest, MainWindowAsyncDropAndCssLoadProduceZeroParseEr
 
     // 2. Verify MainWindow async drop dispatches non-blocking GIO read and tears down safely while pending.
     GtkDropTarget* dropTarget = nullptr;
-    xoj::util::GObjectSPtr<GListModel> controllers(gtk_widget_observe_controllers(window->getWindow()), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GListModel> controllers(gtk_widget_observe_controllers(window->getWindow()),
+                                                   xoj::util::adopt);
     const guint n = g_list_model_get_n_items(controllers.get());
     for (guint i = 0; i < n; ++i) {
         xoj::util::GObjectSPtr<GObject> item(G_OBJECT(g_list_model_get_item(controllers.get(), i)), xoj::util::adopt);

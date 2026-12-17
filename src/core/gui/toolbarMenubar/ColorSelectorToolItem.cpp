@@ -25,38 +25,38 @@ auto ColorSelectorToolItem::createItem(bool) -> xoj::util::WidgetSPtr {
     xoj::util::gtk::setWidgetFollowActionEnabled(btn, G_ACTION(gAction.get()));
 
     // Open GTK 4.10+ GtkColorDialog asynchronously on click
-    g_signal_connect(
-            btn, "clicked", G_CALLBACK(+[](GtkButton* button, gpointer actionPtr) {
-                auto* action = G_ACTION(actionPtr);
-                xoj::util::GVariantSPtr state(g_action_get_state(action), xoj::util::adopt);
-                GdkRGBA initial = Util::rgb_to_GdkRGBA(getGVariantValue<Color>(state.get()));
+    g_signal_connect(btn, "clicked", G_CALLBACK(+[](GtkButton* button, gpointer actionPtr) {
+                         auto* action = G_ACTION(actionPtr);
+                         xoj::util::GVariantSPtr state(g_action_get_state(action), xoj::util::adopt);
+                         GdkRGBA initial = Util::rgb_to_GdkRGBA(getGVariantValue<Color>(state.get()));
 
-                GtkColorDialog* dialog = gtk_color_dialog_new();
-                gtk_color_dialog_set_title(dialog, _("Select color"));
-                gtk_color_dialog_set_with_alpha(dialog, FALSE);
+                         GtkColorDialog* dialog = gtk_color_dialog_new();
+                         gtk_color_dialog_set_title(dialog, _("Select color"));
+                         gtk_color_dialog_set_with_alpha(dialog, FALSE);
 
-                GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(button));
-                GtkWindow* parentWin = GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : nullptr;
+                         GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(button));
+                         GtkWindow* parentWin = GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : nullptr;
 
-                g_object_ref(action);
-                gtk_color_dialog_choose_rgba(
-                        dialog, parentWin, &initial, nullptr,
-                        +[](GObject* source, GAsyncResult* res, gpointer userData) {
-                            auto* act = G_ACTION(userData);
-                            GError* err = nullptr;
-                            GdkRGBA* rgba = gtk_color_dialog_choose_rgba_finish(GTK_COLOR_DIALOG(source), res, &err);
-                            if (rgba) {
-                                g_action_change_state(act, makeGVariant(Util::GdkRGBA_to_rgb(*rgba)));
-                                gdk_rgba_free(rgba);
-                            } else {
-                                g_clear_error(&err);
-                            }
-                            g_object_unref(act);
-                        },
-                        action);
-                g_object_unref(dialog);
-            }),
-            gAction.get());
+                         g_object_ref(action);
+                         gtk_color_dialog_choose_rgba(
+                                 dialog, parentWin, &initial, nullptr,
+                                 +[](GObject* source, GAsyncResult* res, gpointer userData) {
+                                     auto* act = G_ACTION(userData);
+                                     GError* err = nullptr;
+                                     GdkRGBA* rgba =
+                                             gtk_color_dialog_choose_rgba_finish(GTK_COLOR_DIALOG(source), res, &err);
+                                     if (rgba) {
+                                         g_action_change_state(act, makeGVariant(Util::GdkRGBA_to_rgb(*rgba)));
+                                         gdk_rgba_free(rgba);
+                                     } else {
+                                         g_clear_error(&err);
+                                     }
+                                     g_object_unref(act);
+                                 },
+                                 action);
+                         g_object_unref(dialog);
+                     }),
+                     gAction.get());
 
     // The color follows the value of the GAction state
     // NB: we use the notify::state signal because "change-state" is not raised by g_simple_action_set_state()

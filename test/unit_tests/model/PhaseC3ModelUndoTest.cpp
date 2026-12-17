@@ -227,7 +227,8 @@ TEST(PhaseC3ModelUndoTest, LinkSettersInvalidateBoundsAndCreatePangoLayoutDoesNo
         pango_attr_list_ref(rawAttrs);
         // After ref above it is 2; verify layout drops its ref on destruction.
     }
-    // Now only our explicit ref keeps rawAttrs alive (if Link leaked a ref, unref wouldn't free it; ASan/LSan checks this).
+    // Now only our explicit ref keeps rawAttrs alive (if Link leaked a ref, unref wouldn't free it; ASan/LSan checks
+    // this).
     pango_attr_list_unref(rawAttrs);
 }
 

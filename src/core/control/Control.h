@@ -33,12 +33,12 @@
 #include "model/GeometryTool.h"                     // for GeometryTool
 #include "model/PageRef.h"                          // for PageRef
 #include "undo/UndoRedoHandler.h"                   // for UndoRedoHandler (ptr only)
+#include "util/raii/AliveFlag.h"
+#include "util/raii/GObjectSPtr.h"
 
 #include "ClipboardHandler.h"  // for ClipboardListener
 #include "ToolHandler.h"       // for ToolListener
 #include "filesystem.h"        // for path
-#include "util/raii/AliveFlag.h"
-#include "util/raii/GObjectSPtr.h"
 
 class LoadHandler;
 class GeometryToolController;

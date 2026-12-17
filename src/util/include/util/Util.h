@@ -18,7 +18,7 @@
 #include <type_traits>  // for decay_t, is_convertible_v
 #include <typeinfo>     // for typeid
 #include <utility>
-#include <vector>       // for vector
+#include <vector>  // for vector
 
 #include <cairo.h>  // for cairo_t, cairo_set_dash
 #include <glib.h>   // for G_PRIORITY_DEFAULT_IDLE, gboolean, gchar, gint

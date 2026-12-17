@@ -174,7 +174,9 @@ void LayerController::showOrHideAllLayer(bool show) {
         if (!page) {
             return;
         }
-        for (Layer::Index i = 1; i <= page->getLayerCount(); i++) { page->setLayerVisible(i, show); }
+        for (Layer::Index i = 1; i <= page->getLayerCount(); i++) {
+            page->setLayerVisible(i, show);
+        }
     }
 
     fireLayerVisibilityChanged();

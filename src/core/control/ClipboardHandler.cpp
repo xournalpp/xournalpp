@@ -617,7 +617,8 @@ void ClipboardHandler::requestUris() {
 }
 
 void ClipboardHandler::requestImage() {
-    gdk_clipboard_read_texture_async(this->clipboard, this->cancellable.get(), pasteClipboardTexture, makeAsyncContext());
+    gdk_clipboard_read_texture_async(this->clipboard, this->cancellable.get(), pasteClipboardTexture,
+                                     makeAsyncContext());
 }
 
 void ClipboardHandler::requestText() {
@@ -682,12 +683,11 @@ void ClipboardHandler::pasteClipboardContents(GObject* source, GAsyncResult* res
         return;
     }
 
-    readAllCapped(stream, handler->cancellable.get(), handler->alive,
-                  [handler](GBytes* bytes, bool cancelled) {
-                      if (!cancelled) {
-                          handler->onXournalBytes(bytes);
-                      }
-                  });
+    readAllCapped(stream, handler->cancellable.get(), handler->alive, [handler](GBytes* bytes, bool cancelled) {
+        if (!cancelled) {
+            handler->onXournalBytes(bytes);
+        }
+    });
 }
 
 void ClipboardHandler::onXournalBytes(GBytes* bytes) {
@@ -733,20 +733,19 @@ void ClipboardHandler::pasteClipboardEncodedImage(GObject* source, GAsyncResult*
         return;
     }
 
-    readAllCapped(stream, handler->cancellable.get(), handler->alive,
-                  [handler](GBytes* bytes, bool cancelled) {
-                      if (cancelled) {
-                          return;
-                      }
-                      gsize length = 0;
-                      const void* d = bytes ? g_bytes_get_data(bytes, &length) : nullptr;
-                      const std::string_view view(d ? static_cast<const char*>(d) : "", d ? length : 0);
-                      if (!view.empty() && xoj::media::probeEncodedImage(view).isKnown()) {
-                          handler->listener->clipboardPasteImageData(std::string(view));
-                          return;
-                      }
-                      handler->fallbackAfterEncodedImageFailure();
-                  });
+    readAllCapped(stream, handler->cancellable.get(), handler->alive, [handler](GBytes* bytes, bool cancelled) {
+        if (cancelled) {
+            return;
+        }
+        gsize length = 0;
+        const void* d = bytes ? g_bytes_get_data(bytes, &length) : nullptr;
+        const std::string_view view(d ? static_cast<const char*>(d) : "", d ? length : 0);
+        if (!view.empty() && xoj::media::probeEncodedImage(view).isKnown()) {
+            handler->listener->clipboardPasteImageData(std::string(view));
+            return;
+        }
+        handler->fallbackAfterEncodedImageFailure();
+    });
 }
 
 void ClipboardHandler::pasteNextMediaFile(std::shared_ptr<UriPasteState> st) {
@@ -791,21 +790,20 @@ void ClipboardHandler::pasteNextMediaFile(std::shared_ptr<UriPasteState> st) {
                     return;
                 }
 
-                readAllCapped(
-                        G_INPUT_STREAM(stream), st->handler->cancellable.get(), st->alive,
-                        [st](GBytes* bytes, bool cancelled) {
-                            if (cancelled) {
-                                return;
-                            }
-                            gsize length = 0;
-                            const void* d = bytes ? g_bytes_get_data(bytes, &length) : nullptr;
-                            const std::string_view view(d ? static_cast<const char*>(d) : "", d ? length : 0);
-                            if (!view.empty() && xoj::media::probeEncodedImage(view).isKnown()) {
-                                st->handler->listener->clipboardPasteImageData(std::string(view));
-                                return;
-                            }
-                            pasteNextMediaFile(st);
-                        });
+                readAllCapped(G_INPUT_STREAM(stream), st->handler->cancellable.get(), st->alive,
+                              [st](GBytes* bytes, bool cancelled) {
+                                  if (cancelled) {
+                                      return;
+                                  }
+                                  gsize length = 0;
+                                  const void* d = bytes ? g_bytes_get_data(bytes, &length) : nullptr;
+                                  const std::string_view view(d ? static_cast<const char*>(d) : "", d ? length : 0);
+                                  if (!view.empty() && xoj::media::probeEncodedImage(view).isKnown()) {
+                                      st->handler->listener->clipboardPasteImageData(std::string(view));
+                                      return;
+                                  }
+                                  pasteNextMediaFile(st);
+                              });
             },
             stateHolder);
 }

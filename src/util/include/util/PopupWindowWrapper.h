@@ -50,8 +50,9 @@ public:
 
             // Bind C++ lifetime to GTK "destroy" rather than "close-request" so destroy-with-parent
             // dialogs are also freed cleanly without double-destroy.
-            g_signal_connect(win, "destroy",
-                             G_CALLBACK(+[](GtkWidget*, gpointer popupPtr) { delete static_cast<PopupType*>(popupPtr); }),
+            g_signal_connect(win, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer popupPtr) {
+                                 delete static_cast<PopupType*>(popupPtr);
+                             }),
                              popup);
             gtk_window_present(win);
 

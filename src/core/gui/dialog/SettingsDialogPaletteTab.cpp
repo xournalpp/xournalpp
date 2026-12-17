@@ -1,12 +1,12 @@
 #include "SettingsDialogPaletteTab.h"
 
 #include <adwaita.h>
+#include <gtk/gtk.h>
 
 #include "gui/toolbarMenubar/icon/ColorIcon.h"
 #include "util/PathUtil.h"
 #include "util/StringUtils.h"
 #include "util/XojMsgBox.h"
-#include <gtk/gtk.h>
 #include "util/i18n.h"
 
 static const char* const G_OBJECT_PALETTE_PATH = "xournalpp.palettePath";
@@ -76,15 +76,16 @@ SettingsDialogPaletteTab::SettingsDialogPaletteTab(GladeSearchpath* gladeSearchP
     setAllPaletteFilePaths(paletteDirectories);
 
     // Show the check mark on the selected row only
-    g_signal_connect(paletteListBox, "selected-rows-changed", G_CALLBACK(+[](GtkListBox* lb, gpointer) {
-                         for (GtkWidget* row = gtk_widget_get_first_child(GTK_WIDGET(lb)); row;
-                              row = gtk_widget_get_next_sibling(row)) {
-                             if (auto* mark = static_cast<GtkWidget*>(g_object_get_data(G_OBJECT(row), "selectionMark"))) {
-                                 gtk_widget_set_visible(mark, gtk_list_box_row_is_selected(GTK_LIST_BOX_ROW(row)));
-                             }
-                         }
-                     }),
-                     nullptr);
+    g_signal_connect(
+            paletteListBox, "selected-rows-changed", G_CALLBACK(+[](GtkListBox* lb, gpointer) {
+                for (GtkWidget* row = gtk_widget_get_first_child(GTK_WIDGET(lb)); row;
+                     row = gtk_widget_get_next_sibling(row)) {
+                    if (auto* mark = static_cast<GtkWidget*>(g_object_get_data(G_OBJECT(row), "selectionMark"))) {
+                        gtk_widget_set_visible(mark, gtk_list_box_row_is_selected(GTK_LIST_BOX_ROW(row)));
+                    }
+                }
+            }),
+            nullptr);
 }
 
 void SettingsDialogPaletteTab::renderPaletteTab(const fs::path& currentlySetPalettePath) {

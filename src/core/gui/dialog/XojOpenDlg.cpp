@@ -48,21 +48,17 @@ std::function<void(fs::path, Args...)> addSetLastOpenPathToCallback(std::functio
 
 struct OpenCallbackData {
     OpenCallbackData(std::function<void(fs::path, bool)> callback, GtkWindow* parent, bool askAttach):
-            callback(std::move(callback)),
-            cancellable(g_cancellable_new(), xoj::util::adopt),
-            askAttach(askAttach) {
+            callback(std::move(callback)), cancellable(g_cancellable_new(), xoj::util::adopt), askAttach(askAttach) {
         g_weak_ref_init(&parentRef, parent);
         if (parent) {
-            destroyHandlerId = g_signal_connect(
-                    parent, "destroy",
-                    G_CALLBACK(+[](GtkWidget*, gpointer data) {
-                        auto* self = static_cast<OpenCallbackData*>(data);
-                        self->destroyHandlerId = 0;
-                        if (self->cancellable) {
-                            g_cancellable_cancel(self->cancellable.get());
-                        }
-                    }),
-                    this);
+            destroyHandlerId = g_signal_connect(parent, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+                                                    auto* self = static_cast<OpenCallbackData*>(data);
+                                                    self->destroyHandlerId = 0;
+                                                    if (self->cancellable) {
+                                                        g_cancellable_cancel(self->cancellable.get());
+                                                    }
+                                                }),
+                                                this);
         }
     }
     OpenCallbackData(const OpenCallbackData&) = delete;
@@ -101,8 +97,7 @@ void handleSelectedPath(std::unique_ptr<OpenCallbackData> cbData, fs::path path)
                 parent.get(), _("Attach file to the journal?"),
                 _("Attaching copies the file into the journal so it remains available even if the original file is "
                   "moved or deleted."),
-                buttons,
-                [cb = std::move(cbData->callback), p = std::move(path)](int response) mutable {
+                buttons, [cb = std::move(cbData->callback), p = std::move(path)](int response) mutable {
                     cb(std::move(p), response == ATTACH);
                 });
     } else {
@@ -167,8 +162,8 @@ void xoj::OpenDlg::showOpenTemplateDialog(GtkWindow* parent, Settings* settings,
     setInitialFolderToLastOpenPath(dialog.get(), settings);
 
     auto wrapped = addSetLastOpenPathToCallback(std::move(callback), settings);
-    auto* cbData = new OpenCallbackData{
-            [cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    auto* cbData =
+            new OpenCallbackData{[cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
     gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
                          cbData);
 }
@@ -186,8 +181,8 @@ void xoj::OpenDlg::showOpenFileDialog(GtkWindow* parent, Settings* settings, std
     setInitialFolderToLastOpenPath(dialog.get(), settings);
 
     auto wrapped = addSetLastOpenPathToCallback(std::move(callback), settings);
-    auto* cbData = new OpenCallbackData{
-            [cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    auto* cbData =
+            new OpenCallbackData{[cb = std::move(wrapped)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
     gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
                          cbData);
 }
@@ -246,8 +241,8 @@ void xoj::OpenDlg::showMultiFormatDialog(GtkWindow* parent, std::vector<std::str
         attachFilters(dialog.get(), filters.get());
     }
 
-    auto* cbData = new OpenCallbackData{
-            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    auto* cbData =
+            new OpenCallbackData{[cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
     gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
                          cbData);
 }
@@ -263,8 +258,8 @@ void xoj::OpenDlg::showOpenTexDialog(GtkWindow* parent, const fs::path& preset,
         gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(preset.parent_path()).get());
     }
 
-    auto* cbData = new OpenCallbackData{
-            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    auto* cbData =
+            new OpenCallbackData{[cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
     gtk_file_dialog_open(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(), onOpenFileFinish,
                          cbData);
 }
@@ -276,8 +271,8 @@ void xoj::OpenDlg::showSelectFolderDialog(GtkWindow* parent, const char* title, 
         gtk_file_dialog_set_initial_folder(dialog.get(), Util::toGFile(preset).get());
     }
 
-    auto* cbData = new OpenCallbackData{
-            [cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
+    auto* cbData =
+            new OpenCallbackData{[cb = std::move(callback)](fs::path p, bool) { cb(std::move(p)); }, parent, false};
     gtk_file_dialog_select_folder(dialog.get(), realizedParentOrNull(parent), cbData->cancellable.get(),
                                   onSelectFolderFinish, cbData);
 }

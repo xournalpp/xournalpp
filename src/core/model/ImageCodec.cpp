@@ -49,20 +49,13 @@ constexpr std::array<ImageFormatSpec, 8> FORMAT_SPECS{{
 }};
 
 constexpr std::array<const char*, 14> CLIPBOARD_MIMES{
-        "image/gif",
-        "image/apng",
-        "image/webp",
-        "image/png",
-        "image/jpeg",
-        "image/jpg",
-        "image/svg+xml",
-        "image/svg",
-        "image/bmp",
-        "image/x-bmp",
-        "image/x-ms-bmp",
-        "image/tiff",
-        "image/x-icon",
-        "image/vnd.microsoft.icon",
+        "image/gif",      "image/apng",
+        "image/webp",     "image/png",
+        "image/jpeg",     "image/jpg",
+        "image/svg+xml",  "image/svg",
+        "image/bmp",      "image/x-bmp",
+        "image/x-ms-bmp", "image/tiff",
+        "image/x-icon",   "image/vnd.microsoft.icon",
 };
 
 constexpr bool asciiEqualsIgnoreCase(std::string_view a, std::string_view b) {
@@ -201,10 +194,9 @@ GifFrameInspection inspectGifContainer(std::string_view bytes, size_t maxFramesT
             maxCanvasH = std::max<uint32_t>(maxCanvasH, frameH);
             const auto [effFrameW, effFrameH] = clampDimensionsToPixelCap(
                     static_cast<gint>(frameW), static_cast<gint>(frameH), maxSingleFramePixels);
-            const size_t frameBytes =
-                    (effFrameW > 0 && effFrameH > 0)
-                            ? static_cast<size_t>(effFrameW) * static_cast<size_t>(effFrameH) * 4ULL
-                            : 0ULL;
+            const size_t frameBytes = (effFrameW > 0 && effFrameH > 0) ?
+                                              static_cast<size_t>(effFrameW) * static_cast<size_t>(effFrameH) * 4ULL :
+                                              0ULL;
             if (frameBytes > maxAnimationBytes - cumulativeFrameBytes) {
                 cumulativeFrameBytes = maxAnimationBytes;
                 if (res.frameCount > 1) {
@@ -217,9 +209,9 @@ GifFrameInspection inspectGifContainer(std::string_view bytes, size_t maxFramesT
             const auto [effCanvasW, effCanvasH] = clampDimensionsToPixelCap(
                     static_cast<gint>(maxCanvasW), static_cast<gint>(maxCanvasH), maxSingleFramePixels);
             const size_t canvasFrameBytes =
-                    (effCanvasW > 0 && effCanvasH > 0)
-                            ? static_cast<size_t>(effCanvasW) * static_cast<size_t>(effCanvasH) * 4ULL
-                            : 0ULL;
+                    (effCanvasW > 0 && effCanvasH > 0) ?
+                            static_cast<size_t>(effCanvasW) * static_cast<size_t>(effCanvasH) * 4ULL :
+                            0ULL;
             if (res.frameCount > 1 && canvasFrameBytes > 0 && res.frameCount > maxAnimationBytes / canvasFrameBytes) {
                 res.budgetExceeded = true;
             }
@@ -557,8 +549,8 @@ DecodedImageResult runPixbufLoader(std::string_view streamBytes, size_t maxSingl
             }
             xoj::util::GObjectSPtr<GdkPixbuf> oriented(gdk_pixbuf_apply_embedded_orientation(staticPb),
                                                        xoj::util::adopt);
-            result.naturalSize =
-                    xoj::util::Size<double>(gdk_pixbuf_get_width(oriented.get()), gdk_pixbuf_get_height(oriented.get()));
+            result.naturalSize = xoj::util::Size<double>(gdk_pixbuf_get_width(oriented.get()),
+                                                         gdk_pixbuf_get_height(oriented.get()));
             result.firstFrame = surfaceFromPixbuf(oriented.get());
             return result;
         }
@@ -729,10 +721,9 @@ ImageProbeInfo probeEncodedImage(std::string_view bytes) {
 
 xoj::util::raii::CairoSurfaceSPtr surfaceFromPixbuf(GdkPixbuf* pixbuf) {
     xoj_assert(pixbuf != nullptr);
-    xoj::util::raii::CairoSurfaceSPtr res(
-            cairo_image_surface_create(CAIRO_FORMAT_ARGB32, gdk_pixbuf_get_width(pixbuf),
-                                       gdk_pixbuf_get_height(pixbuf)),
-            xoj::util::adopt);
+    xoj::util::raii::CairoSurfaceSPtr res(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, gdk_pixbuf_get_width(pixbuf),
+                                                                     gdk_pixbuf_get_height(pixbuf)),
+                                          xoj::util::adopt);
     xoj_assert(res);
 
     // Paint the pixbuf onto the surface manually instead of using gdk_cairo_surface_create_from_pixbuf

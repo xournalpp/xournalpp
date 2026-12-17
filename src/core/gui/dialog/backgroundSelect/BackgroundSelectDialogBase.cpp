@@ -69,26 +69,26 @@ BackgroundSelectDialogBase::BackgroundSelectDialogBase(GladeSearchpath* gladeSea
     // Tab goes on to the Select button, Shift+Tab back to the controls above the grid
     auto* keys = gtk_event_controller_key_new();
     gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
-    g_signal_connect(keys, "key-pressed",
-                     G_CALLBACK(+[](GtkEventControllerKey*, guint keyval, guint, GdkModifierType state,
-                                    gpointer d) -> gboolean {
-                         auto* self = static_cast<BackgroundSelectDialogBase*>(d);
-                         if (state & (GDK_CONTROL_MASK | GDK_ALT_MASK)) {
-                             return false;
-                         }
-                         if (keyval == GDK_KEY_Tab) {
-                             gtk_widget_grab_focus(self->okButton);
-                             return true;
-                         }
-                         if (keyval == GDK_KEY_ISO_Left_Tab) {
-                             if (!gtk_widget_child_focus(GTK_WIDGET(self->optionsBox), GTK_DIR_TAB_BACKWARD)) {
-                                 gtk_widget_child_focus(GTK_WIDGET(self->window.get()), GTK_DIR_TAB_BACKWARD);
-                             }
-                             return true;
-                         }
-                         return false;
-                     }),
-                     this);
+    g_signal_connect(
+            keys, "key-pressed",
+            G_CALLBACK(+[](GtkEventControllerKey*, guint keyval, guint, GdkModifierType state, gpointer d) -> gboolean {
+                auto* self = static_cast<BackgroundSelectDialogBase*>(d);
+                if (state & (GDK_CONTROL_MASK | GDK_ALT_MASK)) {
+                    return false;
+                }
+                if (keyval == GDK_KEY_Tab) {
+                    gtk_widget_grab_focus(self->okButton);
+                    return true;
+                }
+                if (keyval == GDK_KEY_ISO_Left_Tab) {
+                    if (!gtk_widget_child_focus(GTK_WIDGET(self->optionsBox), GTK_DIR_TAB_BACKWARD)) {
+                        gtk_widget_child_focus(GTK_WIDGET(self->window.get()), GTK_DIR_TAB_BACKWARD);
+                    }
+                    return true;
+                }
+                return false;
+            }),
+            this);
     gtk_widget_add_controller(GTK_WIDGET(flowBox), keys);
 
     gtk_widget_set_sensitive(this->okButton, false);
@@ -132,8 +132,7 @@ void BackgroundSelectDialogBase::selectAndFocus(size_t index) {
         GtkWidget* child;
     };
     g_signal_connect_data(
-            window.get(), "map",
-            G_CALLBACK(+[](GtkWidget* w, gpointer d) {
+            window.get(), "map", G_CALLBACK(+[](GtkWidget* w, gpointer d) {
                 auto* f = static_cast<Focus*>(d);
                 gtk_widget_child_focus(f->box, GTK_DIR_TAB_FORWARD);
             }),
@@ -154,7 +153,9 @@ void BackgroundSelectDialogBase::refilter() {
     gtk_flow_box_invalidate_filter(flowBox);
 
     bool anyVisible = false;
-    for (size_t i = 0; i < entries.size(); i++) { anyVisible = anyVisible || isEntryVisible(i); }
+    for (size_t i = 0; i < entries.size(); i++) {
+        anyVisible = anyVisible || isEntryVisible(i);
+    }
     gtk_stack_set_visible_child_name(contentStack, anyVisible ? "grid" : "empty");
 
     if (anyVisible && !(selected < entries.size() && isEntryVisible(selected))) {

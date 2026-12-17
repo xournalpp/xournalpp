@@ -63,8 +63,8 @@ StrokeHandler::StrokeHandler(Control* control, const PageRef& page,
     snappingHandler.setPageRef(page);
 }
 
-StrokeHandler::StrokeHandler(Control* control, const PageRef& page,
-                             StraightLineConstraintState& straightLineConstraint, ShapeRecognizer& shapeRecognizer):
+StrokeHandler::StrokeHandler(Control* control, const PageRef& page, StraightLineConstraintState& straightLineConstraint,
+                             ShapeRecognizer& shapeRecognizer):
         InputHandler(control, page),
         snappingHandler(control->getSettings()),
         stabilizer(StrokeStabilizer::get(control->getSettings())),
@@ -265,8 +265,8 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
 
     ToolHandler* h = control->getToolHandler();
     if (h->getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER) {
-        auto recognized =
-                this->shapeRecognizer->recognizePatterns(stroke.get(), control->getSettings()->getStrokeRecognizerMinSize());
+        auto recognized = this->shapeRecognizer->recognizePatterns(
+                stroke.get(), control->getSettings()->getStrokeRecognizerMinSize());
 
         if (recognized) {
             // strokeRecognizerDetected handles straightLineConstraint, layer insertion, undo, and view cleanup.

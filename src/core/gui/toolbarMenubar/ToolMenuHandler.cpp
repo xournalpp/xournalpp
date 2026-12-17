@@ -3,6 +3,8 @@
 #include <algorithm>  // for max
 #include <sstream>    // for istringstream
 
+#include <gtk/gtk.h>
+
 #include "control/Control.h"                         // for Control
 #include "control/PageBackgroundChangeController.h"  // for PageBackgroundChangeController
 #include "control/ScrollHandler.h"                   // for ScrollHandler
@@ -23,7 +25,6 @@
 #include "util/PathUtil.h"
 #include "util/StringUtils.h"  // for StringUtils
 #include "util/XojMsgBox.h"
-#include <gtk/gtk.h>
 #include "util/i18n.h"  // for _
 
 #include "AbstractToolItem.h"            // for AbstractToolItem
@@ -31,10 +32,10 @@
 #include "ColorToolItem.h"               // for ColorToolItem
 #include "DrawingTypeComboToolButton.h"  // for DrawingTypeComboToolButton
 #include "FontButton.h"
-#include "SizeOrFontItem.h"  // for SizeOrFontItem
-#include "PluginPlaceholderLabel.h"      // for PluginPlaceholderLabel
-#include "PluginToolButton.h"            // for PluginToolButton
+#include "PluginPlaceholderLabel.h"  // for PluginPlaceholderLabel
+#include "PluginToolButton.h"        // for PluginToolButton
 #include "SeparatorItem.h"
+#include "SizeOrFontItem.h"  // for SizeOrFontItem
 #include "SpacerItem.h"
 #include "StylePopoverFactory.h"     // for ToolButtonWithStylePopover
 #include "ToolButton.h"              // for ToolButton
@@ -383,8 +384,8 @@ void ToolMenuHandler::initToolItems() {
                                 TOOL_SELECT_PDF_TEXT_LINEAR, "select-pdf-text-ht", _("Select Linear PDF Text"));
     emplaceCustomItemWithTarget("SELECT_PDF_TEXT_RECT", Cat::SELECTION, Action::SELECT_TOOL, TOOL_SELECT_PDF_TEXT_RECT,
                                 "select-pdf-text-area", _("Select PDF Text in Rectangle"));
-    emplaceCustomItemWithTarget("SMART_SELECT", Cat::SELECTION, Action::SELECT_TOOL, TOOL_SMART_SELECT,
-                                "object-select", _("Smart Select"));
+    emplaceCustomItemWithTarget("SMART_SELECT", Cat::SELECTION, Action::SELECT_TOOL, TOOL_SMART_SELECT, "object-select",
+                                _("Smart Select"));
 
     emplaceCustomItemTgl("SETSQUARE", Cat::MISC, Action::SETSQUARE, "setsquare", _("Setsquare"));
     emplaceCustomItemTgl("COMPASS", Cat::MISC, Action::COMPASS, "compass", _("Compass"));

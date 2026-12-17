@@ -58,9 +58,8 @@ public:
 
     /// The image is rendered lazily by default; call this method to render it.
     /// Returns std::nullopt on success, an error message on failure.
-    std::optional<std::string> renderBuffer(
-            size_t maxSingleFramePixels = xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
-            size_t maxAnimationBytes = xoj::media::DEFAULT_MAX_ANIMATION_BYTES) const;
+    std::optional<std::string> renderBuffer(size_t maxSingleFramePixels = xoj::media::DEFAULT_MAX_SINGLE_FRAME_PIXELS,
+                                            size_t maxAnimationBytes = xoj::media::DEFAULT_MAX_ANIMATION_BYTES) const;
 
     /// Returns true if a decoded pixel surface is currently cached.
     bool isDecoded() const;

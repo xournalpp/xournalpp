@@ -65,8 +65,8 @@ xoj::util::GObjectSPtr<GdkTexture> createTextureFromSurface(const xoj::util::rai
     GBytes* bytes = g_bytes_new_with_free_func(
             data, stride * static_cast<gsize>(h),
             [](gpointer p) { cairo_surface_destroy(static_cast<cairo_surface_t*>(p)); }, raw);
-    xoj::util::GObjectSPtr<GdkTexture> texture(
-            gdk_memory_texture_new(w, h, GDK_MEMORY_DEFAULT, bytes, stride), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GdkTexture> texture(gdk_memory_texture_new(w, h, GDK_MEMORY_DEFAULT, bytes, stride),
+                                               xoj::util::adopt);
     g_bytes_unref(bytes);
     return texture;
 }
@@ -195,9 +195,7 @@ bool MediaAnimationController::isToplevelPaused() const {
     return false;
 }
 
-bool MediaAnimationController::hasToplevelWatcher() const {
-    return this->toplevelStateHandlerId != 0;
-}
+bool MediaAnimationController::hasToplevelWatcher() const { return this->toplevelStateHandlerId != 0; }
 
 void MediaAnimationController::setForcedToplevelStateForTesting(std::optional<GdkToplevelState> state) {
     this->forcedToplevelStateForTesting = state;
@@ -212,9 +210,8 @@ void MediaAnimationController::stopTimer() {
 void MediaAnimationController::clear() {
     this->syncIdle.cancel();
     stopTimer();
-    const bool hadOverlays = std::any_of(this->sessions.begin(), this->sessions.end(), [](const ActiveSession& s) {
-        return !s.occluded && !s.inSelection;
-    });
+    const bool hadOverlays = std::any_of(this->sessions.begin(), this->sessions.end(),
+                                         [](const ActiveSession& s) { return !s.occluded && !s.inSelection; });
     this->sessions.clear();
     {
         std::lock_guard lock(this->renderSnapshotMutex);
@@ -345,9 +342,9 @@ bool MediaAnimationController::reconcile(gint64 nowMonotonicUs) {
             const auto pagePos = selView->getPixelPosition();
             const double zoom = this->xournal->getZoom();
             if (zoom > 0.0) {
-                const xoj::util::Rectangle<double> selPageBounds{
-                        (boundsInView.x - pagePos.x) / zoom, (boundsInView.y - pagePos.y) / zoom,
-                        boundsInView.width / zoom, boundsInView.height / zoom};
+                const xoj::util::Rectangle<double> selPageBounds{(boundsInView.x - pagePos.x) / zoom,
+                                                                 (boundsInView.y - pagePos.y) / zoom,
+                                                                 boundsInView.width / zoom, boundsInView.height / zoom};
                 if (selPageBounds.intersects(visIt->visibleRect)) {
                     for (const Element* elem: selection->getElementsView()) {
                         if (!elem || elem->getType() != ELEMENT_IMAGE) {
@@ -483,9 +480,9 @@ bool MediaAnimationController::reconcile(gint64 nowMonotonicUs) {
 
     for (const auto& prev: this->sessions) {
         if (!prev.occluded && !prev.inSelection) {
-            const bool stillUnobstructed = std::any_of(targets.begin(), targets.end(), [&prev](const CandidateTarget& t) {
-                return t.key == prev.key && !t.occluded && !t.inSelection;
-            });
+            const bool stillUnobstructed = std::any_of(
+                    targets.begin(), targets.end(),
+                    [&prev](const CandidateTarget& t) { return t.key == prev.key && !t.occluded && !t.inSelection; });
             if (!stillUnobstructed) {
                 overlayCompositionChanged = true;
             }
@@ -728,8 +725,7 @@ void MediaAnimationController::collectPageOverlays(const XojPageView* pageView,
     }
 }
 
-void MediaAnimationController::paintPageOverlays(const XojPageView* pageView, cairo_t* cr,
-                                                 bool fadeOutNonAudio) const {
+void MediaAnimationController::paintPageOverlays(const XojPageView* pageView, cairo_t* cr, bool fadeOutNonAudio) const {
     if (!pageView || !cr || this->isShutDown) {
         return;
     }
@@ -893,15 +889,13 @@ std::vector<xoj::view::MediaRenderOverride> MediaAnimationController::snapshotSe
 size_t MediaAnimationController::getActiveSessionCount() const { return this->sessions.size(); }
 
 size_t MediaAnimationController::getUnobstructedOverlayCount() const {
-    return static_cast<size_t>(std::count_if(this->sessions.begin(), this->sessions.end(), [](const ActiveSession& s) {
-        return !s.occluded && !s.inSelection;
-    }));
+    return static_cast<size_t>(std::count_if(this->sessions.begin(), this->sessions.end(),
+                                             [](const ActiveSession& s) { return !s.occluded && !s.inSelection; }));
 }
 
 size_t MediaAnimationController::getOccludedSessionCount() const {
-    return static_cast<size_t>(std::count_if(this->sessions.begin(), this->sessions.end(), [](const ActiveSession& s) {
-        return s.occluded && !s.inSelection;
-    }));
+    return static_cast<size_t>(std::count_if(this->sessions.begin(), this->sessions.end(),
+                                             [](const ActiveSession& s) { return s.occluded && !s.inSelection; }));
 }
 
 bool MediaAnimationController::isTimerActive() const { return static_cast<bool>(this->timer); }

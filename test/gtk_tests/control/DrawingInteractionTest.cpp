@@ -12,11 +12,11 @@
 #include <gtk/gtk.h>
 
 #include "control/Control.h"
+#include "control/ScrollHandler.h"
 #include "control/ToolHandler.h"
 #include "control/actions/ActionDatabase.h"
-#include "control/layer/LayerController.h"
-#include "control/ScrollHandler.h"
 #include "control/jobs/XournalScheduler.h"
+#include "control/layer/LayerController.h"
 #include "control/settings/Settings.h"
 #include "control/tools/ArrowHandler.h"
 #include "control/tools/EditSelection.h"
@@ -37,8 +37,8 @@
 #include "gui/inputdevices/MouseInputHandler.h"
 #include "gui/inputdevices/PositionInputData.h"
 #include "gui/scroll/ScrollHandling.h"
-#include "gui/widgets/XournalWidget.h"
 #include "gui/toolbarMenubar/model/ColorPalette.h"
+#include "gui/widgets/XournalWidget.h"
 #include "model/Document.h"
 #include "model/Stroke.h"
 #include "model/Text.h"
@@ -520,9 +520,11 @@ TEST_F(DrawingInteractionTest, bareKeysSelectToolsAndChangeDrawingState) {
         return xoj::keys::handleBareKey(control.get(), keyval, state);
     };
     const std::pair<guint, ToolType> toolKeys[] = {
-            {GDK_KEY_v, TOOL_SMART_SELECT}, {GDK_KEY_g, TOOL_HAND}, {GDK_KEY_h, TOOL_HIGHLIGHTER},
-            {GDK_KEY_e, TOOL_ERASER}, {GDK_KEY_t, TOOL_TEXT}, {GDK_KEY_m, TOOL_LATEX},
-            {GDK_KEY_i, TOOL_IMAGE}, {GDK_KEY_l, TOOL_LASER_POINTER_PEN}, {GDK_KEY_p, TOOL_PEN},
+            {GDK_KEY_v, TOOL_SMART_SELECT}, {GDK_KEY_g, TOOL_HAND},
+            {GDK_KEY_h, TOOL_HIGHLIGHTER},  {GDK_KEY_e, TOOL_ERASER},
+            {GDK_KEY_t, TOOL_TEXT},         {GDK_KEY_m, TOOL_LATEX},
+            {GDK_KEY_i, TOOL_IMAGE},        {GDK_KEY_l, TOOL_LASER_POINTER_PEN},
+            {GDK_KEY_p, TOOL_PEN},
     };
     for (const auto& [keyval, tool]: toolKeys) {
         EXPECT_TRUE(press(keyval)) << keyval;
@@ -570,9 +572,8 @@ TEST_F(DrawingInteractionTest, bareQuestionMarkDispatchesTheOptionalShortcutShee
     EXPECT_FALSE(view->onKeyPressEvent(key(GDK_KEY_question, GDK_SHIFT_MASK)));
     bool activated = false;
     auto* action = g_simple_action_new("show-shortcuts", nullptr);
-    g_signal_connect(action, "activate", G_CALLBACK(+[](GSimpleAction*, GVariant*, gpointer data) {
-                         *static_cast<bool*>(data) = true;
-                     }),
+    g_signal_connect(action, "activate",
+                     G_CALLBACK(+[](GSimpleAction*, GVariant*, gpointer data) { *static_cast<bool*>(data) = true; }),
                      &activated);
     g_action_map_add_action(actions, G_ACTION(action));
     g_object_unref(action);

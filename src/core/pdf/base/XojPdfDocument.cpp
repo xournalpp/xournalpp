@@ -56,9 +56,7 @@ auto XojPdfDocument::operator==(const XojPdfDocument& other) const -> bool {
     return this->doc->equals(other.doc.get());
 }
 
-auto XojPdfDocument::clone() const -> std::unique_ptr<XojPdfDocumentInterface> {
-    return doc ? doc->clone() : nullptr;
-}
+auto XojPdfDocument::clone() const -> std::unique_ptr<XojPdfDocumentInterface> { return doc ? doc->clone() : nullptr; }
 
 void XojPdfDocument::assign(XojPdfDocumentInterface* other) {
     if (this->doc && other) {

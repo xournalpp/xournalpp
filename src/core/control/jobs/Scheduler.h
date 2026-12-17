@@ -110,7 +110,9 @@ public:
     void endZoomGesture();
 
     /// Total number of JOB_TYPE_RENDER jobs enqueued on this scheduler (for telemetry/testing).
-    uint64_t getRenderJobsEnqueuedCount() const { return this->renderJobsEnqueuedCount.load(std::memory_order_relaxed); }
+    uint64_t getRenderJobsEnqueuedCount() const {
+        return this->renderJobsEnqueuedCount.load(std::memory_order_relaxed);
+    }
 
 private:
     static auto renderThreadCallback(Scheduler* scheduler) -> gpointer;

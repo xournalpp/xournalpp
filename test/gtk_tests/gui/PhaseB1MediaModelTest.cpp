@@ -172,17 +172,16 @@ TEST_F(PhaseB1ClipboardTest, uriOnlyImagePasteWorksWithoutTextureAndPreservesByt
 
 TEST_F(PhaseB1ClipboardTest, texturePasteAvoidsDoublePngEncodeByPassingEncodedBytesDirectly) {
     static constexpr uint8_t rgba[4 * 4 * 4] = {
-            255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
-            255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
-            255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
+            255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
+            255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
             255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
     };
     GBytes* texBytes = g_bytes_new(rgba, sizeof(rgba));
-    xoj::util::GObjectSPtr<GdkTexture> texture(
-            gdk_memory_texture_new(4, 4, GDK_MEMORY_R8G8B8A8, texBytes, 4 * 4), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GdkTexture> texture(gdk_memory_texture_new(4, 4, GDK_MEMORY_R8G8B8A8, texBytes, 4 * 4),
+                                               xoj::util::adopt);
     g_bytes_unref(texBytes);
-    xoj::util::GObjectSPtr<GdkContentProvider> provider(
-            gdk_content_provider_new_typed(GDK_TYPE_TEXTURE, texture.get()), xoj::util::adopt);
+    xoj::util::GObjectSPtr<GdkContentProvider> provider(gdk_content_provider_new_typed(GDK_TYPE_TEXTURE, texture.get()),
+                                                        xoj::util::adopt);
 
     ASSERT_TRUE(gdk_clipboard_set_content(clipboard, provider.get()));
     drainMainContext();
@@ -306,7 +305,7 @@ TEST_F(PhaseB1ClipboardTest, copySingleAnimatedImagePreservesNativeMimeAndFallba
     img->setImage(gifBytes);
     img->setTransformation(xoj::util::Matrix::SCALING(10.0, 10.0));
     auto sel = SelectionFactory::createFromFloatingElement(control.get(), page, page->getSelectedLayer(), pageView,
-                                                         std::move(img));
+                                                           std::move(img));
 
     auto listener = std::make_unique<RecordingClipboardListener>();
     GdkClipboard* winClip = this->clipboard;
