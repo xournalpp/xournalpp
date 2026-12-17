@@ -330,7 +330,7 @@ void PageBackgroundChangeController::insertNewPage(size_t position, bool automat
     PageRef current = control->getCurrentPage();
     xoj_assert(current);
     double width, height;
-    if (paperSizeForNewPages) {
+    if (paperSizeForNewPages && pageTypeForNewPages) {
         width = paperSizeForNewPages->width;
         height = paperSizeForNewPages->height;
     } else {
