@@ -37,10 +37,6 @@
 
     <key>CFBundleExecutable</key>
     <string>xournalpp-wrapper</string>
-    <key>LSArchitecturePriority</key>
-    <array>
-      <string>x86_64</string>
-    </array>
     <key>NSSupportsSuddenTermination</key>
     <false />
 
