@@ -3,6 +3,8 @@
 # Script to package an AppImage. Assumes it is being run from the build
 # directory.
 
+set -euo pipefail
+
 ARCH=`uname -m`
 
 # AppImage root
@@ -13,7 +15,7 @@ if [ -z "$APPDIR" ]; then
     exit 1
 fi
 
-if [ -z "$VERSION" ]; then
+if [ -z "${VERSION:-}" ]; then
    echo "Error: VERSION must be a defined environment variable."
    exit 1
 fi
@@ -60,7 +62,9 @@ else
   gh_tag='latest'   # latest stable version
 fi
 
-export UPD_INFO="gh-releases-zsync|xournalpp|xournalpp|$gh_tag|$filename_pattern"
+# Use the owner/name of the repository running the build (set by GitHub Actions); defaults to upstream.
+GH_REPO="${GITHUB_REPOSITORY:-xournalpp/xournalpp}"
+export UPD_INFO="gh-releases-zsync|${GH_REPO%%/*}|${GH_REPO#*/}|$gh_tag|$filename_pattern"
 export VERBOSE=1
 # The linuxdeploy GTK plugin defaults to GTK 3; Xournal++ is built against GTK 4 (+ libadwaita, GtkSourceView 5).
 export DEPLOY_GTK_VERSION=4

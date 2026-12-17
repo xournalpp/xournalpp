@@ -77,7 +77,7 @@ jobs:
           mv xournalpp-setup.exe "$INSTALLER_FILENAME"
           echo "artifact=$INSTALLER_FILENAME" >> $GITHUB_OUTPUT
 
-          if [ ${{ inputs.publish_portable_version }} ]; then
+          if [ "${{ inputs.publish_portable_version }}" = "true" ]; then
             mkdir portable_content/
             mv dist "portable_content/xournalpp-$FULL_VERSION_STRING-windows-portable-$ARCH"
           fi

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Windows packaging script. This does the following:
 # 1. Run "install" target from CMake into setup folder
 # 2. Copy runtime dependencies into setup folder
@@ -49,7 +51,8 @@ for trans in "$build_dir"/po/*.gmo; do
     for f in "glib20.mo" "gdk-pixbuf.mo" "gtk40.mo" "libadwaita.mo" "gtksourceview-5.mo"; do
         install -Dvm644 "$prefix/share/locale/$locale/LC_MESSAGES/$f" "$setup_dir/share/locale/$locale/LC_MESSAGES/$f" \
           || ([ "$locale" != "$locale_no_country" ] \
-              && install -Dvm644 "$prefix/share/locale/$locale_no_country/LC_MESSAGES/$f" "$setup_dir/share/locale/$locale_no_country/LC_MESSAGES/$f")
+              && install -Dvm644 "$prefix/share/locale/$locale_no_country/LC_MESSAGES/$f" "$setup_dir/share/locale/$locale_no_country/LC_MESSAGES/$f") \
+          || echo "Warning: no $f translation for $locale"
     done
 done
 

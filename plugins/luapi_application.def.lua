@@ -1158,6 +1158,7 @@ function app.setFont(font) end
 ---| "tool-fill-opacity"
 ---| "tool-color"
 ---| "select-color"
+---| "pick-color"
 ---| "layer-show-all"
 ---| "layer-hide-all"
 ---| "layer-new-above-current"
@@ -1173,6 +1174,9 @@ function app.setFont(font) end
 ---| "layer-goto-top"
 ---| "layer-active"
 ---| "position-highlighting"
+---| "command-palette"
+---| "show-shortcuts"
+---| "main-menu"
 
 ---@enum
 app.C = {

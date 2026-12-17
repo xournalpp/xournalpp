@@ -202,6 +202,23 @@ def insertValuesForEnum(name, prefix, file_name):
 
 
 
+def insertToolNames(prefix, file_name):
+    """Extract tool names from the TOOL_SPECS table: entries look like {TOOL_PEN, "pen", ...}"""
+    with open(file_name, 'r') as f:
+        content = f.read()
+
+    match = re.search(r'\bTOOL_SPECS\s*\{\{(.*?)\n\}\}\s*;', content, re.DOTALL)
+    if not match:
+        raise Exception(f"Tool spec table TOOL_SPECS not found in {file_name}")
+
+    names = re.findall(r'\{\s*TOOL_\w+\s*,\s*"([^"]*)"', match.group(1))
+    if not names:
+        raise Exception(f"No tool names found in TOOL_SPECS of {file_name}")
+
+    for count, name in enumerate(names):
+        print(f"    {prefix}_{name} = {count},", file=f_out)
+
+
 if __name__ == "__main__":
     # argument handling
     if len(sys.argv) > 4:
@@ -251,7 +268,7 @@ if __name__ == "__main__":
         print("---@enum", file=f_out)
         print("app.C = {", file=f_out)
         insertValuesForEnum("toolSizeNames", "ToolSize", "src/core/control/ToolEnums.h")
-        insertValuesForEnum("toolNames", "Tool", "src/core/control/ToolEnums.h")
+        insertToolNames("Tool", "src/core/control/ToolEnums.cpp")
         insertValuesForEnum("eraserTypeNames", "EraserType", "src/core/control/ToolEnums.h")
         insertValuesForEnum("orderChangeNames", "OrderChange", "src/core/control/tools/EditSelection.h")
         insertValuesForEnum("NAMES", "Alignment", "src/core/model/TextAlignment.h")

@@ -1,6 +1,12 @@
 name: Build
 
 on:
+  push:
+    branches:
+      - "master"
+    paths-ignore:
+      - 'po/xournalpp.pot'
+      - 'po/*.po'
   pull_request:
     branches: 
       - "master"
@@ -60,6 +66,7 @@ jobs:
   ubuntu:
     needs: ['prepare']
     strategy:
+      fail-fast: false
       matrix:
         run: ${{fromJSON(needs.prepare.outputs.linux_builds)}}
     runs-on: ${{ matrix.run.runner }}
@@ -125,7 +132,7 @@ jobs:
       - name: 'Run gtk-integration tests'
         # Todo: Port this to MacOS and Windows
         run: |
-          sudo apt install xvfb
+          sudo apt-get install -y xvfb
           cmake --build . --target test-gtk-integration
           CI=true xvfb-run -a ./test/test-gtk-integration
         working-directory: ${{github.workspace}}/build
@@ -137,6 +144,7 @@ jobs:
   Windows:
     needs: ['prepare']
     strategy:
+      fail-fast: false
       matrix:
         run: ${{fromJSON(needs.prepare.outputs.windows_builds)}}
     runs-on: ${{ matrix.run.runner }}
@@ -167,6 +175,7 @@ jobs:
   MacOS:
     needs: ['prepare']
     strategy:
+      fail-fast: false
       matrix:
         run: ${{fromJSON(needs.prepare.outputs.macos_builds)}}
     runs-on: ${{ matrix.run.runner }}

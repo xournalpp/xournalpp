@@ -518,7 +518,7 @@ if (CPACK_GENERATOR MATCHES "DEB")
     endif ()
 endif ()
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-        "libglib2.0-0 (>= 2.74), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-5-0")
+        "libglib2.0-0 (>= 2.74), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), libpoppler-glib8t64 (>= 0.41.0) | libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0t64 (>= 12) | libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4t64 (>= 1.0.1) | libzip4 (>= 1.0.1) | libzip5, librsvg2-2 (>= 2.46), zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-5-0")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "texlive-base, texlive-latex-extra")  # Latex tool
 # Use debian's arch scheme; we only care about x86/amd64 for now but feel free to add more
 if (${PACKAGE_ARCH} STREQUAL "x86_64")

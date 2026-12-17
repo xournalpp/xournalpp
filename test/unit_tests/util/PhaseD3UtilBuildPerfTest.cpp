@@ -163,9 +163,8 @@ TEST(PhaseD3UtilBuildPerf, xmlPointNodeBufferedWriteMatchesExactOutput) {
         MemoryOutputStream out;
         node.writeOut(&out);
 
-        const std::string expectedXml =
-                "<stroke tool=\"pen\" color=\"#000000ff\" width=\"2.5\" capStyle=\"round\">" + expectedCoords +
-                "</stroke>\n";
+        const std::string expectedXml = "<stroke tool=\"pen\" color=\"#000000ff\" width=\"2.5\" capStyle=\"round\">" +
+                                        expectedCoords + "</stroke>\n";
         EXPECT_EQ(out.buffer, expectedXml);
         // Header + 4 attributes + closing tag (~22 writes) + ~2 chunk flushes for 1500 points (vs 6000+ unbuffered)
         EXPECT_LT(out.writeCalls, 40U);
@@ -412,13 +411,15 @@ TEST(PhaseD3UtilBuildPerf, loggerConcurrentWritesAreSynchronizedAndComplete) {
     }
     Log::closelog();
 
-    std::ifstream ifs(logPath);
-    ASSERT_TRUE(ifs.is_open());
-    std::string line;
     int count = 0;
-    while (std::getline(ifs, line)) {
-        EXPECT_NE(line.find(" - CALL TestClass:testFn ("), std::string::npos);
-        ++count;
+    {
+        std::ifstream ifs(logPath);
+        ASSERT_TRUE(ifs.is_open());
+        std::string line;
+        while (std::getline(ifs, line)) {
+            EXPECT_NE(line.find(" - CALL TestClass:testFn ("), std::string::npos);
+            ++count;
+        }
     }
     EXPECT_EQ(count, numThreads * linesPerThread);
 

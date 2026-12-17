@@ -134,8 +134,11 @@ TEST(SettingsTest, legacyChromeSettingsAreIgnoredSilently) {
 
     // The removed keys are not written back
     loaded.save();
-    std::ifstream saved(path);
-    const std::string content((std::istreambuf_iterator<char>(saved)), std::istreambuf_iterator<char>());
+    std::string content;
+    {
+        std::ifstream saved(path);
+        content.assign(std::istreambuf_iterator<char>(saved), std::istreambuf_iterator<char>());
+    }
     EXPECT_EQ(content.find("menubarVisible"), std::string::npos);
     EXPECT_EQ(content.find("headerBarMigrated"), std::string::npos);
     EXPECT_EQ(content.find("keyboardLayoutMigrated"), std::string::npos);
@@ -168,8 +171,11 @@ TEST(SettingsTest, removedFloatingToolboxButtonActionLoadsAsNoAction) {
     EXPECT_EQ(loaded.getButtonConfig(BUTTON_MOUSE_MIDDLE)->getAction(), TOOL_NONE);
 
     loaded.save();
-    std::ifstream saved(path);
-    const std::string content((std::istreambuf_iterator<char>(saved)), std::istreambuf_iterator<char>());
+    std::string content;
+    {
+        std::ifstream saved(path);
+        content.assign(std::istreambuf_iterator<char>(saved), std::istreambuf_iterator<char>());
+    }
     EXPECT_EQ(content.find("showFloatingToolbox"), std::string::npos);
     EXPECT_EQ(content.find("doActionOnStrokeFiltered"), std::string::npos);
     fs::remove_all(folder);

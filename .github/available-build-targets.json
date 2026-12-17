@@ -3,13 +3,13 @@
     "ubuntu-22": {
       "displayed_name": "Ubuntu 22.04",
       "runner": "ubuntu-22.04",
-      "build_appimage": "true",
-      "run_ci": "true"
+      "run_ci": "false"
     },
     "ubuntu-24": {
       "displayed_name": "Ubuntu 24.04",
       "runner": "ubuntu-24.04",
-      "run_ci": "false"
+      "run_ci": "true",
+      "build_appimage": "true"
     },
     "debian": {
       "displayed_name": "Debian",
@@ -28,13 +28,13 @@
     "ubuntu-22-arm": {
       "displayed_name": "Ubuntu 22.04 ARM",
       "runner": "ubuntu-22.04-arm",
-      "build_appimage": "true",
-      "run_ci": "true"
+      "run_ci": "false"
     },
     "ubuntu-24-arm": {
       "displayed_name": "Ubuntu 24.04 ARM",
       "runner": "ubuntu-24.04-arm",
-      "run_ci": "false"
+      "run_ci": "true",
+      "build_appimage": "true"
     },
     "ubuntu-26": {
       "displayed_name": "Ubuntu 26.04",
@@ -52,13 +52,13 @@
       "displayed_name": "MacOS x64",
       "runner": "macos-15-intel",
       "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
-      "run_ci": "true"
+      "run_ci": "false"
     },
     "mac-arm": {
       "displayed_name": "MacOS ARM",
       "runner": "macos-15",
       "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
-      "run_ci": "true"
+      "run_ci": "false"
     }
   },
   "windows_targets": {

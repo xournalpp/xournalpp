@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
       - name: Run clang-format on modified files
         run: |
-          git config --global clangFormat.extensions "c,h,cpp,hpp,hxx,cxx,cc,hh'"
+          git config --global clangFormat.extensions "c,h,cpp,hpp,hxx,cxx,cc,hh"
           #
           git fetch origin $GITHUB_BASE_REF:$GITHUB_BASE_REF
           BASE_COMMIT=$(git merge-base HEAD $GITHUB_BASE_REF)

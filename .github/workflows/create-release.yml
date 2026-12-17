@@ -18,7 +18,6 @@ env:
 
 jobs:
   prepare:
-    if: github.repository == 'xournalpp/xournalpp'
     runs-on: ubuntu-latest
     name: 'Prepare jobs'
     outputs:
@@ -42,9 +41,13 @@ jobs:
           script: |
             const available_targets = require('${{ env.build-targets-json }}')
 
-            core.setOutput('linux_builds', Object.values(available_targets.linux_targets))
-            core.setOutput('macos_builds', Object.values(available_targets.macos_targets))
-            core.setOutput('windows_builds', Object.values(available_targets.windows_targets))
+            // Only build the targets enabled in the JSON (run_ci === 'true')
+            const enabled = (targets) => Object.values(targets).filter(t => t.run_ci === 'true')
+            core.setOutput('linux_builds', enabled(available_targets.linux_targets))
+            // macOS is disabled for now: the jhbuild setup lacks the libadwaita modules of the GTK4 port.
+            // To re-enable, replace [] by enabled(available_targets.macos_targets) and set run_ci back to "true".
+            core.setOutput('macos_builds', [])
+            core.setOutput('windows_builds', enabled(available_targets.windows_targets))
 
             if ( "${{ github.event_name }}" === 'push' && "${{ github.ref_type }}" === 'tag' ) {
               // The run was triggered by a tag being pushed
@@ -55,13 +58,20 @@ jobs:
               console.log("Building artifacts for release of " + release_name)
             } else if ( "${{ github.ref_name }}" === "${{ env.nightly-build-branch }}" ) {
               // Nightly build - Check that the 'nightly' tag is not on the latest commit already
-              const ref = await github.rest.git.getRef({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                ref: 'tags/nightly'
-              })
-              if ( ref.data && ref.data.object ) {
-                if ( ref.data.object.sha != context.sha ) {
+              let nightlySha = null
+              try {
+                const ref = await github.rest.git.getRef({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ref: 'tags/nightly'
+                })
+                nightlySha = ref.data.object.sha
+              } catch (e) {
+                if ( e.status !== 404 ) throw e
+                console.log("No 'nightly' tag yet; it will be created by the first nightly release")
+              }
+              {
+                if ( nightlySha !== context.sha ) {
                   // New commits have been pushed since last nightly release
                   const now = new Date()
                   const artifact_version_suffix = "-nightly-" + now.toISOString().slice(0,10).replace(/-/g,"")
@@ -73,8 +83,6 @@ jobs:
                 } else {
                   console.log("No changes since last nightly build")
                 }
-              } else {
-                core.setFailed('Failed to retrieve nightly tag information')
               }
             } else {
               core.setFailed('Run does not match triggering parameters')
@@ -115,12 +123,23 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            github.rest.git.updateRef({  // Move the nightly tag forward
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: 'tags/nightly',
-              sha: context.sha
-            });
+            try {
+              await github.rest.git.updateRef({  // Move the nightly tag forward
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: 'tags/nightly',
+                sha: context.sha,
+                force: true
+              });
+            } catch (e) {
+              if ( e.status !== 404 && e.status !== 422 ) throw e
+              await github.rest.git.createRef({  // First nightly: create the tag
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: 'refs/tags/nightly',
+                sha: context.sha
+              });
+            }
             const commits = await github.rest.repos.listCommits({  // Get the last 15 commits
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -145,7 +164,7 @@ jobs:
             echo 'body<<EOF'
             echo "This is a new minor version of Xournal++ with bug fixes and improvements from the community."
             sed -n '/^xournalpp ([0-9.-]*).*/,/^ -- .*/{ /^xournalpp .*/! { /^ -- .*/ q;p } }' changelog/debian/changelog
-            echo "See https://github.com/xournalpp/xournalpp/blob/${{ needs.prepare.outputs.tag }}/CHANGELOG.md for a more detailled list of changes."
+            echo "See https://github.com/${{ github.repository }}/blob/${{ needs.prepare.outputs.tag }}/CHANGELOG.md for a more detailled list of changes."
             echo EOF
           } >> "$GITHUB_ENV"
       - uses: ncipollo/release-action@v1
