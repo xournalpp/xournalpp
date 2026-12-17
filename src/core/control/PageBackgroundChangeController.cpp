@@ -343,13 +343,8 @@ void PageBackgroundChangeController::insertNewPage(size_t position, bool automat
         ctrl->insertPage(page, position, shouldScrollToPage);
     };
 
-    if (pageTypeForNewPages) {
-        page->setBackgroundOrientation(BackgroundOrientation::UP);
-    } else {
-        page->setBackgroundOrientation(current->getBackgroundOrientation());
-    }
-
     if (!pageTypeForNewPages) {
+        page->setBackgroundOrientation(current->getBackgroundOrientation());
         copyBackgroundFromOtherPage(page, current);
         afterConfigured(std::move(page));
     } else if (pageTypeForNewPages->isImagePage()) {

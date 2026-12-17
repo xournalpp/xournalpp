@@ -104,7 +104,7 @@ auto HybridPdfExport::createPdf(fs::path const& file, bool progressiveMode) -> b
 auto HybridPdfExport::countOccurrences(size_t backgroundPageCount, const std::vector<OutputPageInfo>& outputPageInfos)
         -> std::vector<Occurrences> {
     std::vector<Occurrences> occurrences(backgroundPageCount);
-    for (auto [hasOverlay, n, bgOrient]: outputPageInfos) {
+    for (auto [hasOverlay, n, _]: outputPageInfos) {
         if (n != npos) {
             if (n >= backgroundPageCount) {
                 throw std::out_of_range(_("PDF page number is out of range"));

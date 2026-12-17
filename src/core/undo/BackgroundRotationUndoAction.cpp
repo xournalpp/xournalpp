@@ -23,6 +23,7 @@ auto BackgroundRotationUndoAction::applyRotation(Control* control, BackgroundOri
     doc->lock();
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
+        doc->unlock();
         return false;
     }
 

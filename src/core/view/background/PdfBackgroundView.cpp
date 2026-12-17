@@ -1,6 +1,6 @@
 #include "PdfBackgroundView.h"
 
-#include <cmath>  // for M_PI_2, hypot
+#include <cmath>  // for hypot
 
 #include <glib.h>  // for g_warning
 
