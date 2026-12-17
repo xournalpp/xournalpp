@@ -1,11 +1,6 @@
 #include "BackgroundOrientationHelper.h"
 
-void xoj::view::cairoRotatePage(cairo_t* cr, ConstPageRef page) {
-    const double width = page->getWidth();
-    const double height = page->getHeight();
-    const BackgroundOrientation bgOrient = page->getBackgroundOrientation();
-    cairoRotatePage(cr, bgOrient, width, height);
-}
+#include <cmath>  // for M_PI_2
 
 void xoj::view::cairoRotatePage(cairo_t* cr, BackgroundOrientation bgOrient, double pageWidth, double pageHeight) {
     if (bgOrient != BackgroundOrientation::UP) {

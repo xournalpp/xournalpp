@@ -15,12 +15,12 @@
 #include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 
-#include "model/Document.h"   // for Document
-#include "model/XojPage.h"    // for BackgroundOrientation
-#include "util/Assert.h"      // for xoj_assert
-#include "util/Util.h"        // for npos
-#include "util/i18n.h"        // for _
-#include "util/safe_casts.h"  // for strict_cast
+#include "model/BackgroundOrientation.h"  // for BackgroundOrientation
+#include "model/Document.h"               // for Document
+#include "util/Assert.h"                  // for xoj_assert
+#include "util/Util.h"                    // for npos
+#include "util/i18n.h"                    // for _
+#include "util/safe_casts.h"              // for strict_cast
 
 #include "config.h"      // for PROJECT_STRING
 #include "filesystem.h"  // for path

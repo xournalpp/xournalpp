@@ -13,11 +13,11 @@
 
 #include <string>  // for string
 
-#include "model/BackgroundImage.h"  // for BackgroundImage
-#include "model/PageRef.h"          // for PageRef
-#include "model/PageType.h"         // for PageType
-#include "model/XojPage.h"          // for BackgroundOrientation
-#include "util/Util.h"              // for npos
+#include "model/BackgroundImage.h"        // for BackgroundImage
+#include "model/BackgroundOrientation.h"  // for BackgroundOrientation
+#include "model/PageRef.h"                // for PageRef
+#include "model/PageType.h"               // for PageType
+#include "util/Util.h"                    // for npos
 
 #include "UndoAction.h"  // for UndoAction
 

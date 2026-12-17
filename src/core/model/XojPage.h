@@ -20,12 +20,11 @@
 #include "util/PointerContainerView.h"
 #include "util/Util.h"  // for npos
 
-#include "BackgroundImage.h"  // for BackgroundImage
-#include "Layer.h"            // for Layer, Layer::Index
-#include "PageHandler.h"      // for PageHandler
-#include "PageType.h"         // for PageType
-
-enum class BackgroundOrientation : int { UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3 };
+#include "BackgroundImage.h"        // for BackgroundImage
+#include "BackgroundOrientation.h"  // for BackgroundOrientation
+#include "Layer.h"                  // for Layer, Layer::Index
+#include "PageHandler.h"            // for PageHandler
+#include "PageType.h"               // for PageType
 
 class XojPage: public PageHandler {
 public:

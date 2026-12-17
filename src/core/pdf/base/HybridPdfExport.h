@@ -14,8 +14,8 @@
 #include <cstddef>  // for size_t
 #include <sstream>
 
-#include "model/XojPage.h"      // for BackgroundOrientation
-#include "util/ElementRange.h"  // for PageRangeVector
+#include "model/BackgroundOrientation.h"  // for BackgroundOrientation
+#include "util/ElementRange.h"            // for PageRangeVector
 
 #include "XojCairoPdfExport.h"  // for XojPdfExport
 #include "filesystem.h"         // for path

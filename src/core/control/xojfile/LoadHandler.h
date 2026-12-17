@@ -22,11 +22,11 @@
 #include <zip.h>  // for zip_t
 
 #include "control/xojfile/DocumentBuilderInterface.h"  // for DocumentBuilderInterface
+#include "model/BackgroundOrientation.h"               // for BackgroundOrientation
 #include "model/Document.h"                            // for Document
 #include "model/DocumentHandler.h"                     // for DocumentHandler
 #include "model/PageRef.h"                             // for PageRef
 #include "model/Stroke.h"                              // for Stroke, StrokeTool,...
-#include "model/XojPage.h"                             // for BackgroundOrientation
 #include "util/Color.h"                                // for Color
 #include "util/Rectangle.h"                            // for Rectangle
 #include "util/Size.h"                                 // for Size

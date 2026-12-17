@@ -13,8 +13,8 @@
 
 #include <string>  // for string
 
-#include "model/PageRef.h"  // for PageRef
-#include "model/XojPage.h"  // for BackgroundOrientation
+#include "model/BackgroundOrientation.h"  // for BackgroundOrientation
+#include "model/PageRef.h"                // for PageRef
 
 #include "UndoAction.h"  // for UndoAction
 
