@@ -13,6 +13,7 @@
 #include <glib-object.h>  // for g_object_unref
 
 #include "control/jobs/ProgressListener.h"     // for ProgressListener
+#include "model/BackgroundOrientation.h"       // for BackgroundOrientation
 #include "model/Document.h"                    // for Document
 #include "model/Layer.h"                       // for Layer
 #include "model/LinkDestination.h"             // for LinkDestination, XojLinkDest

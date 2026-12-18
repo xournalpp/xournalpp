@@ -17,9 +17,10 @@
 #include "gui/menus/menubar/Menubar.h"                   // for Menubar
 #include "gui/menus/menubar/PageTypeSubmenu.h"           // for PageTypeSubmenu
 #include "model/BackgroundImage.h"                       // for BackgroundImage
+#include "model/BackgroundOrientation.h"                 // for BackgroundOr...
 #include "model/Document.h"                              // for Document
 #include "model/PageType.h"                              // for PageType
-#include "model/XojPage.h"                               // for XojPage, Ba...
+#include "model/XojPage.h"                               // for XojPage
 #include "pdf/base/XojPdfPage.h"                         // for XojPdfPageSPtr
 #include "undo/GroupUndoAction.h"                        // for GroupUndoAction
 #include "undo/MissingPdfUndoAction.h"                   // for MissingPdfUn...

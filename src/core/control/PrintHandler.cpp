@@ -9,6 +9,7 @@
 #include <glib-object.h>  // for g_object_unref, G_CALLBACK, g_signa...
 #include <glib.h>         // for GError, g_error_free, g_warning
 
+#include "model/BackgroundOrientation.h"       // for BackgroundOrientation
 #include "model/Document.h"                    // for Document
 #include "model/PageRef.h"                     // for PageRef
 #include "model/PageType.h"                    // for PageType

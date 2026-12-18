@@ -2,6 +2,7 @@
 
 #include <glib.h>  // for g_warning
 
+#include "model/BackgroundOrientation.h"             // for BackgroundOrientation
 #include "model/PageType.h"                          // for PageType, PageTy...
 #include "model/XojPage.h"                           // for XojPage
 #include "view/BackgroundOrientationHelper.h"        // for cairoRotatePage

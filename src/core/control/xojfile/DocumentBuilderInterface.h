@@ -18,6 +18,7 @@
 #include <string_view>
 #include <vector>
 
+#include "model/BackgroundOrientation.h"
 #include "model/XojPage.h"
 #include "util/Color.h"
 
