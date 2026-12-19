@@ -887,6 +887,22 @@ void Control::insertNewPage(size_t position, bool automatedInsertion) {
     pageBackgroundChangeController->insertNewPage(position, automatedInsertion);
 }
 
+void Control::appendPageIfLastPage() {
+    Settings* settings = getSettings();
+    if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
+        this->doc->lock_shared();
+        auto pdfPageCount = this->doc->getPdfPageCount();
+        auto lastPage = this->doc->getPageCount() - 1;
+        this->doc->unlock_shared();
+        if (pdfPageCount == 0) {
+            auto currentPage = this->getCurrentPageNo();
+            if (currentPage == lastPage) {
+                insertNewPage(currentPage + 1, true);
+            }
+        }
+    }
+}
+
 void Control::appendNewPdfPages() {
     auto pageCount = this->doc->getPageCount();
     // find last page with pdf background and get its pdf page number
@@ -2468,6 +2484,8 @@ void Control::clipboardPaste(ElementPtr e) {
     auto sel = SelectionFactory::createFromFloatingElement(this, page, layer, view, std::move(e));
 
     win->getXournal()->setSelection(sel.release());
+
+    this->appendPageIfLastPage();
 }
 
 void Control::registerPluginToolButtons(ToolMenuHandler* toolMenuHandler) {
@@ -2552,6 +2570,8 @@ void Control::clipboardPasteXournal(ObjectInputStream& in) {
         selection->mouseUp();
 
         win->getXournal()->setSelection(selection.release());
+
+        this->appendPageIfLastPage();
     } catch (const std::exception& e) {
         g_warning("could not paste, Exception occurred: %s", e.what());
         Stacktrace::printStacktrace();
