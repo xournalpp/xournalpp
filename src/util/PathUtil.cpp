@@ -1,6 +1,7 @@
 #include "util/PathUtil.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>      // for system
 #include <fstream>      // for ifstream, char_traits, basic_ist...
 #include <iterator>     // for begin
@@ -28,6 +29,10 @@
 #include <Windows.h>
 #else
 #include <unistd.h>  // for readlink, ssize_t
+#ifdef __FreeBSD__
+#include <sys/param.h>
+#include <sys/sysctl.h>
+#endif
 #ifdef __APPLE__
 #include <glib.h>
 #include <mach-o/dyld.h>
@@ -98,9 +103,21 @@ auto Util::getExePath() -> fs::path {
     // allocating the buffer.
 #define PATH_MAX 4096
 #endif
+#ifdef __FreeBSD__
+    // FreeBSD does not mount /proc by default, so use the native sysctl interface.
+    std::array<char, PATH_MAX + 1> result{};
+    std::array<int, 4> name{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+    size_t length = result.size();
+    if (sysctl(name.data(), static_cast<u_int>(name.size()), result.data(), &length, nullptr, 0) != 0 || length <= 1) {
+        return {};
+    }
+    result.back() = '\0';
+    return fs::path{result.data()}.parent_path();
+#else
     std::array<char, PATH_MAX> result{};
     ssize_t count = readlink("/proc/self/exe", result.data(), PATH_MAX);
     return fs::path{std::string(result.data(), as_unsigned(std::max(ssize_t{0}, count)))}.parent_path();
+#endif
 }
 #endif
 #endif
