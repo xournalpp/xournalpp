@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-12-12 18:05+0000\n"
+"PO-Revision-Date: 2026-12-13 04:26\n"
 "Last-Translator: \n"
 "Language-Team: Catalan\n"
 "Language: ca_ES\n"
@@ -35,7 +35,7 @@ msgstr "El fitxer d'autodesada «{1}» no s'ha pogut esborrar: {2}"
 
 #: ../src/core/control/Control.cpp:299
 msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
-msgstr ""
+msgstr "La inicialització de dispositius d'àudio ha fallat. Podeu desactivar el suport d'àudio des de Configuració→Àudio."
 
 #: ../src/core/control/Control.cpp:592
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
@@ -46,41 +46,41 @@ msgstr "Heu esborrat la barra d'eines activa. S'aplica la barra d'eines per defe
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "La configuració de barres d'eines predefinida «{1}» no es pot modificar. En voleu fer una còpia i editar-la?"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "Yes"
 msgstr "Sí"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "No"
 msgstr "No"
 
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:854 ../src/core/control/Control.cpp:1914
 #: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "Cancel·la"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:855
 msgid "Insert after current page"
 msgstr "Afegeix després de la pàgina actual"
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:856
 msgid "Insert at end"
 msgstr "Afegeix al final"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "_Journal"
 msgstr "_Quadern"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "Paper B_ackground"
 msgstr "_Fons del paper"
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:860
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "Amb fons de PDF"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:863
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
@@ -89,15 +89,15 @@ msgstr "El document actual no té pàgina PDF número {1}.\n"
 "Voleu afegir aquesta pàgina?\n\n"
 "Consell: Podeu seleccionar {2} per a afegir una pàgina PDF."
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:906
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "No hi ha pàgines PDF disponibles per a afegir. És possible que primer calgui reobrir el document."
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:920
 msgid "Unable to retrieve pdf page."
 msgstr "La pagina del pdf no es pot recuperar."
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1536
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -106,22 +106,22 @@ msgstr "No obriu els fitxers de desada automàtica. Es poden sobreescriure!\n"
 "Copieu els fitxers a una altra carpeta.\n"
 "Els fitxers de la carpeta {1} no es poden obrir."
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1556
 #, c++-format
 msgid "file: {1}"
 msgstr "fitxer: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1599
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr "<i>L'error de dalt es repeteix {1} vegades.</i>"
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1611
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr "<i>&lt;{1} línies més de missatges d'error&gt;</i>"
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1650
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
@@ -130,92 +130,92 @@ msgstr "S'ha produït un error a l'obrir el fitxer «{1}».\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1664
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr "S'han produït alguns errors mentre es carregava el fitxer. Es pot haver perdut informació. No sobreescriviu el fitxer a no ser que estigueu segur que tot el que necessiteu s'ha carregat correctament."
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1682
 msgid "File version mismatch"
 msgstr "La versió del fitxer és incompatible."
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1683
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "El fitxer que s'ha carregat té un format de fitxer amb una versió posterior a la que suporta aquesta versió del Xournal++ i potser no es pugui carregar bé. Voleu obrir-lo igualment?"
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1706
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "S'ha produït un error al llegir el fitxer PDF «{1}»."
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1727
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr "S'ha produït un error al llegir el fitxer PNG «{1}»."
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1762
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr "S'ha produït un error al llegir el plantilla «{1}»."
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1781
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr "No s'ha pogut determinar si el camí «{1}» existeix: {2}"
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1782
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr "El fitxer no existeix:\n"
 "«{1}»"
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1894
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "El fitxer de fons adjunt no s'ha pogut trobar. Potser s'ha mogut, se li ha canviat el nom o s'ha esborrat."
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1897
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "El fitxer de fons «1» no s'ha pogut trobar. Potser s'ha mogut, se li ha canviat el nom o s'ha esborrat. L'última ubicació on es va veure és «{2}»."
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1907
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "Arxiu de recanvi proposat: «{1}»"
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1912
 msgid "Select another PDF"
 msgstr "Tria un altre PDF"
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1913
 msgid "Remove PDF Background"
 msgstr "Elimina el fons PDF"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1917
 msgid "Use proposed PDF"
 msgstr "Fes servir el PDF proposat"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1920
 msgid "Missing PDF background file"
 msgstr "Falta el fitxer PDF de fons."
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2049
 msgid "Select font"
 msgstr "Tria una font"
 
-#: ../src/core/control/Control.cpp:2065
+#: ../src/core/control/Control.cpp:2068
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "Tria un color"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2093
 msgid "Unsaved Document"
 msgstr "Document sense desar"
 
@@ -242,7 +242,7 @@ msgstr "Desa"
 msgid "Discard"
 msgstr "Descarta"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2359
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr "No s'ha progut crear el subproceś de demostració de Gtk: {1} (codi d'error: {2})"
@@ -819,12 +819,12 @@ msgstr "El document està danyat (al fitxer no s'ha trobat cap pàgina)."
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "El fitxer temporal sol·licitat per a l'adjunt {1} no s'ha pogut trobar."
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "No s'ha pogut escriure el fons «{1}», {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "No s'ha pogut escriure el fons «{1}». Es continua de totes maneres."
@@ -1119,7 +1119,7 @@ msgstr "Dibuixa sistemes de coordenades"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
-#: ../src/core/undo/RecognizerUndoAction.cpp:61
+#: ../src/core/undo/RecognizerUndoAction.cpp:59
 msgid "Shape Recognizer"
 msgstr "Reconeixedor de traços"
 
@@ -1173,7 +1173,7 @@ msgstr "Fitxers d'imatge"
 
 #: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:51
 msgid "Latex files"
-msgstr ""
+msgstr "Fitxers LaTeX"
 
 #: ../src/core/gui/dialog/FormatDialog.cpp:50
 #: ../src/core/gui/dialog/PageTemplateDialog.cpp:94
@@ -1267,7 +1267,7 @@ msgstr "<b>{1}</b>\n"
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:204
 msgid "Select folder for audio recordings"
-msgstr ""
+msgstr "Seleccioneu la carpeta de les gravacions d'àudio"
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:290
 msgid "Enable pressure sensitivity or pressure inference to change this setting!"
@@ -1279,7 +1279,7 @@ msgstr "Filtre de la pressió d'entrada. Multiplica la pressió pel valor especi
 
 #: ../src/core/gui/dialog/SettingsDialog.cpp:1125
 msgid "Folder not set - Select a folder to enable recording"
-msgstr ""
+msgstr "Carpeta no establerta. Seleccioneu-ne una per a permetre gravacions."
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:31
 msgid "Built-in palettes"
@@ -1338,7 +1338,7 @@ msgstr "_Obre"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 msgid "Select folder"
-msgstr ""
+msgstr "Seleccioneu una carpeta"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:20
@@ -1365,7 +1365,7 @@ msgstr "Tria un fitxer d'imatge"
 
 #: ../src/core/gui/dialog/XojOpenDlg.cpp:212
 msgid "Choose Latex template file"
-msgstr ""
+msgstr "Escolliu un fitxer de plantilla LaTeX"
 
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:80
 msgid "Export File"
@@ -2003,8 +2003,8 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "Copia"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:344 ../src/core/model/Document.cpp:353
+#: ../src/core/model/Document.cpp:356
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "El document no s'ha carregat! ({1}), {2}"
@@ -2640,7 +2640,7 @@ msgstr "Aplicació de fons"
 
 #: ../ui/exportSettings.glade:426
 msgid "Export format"
-msgstr ""
+msgstr "Format d'exportació"
 
 #: ../ui/extEdTexDialog.glade:23 ../ui/intEdTexDialog.glade:18
 msgid "Insert Latex"
