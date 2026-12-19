@@ -887,6 +887,22 @@ void Control::insertNewPage(size_t position, bool automatedInsertion) {
     pageBackgroundChangeController->insertNewPage(position, automatedInsertion);
 }
 
+void Control::appendPageIfLastPage() {
+    Settings* settings = getSettings();
+    if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
+        this->doc->lock_shared();
+        auto pdfPageCount = this->doc->getPdfPageCount();
+        auto lastPage = this->doc->getPageCount() - 1;
+        this->doc->unlock_shared();
+        if (pdfPageCount == 0) {
+            auto currentPage = this->getCurrentPageNo();
+            if (currentPage == lastPage) {
+                insertNewPage(currentPage + 1, true);
+            }
+        }
+    }
+}
+
 void Control::appendNewPdfPages() {
     auto pageCount = this->doc->getPageCount();
     // find last page with pdf background and get its pdf page number
