@@ -20,6 +20,13 @@
 #include "filesystem.h"
 
 
+TEST(UtilPath, testExePath) {
+    const auto exePath = Util::getExePath();
+    ASSERT_FALSE(exePath.empty());
+    EXPECT_TRUE(exePath.is_absolute());
+    EXPECT_TRUE(fs::is_directory(exePath));
+}
+
 TEST(UtilPath, testUnsupportedUri) {
     auto a = Util::fromUri("http://localhost/test.txt");
     EXPECT_EQ(true, !a);
