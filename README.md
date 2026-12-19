@@ -17,6 +17,9 @@ Interested in translating a new language? Discuss on [Matrix](https://matrix.to/
 
 ## Features
 
+This fork includes a bottom **Teaching** toolbar for PDF lessons and whiteboarding.
+See [Teaching on Ubuntu](readme/Teaching.md) for setup and usage.
+
 Xournal++ (/ˌzɚnl̟ˌplʌsˈplʌs/) is a hand note-taking software written in C++ with the target of flexibility, functionality and speed.
 Stroke recognizer and other parts are based on Xournal Code, which you can find at [SourceForge](http://sourceforge.net/projects/xournal/).
 
