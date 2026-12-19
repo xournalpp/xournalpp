@@ -5052,7 +5052,7 @@ This setting can make it easier to draw with touch.</property>
                                     </child>
                                     <child>
                                       <object class="GtkRadioButton" id="rdLastPageAppendOnDrawOfLastPage">
-                                        <property name="label" translatable="yes">when drawing on last page</property>
+                                        <property name="label" translatable="yes">when editing last page</property>
                                         <property name="visible">True</property>
                                         <property name="can-focus">True</property>
                                         <property name="receives-default">False</property>
