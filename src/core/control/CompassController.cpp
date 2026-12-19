@@ -1,6 +1,7 @@
 #include "CompassController.h"
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/ToolHandler.h"
 #include "control/layer/LayerController.h"
 #include "gui/XournalView.h"
 #include "model/Compass.h"

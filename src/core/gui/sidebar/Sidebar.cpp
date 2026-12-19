@@ -9,9 +9,9 @@
 #include <glib-object.h>  // for G_CALLBACK, g_s...
 #include <gtk/gtk.h>      // for gtk_toggle_tool_button_new...
 
-#include "control/Control.h"                         // for Control
+#include "control/DocumentControl.h"
 #include "control/settings/Settings.h"               // for Settings
-#include "gui/GladeGui.h"                            // for GladeGui
+#include "gui/Builder.h"                             // for Builder
 #include "gui/sidebar/AbstractSidebarPage.h"         // for AbstractSidebar...
 #include "gui/sidebar/indextree/SidebarIndexPage.h"  // for SidebarIndexPage
 #include "model/Document.h"                          // for Document
@@ -24,11 +24,11 @@
 #include "util/gtk4_helper.h"                        //
 #include "util/i18n.h"                               // for _, FC, _F
 
-Sidebar::Sidebar(GladeGui* gui, Control* control): control(control) {
-    this->tbSelectTab = GTK_BOX(gui->get("bxSidebarTopActions"));
-    this->buttonCloseSidebar = gui->get("buttonCloseSidebar");
+Sidebar::Sidebar(DocumentControl* control, Builder& builder): control(control) {
+    this->tbSelectTab = GTK_BOX(builder.get("bxSidebarTopActions"));
+    this->buttonCloseSidebar = builder.get("buttonCloseSidebar");
 
-    this->sidebarContents = gui->get("sidebarContents");
+    this->sidebarContents = builder.get("sidebarContents");
 
     this->initTabs(sidebarContents);
 
@@ -138,8 +138,6 @@ void Sidebar::setTmpDisabled(bool disabled) {
     for (auto&& t: this->tabs) {
         t->setTmpDisabled(disabled);
     }
-
-    gdk_display_sync(gdk_display_get_default());
 }
 
 void Sidebar::saveSize() {
@@ -153,7 +151,7 @@ size_t Sidebar::getNumberOfTabs() const { return this->tabs.size(); }
 
 size_t Sidebar::getSelectedTab() const { return this->currentTabIdx; }
 
-auto Sidebar::getControl() -> Control* { return this->control; }
+auto Sidebar::getControl() -> DocumentControl* { return this->control; }
 
 void Sidebar::documentChanged(DocumentChangeType type) {
     if (type == DOCUMENT_CHANGE_CLEARED || type == DOCUMENT_CHANGE_COMPLETE || type == DOCUMENT_CHANGE_PDF_BOOKMARKS) {

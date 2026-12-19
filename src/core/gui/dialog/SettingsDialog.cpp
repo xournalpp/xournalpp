@@ -7,8 +7,8 @@
 #include <gdk/gdk.h>      // for GdkRGBA, GdkRectangle
 #include <glib-object.h>  // for G_CALLBACK, g_signal...
 
-#include "control/AudioController.h"             // for AudioController
-#include "control/Control.h"                     // for Control
+#include "control/AudioController.h"
+#include "control/MainControl.h"
 #include "control/settings/Settings.h"           // for Settings, SElement
 #include "control/settings/SettingsEnums.h"      // for STYLUS_CURSOR_ARROW
 #include "control/tools/StrokeStabilizerEnum.h"  // for AveragingMethod, Pre...
@@ -46,7 +46,7 @@ using std::vector;
 constexpr auto UI_FILE = "settings.glade";
 constexpr auto UI_DIALOG_NAME = "settingsDialog";
 
-SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* settings, Control* control,
+SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* settings, MainControl* control,
                                const std::vector<fs::path>& paletteDirectories, std::function<void()> callback):
         settings(settings),
         control(control),
@@ -202,7 +202,11 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                          xoj::OpenDlg::showSelectFolderDialog(
                                  GTK_WINDOW(gtk_widget_get_ancestor(GTK_WIDGET(btn), GTK_TYPE_WINDOW)),
                                  _("Select folder for audio recordings"), self->audioRecordingsFolder,
-                                 [self](fs::path p) { self->setAudioRecordingFolder(std::move(p)); });
+                                 [self](fs::path p) {
+                                     if (!p.empty()) {
+                                         self->setAudioRecordingFolder(std::move(p));
+                                     }
+                                 });
                      }),
                      this);
 #endif
@@ -1112,10 +1116,7 @@ void SettingsDialog::save() {
 
     settings->transactionEnd();
 
-    this->control->getWindow()->setGtkTouchscreenScrollingForDeviceMapping();
-
     this->control->getToolHandler()->loadButtonSettings();
-    this->control->getWindow()->getXournal()->onSettingsChanged();
 }
 
 #ifdef ENABLE_AUDIO

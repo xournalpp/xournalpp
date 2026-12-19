@@ -9,7 +9,7 @@
 
 #include <glib-object.h>  // for G_CALLBACK, g_signal_connect
 
-#include "control/Control.h"            // for Control
+#include "control/DocumentControl.h"
 #include "control/settings/Settings.h"  // for Settings
 #include "gui/LayoutMapper.h"           // for LayoutMapper, GridPosition
 #include "gui/PageView.h"               // for XojPageView

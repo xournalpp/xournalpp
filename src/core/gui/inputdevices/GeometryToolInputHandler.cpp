@@ -7,7 +7,7 @@
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_Down, GDK_KEY_Left
 #include <glib.h>            // for g_warning
 
-#include "control/Control.h"                 // for Control
+#include "control/DocumentControl.h"
 #include "control/GeometryToolController.h"  // for GeometryToolController
 #include "control/ToolEnums.h"               // for TOOL_HAND, TOOL_HIGHLIGHTER
 #include "control/ToolHandler.h"             // for ToolHandler

@@ -3,7 +3,7 @@
 #include <memory>  // for __shared_ptr_access, __shar...
 #include <vector>  // for vector
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Layer.h"                  // for Layer
 #include "model/Stroke.h"                 // for Stroke
@@ -63,7 +63,7 @@ void EraseUndoAction::finalize() {
 
 auto EraseUndoAction::getText() -> std::string { return _("Erase stroke"); }
 
-auto EraseUndoAction::undo(Control* control) -> bool {
+auto EraseUndoAction::undo(DocumentControl* control) -> bool {
     Document* doc = control->getDocument();
     doc->lock();
     for (auto const& entry: edited) {
@@ -84,7 +84,7 @@ auto EraseUndoAction::undo(Control* control) -> bool {
     return true;
 }
 
-auto EraseUndoAction::redo(Control* control) -> bool {
+auto EraseUndoAction::redo(DocumentControl* control) -> bool {
     Document* doc = control->getDocument();
     doc->lock();
     for (auto const& entry: original) {
