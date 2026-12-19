@@ -2484,6 +2484,8 @@ void Control::clipboardPaste(ElementPtr e) {
     auto sel = SelectionFactory::createFromFloatingElement(this, page, layer, view, std::move(e));
 
     win->getXournal()->setSelection(sel.release());
+
+    this->appendPageIfLastPage();
 }
 
 void Control::registerPluginToolButtons(ToolMenuHandler* toolMenuHandler) {
@@ -2568,6 +2570,8 @@ void Control::clipboardPasteXournal(ObjectInputStream& in) {
         selection->mouseUp();
 
         win->getXournal()->setSelection(selection.release());
+
+        this->appendPageIfLastPage();
     } catch (const std::exception& e) {
         g_warning("could not paste, Exception occurred: %s", e.what());
         Stacktrace::printStacktrace();
