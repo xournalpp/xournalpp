@@ -21,6 +21,7 @@
 #include "gui/GladeGui.h"                               // for GladeGui
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/SearchBar.h"                              // for SearchBar
+#include "gui/inputdevices/InputContext.h"              // for InputContext
 #include "gui/inputdevices/InputEvents.h"               // for INPUT_DEVICE_TOUC...
 #include "gui/menus/menubar/Menubar.h"                  // for Menubar
 #include "gui/menus/menubar/ToolbarSelectionSubmenu.h"  // for ToolbarSelectionSubmenu
@@ -42,11 +43,12 @@
 #include "util/i18n.h"                                  // for FS, _F
 #include "util/raii/CStringWrapper.h"                   // for OwnedCString
 
-#include "GladeSearchpath.h"     // for GladeSearchpath
-#include "ToolbarDefinitions.h"  // for TOOLBAR_DEFINITIO...
-#include "XournalView.h"         // for XournalView
-#include "config-dev.h"          // for TOOLBAR_CONFIG
-#include "filesystem.h"          // for path, exists
+#include "GladeSearchpath.h"       // for GladeSearchpath
+#include "ScrollbarTouchFilter.h"  // for ignoreScrollbarTouchWhileInUse
+#include "ToolbarDefinitions.h"    // for TOOLBAR_DEFINITIO...
+#include "XournalView.h"           // for XournalView
+#include "config-dev.h"            // for TOOLBAR_CONFIG
+#include "filesystem.h"            // for path, exists
 
 #ifdef __APPLE__
 // the following header file contains a definition of struct Point that conflicts with model/Point.h
@@ -316,6 +318,10 @@ void MainWindow::initXournalWidget() {
     scrollHandling = std::make_unique<ScrollHandling>(GTK_SCROLLED_WINDOW(winXournal));
 
     this->xournal = std::make_unique<XournalView>(GTK_SCROLLED_WINDOW(winXournal), control, scrollHandling.get());
+
+    xoj::gui::ignoreScrollbarTouchWhileInUse(GTK_SCROLLED_WINDOW(winXournal), [this]() {
+        return GTK_XOURNAL(this->xournal->getWidget())->input->isStylusOrMouseInputRunning();
+    });
 
     control->getZoomControl()->initZoomHandler(this->window, winXournal, xournal.get(), control);
     gtk_widget_show_all(winXournal);

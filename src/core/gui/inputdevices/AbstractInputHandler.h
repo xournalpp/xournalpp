@@ -38,6 +38,8 @@ public:
 
     void block(bool block);
     bool isBlocked() const;
+    /// Whether an action (e.g. a stroke) is in progress
+    bool isInputRunning() const;
     virtual void onBlock();
     virtual void onUnblock();
     bool handle(InputEvent const& event);

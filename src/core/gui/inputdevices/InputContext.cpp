@@ -192,6 +192,11 @@ auto InputContext::handle(GdkEvent* sourceEvent) -> bool {
     // Deactivate touchscreen when a pen event occurs
     this->handRecognition->event(event.deviceClass);
 
+    if (event.deviceClass == INPUT_DEVICE_PEN || event.deviceClass == INPUT_DEVICE_ERASER ||
+        event.deviceClass == INPUT_DEVICE_MOUSE) {
+        this->lastStylusOrMouseEvent = g_get_monotonic_time();
+    }
+
     // separate events to appropriate handlers
     // handle geometry tool
     if (geometryToolInputHandler && geometryToolInputHandler->handle(event)) {
@@ -307,6 +312,11 @@ auto InputContext::isBlocked(InputContext::DeviceType deviceType) -> bool {
             return this->touchDrawingHandler && this->touchDrawingHandler->isBlocked();
     }
     return false;
+}
+
+auto InputContext::isStylusOrMouseInputRunning() const -> bool {
+    return (this->stylusHandler->isInputRunning() || this->mouseHandler->isInputRunning()) &&
+           g_get_monotonic_time() - this->lastStylusOrMouseEvent < G_USEC_PER_SEC;
 }
 
 void InputContext::printDebug(GdkEvent* event) {
