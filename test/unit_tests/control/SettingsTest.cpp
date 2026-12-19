@@ -18,6 +18,48 @@ TEST(SettingsTest, testLoadDoesNotThrowForNonExistingFilePath) {
     EXPECT_NO_THROW(settings.load());
 }
 
+TEST(SettingsTest, testFullscreenPreservesHiddenPanels) {
+    Settings settings{"non-existing-file-path"};
+    settings.transactionStart();
+    settings.setViewMode(VIEW_MODE_FULLSCREEN, ViewMode{true, true, true, true});
+    settings.setToolbarVisible(false);
+    settings.setSidebarVisible(false);
+
+    const auto fullscreen = settings.loadViewMode(VIEW_MODE_FULLSCREEN, false);
+    ASSERT_TRUE(fullscreen);
+    EXPECT_FALSE(fullscreen->showMenubar);
+    EXPECT_FALSE(settings.isToolbarVisible());
+    EXPECT_FALSE(settings.isSidebarVisible());
+
+    const auto windowed = settings.loadViewMode(VIEW_MODE_DEFAULT, fullscreen->showMenubar);
+    ASSERT_TRUE(windowed);
+    EXPECT_FALSE(windowed->showMenubar);
+    EXPECT_FALSE(settings.isToolbarVisible());
+    EXPECT_FALSE(settings.isSidebarVisible());
+    EXPECT_TRUE(settings.isMenubarVisible());
+}
+
+TEST(SettingsTest, testFullscreenHidesAndRestoresVisiblePanels) {
+    Settings settings{"non-existing-file-path"};
+    settings.transactionStart();
+    settings.setViewMode(VIEW_MODE_DEFAULT, ViewMode{false, false, false, false});
+    settings.setViewMode(VIEW_MODE_FULLSCREEN, ViewMode{true, false, false, false});
+
+    const auto fullscreen = settings.loadViewMode(VIEW_MODE_FULLSCREEN, true);
+    ASSERT_TRUE(fullscreen);
+    EXPECT_TRUE(fullscreen->goFullscreen);
+    EXPECT_FALSE(fullscreen->showMenubar);
+    EXPECT_FALSE(settings.isToolbarVisible());
+    EXPECT_FALSE(settings.isSidebarVisible());
+
+    const auto windowed = settings.loadViewMode(VIEW_MODE_DEFAULT, fullscreen->showMenubar);
+    ASSERT_TRUE(windowed);
+    EXPECT_FALSE(windowed->goFullscreen);
+    EXPECT_TRUE(windowed->showMenubar);
+    EXPECT_TRUE(settings.isToolbarVisible());
+    EXPECT_TRUE(settings.isSidebarVisible());
+}
+
 // Rudimentary test for Settings save/load - very crude
 TEST(SettingsTest, testReadWrite) {
     auto saveReloadTest = [&](const fs::path& dir) {
