@@ -15,11 +15,12 @@
 #include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 
-#include "model/Document.h"   // for Document
-#include "util/Assert.h"      // for xoj_assert
-#include "util/Util.h"        // for npos
-#include "util/i18n.h"        // for _
-#include "util/safe_casts.h"  // for strict_cast
+#include "model/BackgroundOrientation.h"  // for BackgroundOrientation
+#include "model/Document.h"               // for Document
+#include "util/Assert.h"                  // for xoj_assert
+#include "util/Util.h"                    // for npos
+#include "util/i18n.h"                    // for _
+#include "util/safe_casts.h"              // for strict_cast
 
 #include "config.h"      // for PROJECT_STRING
 #include "filesystem.h"  // for path
@@ -105,7 +106,11 @@ bool QPdfExport::overlayAndSave(const fs::path& saveDestination, std::stringstre
 
         auto outputPages = QPDFPageDocumentHelper(background).getAllPages();
         for (size_t n = 0, overlayPagesConsumed = 0; n < outputPageInfos.size(); n++) {
-            auto [hasOverlay, bgIndex] = outputPageInfos[n];
+            auto [hasOverlay, bgIndex, bgOrient] = outputPageInfos[n];
+            if (bgOrient != BackgroundOrientation::UP && bgIndex != npos) {
+                auto page = QPDFPageObjectHelper(background.getAllPages()[n]);
+                page.rotatePage(static_cast<int>(bgOrient) * 90, true);
+            }
             if (hasOverlay) {
                 if (bgIndex != npos) {
                     auto page = QPDFPageObjectHelper(background.getAllPages()[n]);

@@ -4,6 +4,7 @@
 
 #include "model/PageType.h"                          // for PageType, PageTy...
 #include "model/XojPage.h"                           // for XojPage
+#include "view/BackgroundOrientationHelper.h"        // for cairoRotatePage
 #include "view/background/OneColorBackgroundView.h"  // for OneColorBackgrou...
 
 #include "DottedBackgroundView.h"                   // for DottedBackground...
@@ -19,6 +20,27 @@
 #include "TransparentCheckerboardBackgroundView.h"  // for TransparentCheck...
 
 using namespace xoj::view;
+
+namespace {
+class RotatedBackgroundView: public BackgroundView {
+public:
+    RotatedBackgroundView(double w, double h, BackgroundOrientation bgOrient, std::unique_ptr<BackgroundView> bgView):
+            BackgroundView(w, h), bgOrient(bgOrient), bgView(std::move(bgView)) {}
+
+
+    void draw(cairo_t* cr) const override {
+        xoj::view::cairoRotatePage(cr, bgOrient, pageWidth, pageHeight);
+        bgView->draw(cr);
+        if (bgOrient != BackgroundOrientation::UP) {
+            cairo_restore(cr);
+        }
+    }
+
+private:
+    BackgroundOrientation bgOrient;
+    std::unique_ptr<BackgroundView> bgView;
+};
+}  // namespace
 
 auto BackgroundView::createRuled(double width, double height, Color backgroundColor, const PageType& pt,
                                  double lineWidthFactor) -> std::unique_ptr<BackgroundView> {
@@ -56,10 +78,8 @@ auto BackgroundView::createRuled(double width, double height, Color backgroundCo
     return res;
 }
 
-auto BackgroundView::createForPage(ConstPageRef page, BackgroundFlags bgFlags, PdfCache* pdfCache)
-        -> std::unique_ptr<BackgroundView> {
-    const double width = page->getWidth();
-    const double height = page->getHeight();
+auto BackgroundView::createUnrotatedForPage(ConstPageRef page, double width, double height, BackgroundFlags bgFlags,
+                                            PdfCache* pdfCache) -> std::unique_ptr<BackgroundView> {
     if (!bgFlags.forceVisible && !page->isLayerVisible(0)) {
         return std::make_unique<TransparentCheckerboardBackgroundView>(width, height);
     }
@@ -92,4 +112,18 @@ auto BackgroundView::createForPage(ConstPageRef page, BackgroundFlags bgFlags, P
     } else {
         return std::make_unique<BackgroundView>(width, height);  // Dummy no-op view
     }
+}
+
+auto BackgroundView::createForPage(ConstPageRef page, BackgroundFlags bgFlags, PdfCache* pdfCache)
+        -> std::unique_ptr<BackgroundView> {
+    const BackgroundOrientation bgOrient = page->getBackgroundOrientation();
+    const bool swapSides = (bgOrient == BackgroundOrientation::LEFT || bgOrient == BackgroundOrientation::RIGHT);
+    const double width = (swapSides ? page->getHeight() : page->getWidth());
+    const double height = (swapSides ? page->getWidth() : page->getHeight());
+
+    auto view = createUnrotatedForPage(page, width, height, bgFlags, pdfCache);
+    if (!view || bgOrient == BackgroundOrientation::UP) {
+        return view;
+    }
+    return std::make_unique<RotatedBackgroundView>(page->getWidth(), page->getHeight(), bgOrient, std::move(view));
 }

@@ -40,6 +40,11 @@ public:
     [[nodiscard]] static std::unique_ptr<BackgroundView> createRuled(double width, double height, Color backgroundColor,
                                                                      const PageType& pt, double lineWidthFactor = 1.0);
 
+    [[nodiscard]] static std::unique_ptr<BackgroundView> createUnrotatedForPage(ConstPageRef page, double width,
+                                                                                double height,
+                                                                                xoj::view::BackgroundFlags bgFlags,
+                                                                                PdfCache* pdfCache = nullptr);
+
     [[nodiscard]] static std::unique_ptr<BackgroundView> createForPage(ConstPageRef page,
                                                                        xoj::view::BackgroundFlags bgFlags,
                                                                        PdfCache* pdfCache = nullptr);

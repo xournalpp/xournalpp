@@ -255,6 +255,15 @@ void XmlParser::parseBackgroundTag(const XmlParserHelper::AttributeMap& attribut
     using xoj::xml_attrs::BackgroundType;
     const auto optType = XmlParserHelper::getAttrib<BackgroundType>(xoj::xml_attrs::TYPE_STR, attributeMap);
 
+    int bgorient = XmlParserHelper::getAttribMandatory<int>(xoj::xml_attrs::BACKGROUND_ORIENTATION_STR, attributeMap, 0,
+                                                            false);
+
+    if (bgorient < 0 || bgorient > 3) {
+        bgorient = 0;
+    }
+    if (bgorient) {
+        this->builder.setBgOrient(static_cast<BackgroundOrientation>(bgorient));
+    }
     if (name) {
         this->builder.setBgName(std::string{*name});
     }

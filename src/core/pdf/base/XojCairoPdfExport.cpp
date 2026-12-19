@@ -1,6 +1,7 @@
 #include "XojCairoPdfExport.h"
 
 #include <algorithm>  // for copy, min
+#include <cmath>      // for M_PI_2
 #include <map>        // for map
 #include <memory>     // for __shared_ptr_access
 #include <sstream>    // for ostringstream, operator<<
@@ -11,20 +12,21 @@
 #include <cairo-pdf.h>    // for cairo_pdf_surface_set_met...
 #include <glib-object.h>  // for g_object_unref
 
-#include "control/jobs/ProgressListener.h"  // for ProgressListener
-#include "model/Document.h"                 // for Document
-#include "model/Layer.h"                    // for Layer
-#include "model/LinkDestination.h"          // for LinkDestination, XojLinkDest
-#include "model/PageRef.h"                  // for PageRef
-#include "model/PageType.h"                 // for PageType
-#include "model/XojPage.h"                  // for XojPage
-#include "pdf/base/XojPdfPage.h"            // for XojPdfPageSPtr, XojPdfPage
-#include "util/Assert.h"                    // for xoj_assert
-#include "util/StringUtils.h"               // for char_cast
-#include "util/Util.h"                      // for npos
-#include "util/i18n.h"                      // for _
-#include "util/serdesstream.h"              // for serdes_stream
-#include "view/DocumentView.h"              // for DocumentView
+#include "control/jobs/ProgressListener.h"     // for ProgressListener
+#include "model/Document.h"                    // for Document
+#include "model/Layer.h"                       // for Layer
+#include "model/LinkDestination.h"             // for LinkDestination, XojLinkDest
+#include "model/PageRef.h"                     // for PageRef
+#include "model/PageType.h"                    // for PageType
+#include "model/XojPage.h"                     // for XojPage
+#include "pdf/base/XojPdfPage.h"               // for XojPdfPageSPtr, XojPdfPage
+#include "util/Assert.h"                       // for xoj_assert
+#include "util/StringUtils.h"                  // for char_cast
+#include "util/Util.h"                         // for npos
+#include "util/i18n.h"                         // for _
+#include "util/serdesstream.h"                 // for serdes_stream
+#include "view/BackgroundOrientationHelper.h"  // for cairoRotatePage
+#include "view/DocumentView.h"                 // for DocumentView
 
 #include "config.h"      // for PROJECT_STRING
 #include "filesystem.h"  // for path
@@ -139,7 +141,10 @@ bool XojCairoPdfExport::endPdf() {
 void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
     PageRef p = doc->getPage(page);
 
-    cairo_pdf_surface_set_size(this->surface, p->getWidth(), p->getHeight());
+    auto width = p->getWidth();
+    auto height = p->getHeight();
+
+    cairo_pdf_surface_set_size(this->surface, width, height);
 
     DocumentView view;
 
@@ -148,9 +153,16 @@ void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
     // For a better pdf quality, we use a dedicated pdf rendering
     if (exportPdfBackground && p->getBackgroundType().isPdfPage() && (exportBackground != EXPORT_BACKGROUND_NONE)) {
         auto pgNo = p->getPdfPageNr();
+        auto bgOrient = p->getBackgroundOrientation();
         XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
 
+        xoj::view::cairoRotatePage(cr, bgOrient, width, height);
+
         popplerPage->renderForPrinting(cr);
+
+        if (bgOrient != BackgroundOrientation::UP) {
+            cairo_restore(cr);
+        }
     }
 
     xoj::view::BackgroundFlags flags;

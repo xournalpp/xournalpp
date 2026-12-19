@@ -8,16 +8,17 @@
 
 #include <cairo-svg.h>  // for cairo_svg_surface_create
 
-#include "control/jobs/BaseExportJob.h"  // for EXPORT_BACKGROUND_NONE, EXPO...
-#include "model/Document.h"              // for Document
-#include "model/PageRef.h"               // for PageRef
-#include "model/PageType.h"              // for PageType
-#include "model/XojPage.h"               // for XojPage
-#include "pdf/base/XojPdfPage.h"         // for XojPdfPageSPtr, XojPdfPage
-#include "util/StringUtils.h"            // for char_cast
-#include "util/Util.h"                   // for DPI_NORMALIZATION_FACTOR
-#include "util/i18n.h"                   // for _
-#include "view/DocumentView.h"           // for DocumentView
+#include "control/jobs/BaseExportJob.h"        // for EXPORT_BACKGROUND_NONE, EXPO...
+#include "model/Document.h"                    // for Document
+#include "model/PageRef.h"                     // for PageRef
+#include "model/PageType.h"                    // for PageType
+#include "model/XojPage.h"                     // for XojPage
+#include "pdf/base/XojPdfPage.h"               // for XojPdfPageSPtr, XojPdfPage
+#include "util/StringUtils.h"                  // for char_cast
+#include "util/Util.h"                         // for DPI_NORMALIZATION_FACTOR
+#include "util/i18n.h"                         // for _
+#include "view/BackgroundOrientationHelper.h"  // for cairoRotatePage
+#include "view/DocumentView.h"                 // for DocumentView
 #include "view/LayerView.h"
 #include "view/View.h"
 #include "view/background/BackgroundView.h"
@@ -161,7 +162,10 @@ void ImageExport::exportImagePage(size_t pageId, size_t id, double zoomRatio, Ex
     std::shared_lock<Document> lock(*doc);
     ConstPageRef page = doc->getPage(pageId);
 
-    zoomRatio = createSurface(page->getWidth(), page->getHeight(), id, zoomRatio);
+    double width = page->getWidth();
+    double height = page->getHeight();
+
+    zoomRatio = createSurface(width, height, id, zoomRatio);
 
     cairo_status_t state = cairo_surface_status(this->surface);
     if (state != CAIRO_STATUS_SUCCESS) {
@@ -171,6 +175,7 @@ void ImageExport::exportImagePage(size_t pageId, size_t id, double zoomRatio, Ex
 
     if (page->getBackgroundType().isPdfPage() && (exportBackground != EXPORT_BACKGROUND_NONE)) {
         // Handle the pdf page separately, to call renderForPrinting for better quality.
+        xoj::view::cairoRotatePage(cr, page->getBackgroundOrientation(), width, height);
         auto pgNo = page->getPdfPageNr();
         XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
         if (!popplerPage) {
@@ -180,6 +185,9 @@ void ImageExport::exportImagePage(size_t pageId, size_t id, double zoomRatio, Ex
             popplerPage->render(cr);
         } else {
             popplerPage->renderForPrinting(cr);
+        }
+        if (page->getBackgroundOrientation() != BackgroundOrientation::UP) {
+            cairo_restore(cr);
         }
     }
 

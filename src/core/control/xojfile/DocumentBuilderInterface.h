@@ -18,6 +18,7 @@
 #include <string_view>
 #include <vector>
 
+#include "model/XojPage.h"
 #include "util/Color.h"
 
 #include "filesystem.h"
@@ -46,6 +47,7 @@ public:
     virtual void finalizePage() = 0;
     virtual void addAudioAttachment(const fs::path& filename) = 0;
     virtual void setBgName(const std::string& name) = 0;
+    virtual void setBgOrient(BackgroundOrientation bgorient) = 0;
     virtual void setBgSolid(const PageType& bg, Color color) = 0;
     virtual void setBgPixmap(bool attach, const fs::path& filename) = 0;
     virtual void setBgPixmapCloned(size_t pageNr) = 0;
