@@ -9,7 +9,6 @@
 #include <cairo-svg.h>  // for cairo_svg_surface_create
 
 #include "control/jobs/BaseExportJob.h"        // for EXPORT_BACKGROUND_NONE, EXPO...
-#include "model/BackgroundOrientation.h"       // for BackgroundOrientation
 #include "model/Document.h"                    // for Document
 #include "model/PageRef.h"                     // for PageRef
 #include "model/PageType.h"                    // for PageType
@@ -18,6 +17,7 @@
 #include "util/StringUtils.h"                  // for char_cast
 #include "util/Util.h"                         // for DPI_NORMALIZATION_FACTOR
 #include "util/i18n.h"                         // for _
+#include "util/raii/CairoWrappers.h"           // for CairoSaveGuard
 #include "view/BackgroundOrientationHelper.h"  // for cairoRotatePage
 #include "view/DocumentView.h"                 // for DocumentView
 #include "view/LayerView.h"
@@ -177,6 +177,7 @@ void ImageExport::exportImagePage(size_t pageId, size_t id, double zoomRatio, Ex
 
     if (page->getBackgroundType().isPdfPage() && (exportBackground != EXPORT_BACKGROUND_NONE)) {
         // Handle the pdf page separately, to call renderForPrinting for better quality.
+        xoj::util::CairoSaveGuard saveGuard(cr);
         xoj::view::cairoRotatePage(cr, page->getBackgroundOrientation(), width, height);
         auto pgNo = page->getPdfPageNr();
         XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
@@ -187,9 +188,6 @@ void ImageExport::exportImagePage(size_t pageId, size_t id, double zoomRatio, Ex
             popplerPage->render(cr);
         } else {
             popplerPage->renderForPrinting(cr);
-        }
-        if (page->getBackgroundOrientation() != BackgroundOrientation::UP) {
-            cairo_restore(cr);
         }
     }
 

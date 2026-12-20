@@ -5,6 +5,7 @@
 #include "model/BackgroundOrientation.h"             // for BackgroundOrientation
 #include "model/PageType.h"                          // for PageType, PageTy...
 #include "model/XojPage.h"                           // for XojPage
+#include "util/raii/CairoWrappers.h"                 // for CairoSaveGuard
 #include "view/BackgroundOrientationHelper.h"        // for cairoRotatePage
 #include "view/background/OneColorBackgroundView.h"  // for OneColorBackgrou...
 
@@ -30,11 +31,9 @@ public:
 
 
     void draw(cairo_t* cr) const override {
+        xoj::util::CairoSaveGuard saveGuard(cr);
         xoj::view::cairoRotatePage(cr, bgOrient, pageWidth, pageHeight);
         bgView->draw(cr);
-        if (bgOrient != BackgroundOrientation::UP) {
-            cairo_restore(cr);
-        }
     }
 
 private:

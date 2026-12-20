@@ -13,7 +13,6 @@
 #include <glib-object.h>  // for g_object_unref
 
 #include "control/jobs/ProgressListener.h"     // for ProgressListener
-#include "model/BackgroundOrientation.h"       // for BackgroundOrientation
 #include "model/Document.h"                    // for Document
 #include "model/Layer.h"                       // for Layer
 #include "model/LinkDestination.h"             // for LinkDestination, XojLinkDest
@@ -25,6 +24,7 @@
 #include "util/StringUtils.h"                  // for char_cast
 #include "util/Util.h"                         // for npos
 #include "util/i18n.h"                         // for _
+#include "util/raii/CairoWrappers.h"           // for CairoSaveGuard
 #include "util/serdesstream.h"                 // for serdes_stream
 #include "view/BackgroundOrientationHelper.h"  // for cairoRotatePage
 #include "view/DocumentView.h"                 // for DocumentView
@@ -155,15 +155,10 @@ void XojCairoPdfExport::exportPage(size_t page, bool exportPdfBackground) {
     if (exportPdfBackground && p->getBackgroundType().isPdfPage() && (exportBackground != EXPORT_BACKGROUND_NONE)) {
         auto pgNo = p->getPdfPageNr();
         auto bgOrient = p->getBackgroundOrientation();
-        XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
-
+        xoj::util::CairoSaveGuard saveGuard(cr);
         xoj::view::cairoRotatePage(cr, bgOrient, width, height);
-
+        XojPdfPageSPtr popplerPage = doc->getPdfPage(pgNo);
         popplerPage->renderForPrinting(cr);
-
-        if (bgOrient != BackgroundOrientation::UP) {
-            cairo_restore(cr);
-        }
     }
 
     xoj::view::BackgroundFlags flags;
