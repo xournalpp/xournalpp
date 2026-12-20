@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 18:05+0000\n"
-"PO-Revision-Date: 2026-12-13 04:26\n"
+"POT-Creation-Date: 2026-12-19 18:50+0000\n"
+"PO-Revision-Date: 2026-12-20 04:20\n"
 "Last-Translator: \n"
 "Language-Team: Czech\n"
 "Language: cs_CZ\n"
@@ -867,23 +867,23 @@ msgstr "Chyba načítání glade souboru „{1}“ (zkuste načíst „{2}“)"
 msgid "Double click to edit. CTRL + click to open."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:410
+#: ../src/core/gui/PageView.cpp:415
 #, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "Nebylo možno přehrát zvukovou nahrávku {1}"
 
-#: ../src/core/gui/PageView.cpp:993
+#: ../src/core/gui/PageView.cpp:998
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "Načítání..."
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1055
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "Přejít na stránku {1}"
 
-#: ../src/core/gui/PageView.cpp:1052
+#: ../src/core/gui/PageView.cpp:1057
 msgid "Add missing page"
 msgstr "Přidat chybějící stránku"
 
@@ -1175,21 +1175,21 @@ msgstr "Téma LaTeX editoru:"
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr "GtkSourceView byl zakázan během tvorby Xournal++! Některé možnosti budou nedostupné."
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:166
 #, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "Nepodařilo se otevřít soubor globální šablony {1}. Existuje?"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
 msgid "Sample LaTeX file generated successfully."
 msgstr "Vzorový LaTeX soubor úspěšně vygenerován."
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:179
 #, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "Chyba: {1}. Zkontrolujte prosím obsah {2}"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:190
 #, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr "Chyba: {1} není obvyklý soubor. Prosím, zkontrolujte si nastavení šablony LaTeXu pro soubory. "

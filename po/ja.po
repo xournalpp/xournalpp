@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 18:05+0000\n"
-"PO-Revision-Date: 2026-12-13 04:26\n"
+"POT-Creation-Date: 2026-12-19 18:50+0000\n"
+"PO-Revision-Date: 2026-12-20 04:20\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
 "Language: ja_JP\n"
@@ -865,23 +865,23 @@ msgstr "Gladeファイル\"{1}\" の読み込みエラー (\"{2}\" を読み込�
 msgid "Double click to edit. CTRL + click to open."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:410
+#: ../src/core/gui/PageView.cpp:415
 #, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "録音した音声 {1} を再生できません"
 
-#: ../src/core/gui/PageView.cpp:993
+#: ../src/core/gui/PageView.cpp:998
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "読み込み中…"
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1055
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "ページ {1} までスクロール"
 
-#: ../src/core/gui/PageView.cpp:1052
+#: ../src/core/gui/PageView.cpp:1057
 msgid "Add missing page"
 msgstr "不足しているページを追加"
 
@@ -1173,21 +1173,21 @@ msgstr "LaTeXエディタのテーマ:"
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr "Xournal++をビルドした際にGtkSourceViewが無効になりました！いくつかのオプションは利用できません。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:166
 #, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "{1} でグローバルテンプレートファイルを開くことができません。存在していますか？"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
 msgid "Sample LaTeX file generated successfully."
 msgstr "サンプルのLaTeXファイルが作成されました。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:179
 #, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "エラー： {1}。{2} の内容を確認してください。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:190
 #, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr "エラー： {1} は通常のファイルではありません。LaTeXテンプレートファイルの設定を確認してください。 "
