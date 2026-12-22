@@ -10,6 +10,8 @@
 #include <glib.h>  // for g_message
 
 #include "control/Control.h"  // for Control
+#include "control/settings/Settings.h"       // for Settings
+#include "control/settings/SettingsEnums.h"  // for EmptyLastPageAppendType
 #include "model/Document.h"   // for Document
 #include "undo/UndoAction.h"  // for UndoActionPtr, UndoAction
 #include "util/Assert.h"      // for xoj_assert
@@ -182,6 +184,22 @@ void UndoRedoHandler::addUndoAction(UndoActionPtr action) {
     fireUpdateUndoRedoButtons(a.getPages());
 
     printContents();
+
+    // Append a page if the action happened on the last page and the setting "Automatically Add Empty Last Page (excluding PDFs)" → "when drawing on last page" (EmptyLastPageAppendType::OnDrawOfLastPage) is on.
+    Settings* settings = control->getSettings();
+    if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
+        auto* doc = control->getDocument();
+        doc->lock_shared();
+        auto pdfPageCount = doc->getPdfPageCount();
+        auto lastPage = doc->getPageCount() - 1;
+        doc->unlock_shared();
+        if (pdfPageCount == 0) {
+            auto currentPage = control->getCurrentPageNo();
+            if (currentPage == lastPage) {
+                control->insertNewPage(currentPage + 1, true);
+            }
+        }
+    }
 }
 
 auto UndoRedoHandler::undoDescription() -> std::string {
