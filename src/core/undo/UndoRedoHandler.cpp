@@ -185,9 +185,17 @@ void UndoRedoHandler::addUndoAction(UndoActionPtr action) {
 
     printContents();
 
-    // Append a page if the action happened on the last page and the setting "Automatically Add Empty Last Page (excluding PDFs)" → "when drawing on last page" (EmptyLastPageAppendType::OnDrawOfLastPage) is on.
+    // Append a page if the action happened on the last page and the setting "Automatically Add Empty Last Page
+    // (excluding PDFs)" → "when drawing on last page" (EmptyLastPageAppendType::OnDrawOfLastPage) is on.
     Settings* settings = control->getSettings();
     if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
+        // Exclude actions for which this behavior is unwanted
+        const std::string ignoredActions[2] = {"InsertDeletePageUndoAction", "SwapUndoAction"};
+        const std::string actionName = a.getClassName();
+        for (int i = 0; i < 2; i++)
+            if (actionName == ignoredActions[i])
+                return;
+
         auto* doc = control->getDocument();
         doc->lock_shared();
         auto pdfPageCount = doc->getPdfPageCount();
