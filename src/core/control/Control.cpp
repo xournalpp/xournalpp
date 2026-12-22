@@ -843,10 +843,8 @@ void Control::rotatePageClockwise(const int n) {
 
     BackgroundOrientation bgOrient = p->getBackgroundOrientation();
     BackgroundOrientation newBgOrient = static_cast<BackgroundOrientation>((static_cast<int>(bgOrient) + n + 4) % 4);
-    p->setBackgroundOrientation(newBgOrient);
+    p->rotatePage(newBgOrient);
     this->doc->unlock();
-
-    pageBackgroundChangeController->togglePageSizeRatio(p, pNr);
 
     this->undoRedo->addUndoAction(std::make_unique<BackgroundRotationUndoAction>(p, bgOrient, newBgOrient));
     this->firePageSizeChanged(pNr);

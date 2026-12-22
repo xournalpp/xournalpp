@@ -49,10 +49,11 @@ public:
     PageType getBackgroundType() const;
 
     /**
-     * Do not call this, cal doc->setPageSize(Page * p, double width, double height);
+     * Do not call this, call doc->setPageSize(Page * p, double width, double height);
      */
     void setSize(double width, double height);
 
+    // Returns width/height as displayed
     double getWidth() const;
     double getHeight() const;
 
@@ -60,6 +61,11 @@ public:
 
     void setBackgroundOrientation(BackgroundOrientation bgOrient);
     BackgroundOrientation getBackgroundOrientation() const;
+
+    /**
+     * Swaps width and height if needed
+     */
+    void rotatePage(BackgroundOrientation bgOrient);
 
     bool isAnnotated() const;
 

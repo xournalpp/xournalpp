@@ -140,6 +140,19 @@ void XojPage::setBackgroundOrientation(BackgroundOrientation bgOrient) { this->b
 
 auto XojPage::getBackgroundOrientation() const -> BackgroundOrientation { return this->backgroundOrientation; }
 
+void XojPage::rotatePage(BackgroundOrientation bgOrient) {
+    if (bgOrient == this->backgroundOrientation) {
+        return;
+    }
+    bool isNewOrientationUpOrDown = (static_cast<int>(bgOrient) % 2) == 0;
+    bool isOldOrientationUpOrDown = (static_cast<int>(this->backgroundOrientation) % 2) == 0;
+
+    this->setBackgroundOrientation(bgOrient);
+    if (isNewOrientationUpOrDown != isOldOrientationUpOrDown) {
+        std::swap(this->width, this->height);
+    }
+}
+
 auto XojPage::isAnnotated() const -> bool {
     for (Layer* l: this->layer) {
         if (l->isAnnotated()) {

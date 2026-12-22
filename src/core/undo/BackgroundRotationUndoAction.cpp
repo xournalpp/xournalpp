@@ -27,11 +27,7 @@ auto BackgroundRotationUndoAction::applyRotation(Control* control, BackgroundOri
         return false;
     }
 
-    double w = this->page->getWidth();
-    double h = this->page->getHeight();
-
-    this->page->setSize(h, w);
-    this->page->setBackgroundOrientation(bgOrient);
+    this->page->rotatePage(bgOrient);
     doc->unlock();
 
     control->firePageSizeChanged(pageNr);
