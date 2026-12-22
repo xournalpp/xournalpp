@@ -1222,8 +1222,6 @@ void TextEditor::finalizeEdition() {
         this->viewPool->dispatchAndClear(xoj::view::TextEditionView::FINALIZATION_REQUEST, this->previousBoundingBox);
         this->page->fireElementChanged(ptr);
         undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, ptr));
-        // Append new page if creating a new textbox on last page and OnDrawOfLastPage enabled
-        control->appendPageIfLastPage();
     }
 }
 

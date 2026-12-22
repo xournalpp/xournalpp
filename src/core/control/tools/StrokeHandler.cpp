@@ -14,6 +14,7 @@
 #include "control/ToolHandler.h"                      // for ToolHandler
 #include "control/layer/LayerController.h"            // for LayerController
 #include "control/settings/Settings.h"                // for Settings
+#include "control/settings/SettingsEnums.h"           // for EmptyLastPageAppendType
 #include "control/shaperecognizer/ShapeRecognizer.h"  // for ShapeRecognizer
 #include "control/tools/InputHandler.h"               // for InputHandler::P...
 #include "control/tools/SnapToGridInputHandler.h"     // for SnapToGridInput...
@@ -170,8 +171,20 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
     UndoRedoHandler* undo = control->getUndoRedoHandler();
     undo->addUndoAction(std::make_unique<InsertUndoAction>(page, layer, stroke.get()));
 
-    // Append an empty page if on last page and "OnDrawOfLastPage"
-    control->appendPageIfLastPage();
+    Settings* settings = control->getSettings();
+    if (settings->getEmptyLastPageAppend() == EmptyLastPageAppendType::OnDrawOfLastPage) {
+        auto* doc = control->getDocument();
+        doc->lock_shared();
+        auto pdfPageCount = doc->getPdfPageCount();
+        auto lastPage = doc->getPageCount() - 1;
+        doc->unlock_shared();
+        if (pdfPageCount == 0) {
+            auto currentPage = control->getCurrentPageNo();
+            if (currentPage == lastPage) {
+                control->insertNewPage(currentPage + 1, true);
+            }
+        }
+    }
 
     ToolHandler* h = control->getToolHandler();
     if (h->getDrawingType() == DRAWING_TYPE_SHAPE_RECOGNIZER) {
