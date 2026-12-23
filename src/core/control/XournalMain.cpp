@@ -37,7 +37,6 @@
 #include "undo/UndoRedoHandler.h"            // for UndoRedoHandler
 #include "util/PathUtil.h"                   // for getConfigFolder, openFil...
 #include "util/PlaceholderString.h"          // for PlaceholderString
-#include "util/Util.h"                       // for execInUiThread
 #include "util/VersionInfo.h"                // for getVersionInfo
 #include "util/XojMsgBox.h"                  // for XojMsgBox
 #include "util/i18n.h"                       // for _, FS, _F
@@ -337,7 +336,7 @@ auto findResourcePath(const fs::path& searchFile) -> fs::path {
 }
 
 void initResourcePath(GladeSearchpath* gladePath, const gchar* relativePathAndFile, bool failIfNotFound) {
-    auto uiPath = findResourcePath(relativePathAndFile);  // i.e.  relativePathAndFile = "ui/about.glade"
+    auto uiPath = findResourcePath(relativePathAndFile);  // i.e.  relativePathAndFile = "ui/about.ui"
 
     if (!uiPath.empty()) {
         gladePath->addSearchDirectory(uiPath);
@@ -374,7 +373,7 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
         const MigrateResult migrateResult = migrateSettings();
 
         app_data->gladePath = std::make_unique<GladeSearchpath>();
-        initResourcePath(app_data->gladePath.get(), "ui/about.glade");
+        initResourcePath(app_data->gladePath.get(), "ui/about.ui");
         initResourcePath(app_data->gladePath.get(), "ui/xournalpp.css", false);
         initResourcePath(app_data->gladePath.get(), "ui/toolbar.ini", false);
 
@@ -391,9 +390,6 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
                                                      GTK_APPLICATION(application));
         app_data->control->initWindow(app_data->win.get(), app_data->disableAudio);
         app_data->win->populate(app_data->gladePath.get());
-
-        gtk_application_set_menubar(GTK_APPLICATION(application), app_data->win->getMenuModel());
-        // Do we want stuff in gtk_application_set_app_menu?
 
         gtk_application_add_window(GTK_APPLICATION(application), GTK_WINDOW(app_data->win->getWindow()));
 
