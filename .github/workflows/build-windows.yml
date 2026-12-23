@@ -17,3 +17,24 @@ jobs:
       msystem: ucrt64
       msys_package_env: ucrt-x86_64
       publish_portable_version: true
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+      - name: 'Publish a pre-release with the installer and the portable zip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          cp artifacts/*/*windows-setup*.exe release/
+          (cd artifacts/*portable*/ && zip -qr "$GITHUB_WORKSPACE/release/xournalpp-soft-windows-portable-x86_64.zip" .)
+          gh release create "soft-$GITHUB_RUN_NUMBER" release/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Xournal++ Soft (thử nghiệm $GITHUB_RUN_NUMBER)" \
+            --notes "Bản thử nghiệm với giao diện Soft. File .exe là bộ cài; file .zip giải nén là chạy. Chọn Icon Theme và Toolbar 'Soft' nếu app còn giữ cài đặt cũ."
