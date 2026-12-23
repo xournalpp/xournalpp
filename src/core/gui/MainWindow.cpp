@@ -251,6 +251,8 @@ void MainWindow::updateColorscheme() {
         const auto darkColorIcons = (uiPath / "iconsColor-dark");
         const auto lightLucideIcons = (uiPath / "iconsLucide-light");
         const auto darkLucideIcons = (uiPath / "iconsLucide-dark");
+        const auto lightSoftIcons = (uiPath / "iconsSoft-light");
+        const auto darkSoftIcons = (uiPath / "iconsSoft-dark");
 
         // icon load order from lowest priority to highest priority
         std::vector<fs::path> iconLoadOrder = {};
@@ -261,6 +263,11 @@ void MainWindow::updateColorscheme() {
                 break;
             case ICON_THEME_LUCIDE:
                 iconLoadOrder = {darkColorIcons, lightColorIcons, darkLucideIcons, lightLucideIcons};
+                break;
+            case ICON_THEME_SOFT:
+                // Icons missing from the Soft set fall back to Lucide
+                iconLoadOrder = {darkColorIcons,   lightColorIcons, darkLucideIcons,
+                                 lightLucideIcons, darkSoftIcons,   lightSoftIcons};
                 break;
             default:
                 g_message("Unknown icon theme!");

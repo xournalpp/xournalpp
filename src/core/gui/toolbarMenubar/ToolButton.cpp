@@ -105,7 +105,9 @@ auto ToolButton::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
 auto ToolButton::getToolDisplayName() const -> std::string { return description; }
 
 auto ToolButton::getNewToolIcon() const -> GtkWidget* {
-    return gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR);
+    GtkWidget* image = gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR);
+    gtk_image_set_pixel_size(GTK_IMAGE(image), TOOLBAR_ICON_SIZE);
+    return image;
 }
 
 void ToolButton::setPopoverFactory(const PopoverFactory* factory) { popoverFactory = factory; }

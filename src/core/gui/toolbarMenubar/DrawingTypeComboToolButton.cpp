@@ -72,6 +72,7 @@ struct Data {
         if (getGVariantValue<bool>(state.get())) {
             auto& e = (*self->entries)[s];
             gtk_button_set_icon_name(self->button, e.icon.c_str());
+            gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(self->button))), TOOLBAR_ICON_SIZE);
             gtk_widget_set_tooltip_text(GTK_WIDGET(self->button), e.name.c_str());
             gtk_actionable_set_action_name(GTK_ACTIONABLE(self->button), e.fullActionName.c_str());
         }
@@ -109,6 +110,7 @@ auto DrawingTypeComboToolButton::createItem(bool horizontal) -> xoj::util::Widge
         const Entry& e = it == entries->end() ? (*entries)[Type::RECTANGLE] : *it;  // Select an entry by default
         gtk_actionable_set_action_name(GTK_ACTIONABLE(btn), e.fullActionName.data());
         gtk_button_set_icon_name(GTK_BUTTON(btn), e.icon.c_str());
+        gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(btn))), TOOLBAR_ICON_SIZE);
         gtk_widget_set_tooltip_text(btn, e.name.c_str());
     }
 

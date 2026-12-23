@@ -8,7 +8,7 @@
 #include "util/gtk4_helper.h"                   // for gtk_button_set_child
 #include "util/i18n.h"                          // for _
 
-constexpr int ICON_SIZE = 22;
+constexpr int ICON_SIZE = 30;
 
 ColorSelectorToolItem::ColorSelectorToolItem(ActionDatabase& db):
         AbstractToolItem("COLOR_SELECT", Category::COLORS), gAction(db.getAction(Action::TOOL_COLOR)) {}

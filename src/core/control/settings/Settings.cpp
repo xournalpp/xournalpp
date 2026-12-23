@@ -110,7 +110,7 @@ void Settings::loadDefault() {
     this->showToolbar = true;
     this->selectedToolbar = DEFAULT_TOOLBAR;
 
-    this->sidebarOnRight = false;
+    this->sidebarOnRight = true;
 
     this->scrollbarOnLeft = false;
 
@@ -209,7 +209,7 @@ void Settings::loadDefault() {
     this->preloadPagesAfter = 5U;
     this->eagerPageCleanup = true;
 
-    this->selectionBorderColor = Colors::red;
+    this->selectionBorderColor = Color(0x5b8a72U);  // soft green
     this->selectionMarkerColor = Colors::xopp_cornflowerblue;
     this->activeSelectionColor = Colors::lawngreen;
 
@@ -1094,7 +1094,7 @@ void Settings::save() {
                    "\"hover\", \"touch\"");
 
     xmlNode = saveProperty("iconTheme", iconThemeToString(this->iconTheme), root);
-    ATTACH_COMMENT("The icon theme, allowed values are \"iconsColor\", \"iconsLucide\"");
+    ATTACH_COMMENT("The icon theme, allowed values are \"iconsColor\", \"iconsLucide\", \"iconsSoft\"");
 
     xmlNode = saveProperty("themeVariant", themeVariantToString(this->themeVariant), root);
     ATTACH_COMMENT("Dark/light mode, allowed values are \"useSystem\", \"forceLight\", \"forceDark\"");
@@ -2438,8 +2438,8 @@ auto Settings::getDeviceClassForDevice(GdkDevice* device) const -> InputDeviceTy
     return this->getDeviceClassForDevice(gdk_device_get_name(device), gdk_device_get_source(device));
 }
 
-auto Settings::getDeviceClassForDevice(const string& deviceName, GdkInputSource deviceSource) const
-        -> InputDeviceTypeOption {
+auto Settings::getDeviceClassForDevice(const string& deviceName,
+                                       GdkInputSource deviceSource) const -> InputDeviceTypeOption {
     auto search = inputDeviceClasses.find(deviceName);
     if (search != inputDeviceClasses.end()) {
         return search->second.first;

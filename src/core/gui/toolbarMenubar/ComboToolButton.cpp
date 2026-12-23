@@ -55,6 +55,7 @@ static void setProminentIconCallback(GObject* a, GParamSpec*, ComboToolInstanceD
                            [s = state.get()](const auto& e) { return g_variant_equal(e.target.get(), s); });
     if (it != data->entries->end()) {
         gtk_button_set_icon_name(data->btn, it->icon.c_str());
+        gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(data->btn))), TOOLBAR_ICON_SIZE);
         gtk_widget_set_tooltip_text(GTK_WIDGET(data->btn), it->name.c_str());
         gtk_actionable_set_action_target_value(GTK_ACTIONABLE(data->btn), state.get());
         gtk_popover_popdown(data->popover);
@@ -85,6 +86,7 @@ auto ComboToolButton::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
         const Entry& e = entries.front();  // Select the first entry by default
         data->btn = GTK_BUTTON(createEmptyButton(gAction.get(), e));
         gtk_button_set_icon_name(data->btn, e.icon.c_str());
+        gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(data->btn))), TOOLBAR_ICON_SIZE);
     }
 
     // Create item

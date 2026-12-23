@@ -22,6 +22,7 @@ auto PluginToolButton::createItem(bool) -> xoj::util::WidgetSPtr {
 
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
     gtk_button_set_icon_name(GTK_BUTTON(btn), t->iconName.c_str());
+    gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(btn))), TOOLBAR_ICON_SIZE);
     gtk_widget_set_tooltip_text(btn, t->description.c_str());
 
     g_signal_connect(btn, "clicked", G_CALLBACK(+[](GtkButton*, gpointer d) {
