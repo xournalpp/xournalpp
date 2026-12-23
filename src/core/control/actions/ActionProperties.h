@@ -199,7 +199,7 @@ template <>
 struct ActionProperties<Action::DELETE> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
         if (!ctrl->getWindow()->getXournal()->actionDelete()) {
-            ctrl->deleteSelection();
+            ctrl->clipboardDeleteSelection();
         }
     }
 };
