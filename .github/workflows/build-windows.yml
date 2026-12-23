@@ -1,0 +1,19 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["giao-dien-diu-mat"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    uses: ./.github/workflows/make-installer-windows.yml
+    with:
+      runner: windows-2022
+      displayed_name: Windows x86_64
+      msystem: ucrt64
+      msys_package_env: ucrt-x86_64
+      publish_portable_version: true
