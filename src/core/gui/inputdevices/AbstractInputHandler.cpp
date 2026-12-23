@@ -40,6 +40,8 @@ void AbstractInputHandler::block(bool block) {
 
 auto AbstractInputHandler::isBlocked() const -> bool { return this->blocked; }
 
+auto AbstractInputHandler::isInputRunning() const -> bool { return this->inputRunning; }
+
 auto AbstractInputHandler::handle(InputEvent const& event) -> bool {
     if (!this->blocked) {
         if (auto* v = this->inputContext->getView(); v) {
