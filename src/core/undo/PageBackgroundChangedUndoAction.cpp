@@ -40,6 +40,7 @@ auto PageBackgroundChangedUndoAction::undo(Control* control) -> bool {
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
         doc->unlock();
+        g_warning("PageBackgroundChangedUndoAction::undo: Page is no longer in the document!");
         return false;
     }
 
@@ -73,6 +74,7 @@ auto PageBackgroundChangedUndoAction::redo(Control* control) -> bool {
 
     if (pageNr == npos) {
         doc->unlock();
+        g_warning("PageBackgroundChangedUndoAction::redo: Page is no longer in the document!");
         return false;
     }
 

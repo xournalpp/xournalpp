@@ -24,6 +24,7 @@ auto BackgroundRotationUndoAction::applyRotation(Control* control, BackgroundOri
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
         doc->unlock();
+        g_warning("BackgroundRotationUndoAction::applyRotation: Page is no longer in the document!");
         return false;
     }
 
