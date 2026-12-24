@@ -2364,13 +2364,15 @@ void Control::showGtkDemo() {
 }
 
 auto Control::loadViewMode(ViewModeId mode) -> bool {
-    if (!settings->loadViewMode(mode)) {
+    const auto viewMode = settings->loadViewMode(
+            mode, gtk_application_window_get_show_menubar(GTK_APPLICATION_WINDOW(getGtkWindow())));
+    if (!viewMode) {
         return false;
     }
-    this->win->setMenubarVisible(settings->isMenubarVisible());
-    this->win->setToolbarVisible(settings->isToolbarVisible());
-    this->win->setSidebarVisible(settings->isSidebarVisible());
-    setFullscreen(settings->isFullscreen());
+    setShowMenubar(viewMode->showMenubar);
+    setShowToolbar(viewMode->showToolbar);
+    setShowSidebar(viewMode->showSidebar);
+    setFullscreen(viewMode->goFullscreen);
     return false;
 }
 
