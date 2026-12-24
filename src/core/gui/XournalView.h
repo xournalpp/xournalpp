@@ -43,6 +43,7 @@ class ScrollHandling;
 class TextEditor;
 class HandRecognition;
 class Layout;
+class PdfElemSelection;
 namespace xoj::util {
 template <class T>
 class Rectangle;
@@ -104,6 +105,7 @@ public:
     void repaintSelection(bool evenWithoutSelection = false);
 
     TextEditor* getTextEditor() const;
+    PdfElemSelection* getPdfElemSelection() const;
     std::vector<std::unique_ptr<XojPageView>> const& getViewPages() const;
 
     Control* getControl() const;

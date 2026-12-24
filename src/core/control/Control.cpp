@@ -37,6 +37,7 @@
 #include "control/settings/Settings.h"                           // for Sett...
 #include "control/settings/SettingsEnums.h"                      // for Button
 #include "control/settings/ViewModes.h"                          // for ViewM..
+#include "control/tools/PdfElemSelection.h"                      // for PdfElemSelection
 #include "control/tools/TextEditor.h"                            // for Text...
 #include "control/xojfile/LoadHandler.h"                         // for Load...
 #include "control/zoom/ZoomControl.h"                            // for Zoom...
@@ -1360,23 +1361,14 @@ void Control::toolColorChanged() {
 }
 
 void Control::changeColorOfSelection() {
-    if (this->win) {
-        // A color picked while the PDF text toolbox is shown is the one its highlight should use
-        this->win->getPdfToolbox()->setColor(toolHandler->getColor());
-    }
-
     if (this->win && toolHandler->hasCapability(TOOL_CAP_COLOR)) {
-        EditSelection* sel = this->win->getXournal()->getSelection();
-        if (sel) {
+        if (EditSelection* sel = this->win->getXournal()->getSelection(); sel != nullptr) {
             undoRedo->addUndoAction(sel->setColor(toolHandler->getColor()));
-        }
-
-        TextEditor* edit = getTextEditor();
-
-
-        if (this->toolHandler->getToolType() == TOOL_TEXT && edit != nullptr) {
+        } else if (TextEditor* edit = getTextEditor(); toolHandler->getToolType() == TOOL_TEXT && edit != nullptr) {
             // Todo move into selection
             edit->setColor(toolHandler->getColor());
+        } else if (PdfElemSelection* pdfSel = this->win->getXournal()->getPdfElemSelection(); pdfSel != nullptr) {
+            pdfSel->setColor(toolHandler->getColor());
         }
     }
 }
@@ -2590,7 +2582,7 @@ void Control::clipboardDeleteSelection() {
 void Control::clearSelection() {
     if (this->win) {
         this->win->getXournal()->clearSelection();
-        this->win->getPdfToolbox()->userCancelSelection();
+        this->win->getPdfToolbox()->hide();
     }
 }
 
@@ -2721,6 +2713,8 @@ auto Control::getLayerController() const -> LayerController* { return this->laye
 auto Control::getPluginController() const -> PluginController* { return this->pluginController; }
 
 auto Control::getPalette() const -> const Palette& { return *(this->palette); }
+
+auto Control::getClipboardHandler() const -> ClipboardHandler& { return *clipboardHandler; }
 
 auto Control::loadPaletteFromSettings() -> void {
     const auto palettePath = this->settings->getColorPaletteSetting();
