@@ -20,7 +20,7 @@
 
 #include "AbstractSubmenu.h"
 
-class Control;
+class MainControl;
 class Menubar;
 
 /**
@@ -28,7 +28,7 @@ class Menubar;
  */
 class RecentDocumentsSubmenu final: public Submenu {
 public:
-    RecentDocumentsSubmenu(Control* control, GtkApplicationWindow* win);
+    RecentDocumentsSubmenu(MainControl* control, GtkApplicationWindow* win);
     ~RecentDocumentsSubmenu();
 
     /**
@@ -47,7 +47,7 @@ private:
 
     TinyVector<fs::path, RecentManager::MAX_RECENT> xoppFiles;
     TinyVector<fs::path, RecentManager::MAX_RECENT> pdfFiles;
-    Control* control;
+    MainControl* control;
 
     /**
      * Keep one menu for each section!

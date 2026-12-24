@@ -5,9 +5,11 @@
 #include <glib-object.h>  // for g_object_ref, G_CALLBACK, g_sig...
 #include <glib.h>         // for g_idle_add
 
-#include "control/Control.h"   // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/PdfCache.h"  // for PdfCache
 #include "gui/Builder.h"       // for Builder
+#include "gui/DocumentTab.h"   // for DocumentTab
 #include "gui/MainWindow.h"    // for MainWindow
 #include "model/Document.h"    // for Document
 #include "util/Util.h"         // for npos
@@ -19,7 +21,7 @@
 
 constexpr auto XML_FILE = "sidebar.ui";
 
-SidebarPreviewBase::SidebarPreviewBase(Control* control, const char* menuId, const char* toolbarId):
+SidebarPreviewBase::SidebarPreviewBase(DocumentControl* control, const char* menuId, const char* toolbarId):
         AbstractSidebarPage(control),
         scrollableBox(gtk_scrolled_window_new(), xoj::util::adopt),
         mainBox(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0), xoj::util::adopt),
@@ -48,7 +50,7 @@ SidebarPreviewBase::SidebarPreviewBase(Control* control, const char* menuId, con
             }),
             this);
 
-    Builder builder(control->getGladeSearchPath(), XML_FILE);
+    Builder builder(control->getMainControl()->getGladeSearchPath(), XML_FILE);
     GMenuModel* menu = G_MENU_MODEL(builder.getObject(menuId));
     contextMenu.reset(GTK_MENU(gtk_menu_new_from_model(menu)), xoj::util::adopt);
     gtk_menu_attach_to_widget(contextMenu.get(), mainBox.get(), nullptr);
@@ -111,13 +113,7 @@ auto SidebarPreviewBase::scrollToPreview(SidebarPreviewBase* sidebar) -> bool {
         return false;
     }
 
-    MainWindow* win = sidebar->control->getWindow();
-    if (win == nullptr) {
-        return false;
-    }
-
-    GtkWidget* w = win->get("sidebar");
-    if (!gtk_widget_get_visible(w)) {
+    if (auto* tab = sidebar->control->getDocumentTab(); !tab || !tab->getSidebarVisible()) {
         return false;
     }
 

@@ -20,13 +20,13 @@
 #include "util/Point.h"
 #include "util/raii/GObjectSPtr.h"
 
-class MainWindow;
+class DocumentTab;
 
 class FlyingClickableIcon {
 public:
     enum class Anchor { NORTH_EAST, NORTH, NORTH_WEST, EAST, CENTER, WEST, SOUTH_EAST, SOUTH, SOUTH_WEST };
 
-    FlyingClickableIcon(MainWindow* theMainWindow, const char* iconName, Anchor a);
+    FlyingClickableIcon(DocumentTab* tab, const char* iconName, Anchor a);
     virtual ~FlyingClickableIcon();
 
 public:
@@ -45,7 +45,7 @@ private:
                                    FlyingClickableIcon* self);
 
 private:
-    MainWindow* mainWindow;
+    DocumentTab* tab;
     GtkOverlay* overlay;  //< Parent overlay
     xoj::util::raii::WidgetSPtr widget;
 

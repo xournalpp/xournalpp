@@ -6,13 +6,15 @@
 #include <gdk/gdk.h>      // for GdkRectangle, GDK_LEAVE_...
 #include <glib-object.h>  // for G_CALLBACK, g_signal_con...
 
-#include "control/Control.h"                 // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"               // for TOOL_FLOATING_TOOLBOX
 #include "control/settings/ButtonConfig.h"   // for ButtonConfig
 #include "control/settings/Settings.h"       // for Settings
 #include "control/settings/SettingsEnums.h"  // for BUTTON_COUNT
 #include "util/glib_casts.h"
 
+#include "DocumentTab.h"
 #include "MainWindow.h"          // for MainWindow
 #include "ToolbarDefinitions.h"  // for ToolbarEntryDefintion
 #include "XournalView.h"
@@ -24,6 +26,7 @@ FloatingToolbox::FloatingToolbox(MainWindow* theMainWindow, GtkOverlay* overlay)
     this->floatingToolboxX = 200;
     this->floatingToolboxY = 200;
     this->floatingToolboxState = recalcSize;
+    this->hide();
 
     gtk_overlay_add_overlay(overlay, this->floatingToolbox);
     gtk_overlay_set_overlay_pass_through(overlay, this->floatingToolbox, true);
@@ -126,7 +129,12 @@ void FloatingToolbox::flagRecalculateSizeRequired() { this->floatingToolboxState
  */
 auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget, GdkRectangle* allocation,
                                          FloatingToolbox* self) -> bool {
-    if (widget != self->floatingToolbox) {
+    if (widget != self->floatingToolbox || !gtk_widget_get_visible(widget)) {
+        return false;
+    }
+    auto* xournal = self->mainWindow->getControl()->activeDocDoes<&DocumentControl::getXournalView>();
+    if (!xournal) {
+        g_warning("Floating toolbox asked for position but no active document");
         return false;
     }
 
@@ -139,8 +147,7 @@ auto FloatingToolbox::getOverlayPosition(GtkOverlay* overlay, GtkWidget* widget,
         allocation->height = natural.height;
     }
 
-    GtkWidget* scrolledWindow =
-            gtk_widget_get_ancestor(self->mainWindow->getXournal()->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
+    GtkWidget* scrolledWindow = gtk_widget_get_ancestor(xournal->getWidget(), GTK_TYPE_SCROLLED_WINDOW);
 
     switch (self->floatingToolboxState) {
         case recalcSize:

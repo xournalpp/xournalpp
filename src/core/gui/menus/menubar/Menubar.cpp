@@ -1,6 +1,6 @@
 #include "Menubar.h"
 
-#include "control/Control.h"
+#include "control/MainControl.h"
 #include "gui/GladeSearchpath.h"
 #include "gui/MainWindow.h"
 #include "util/Assert.h"
@@ -64,13 +64,12 @@ void Menubar::populate(const GladeSearchpath* gladeSearchPath, MainWindow* win) 
 
     menu = G_MENU_MODEL(gtk_builder_get_object(builder.get(), MENU_ID));
 
-    Control* ctrl = win->getControl();
+    MainControl* ctrl = win->getControl();
 
     recentDocumentsSubmenu = std::make_unique<RecentDocumentsSubmenu>(ctrl, GTK_APPLICATION_WINDOW(win->getWindow()));
     toolbarSelectionSubmenu =
             std::make_unique<ToolbarSelectionSubmenu>(win, ctrl->getSettings(), win->getToolMenuHandler());
-    pageTypeSubmenu = std::make_unique<PageTypeSubmenu>(ctrl->getPageTypes(), ctrl->getPageBackgroundChangeController(),
-                                                        ctrl->getSettings(), GTK_APPLICATION_WINDOW(win->getWindow()));
+    pageTypeSubmenu = std::make_unique<PageTypeSubmenu>(ctrl, GTK_APPLICATION_WINDOW(win->getWindow()));
 #ifdef ENABLE_PLUGINS
     pluginsSubmenu =
             std::make_unique<PluginsSubmenu>(ctrl->getPluginController(), GTK_APPLICATION_WINDOW(win->getWindow()));

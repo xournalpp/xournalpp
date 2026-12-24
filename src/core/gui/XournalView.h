@@ -31,7 +31,7 @@
 #include "util/raii/GObjectSPtr.h"
 #include "util/raii/GSourceURef.h"
 
-class Control;
+class DocumentControl;
 class XournalppCursor;
 class Document;
 class EditSelection;
@@ -43,6 +43,7 @@ class ScrollHandling;
 class TextEditor;
 class HandRecognition;
 class Layout;
+class PdfElemSelection;
 namespace xoj::util {
 template <class T>
 class Rectangle;
@@ -50,7 +51,7 @@ class Rectangle;
 
 class XournalView: public DocumentListener, public ZoomListener {
 public:
-    XournalView(GtkScrolledWindow* parent, Control* control, ScrollHandling* scrollHandling);
+    XournalView(GtkScrolledWindow* parent, DocumentControl* control, ScrollHandling* scrollHandling);
     ~XournalView() override;
 
 public:
@@ -104,9 +105,10 @@ public:
     void repaintSelection(bool evenWithoutSelection = false);
 
     TextEditor* getTextEditor() const;
+    PdfElemSelection* getPdfElemSelection() const;
     std::vector<std::unique_ptr<XojPageView>> const& getViewPages() const;
 
-    Control* getControl() const;
+    DocumentControl* getControl() const;
     double getZoom() const;
     int getDpiScaleFactor() const;
     Document* getDocument() const;
@@ -181,7 +183,7 @@ private:
 
     std::vector<std::unique_ptr<XojPageView>> viewPages;
 
-    Control* control = nullptr;
+    DocumentControl* control = nullptr;
 
     size_t currentPage = 0;
     size_t lastSelectedPage = npos;

@@ -16,11 +16,11 @@
 #include "BlockingJob.h"  // for BlockingJob
 #include "filesystem.h"   // for path
 
-class Control;
+class DocumentControl;
 
 class BaseExportJob: public BlockingJob {
 public:
-    BaseExportJob(Control* control, const std::string& name);
+    BaseExportJob(DocumentControl* caller, const std::string& name);
 
 protected:
     ~BaseExportJob() override;

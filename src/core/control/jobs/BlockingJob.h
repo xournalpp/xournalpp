@@ -15,11 +15,11 @@
 
 #include "Job.h"  // for Job, JobType
 
-class Control;
+class DocumentControl;
 
 class BlockingJob: public Job {
 public:
-    BlockingJob(Control* control, const std::string& name);
+    BlockingJob(DocumentControl* caller, const std::string& name);
 
 protected:
     ~BlockingJob() override;
@@ -28,7 +28,4 @@ public:
     void execute() override;
 
     JobType getType() override;
-
-protected:
-    Control* control;
 };

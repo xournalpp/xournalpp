@@ -5,6 +5,9 @@
 
 #include <glib-object.h>  // for g_object_ref_sink
 
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
+#include "control/ScrollHandler.h"
 #include "gui/toolbarMenubar/AbstractToolItem.h"  // for AbstractToolItem
 #include "gui/widgets/SpinPageAdapter.h"          // for SpinPageAdapter
 #include "util/Assert.h"                          // for xoj_assert
@@ -15,12 +18,17 @@
 class ToolPageSpinner::Instance final {
 public:
     Instance(ToolPageSpinner* handler, GtkOrientation orientation): handler(handler), orientation(orientation) {}
+    ~Instance() {
+        if (handler) {
+            handler->removeInstance(this);
+        }
+    }
 
     xoj::util::WidgetSPtr makeWidget() {
         GtkWidget* spinner = gtk_spin_button_new_with_range(0, 1, 1);
         gtk_orientable_set_orientation(GTK_ORIENTABLE(spinner), orientation);
         this->spinner.setWidget(spinner);  // takes ownership of spinner reference
-        this->spinner.addListener(handler->getListener());
+        this->spinner.addListener(handler);
 
         GtkWidget* numberLabel = gtk_label_new("");
         GtkWidget* pageLabel = gtk_label_new(_("Page"));
@@ -91,8 +99,8 @@ private:
     }
 };
 
-ToolPageSpinner::ToolPageSpinner(std::string id, IconNameHelper iconNameHelper, SpinPageListener* listener):
-        AbstractToolItem(std::move(id), Category::NAVIGATION), iconNameHelper(iconNameHelper), listener(listener) {}
+ToolPageSpinner::ToolPageSpinner(std::string id, IconNameHelper iconNameHelper, MainControl* ctrl):
+        AbstractToolItem(std::move(id), Category::NAVIGATION), iconNameHelper(iconNameHelper), ctrl(ctrl) {}
 
 ToolPageSpinner::~ToolPageSpinner() {
     for (auto* i: instances) {
@@ -136,3 +144,12 @@ auto ToolPageSpinner::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
 
     return item;
 }
+
+void ToolPageSpinner::pageChanged(size_t n) {
+    if (auto* docctrl = ctrl->getDocumentControl(); docctrl != nullptr) {
+        xoj_assert(n != 0);
+        docctrl->getScrollHandler()->jumpToPage(n - 1);
+    }
+}
+
+void ToolPageSpinner::removeInstance(Instance* instance) { std::erase(this->instances, instance); }

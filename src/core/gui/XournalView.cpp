@@ -4,46 +4,48 @@
 #include <iterator>   // for begin
 #include <memory>     // for unique_ptr, make_unique
 #include <optional>   // for optional
+#include <type_traits>
 #include <unordered_set>
 
 #include <gdk/gdk.h>         // for GdkEventKey, GDK_SHIF...
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_Page_Down
 #include <glib-object.h>     // for g_object_ref_sink
 
-#include "control/Control.h"                     // for Control
-#include "control/PdfCache.h"                    // for PdfCache
-#include "control/ScrollHandler.h"               // for ScrollHandler
-#include "control/ToolHandler.h"                 // for ToolHandler
-#include "control/actions/ActionDatabase.h"      // for ActionDatabase
-#include "control/jobs/XournalScheduler.h"       // for XournalScheduler
-#include "control/settings/MetadataManager.h"    // for MetadataManager
-#include "control/settings/Settings.h"           // for Settings
-#include "control/tools/CursorSelectionType.h"   // for CURSOR_SELECTION_NONE
-#include "control/tools/EditSelection.h"         // for EditSelection
-#include "control/zoom/ZoomControl.h"            // for ZoomControl
-#include "gui/MainWindow.h"                      // for MainWindow
-#include "gui/PdfFloatingToolbox.h"              // for PdfFloatingToolbox
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
+#include "control/PdfCache.h"                           // for PdfCache
+#include "control/ScrollHandler.h"                      // for ScrollHandler
+#include "control/ToolHandler.h"                        // for ToolHandler
+#include "control/actions/ActionDatabase.h"             // for ActionDatabase
+#include "control/jobs/XournalScheduler.h"              // for XournalScheduler
+#include "control/settings/MetadataManager.h"           // for MetadataManager
+#include "control/settings/Settings.h"                  // for Settings
+#include "control/tools/CursorSelectionType.h"          // for CURSOR_SELECTION_NONE
+#include "control/tools/EditSelection.h"                // for EditSelection
+#include "control/zoom/ZoomControl.h"                   // for ZoomControl
+#include "gui/MainWindow.h"                             // for MainWindow
+#include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/inputdevices/GeometryToolInputHandler.h"  // for GeometryToolInputHandler
-#include "gui/inputdevices/HandRecognition.h"    // for HandRecognition
-#include "gui/inputdevices/InputContext.h"       // for InputContext
-#include "gui/scroll/ScrollHandling.h"           // for ScrollHandling
-#include "gui/toolbarMenubar/ColorToolItem.h"    // for ColorToolItem
-#include "gui/toolbarMenubar/ToolMenuHandler.h"  // for ToolMenuHandler
-#include "gui/widgets/XournalWidget.h"           // for gtk_xournal_get_layout
-#include "model/Document.h"                      // for Document
-#include "model/Element.h"                       // for Element, ELEMENT_STROKE
-#include "model/PageRef.h"                       // for PageRef
-#include "model/Stroke.h"                        // for Stroke, StrokeTool::E...
-#include "model/XojPage.h"                       // for XojPage
-#include "undo/DeleteUndoAction.h"               // for DeleteUndoAction
-#include "undo/UndoRedoHandler.h"                // for UndoRedoHandler
-#include "util/Assert.h"                         // for xoj_assert
-#include "util/Point.h"                          // for Point
-#include "util/Rectangle.h"                      // for Rectangle
-#include "util/Util.h"                           // for npos
-#include "util/glib_casts.h"                     // for wrap_v
-#include "util/gtk4_helper.h"                    // for gtk_scrolled_window_set_child
-#include "util/safe_casts.h"                     // for round_cast
+#include "gui/inputdevices/HandRecognition.h"           // for HandRecognition
+#include "gui/inputdevices/InputContext.h"              // for InputContext
+#include "gui/scroll/ScrollHandling.h"                  // for ScrollHandling
+#include "gui/toolbarMenubar/ColorToolItem.h"           // for ColorToolItem
+#include "gui/toolbarMenubar/ToolMenuHandler.h"         // for ToolMenuHandler
+#include "gui/widgets/XournalWidget.h"                  // for gtk_xournal_get_layout
+#include "model/Document.h"                             // for Document
+#include "model/Element.h"                              // for Element, ELEMENT_STROKE
+#include "model/PageRef.h"                              // for PageRef
+#include "model/Stroke.h"                               // for Stroke, StrokeTool::E...
+#include "model/XojPage.h"                              // for XojPage
+#include "undo/DeleteUndoAction.h"                      // for DeleteUndoAction
+#include "undo/UndoRedoHandler.h"                       // for UndoRedoHandler
+#include "util/Assert.h"                                // for xoj_assert
+#include "util/Point.h"                                 // for Point
+#include "util/Rectangle.h"                             // for Rectangle
+#include "util/Util.h"                                  // for npos
+#include "util/glib_casts.h"                            // for wrap_v
+#include "util/gtk4_helper.h"                           // for gtk_scrolled_window_set_child
+#include "util/safe_casts.h"                            // for round_cast
 
 #include "Layout.h"           // for Layout
 #include "PageView.h"         // for XojPageView
@@ -64,12 +66,18 @@ std::pair<size_t, size_t> XournalView::preloadPageBounds(size_t page, size_t max
     return {lower, upper};
 }
 
-XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHandling* scrollHandling):
+XournalView::XournalView(GtkScrolledWindow* parent, DocumentControl* control, ScrollHandling* scrollHandling):
         scrollHandling(scrollHandling), control(control) {
     Document* doc = control->getDocument();
     doc->lock_shared();
     if (doc->getPdfPageCount() != 0) {
         this->cache = std::make_unique<PdfCache>(doc->getPdfDocument(), control->getSettings());
+    }
+
+    size_t pagecount = doc->getPageCount();
+    viewPages.reserve(pagecount);
+    for (size_t i = 0; i < pagecount; i++) {
+        viewPages.emplace_back(std::make_unique<XojPageView>(this, doc->getPage(i)));
     }
     doc->unlock_shared();
 
@@ -81,6 +89,7 @@ XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHand
             xoj::util::adopt);
 
     gtk_scrolled_window_set_child(parent, this->widget.get());
+    gtk_widget_show(this->widget.get());
 
 
     g_signal_connect(getWidget(), "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
@@ -100,6 +109,8 @@ XournalView::XournalView(GtkScrolledWindow* parent, Control* control, ScrollHand
     gtk_widget_grab_focus(this->widget.get());
 
     this->cleanupTimeout = g_timeout_add_seconds(5, xoj::util::wrap_v<clearMemoryTimer>, this);
+
+    layoutPages();
 }
 
 XournalView::~XournalView() = default;
@@ -151,13 +162,6 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
 
     auto keyval = event.keyval;
     auto state = event.state;
-    if (auto* tool = getControl()->getWindow()->getPdfToolbox(); tool->hasSelection()) {
-        if ((keyval == GDK_KEY_c && state == GDK_CONTROL_MASK) || keyval == GDK_KEY_Copy) {
-            // Shortcut to get selected PDF text.
-            tool->copyTextToClipboard();
-            return true;
-        }
-    }
 
     if (auto* selection = getSelection(); selection) {
         if (keyval == GDK_KEY_Escape) {
@@ -317,13 +321,15 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
         return true;
     }
 
+    // TODO Should be handled by MainControl
     // Switch color on number key
-    auto& colors = control->getWindow()->getToolMenuHandler()->getColorToolItems();
+    auto& colors = control->getMainControl()->getWindow()->getToolMenuHandler()->getColorToolItems();
     if (!state && (keyval >= GDK_KEY_0) && (keyval < GDK_KEY_0 + std::min((std::size_t)10, colors.size()))) {
         std::size_t index = std::min(colors.size() - 1, (std::size_t)(9 + (keyval - GDK_KEY_0)) % 10);
         const auto& colorToolItem = colors.at(index);
-        if (auto* db = control->getActionDatabase(); db->isActionEnabled(Action::TOOL_COLOR)) {
-            control->getActionDatabase()->fireChangeActionState(Action::TOOL_COLOR, colorToolItem->getColor());
+        if (auto* db = control->getMainControl()->getActionDatabase(); db->isActionEnabled(Action::TOOL_COLOR)) {
+            control->getMainControl()->getActionDatabase()->fireChangeActionState(Action::TOOL_COLOR,
+                                                                                  colorToolItem->getColor());
         }
         return true;
     }
@@ -382,13 +388,11 @@ void XournalView::pageSelected(size_t page) {
         return;
     }
 
-    control->getWindow()->getPdfToolbox()->userCancelSelection();
+    control->getMainControl()->getWindow()->getPdfToolbox()->hide();
 
     if (this->lastSelectedPage != npos && this->lastSelectedPage < this->viewPages.size()) {
         this->viewPages[this->lastSelectedPage]->setSelected(false);
     }
-
-    endTextAllPages();
 
     this->currentPage = page;
 
@@ -399,11 +403,10 @@ void XournalView::pageSelected(size_t page) {
         vp->setSelected(true);
         lastSelectedPage = page;
         pdfPage = vp->getPage()->getPdfPageNr();
+        control->getMainControl()->updateBackgroundActions(vp->getPage()->getBackgroundType());
     }
 
-    control->updatePageNumbers(currentPage, pdfPage);
-
-    control->updateBackgroundSizeButton();
+    control->onPageSelected(currentPage, pdfPage);
 
     if (control->getSettings()->isEagerPageCleanup()) {
         this->cleanupBufferCache();
@@ -419,7 +422,7 @@ void XournalView::pageSelected(size_t page) {
     }
 }
 
-auto XournalView::getControl() const -> Control* { return control; }
+auto XournalView::getControl() const -> DocumentControl* { return control; }
 
 void XournalView::scrollTo(size_t pageNo, XojPdfRectangle rect) {
     double zoom = getZoom();
@@ -559,13 +562,13 @@ void XournalView::zoomChanged() {
     }
 
     // Updates the Eraser's cursor icon in order to make it as big as the erasing area
-    control->getCursor()->updateCursor();
+    control->getMainControl()->getCursor()->updateCursor();
 
     // if we changed the zoom of the page, we should hide the pdf floating toolbox
     // and if user clicked the selection again, the floating toolbox shows again
-    control->getWindow()->getPdfToolbox()->hide();
+    control->getMainControl()->getWindow()->getPdfToolbox()->hide();
 
-    this->control->getScheduler()->blockRerenderZoom();
+    this->control->getMainControl()->getScheduler()->blockRerenderZoom();
 
     gtk_widget_queue_draw(getWidget());
 }
@@ -597,14 +600,28 @@ void XournalView::pageDeleted(size_t page) {
     }
 }
 
-auto XournalView::getTextEditor() const -> TextEditor* {
-    for (auto&& page: viewPages) {
-        if (page->getTextEditor()) {
-            return page->getTextEditor();
+template <auto getter>
+static std::invoke_result_t<decltype(getter), XojPageView*> getInPages(
+        const std::vector<std::unique_ptr<XojPageView>>& ps, size_t current) {
+    if (current < ps.size()) {
+        return (ps[current].get()->*getter)();
+    }
+    // Fallback. Possibly never useful.
+    g_warning("XournalView::getInPages() with page number out of bounds!");
+    for (auto&& page: ps) {
+        if (auto* x = (page.get()->*getter)(); x != nullptr) {
+            return x;
         }
     }
-
     return nullptr;
+}
+
+auto XournalView::getTextEditor() const -> TextEditor* {
+    return getInPages<&XojPageView::getTextEditor>(viewPages, control->getCurrentPageNo());
+}
+
+auto XournalView::getPdfElemSelection() const -> PdfElemSelection* {
+    return getInPages<&XojPageView::getPdfElemSelection>(viewPages, control->getCurrentPageNo());
 }
 
 auto XournalView::getCache() const -> PdfCache* { return this->cache.get(); }
@@ -632,7 +649,7 @@ void XournalView::clearSelection() {
     GTK_XOURNAL(widget.get())->selection = nullptr;
     delete sel;
 
-    control->clipboardCutCopyEnabled(false);
+    control->getMainControl()->clipboardCutCopyEnabled(false);
 
     getCursor()->setMouseSelectionType(CURSOR_SELECTION_NONE);
     control->getToolHandler()->setSelectionEditTools(false, false, false, false);
@@ -661,7 +678,7 @@ void XournalView::setSelection(EditSelection* selection) {
     }
 
     GTK_XOURNAL(this->widget.get())->selection = selection;
-    control->clipboardCutCopyEnabled(true);
+    control->getMainControl()->clipboardCutCopyEnabled(true);
 
     bool canChangeSize = false;
     bool canChangeColor = false;
@@ -754,10 +771,6 @@ void XournalView::documentChanged(DocumentChangeType type) {
         return;
     }
 
-    XournalScheduler* scheduler = this->control->getScheduler();
-    scheduler->lock();
-    scheduler->removeAllJobs();
-
     clearSelection();
 
     recreatePdfCache();
@@ -776,8 +789,6 @@ void XournalView::documentChanged(DocumentChangeType type) {
 
     layoutPages();
     scrollTo(0);
-
-    scheduler->unlock();
 }
 
 auto XournalView::cut() -> bool {
@@ -824,7 +835,7 @@ auto XournalView::getDocument() const -> Document* { return control->getDocument
 
 auto XournalView::getViewPages() const -> std::vector<std::unique_ptr<XojPageView>> const& { return viewPages; }
 
-auto XournalView::getCursor() const -> XournalppCursor* { return control->getCursor(); }
+auto XournalView::getCursor() const -> XournalppCursor* { return control->getMainControl()->getCursor(); }
 
 auto XournalView::getSelection() const -> EditSelection* {
     g_return_val_if_fail(this->widget.get() != nullptr, nullptr);

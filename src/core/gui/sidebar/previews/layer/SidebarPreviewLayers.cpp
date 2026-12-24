@@ -5,7 +5,7 @@
 
 #include <gtk/gtk.h>  // for gtk...
 
-#include "control/Control.h"                                    // for Con...
+#include "control/DocumentControl.h"
 #include "control/layer/LayerController.h"                      // for Lay...
 #include "gui/sidebar/previews/base/SidebarPreviewBaseEntry.h"  // for Sid...
 #include "model/PageRef.h"                                      // for Pag...
@@ -19,12 +19,13 @@
 constexpr auto MENU_ID = "PreviewLayersContextMenu";
 constexpr auto TOOLBAR_ID = "PreviewLayersToolbar";
 
-SidebarPreviewLayers::SidebarPreviewLayers(Control* control, bool stacked):
+SidebarPreviewLayers::SidebarPreviewLayers(DocumentControl* control, bool stacked):
         SidebarPreviewBase(control, MENU_ID, TOOLBAR_ID),
         lc(control->getLayerController()),
         stacked(stacked),
         iconNameHelper(control->getSettings()) {
     LayerCtrlListener::registerListener(lc);
+    documentChanged(DOCUMENT_CHANGE_COMPLETE);
 }
 
 SidebarPreviewLayers::~SidebarPreviewLayers() = default;
