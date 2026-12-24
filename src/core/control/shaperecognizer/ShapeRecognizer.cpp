@@ -177,6 +177,7 @@ auto ShapeRecognizer::tryRectangle() -> std::unique_ptr<Stroke> {
 /**
  * Check if something is a polygonal line with at most nsides sides.
  * [start, finish] (inclusive) specifies the range to operate on in the pt array.
+ * @return The number of straight segments.
  */
 auto ShapeRecognizer::findPolygonal(const Point* pt, int start, int finish, int nsides, int* breaks, Inertia* ss)
         -> int {

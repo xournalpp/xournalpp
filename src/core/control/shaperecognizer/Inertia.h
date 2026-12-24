@@ -22,27 +22,38 @@ public:
     virtual ~Inertia();
 
 public:
-    double centerX() const;
-    double centerY() const;
+    /* Compute normalized quantities */
+    double centerX() const;  // x coordinate of the center of mass
+    double centerY() const;  // y coordinate of the center of mass
 
-    double xx() const;
-    double xy() const;
-    double yy() const;
+    double xx() const;  // variance of x
+    double xy() const;  // covariance of x and y
+    double yy() const;  // variance of y
 
+    /**
+     * @brief Compute the radius of the circle if the stroke is a circle.
+     * @return The radius of the circle.
+     */
     double rad() const;
 
     double det() const;
 
     double getMass() const;
 
+    /**
+     * @brief Accumulate the mass and moments of the stroke by adding (coef = 1) or removing (coef = -1) a segment.
+     */
     void increase(Point p1, Point p2, int coef);
+    /**
+     * @brief Calculate the mass and moments of the stroke over the given points.
+     */
     void calc(std::span<const Point> points);
 
 private:
-    double mass{};
-    double sx{};
-    double sy{};
-    double sxx{};
-    double sxy{};
-    double syy{};
+    double mass{};  // sum of the lengths between consecutive points
+    double sx{};    // sum of weighted x
+    double sy{};    // sum of weighted y
+    double sxx{};   // sum of weighted x^2
+    double sxy{};   // sum of weighted x*y
+    double syy{};   // sum of weighted y^2
 };

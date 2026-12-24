@@ -64,12 +64,18 @@ auto Inertia::det() const -> double {
         return 0.0;
     }
 
+    // TODO: The centered moments above lose precision when the point range is small compared to its distance
+    //       from the origin, so this ratio can fall slightly outside [0, 1] due to round-off. Clamp the result
+    //       or compute the moments relative to a local origin. See DetScore.md.
     return 4 * (ixx * iyy - ixy * ixy) / (ixx + iyy) / (ixx + iyy);
 }
 
 auto Inertia::getMass() const -> double { return mass; }
 
 void Inertia::increase(Point p1, Point p2, int coef) {
+    // dm is a small element of mass making up the stroke (length between two points * mass per unit length). The mass
+    // is assumed to be uniformly distributed along the stroke with a density of coef, which is regularly 1 for adding
+    // a point and -1 for removing a point.
     double dm = coef * hypot(p2.x - p1.x, p2.y - p1.y);
     this->mass += dm;
     this->sx += dm * p1.x;
