@@ -1,0 +1,25 @@
+@startuml
+title Pen Thickness - Package Diagram
+
+package "gui" {
+  package "toolbarMenubar"
+}
+package "enums"
+package "control" {
+  package "actions"
+  package "tools"
+  package "settings"
+}
+package "model"
+package "undo"
+
+toolbarMenubar ..> enums : uses Action
+toolbarMenubar ..> actions : triggers an action
+actions ..> control : calls Control
+control ..> settings : saves size
+control ..> undo : registers undo
+control ..> gui : updates cursor
+tools ..> control : reads thickness
+tools ..> model : alters Stroke
+tools ..> undo : creates SizeUndoAction
+@enduml

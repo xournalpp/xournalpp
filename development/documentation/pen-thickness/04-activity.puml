@@ -1,0 +1,30 @@
+@startuml
+title Pen Thickness - Activity Diagram
+
+|User|
+start
+:Clicks on a thickness\n(e.g., "Thick");
+
+|GUI / Actions|
+:ToolButton triggers action "tool-size";
+:ActionDatabase calls callback;
+
+|Control|
+if (Is there a selection process?) then (yes)
+  :Change the width of the selected strokes;
+  :Records SizeUndoAction;
+else (no)
+endif
+:ToolHandler.setSize(level);
+:Active tool stores the level;
+:Updates buttons, menus and cursor;
+
+|User|
+:Draws on the page;
+
+|Control/tools|
+:StrokeHandler creates a new stroke;
+:Reads the thickness (thickness[level]);
+:Stroke.setWidth(thickness);
+stop
+@enduml
