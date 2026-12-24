@@ -76,6 +76,8 @@ static void reorderBackgrounds(QPDF& background, const std::vector<HybridPdfExpo
     auto pages = pageHelper.getAllPages();  // Makes a copy of the vector, so the iterators don't get invalidated
     for (auto it = std::next(pages.begin(), as_signed(nbValidPages)); it != pages.end(); it++) {
         pageHelper.removePage(*it);
+        // Links, bookmarks or tags can still refer to this page. Empty it, or its content would be saved too.
+        background.replaceObject(it->getObjectHandle().getObjGen(), QPDFObjectHandle::newDictionary());
     }
     xoj_assert(as_signed(background.getAllPages().size()) ==
                std::count_if(outputPageInfos.begin(), outputPageInfos.end(),
@@ -168,6 +170,7 @@ bool QPdfExport::overlayAndSave(const fs::path& saveDestination, std::stringstre
         replaceKey("/ModDate", createPDFDateStringForNow());
 
         QPDFWriter writer(background, char_cast(saveDestination.u8string().data()));  // is UTF8 ok?
+        writer.setObjectStreamMode(qpdf_o_generate);  // Compress the remaining document structure
         writer.write();
     } catch (const std::exception& e) {
         this->lastError = _("Error with overlay or final export:");
