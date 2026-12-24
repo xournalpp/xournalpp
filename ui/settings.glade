@@ -3185,6 +3185,7 @@ This setting can make it easier to draw with touch.</property>
                                                     <items>
                                                       <item id="iconsColor" translatable="yes">Color</item>
                                                       <item id="iconsLucide">Lucide</item>
+                                                      <item id="iconsSoft" translatable="yes">Soft</item>
                                                     </items>
                                                   </object>
                                                   <packing>
