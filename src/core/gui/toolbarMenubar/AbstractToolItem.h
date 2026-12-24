@@ -21,7 +21,7 @@
 #include "util/raii/GVariantSPtr.h"
 
 /// Size in pixels of the icons shown on toolbar buttons
-inline constexpr int TOOLBAR_ICON_SIZE = 36;
+inline constexpr int TOOLBAR_ICON_SIZE = 22;
 
 class AbstractToolItem {
 public:
