@@ -507,6 +507,9 @@ void Control::clearSelectionEndText() {
     clearSelection();
     if (win) {
         win->getXournal()->endTextAllPages();
+        // A running eraser drag has already put its undo action on the undo stack and still adds to it. Finish
+        // that action before undo/redo or a layer/page operation changes the layer or the undo stack under it.
+        win->getXournal()->finalizeErasingAllPages();
     }
 }
 
@@ -517,6 +520,8 @@ void Control::selectAllOnPage() {
     }
 
     win->getXournal()->clearSelection();
+    // A running eraser drag still edits strokes of the layer: finish its action before taking them out
+    win->getXournal()->finalizeErasingAllPages();
 
     this->doc->lock();
     XojPageView* view = win->getXournal()->getViewFor(pageNr);
