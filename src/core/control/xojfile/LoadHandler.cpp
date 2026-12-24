@@ -185,6 +185,8 @@ void LoadHandler::setBgName(const std::string& name) {
     this->page->setBackgroundName(name);
 }
 
+void LoadHandler::setBgOrient(BackgroundOrientation bgorient) { this->page->setBackgroundOrientation(bgorient); }
+
 void LoadHandler::setBgSolid(const PageType& bg, Color color) {
     this->page->setBackgroundType(bg);
     this->page->setBackgroundColor(color);

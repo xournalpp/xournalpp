@@ -1,8 +1,8 @@
 #include "Control.h"
 
-#include <algorithm>  // for max
-#include <cstdlib>    // for size_t
-#include <exception>  // for exce...
+#include <algorithm>   // for max
+#include <cstdlib>     // for size_t
+#include <exception>   // for exce...
 #include <functional>  // for bind
 #include <iterator>    // for end
 #include <memory>      // for make...
@@ -70,6 +70,7 @@
 #include "gui/toolbarMenubar/model/ToolbarData.h"                // for Tool...
 #include "gui/toolbarMenubar/model/ToolbarModel.h"               // for Tool...
 #include "model/BackgroundImage.h"                               // for Back...
+#include "model/BackgroundOrientation.h"                         // for Back...
 #include "model/Compass.h"                                       // for Comp...
 #include "model/Document.h"                                      // for Docu...
 #include "model/DocumentChangeType.h"                            // for DOCU...
@@ -91,6 +92,7 @@
 #include "plugin/PluginController.h"                             // for Plug...
 #include "settings/RecolorParameters.h"                          // for RecolorParameters
 #include "undo/AddUndoAction.h"                                  // for AddU...
+#include "undo/BackgroundRotationUndoAction.h"                   // for BackgroundRotationUndoAction
 #include "undo/InsertDeletePageUndoAction.h"                     // for Inse...
 #include "undo/InsertUndoAction.h"                               // for Inse...
 #include "undo/MoveSelectionToLayerUndoAction.h"                 // for Move...
@@ -844,6 +846,26 @@ void Control::movePageTowardsEnd() {
 
     this->getScrollHandler()->scrollToPage(currentPageNo + 1);
 }
+
+void Control::rotatePageClockwise(const int n) {
+    /* TODO for another time: rotate layer elements */
+    auto pNr = getCurrentPageNo();
+    this->doc->lock();
+    auto const& p = this->doc->getPage(pNr);
+
+    if (!p) {
+        this->doc->unlock();
+        return;
+    }
+
+    BackgroundOrientation bgOrient = p->getBackgroundOrientation();
+    BackgroundOrientation newBgOrient = static_cast<BackgroundOrientation>((static_cast<int>(bgOrient) + n + 4) % 4);
+    p->rotatePage(newBgOrient);
+    this->doc->unlock();
+
+    this->undoRedo->addUndoAction(std::make_unique<BackgroundRotationUndoAction>(p, bgOrient, newBgOrient));
+    this->firePageSizeChanged(pNr);
+};
 
 /// Remove mnemonic indicators in menu labels
 static std::string removeMnemonics(std::string orig) {

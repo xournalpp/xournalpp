@@ -17,6 +17,7 @@
 #include "gui/menus/menubar/Menubar.h"                   // for Menubar
 #include "gui/menus/menubar/PageTypeSubmenu.h"           // for PageTypeSubmenu
 #include "model/BackgroundImage.h"                       // for BackgroundImage
+#include "model/BackgroundOrientation.h"                 // for BackgroundOr...
 #include "model/Document.h"                              // for Document
 #include "model/PageType.h"                              // for PageType
 #include "model/XojPage.h"                               // for XojPage
@@ -215,6 +216,7 @@ auto PageBackgroundChangeController::commitPageTypeChange(size_t pageNum, const 
     BackgroundImage origBackgroundImage = page->getBackgroundImage();
     const size_t origPdfPage = page->getPdfPageNr();
     PageType origType = page->getBackgroundType();
+    BackgroundOrientation origBgOrient = page->getBackgroundOrientation();
 
     // Apply the new background
     if (std::holds_alternative<BackgroundImage>(param)) {  // Image background
@@ -226,8 +228,10 @@ auto PageBackgroundChangeController::commitPageTypeChange(size_t pageNum, const 
         page->setBackgroundType(pageType);
     }
 
+    page->setBackgroundOrientation(BackgroundOrientation::UP);
+
     return std::make_unique<PageBackgroundChangedUndoAction>(page, origType, origPdfPage, origBackgroundImage, origW,
-                                                             origH);
+                                                             origH, origBgOrient);
 }
 auto PageBackgroundChangeController::commitPageSizeChange(const size_t pageNum, const PaperSize& pageSize)
         -> std::unique_ptr<UndoAction> {
@@ -248,13 +252,14 @@ auto PageBackgroundChangeController::commitPageSizeChange(const size_t pageNum, 
     BackgroundImage origBackgroundImage = page->getBackgroundImage();
     const size_t origPdfPage = page->getPdfPageNr();
     PageType origType = page->getBackgroundType();
+    BackgroundOrientation origBgOrient = page->getBackgroundOrientation();
 
     page->setSize(pageSize.width, pageSize.height);
     doc->unlock();
 
     control->firePageSizeChanged(pageNr);
     return std::make_unique<PageBackgroundChangedUndoAction>(page, origType, origPdfPage, origBackgroundImage, origW,
-                                                             origH);
+                                                             origH, origBgOrient);
 }
 
 void PageBackgroundChangeController::askForImageBackground(std::function<void(BackgroundImage)> callback) {
@@ -335,6 +340,7 @@ void PageBackgroundChangeController::insertNewPage(size_t position, bool automat
     };
 
     if (!pageTypeForNewPages) {
+        page->setBackgroundOrientation(current->getBackgroundOrientation());
         copyBackgroundFromOtherPage(page, current);
         afterConfigured(std::move(page));
     } else if (pageTypeForNewPages->isImagePage()) {

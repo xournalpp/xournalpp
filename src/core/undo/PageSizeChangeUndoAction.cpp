@@ -22,6 +22,8 @@ auto PageSizeChangeUndoAction::swapSizes(Control* control) -> bool {
     doc->lock();
     auto pageNr = doc->indexOf(this->page);
     if (pageNr == npos) {
+        doc->unlock();
+        g_warning("PageSizeChangeUndoAction::swapSizes: Page is no longer in the document!");
         return false;
     }
 

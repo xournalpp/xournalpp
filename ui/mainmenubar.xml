@@ -481,6 +481,16 @@
    </section>
    <section>
     <item>
+      <attribute name="label" translatable="yes">Rotate Page Clockwise</attribute>
+      <attribute name="action">win.rotate-page-clockwise</attribute>
+    </item>
+    <item>
+      <attribute name="label" translatable="yes">Rotate Page Counterclockwise</attribute>
+      <attribute name="action">win.rotate-page-counter-clockwise</attribute>
+    </item>
+   </section>
+   <section>
+    <item>
      <attribute name="label" translatable="yes">Add a _Layer above the active layer</attribute>
      <attribute name="action">win.layer-new-above-current</attribute>
      <attribute name="accel">&lt;Ctrl&gt;l</attribute>

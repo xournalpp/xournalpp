@@ -20,10 +20,11 @@
 #include "util/PointerContainerView.h"
 #include "util/Util.h"  // for npos
 
-#include "BackgroundImage.h"  // for BackgroundImage
-#include "Layer.h"            // for Layer, Layer::Index
-#include "PageHandler.h"      // for PageHandler
-#include "PageType.h"         // for PageType
+#include "BackgroundImage.h"        // for BackgroundImage
+#include "BackgroundOrientation.h"  // for BackgroundOrientation
+#include "Layer.h"                  // for Layer, Layer::Index
+#include "PageHandler.h"            // for PageHandler
+#include "PageType.h"               // for PageType
 
 class XojPage: public PageHandler {
 public:
@@ -48,14 +49,23 @@ public:
     const PageType& getBackgroundType() const;
 
     /**
-     * Do not call this, cal doc->setPageSize(Page * p, double width, double height);
+     * Do not call this, call doc->setPageSize(Page * p, double width, double height);
      */
     void setSize(double width, double height);
 
+    // Returns width/height as displayed
     double getWidth() const;
     double getHeight() const;
 
     size_t getPdfPageNr() const;
+
+    void setBackgroundOrientation(BackgroundOrientation bgOrient);
+    BackgroundOrientation getBackgroundOrientation() const;
+
+    /**
+     * Swaps width and height if needed
+     */
+    void rotatePage(BackgroundOrientation bgOrient);
 
     bool isAnnotated() const;
 
@@ -115,9 +125,10 @@ private:
     PageType bgType;
 
     /**
-     * If the page has a PDF background, the page number of the PDF Page
+     * If the page has a PDF background, the page number and orientation of the PDF Page
      */
     size_t pdfBackgroundPage = npos;
+    BackgroundOrientation backgroundOrientation = BackgroundOrientation::UP;
 
     /**
      * The background color if the background type is plain

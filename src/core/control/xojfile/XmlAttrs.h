@@ -35,6 +35,7 @@ constexpr auto COLOR_STR = u8"color";  // also in stroke, text and link
 constexpr auto DOMAIN_STR = u8"domain";
 constexpr auto FILENAME_STR = u8"filename";
 constexpr auto PAGE_NUMBER_STR = u8"pageno";
+constexpr auto BACKGROUND_ORIENTATION_STR = u8"bgorient";
 
 // timestamp
 constexpr auto AUDIO_FILENAME_STR = u8"fn";  // also in stroke, text and audio
@@ -54,8 +55,8 @@ constexpr auto CAPSTYLE_STR = u8"capStyle";
 constexpr auto FONT_STR = u8"font";  // also in link
 constexpr auto SIZE_STR = u8"size";  // also in link
 constexpr auto WRAP_STR = u8"wrap";
-constexpr auto X_COORD_STR = u8"x";  // also in link
-constexpr auto Y_COORD_STR = u8"y";  // also in link
+constexpr auto X_COORD_STR = u8"x";    // also in link
+constexpr auto Y_COORD_STR = u8"y";    // also in link
 constexpr auto ALIGN_STR = u8"align";  // also in link
 constexpr auto JUSTIFY_STR = u8"justify";
 

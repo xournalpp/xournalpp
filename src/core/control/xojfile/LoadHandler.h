@@ -22,6 +22,7 @@
 #include <zip.h>  // for zip_t
 
 #include "control/xojfile/DocumentBuilderInterface.h"  // for DocumentBuilderInterface
+#include "model/BackgroundOrientation.h"               // for BackgroundOrientation
 #include "model/Document.h"                            // for Document
 #include "model/DocumentHandler.h"                     // for DocumentHandler
 #include "model/PageRef.h"                             // for PageRef
@@ -91,6 +92,7 @@ private:
     void finalizePage() override;
     void addAudioAttachment(const fs::path& filename) override;
     void setBgName(const std::string& name) override;
+    void setBgOrient(BackgroundOrientation bgorient) override;
     void setBgSolid(const PageType& bg, Color color) override;
     void setBgPixmap(bool attach, const fs::path& filename) override;
     void setBgPixmapCloned(size_t pageNr) override;

@@ -1,8 +1,8 @@
 #include "SaveHandler.h"
 
-#include <cinttypes>   // for PRIx32
-#include <cstdint>     // for uint32_t
-#include <cstdio>      // for sprintf, size_t
+#include <cinttypes>  // for PRIx32
+#include <cstdint>    // for uint32_t
+#include <cstdio>     // for sprintf, size_t
 
 #include <cairo.h>                  // for cairo_surface_t
 #include <gdk-pixbuf/gdk-pixbuf.h>  // for gdk_pixbuf_save
@@ -310,6 +310,7 @@ void SaveHandler::visitPage(XmlNode* root, ConstPageRef p, const Document* doc, 
     using xoj::xml_attrs::BackgroundType;
     using xoj::xml_attrs::Domain;
 
+    background->setAttrib(xoj::xml_attrs::BACKGROUND_ORIENTATION_STR, static_cast<int>(p->getBackgroundOrientation()));
     if (p->getBackgroundType().isPdfPage()) {
         /**
          * ATTENTION! The original xournal can only read the XML if the attributes are in the right order!
