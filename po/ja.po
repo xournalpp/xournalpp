@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-12-19 18:50+0000\n"
+"PO-Revision-Date: 2026-12-20 04:20\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
 "Language: ja_JP\n"
@@ -46,56 +46,56 @@ msgstr "アクティブなツールバーを削除しました。デフォルト
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "ツールバー設定 \"{1}\" が定義されています。コピーを作成して編集しますか？"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "Yes"
 msgstr "はい"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
 msgid "No"
 msgstr "いいえ"
 
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:854 ../src/core/control/Control.cpp:1914
 #: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:855
 msgid "Insert after current page"
 msgstr "現在のページの後に挿入"
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:856
 msgid "Insert at end"
 msgstr "最後に挿入"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "_Journal"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:859
 msgid "Paper B_ackground"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:860
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "PDF背景あり"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:863
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
 "Tip: You can select {2} to insert a PDF page."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:906
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "追加できるpdfページがありません。ドキュメントを再度開く必要があるかもしれません。"
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:920
 msgid "Unable to retrieve pdf page."
 msgstr "PDFページを取得できません。"
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1536
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -104,114 +104,114 @@ msgstr "Autosaveファイルを開かないでください。上書きされて�
 "Autosaveファイルを別のフォルダにコピーしてください。\n"
 "フォルダ {1} からのファイルは開けません。"
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1556
 #, c++-format
 msgid "file: {1}"
 msgstr "ファイル: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1599
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1611
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1650
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1664
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1682
 msgid "File version mismatch"
 msgstr "ファイルのバージョンが一致していません"
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1683
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "読み込まれるファイルにはこのバージョンの Xournal++で現在サポートされているものよりも新しいファイル形式のバージョンがあり、 正しくロードされない可能性があります それでも開きますか？"
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1706
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "PDF ファイルの読み込みエラー \"{1}\"\n"
 "{2}"
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1727
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1762
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1781
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1782
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1894
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "背景に設定されていたファイルが見つかりませんでした。ファイルが移動、名前の変更または削除された可能性があります。"
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1897
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "背景ファイル \"{1}\" が見つかりませんでした。ファイルの移動、名前の変更または削除された可能性があります。最後に確認された場所: \"{2}\""
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1907
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "提案された代替ファイル:\"{1}\""
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1912
 msgid "Select another PDF"
 msgstr "他のPDFを選択"
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1913
 msgid "Remove PDF Background"
 msgstr "PDFの背景を削除"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1917
 msgid "Use proposed PDF"
 msgstr "提案されたPDFを使用する"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1920
 msgid "Missing PDF background file"
 msgstr "PDF背景ファイルがありません"
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2049
 msgid "Select font"
 msgstr "フォントを選択"
 
-#: ../src/core/control/Control.cpp:2065
+#: ../src/core/control/Control.cpp:2068
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "色を選択"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2093
 msgid "Unsaved Document"
 msgstr "保存されていないドキュメント"
 
@@ -238,7 +238,7 @@ msgstr "保存"
 msgid "Discard"
 msgstr "破棄"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2359
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr ""
@@ -795,12 +795,12 @@ msgstr "ドキュメントが破損しています(ファイルにページが�
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "リクエストされた一時ファイルが添付ファイル {1} に見つかりませんでした"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "背景\"{1}\"を書き込めませんでした、 {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "背景\"{1}\"を書き込めませんでした。とにかく続行します。"
@@ -865,23 +865,23 @@ msgstr "Gladeファイル\"{1}\" の読み込みエラー (\"{2}\" を読み込�
 msgid "Double click to edit. CTRL + click to open."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:410
+#: ../src/core/gui/PageView.cpp:415
 #, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "録音した音声 {1} を再生できません"
 
-#: ../src/core/gui/PageView.cpp:993
+#: ../src/core/gui/PageView.cpp:998
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "読み込み中…"
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1055
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "ページ {1} までスクロール"
 
-#: ../src/core/gui/PageView.cpp:1052
+#: ../src/core/gui/PageView.cpp:1057
 msgid "Add missing page"
 msgstr "不足しているページを追加"
 
@@ -1095,7 +1095,7 @@ msgstr ""
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
-#: ../src/core/undo/RecognizerUndoAction.cpp:61
+#: ../src/core/undo/RecognizerUndoAction.cpp:59
 msgid "Shape Recognizer"
 msgstr "図形認識"
 
@@ -1173,21 +1173,21 @@ msgstr "LaTeXエディタのテーマ:"
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr "Xournal++をビルドした際にGtkSourceViewが無効になりました！いくつかのオプションは利用できません。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:166
 #, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "{1} でグローバルテンプレートファイルを開くことができません。存在していますか？"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
 msgid "Sample LaTeX file generated successfully."
 msgstr "サンプルのLaTeXファイルが作成されました。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:179
 #, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "エラー： {1}。{2} の内容を確認してください。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:190
 #, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr "エラー： {1} は通常のファイルではありません。LaTeXテンプレートファイルの設定を確認してください。 "
@@ -1978,8 +1978,8 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "コピー"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:344 ../src/core/model/Document.cpp:353
+#: ../src/core/model/Document.cpp:356
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr ""
