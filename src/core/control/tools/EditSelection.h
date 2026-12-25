@@ -320,6 +320,25 @@ private:
     void finalizeSelection();
 
     /**
+     * If the selection has been dropped outside of any page, move it back to its original page and position.
+     * Otherwise, make sure the view is that of the page the selection is on.
+     */
+    void moveBackIfOutsidePages();
+
+    /**
+     * (Re)initialize the selection with the given elements and geometry, without any pending transformation
+     * @param bounds Union of the bounding boxes of the elements
+     * @param snappingBounds Union of the snapping boxes of the elements
+     */
+    void setElements(InsertionOrder elts, const Range& bounds, const Range& snappingBounds);
+
+    /**
+     * Recompute the geometry of the selection from its elements. To be called whenever the size of an element changed.
+     * This applies any pending transformation to the elements.
+     */
+    void refreshBounds();
+
+    /**
      * Gets the PageView under the cursor
      */
     XojPageView* getPageViewUnderCursor();
