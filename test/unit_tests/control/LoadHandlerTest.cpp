@@ -25,6 +25,7 @@
 
 #include "control/xojfile/LoadHandler.h"
 #include "control/xojfile/SaveHandler.h"
+#include "model/BackgroundOrientation.h"
 #include "model/Element.h"
 #include "model/Image.h"
 #include "model/Link.h"
@@ -466,16 +467,23 @@ TEST(ControlLoadHandler, testPages) {
     auto doc = loadTestDocument(GET_TESTFILE(u8"load/pages.xopp"));
     ASSERT_TRUE(doc);
 
-    ASSERT_EQ(size_t{11}, doc->getPageCount());
+    ASSERT_EQ(size_t{13}, doc->getPageCount());
 
     // Check page dimensions
     constexpr double A4_WIDTH = 595.27559, A4_HEIGHT = 841.88976;
-    for (size_t i = 0; i < 10; ++i) {
+    for (size_t i = 0; i < 12; ++i) {
         EXPECT_DOUBLE_EQ(doc->getPage(i)->getWidth(), A4_WIDTH);
         EXPECT_DOUBLE_EQ(doc->getPage(i)->getHeight(), A4_HEIGHT);
     }
-    EXPECT_DOUBLE_EQ(doc->getPage(10)->getWidth(), 50.0);
-    EXPECT_DOUBLE_EQ(doc->getPage(10)->getHeight(), 50.0);
+    EXPECT_DOUBLE_EQ(doc->getPage(12)->getWidth(), 50.0);
+    EXPECT_DOUBLE_EQ(doc->getPage(12)->getHeight(), 50.0);
+
+    // Check background orientations
+    for (size_t i = 0; i < 10; ++i) {
+        EXPECT_EQ(doc->getPage(i)->getBackgroundOrientation(), BackgroundOrientation::UP);
+    }
+    EXPECT_EQ(doc->getPage(10)->getBackgroundOrientation(), BackgroundOrientation::RIGHT);
+    EXPECT_EQ(doc->getPage(11)->getBackgroundOrientation(), BackgroundOrientation::LEFT);
 }
 
 TEST(ControlLoadHandler, testPagesZipped) {
@@ -490,7 +498,7 @@ TEST(ControlLoadHandler, testPageType) {
     auto doc = loadTestDocument(GET_TESTFILE(u8"load/pages.xopp"));
     ASSERT_TRUE(doc);
 
-    ASSERT_EQ(size_t{11}, doc->getPageCount());
+    ASSERT_EQ(size_t{13}, doc->getPageCount());
 
     // Non-standard page types
     auto rightLined = PageType(PageTypeFormat::Lined);
@@ -508,10 +516,12 @@ TEST(ControlLoadHandler, testPageType) {
     checkPageType(doc.get(), 7, "p8", PageType(PageTypeFormat::IsoDotted));
     checkPageType(doc.get(), 8, "p9", PageType(PageTypeFormat::IsoGraph));
     checkPageType(doc.get(), 9, "p10", graphWithBorder);
-    checkPageType(doc.get(), 10, "p11", PageType(PageTypeFormat::Image));
+    checkPageType(doc.get(), 10, "p11", PageType(PageTypeFormat::Lined));
+    checkPageType(doc.get(), 11, "p12", PageType(PageTypeFormat::Lined));
+    checkPageType(doc.get(), 12, "p13", PageType(PageTypeFormat::Image));
 
-    EXPECT_TRUE(doc->getPage(10)->getBackgroundImage().isAttached());
-    EXPECT_EQ(doc->getPage(10)->getBackgroundImage().getFilepath().filename(), "pages.xopp.bg_1.png");
+    EXPECT_TRUE(doc->getPage(12)->getBackgroundImage().isAttached());
+    EXPECT_EQ(doc->getPage(12)->getBackgroundImage().getFilepath().filename(), "pages.xopp.bg_1.png");
 }
 
 TEST(ControlLoadHandler, testPageTypeZipped) {
