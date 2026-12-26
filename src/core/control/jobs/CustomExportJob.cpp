@@ -1,6 +1,7 @@
 #include "CustomExportJob.h"
 
 #include <memory>   // for unique_ptr
+#include <mutex>    // for unique_lock
 #include <utility>  // for move
 
 #include "control/Control.h"                   // for Control
@@ -64,7 +65,10 @@ void CustomExportJob::run() {
 
         pdfe->setExportBackground(parameters->backgroundType);
 
-        if (!pdfe->createPdf(this->filepath, parameters->pageRanges, parameters->progressiveMode)) {
+        if (pdfe->createPdf(this->filepath, parameters->pageRanges, parameters->progressiveMode)) {
+            auto lock = std::unique_lock(*doc);
+            doc->setLastPdfExportPath(this->filepath);
+        } else {
             this->errorMsg = pdfe->getLastError();
         }
 

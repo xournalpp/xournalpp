@@ -1,6 +1,7 @@
 #include "PdfExportJob.h"
 
 #include <memory>   // for unique_ptr, allocator
+#include <mutex>    // for unique_lock
 #include <string>   // for string
 #include <utility>  // for move
 
@@ -25,9 +26,13 @@ void PdfExportJob::run() {
     std::unique_ptr<XojPdfExport> pdfe = XojPdfExportFactory::createExport(doc, control->getProgressListener());
     doc->unlock_shared();
 
-    if (testFilepath(this->filepath) && !pdfe->createPdf(this->filepath, false)) {
-        // The path is valid but the export failed...
-        this->errorMsg = pdfe->getLastError();
+    if (testFilepath(this->filepath)) {
+        if (pdfe->createPdf(this->filepath, false)) {
+            auto lock = std::unique_lock(*doc);
+            doc->setLastPdfExportPath(this->filepath);
+        } else {
+            this->errorMsg = pdfe->getLastError();
+        }
     }
     if (control->getWindow()) {
         // Will show putative error message

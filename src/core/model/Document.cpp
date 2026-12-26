@@ -93,6 +93,7 @@ void Document::clearDocument(bool destroy) {
 
     this->filepath = fs::path{};
     this->pdfFilepath = fs::path{};
+    this->lastPdfExportPath.clear();
 }
 
 /**
@@ -107,6 +108,16 @@ void Document::setFilepath(fs::path filepath) { this->filepath = std::move(filep
 auto Document::getFilepath() const -> fs::path { return filepath; }
 
 auto Document::getPdfFilepath() const -> fs::path { return pdfFilepath; }
+
+void Document::setLastPdfExportPath(fs::path path) { this->lastPdfExportPath = std::move(path); }
+
+auto Document::suggestExportPath(const fs::path& lastSavePath, std::u8string_view defaultSaveName,
+                                 std::u8string_view defaultPdfName, bool pdf) const -> fs::path {
+    if (pdf && !lastPdfExportPath.empty() && lastPdfExportPath != pdfFilepath) {
+        return lastPdfExportPath;
+    }
+    return createSaveFoldername(lastSavePath) / createSaveFilename(PDF, defaultSaveName, defaultPdfName);
+}
 
 auto Document::createSaveFoldername(const fs::path& lastSavePath) const -> fs::path {
     if (!filepath.empty()) {

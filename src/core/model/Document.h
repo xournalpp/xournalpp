@@ -78,6 +78,9 @@ public:
     void setFilepath(fs::path filepath);
     fs::path getFilepath() const;
     fs::path getPdfFilepath() const;
+    void setLastPdfExportPath(fs::path path);
+    fs::path suggestExportPath(const fs::path& lastSavePath, std::u8string_view defaultSaveName,
+                               std::u8string_view defaultPdfName, bool pdf) const;
     fs::path createSaveFoldername(const fs::path& lastSavePath) const;
     fs::path createSaveFilename(DocumentType type, std::u8string_view defaultSaveName,
                                 std::u8string_view defaultPfdName = u8"", bool rethrowExceptions = false) const;
@@ -122,6 +125,7 @@ private:
 
     fs::path filepath;
     fs::path pdfFilepath;
+    fs::path lastPdfExportPath;
     bool attachPdf = false;
 
     Util::PathStorageMode pathStorageMode = Util::PathStorageMode::AS_RELATIVE_PATH;
