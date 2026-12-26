@@ -7,7 +7,8 @@
 #include <utility>    // for move
 #include <vector>     // for vector
 
-#include <gdk/gdk.h>  // for GdkEventKey
+#include <gdk/gdk.h>         // for GdkEventKey
+#include <gdk/gdkkeysyms.h>  // for GDK_KEY_Escape
 
 #include "control/Control.h"                          // for Control
 #include "control/ToolEnums.h"                        // for DRAWING_TYPE_ST...
@@ -18,6 +19,7 @@
 #include "control/shaperecognizer/ShapeRecognizer.h"  // for ShapeRecognizer
 #include "control/tools/InputHandler.h"               // for InputHandler::P...
 #include "control/tools/SnapToGridInputHandler.h"     // for SnapToGridInput...
+#include "gui/inputdevices/InputEvents.h"             // for KeyEvent
 #include "gui/inputdevices/PositionInputData.h"       // for PositionInputData
 #include "model/Document.h"                           // for Document
 #include "model/Element.h"
@@ -50,7 +52,145 @@ StrokeHandler::StrokeHandler(Control* control, const PageRef& page):
 
 StrokeHandler::~StrokeHandler() = default;
 
-auto StrokeHandler::onKeyPressEvent(const KeyEvent&) -> bool { return false; }
+auto StrokeHandler::onKeyPressEvent(const KeyEvent& event) -> bool {
+    if (this->liveShapeEdit && event.keyval == GDK_KEY_Escape) {
+        revertLiveShapeToFreehand();
+        return true;
+    }
+    return false;
+}
+
+void StrokeHandler::resetHoldToShapeTimer(const Point& pagePoint) {
+    if (this->liveShapeEdit || this->holdToShapeSuppressed || !this->stroke) {
+        return;
+    }
+    const Settings* settings = this->control->getSettings();
+    if (!settings->isHoldToShapeEnabled()) {
+        return;
+    }
+    if (this->control->getToolHandler()->getDrawingType() != DRAWING_TYPE_DEFAULT) {
+        return;
+    }
+    if (this->holdTimer && pagePoint.lineLengthTo(this->holdAnchorPoint) < HOLD_MOVE_THRESHOLD) {
+        return;
+    }
+    this->holdAnchorPoint = pagePoint;
+    this->holdTimer = g_timeout_add(settings->getHoldToShapeDelayMs(), &StrokeHandler::onHoldToShapeTimeout, this);
+}
+
+gboolean StrokeHandler::onHoldToShapeTimeout(gpointer data) {
+    auto* self = static_cast<StrokeHandler*>(data);
+    self->holdTimer.consume();
+
+    if (!self->stroke || self->liveShapeEdit) {
+        return G_SOURCE_REMOVE;
+    }
+    if (self->stroke->getPointCount() < 3) {
+        return G_SOURCE_REMOVE;
+    }
+
+    ShapeRecognizer reco;
+    auto recognized =
+            reco.recognizePatterns(self->stroke.get(), self->control->getSettings()->getStrokeRecognizerMinSize());
+    if (!recognized) {
+        return G_SOURCE_REMOVE;
+    }
+
+    recognized->setWidth(self->stroke->hasPressure() ? self->stroke->getAvgPressure() : self->stroke->getWidth());
+
+    Range dirty = Range(self->stroke->getBoundingBox()).unite(Range(recognized->getBoundingBox()));
+    dirty.addPadding(std::max(self->stroke->getWidth(), recognized->getWidth()) + 4.0);
+
+    LiveShapeEdit edit;
+    edit.basePoints = recognized->getPointVector();
+
+    if (edit.basePoints.size() == 2) {
+        const double d0 = edit.basePoints[0].lineLengthTo(self->holdAnchorPoint);
+        const double d1 = edit.basePoints[1].lineLengthTo(self->holdAnchorPoint);
+        if (d0 < d1) {
+            edit.lineFixedIdx = 1;
+            edit.lineMovingIdx = 0;
+        } else {
+            edit.lineFixedIdx = 0;
+            edit.lineMovingIdx = 1;
+        }
+    } else {
+        const auto bb = recognized->getBoundingBox();
+        edit.center = Point(bb.x + bb.width * 0.5, bb.y + bb.height * 0.5);
+        edit.anchorDist = std::max(5.0, self->holdAnchorPoint.lineLengthTo(edit.center));
+        edit.anchorAngle = std::atan2(self->holdAnchorPoint.y - edit.center.y, self->holdAnchorPoint.x - edit.center.x);
+        edit.isCircle = edit.basePoints.size() >= 16;
+    }
+
+    edit.shape = std::move(recognized);
+    self->liveShapeEdit = std::move(edit);
+    self->viewPool->dispatch(xoj::view::StrokeToolView::LIVE_PREVIEW_REQUEST, *self->liveShapeEdit->shape, dirty);
+    return G_SOURCE_REMOVE;
+}
+
+void StrokeHandler::updateLiveShape(const Point& currentPoint, bool snapAngle) {
+    if (!this->liveShapeEdit || !this->liveShapeEdit->shape || this->liveShapeEdit->basePoints.empty()) {
+        return;
+    }
+
+    auto& edit = *this->liveShapeEdit;
+    const Range oldRange(edit.shape->getBoundingBox());
+    std::vector<Point> updated = edit.basePoints;
+
+    if (updated.size() == 2) {
+        const Point fixed = updated[edit.lineFixedIdx];
+        Point target(currentPoint.x, currentPoint.y);
+        if (snapAngle) {
+            const double len = fixed.lineLengthTo(target);
+            constexpr double step = M_PI / 12.0;  // 15-degree increments
+            const double angle = std::round(std::atan2(target.y - fixed.y, target.x - fixed.x) / step) * step;
+            target.x = fixed.x + len * std::cos(angle);
+            target.y = fixed.y + len * std::sin(angle);
+        }
+        updated[edit.lineMovingIdx] = target;
+    } else {
+        const double dist = std::max(3.0, currentPoint.lineLengthTo(edit.center));
+        const double scale = std::clamp(dist / edit.anchorDist, 0.15, 10.0);
+        double dTheta = 0.0;
+        if (!edit.isCircle) {
+            const double curAngle = std::atan2(currentPoint.y - edit.center.y, currentPoint.x - edit.center.x);
+            dTheta = curAngle - edit.anchorAngle;
+            if (snapAngle) {
+                constexpr double step = M_PI / 12.0;
+                dTheta = std::round(dTheta / step) * step;
+            }
+        }
+        const double cosA = std::cos(dTheta);
+        const double sinA = std::sin(dTheta);
+        const double cx = edit.center.x;
+        const double cy = edit.center.y;
+
+        for (auto& pt: updated) {
+            const double dx = (pt.x - cx) * scale;
+            const double dy = (pt.y - cy) * scale;
+            pt.x = cx + dx * cosA - dy * sinA;
+            pt.y = cy + dx * sinA + dy * cosA;
+        }
+    }
+
+    edit.shape->setPointVector(std::move(updated));
+
+    Range dirty = oldRange.unite(Range(edit.shape->getBoundingBox()));
+    dirty.addPadding(edit.shape->getWidth() + 4.0);
+    this->viewPool->dispatch(xoj::view::StrokeToolView::LIVE_PREVIEW_REQUEST, *edit.shape, dirty);
+}
+
+void StrokeHandler::revertLiveShapeToFreehand() {
+    if (!this->liveShapeEdit || !this->stroke) {
+        return;
+    }
+    Range dirty = Range(this->liveShapeEdit->shape->getBoundingBox()).unite(Range(this->stroke->getBoundingBox()));
+    dirty.addPadding(std::max(this->liveShapeEdit->shape->getWidth(), this->stroke->getWidth()) + 4.0);
+    this->liveShapeEdit.reset();
+    this->holdToShapeSuppressed = true;
+    this->viewPool->dispatch(xoj::view::StrokeToolView::LIVE_PREVIEW_REQUEST, *this->stroke, dirty);
+}
+
 auto StrokeHandler::onKeyReleaseEvent(const KeyEvent&) -> bool { return false; }
 
 auto StrokeHandler::onMotionNotifyEvent(const PositionInputData& pos, double zoom) -> bool {
@@ -66,7 +206,14 @@ auto StrokeHandler::onMotionNotifyEvent(const PositionInputData& pos, double zoo
         return true;
     }
 
+    const Point pagePoint(pos.x / zoom, pos.y / zoom);
+    if (this->liveShapeEdit) {
+        updateLiveShape(pagePoint, pos.isShiftDown());
+        return true;
+    }
+
     stabilizer->processEvent(pos);
+    resetHoldToShapeTimer(pagePoint);
     return true;
 }
 
@@ -125,9 +272,17 @@ void StrokeHandler::drawSegmentTo(const Point& point) {
 }
 
 void StrokeHandler::onSequenceCancelEvent() {
+    this->holdTimer.cancel();
+    this->holdToShapeSuppressed = false;
+    Range cancelRange;
+    if (this->liveShapeEdit && this->liveShapeEdit->shape) {
+        cancelRange = Range(this->liveShapeEdit->shape->getBoundingBox());
+        cancelRange.addPadding(this->liveShapeEdit->shape->getWidth() + 4.0);
+    }
+    this->liveShapeEdit.reset();
     if (this->stroke) {
-        this->viewPool->dispatchAndClear(xoj::view::StrokeToolView::CANCELLATION_REQUEST,
-                                         Range(this->stroke->getBoundingBox()));
+        cancelRange = cancelRange.unite(Range(this->stroke->getBoundingBox()));
+        this->viewPool->dispatchAndClear(xoj::view::StrokeToolView::CANCELLATION_REQUEST, cancelRange);
         stroke.reset();
     }
 }
@@ -161,10 +316,16 @@ void StrokeHandler::finalizeStroke(double pressure) {
 }
 
 void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zoom) {
+    this->holdTimer.cancel();
     if (!stroke) {
+        this->liveShapeEdit.reset();
         return;
     }
-    finalizeStroke(pos.pressure);
+    if (this->liveShapeEdit) {
+        stroke->freeUnusedPointItems();
+    } else {
+        finalizeStroke(pos.pressure);
+    }
 
     Layer* layer = page->getSelectedLayer();
 
@@ -184,6 +345,13 @@ void StrokeHandler::onButtonReleaseEvent(const PositionInputData& pos, double zo
                 control->insertNewPage(currentPage + 1, true);
             }
         }
+    }
+
+    if (this->liveShapeEdit && this->liveShapeEdit->shape) {
+        auto committed = std::move(this->liveShapeEdit->shape);
+        this->liveShapeEdit.reset();
+        strokeRecognizerDetected(std::move(committed), layer);
+        return;
     }
 
     ToolHandler* h = control->getToolHandler();
@@ -257,6 +425,9 @@ void StrokeHandler::strokeRecognizerDetected(std::unique_ptr<Stroke> recognized,
 
 void StrokeHandler::onButtonPressEvent(const PositionInputData& pos, double zoom) {
     xoj_assert(!stroke);
+    this->holdTimer.cancel();
+    this->liveShapeEdit.reset();
+    this->holdToShapeSuppressed = false;
 
     this->buttonDownPoint.x = pos.x / zoom;
     this->buttonDownPoint.y = pos.y / zoom;

@@ -11,12 +11,15 @@
 
 #pragma once
 
-#include <memory>  // for unique_ptr
+#include <memory>    // for unique_ptr
+#include <optional>  // for optional
+#include <vector>    // for vector
 
 #include <gdk/gdk.h>  // for GdkEventKey
 
-#include "model/PageRef.h"  // for PageRef
-#include "model/Point.h"    // for Point
+#include "model/PageRef.h"          // for PageRef
+#include "model/Point.h"            // for Point
+#include "util/raii/GSourceURef.h"  // for GSourceURef
 
 #include "InputHandler.h"            // for InputHandler
 #include "SnapToGridInputHandler.h"  // for SnapToGridInputHandler
@@ -104,5 +107,27 @@ private:
 
     friend class StrokeStabilizer::Active;
 
+    struct LiveShapeEdit {
+        std::unique_ptr<Stroke> shape;
+        std::vector<Point> basePoints;
+        Point center;
+        double anchorDist = 1.0;
+        double anchorAngle = 0.0;
+        size_t lineFixedIdx = 0;
+        size_t lineMovingIdx = 1;
+        bool isCircle = false;
+    };
+
+    void resetHoldToShapeTimer(const Point& pagePoint);
+    void updateLiveShape(const Point& currentPoint, bool snapAngle);
+    void revertLiveShapeToFreehand();
+    static gboolean onHoldToShapeTimeout(gpointer data);
+
+    xoj::util::GSourceURef holdTimer;
+    Point holdAnchorPoint;
+    std::optional<LiveShapeEdit> liveShapeEdit;
+    bool holdToShapeSuppressed = false;
+
+    static constexpr double HOLD_MOVE_THRESHOLD = 4.0;
     static constexpr double MAX_WIDTH_VARIATION = 0.3;
 };
