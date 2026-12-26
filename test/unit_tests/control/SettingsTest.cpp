@@ -79,3 +79,30 @@ TEST(SettingsTest, testReadWrite) {
     };
     saveReloadTest(fs::temp_directory_path());
 }
+
+TEST(SettingsTest, testHoldToShapeSettings) {
+    const fs::path outPath = fs::temp_directory_path() / "xournalpp-test-units_Settings_holdToShape.xml";
+    if (fs::exists(outPath)) {
+        fs::remove(outPath);
+    }
+
+    Settings settings(outPath);
+    EXPECT_FALSE(settings.isHoldToShapeEnabled());
+    EXPECT_EQ(settings.getHoldToShapeDelayMs(), 600U);
+
+    settings.transactionStart();
+    settings.setHoldToShapeEnabled(true);
+    settings.setHoldToShapeDelayMs(50U);
+    EXPECT_EQ(settings.getHoldToShapeDelayMs(), 200U);
+    settings.setHoldToShapeDelayMs(5000U);
+    EXPECT_EQ(settings.getHoldToShapeDelayMs(), 2000U);
+    settings.setHoldToShapeDelayMs(750U);
+    settings.transactionEnd();
+
+    Settings loaded(outPath);
+    loaded.load();
+    EXPECT_TRUE(loaded.isHoldToShapeEnabled());
+    EXPECT_EQ(loaded.getHoldToShapeDelayMs(), 750U);
+
+    fs::remove(outPath);
+}

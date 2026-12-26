@@ -338,6 +338,12 @@ public:
     double getStrokeRecognizerMinSize() const;
     void setStrokeRecognizerMinSize(double value);
 
+    bool isHoldToShapeEnabled() const;
+    void setHoldToShapeEnabled(bool enabled);
+
+    unsigned int getHoldToShapeDelayMs() const;
+    void setHoldToShapeDelayMs(unsigned int delayMs);
+
     StylusCursorType getStylusCursorType() const;
     void setStylusCursorType(StylusCursorType stylusCursorType);
 
@@ -1073,6 +1079,12 @@ private:
      * Minimum size of stroke to detect shape
      */
     double strokeRecognizerMinSize{};
+
+    /// Recognize and live-edit shapes when holding the stylus stationary at the end of a stroke.
+    bool holdToShapeEnabled{};
+
+    /// Stationary hold duration in milliseconds before triggering Hold-to-Shape.
+    unsigned int holdToShapeDelayMs{};
 
     /// Touchscreens act like multi-touch-aware pens.
     bool touchDrawing{};

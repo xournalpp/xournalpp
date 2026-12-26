@@ -158,6 +158,8 @@ void Settings::loadDefault() {
     this->snapGridSize = DEFAULT_GRID_SIZE;
 
     this->strokeRecognizerMinSize = 40;
+    this->holdToShapeEnabled = false;
+    this->holdToShapeDelayMs = 600;
 
     this->touchDrawing = false;
     this->gtkTouchInertialScrolling = true;
@@ -631,6 +633,12 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
         this->snapGridTolerance = tempg_ascii_strtod(reinterpret_cast<const char*>(value), nullptr);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("strokeRecognizerMinSize")) == 0) {
         this->strokeRecognizerMinSize = tempg_ascii_strtod(reinterpret_cast<const char*>(value), nullptr);
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("holdToShapeEnabled")) == 0) {
+        this->holdToShapeEnabled = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("holdToShapeDelayMs")) == 0) {
+        this->holdToShapeDelayMs = std::clamp(
+                static_cast<unsigned int>(g_ascii_strtoull(reinterpret_cast<const char*>(value), nullptr, 10)), 200U,
+                2000U);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("touchDrawing")) == 0) {
         this->touchDrawing = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("gtkTouchInertialScrolling")) == 0) {
@@ -1150,6 +1158,8 @@ void Settings::save() {
     SAVE_DOUBLE_PROP(snapGridSize);
 
     SAVE_DOUBLE_PROP(strokeRecognizerMinSize);
+    SAVE_BOOL_PROP(holdToShapeEnabled);
+    SAVE_UINT_PROP(holdToShapeDelayMs);
 
     SAVE_BOOL_PROP(touchDrawing);
     SAVE_BOOL_PROP(gtkTouchInertialScrolling);
@@ -1664,6 +1674,25 @@ void Settings::setStrokeRecognizerMinSize(double value) {
     this->strokeRecognizerMinSize = value;
     save();
 };
+
+auto Settings::isHoldToShapeEnabled() const -> bool { return this->holdToShapeEnabled; }
+void Settings::setHoldToShapeEnabled(bool enabled) {
+    if (this->holdToShapeEnabled == enabled) {
+        return;
+    }
+    this->holdToShapeEnabled = enabled;
+    save();
+}
+
+auto Settings::getHoldToShapeDelayMs() const -> unsigned int { return this->holdToShapeDelayMs; }
+void Settings::setHoldToShapeDelayMs(unsigned int delayMs) {
+    const unsigned int clamped = std::clamp(delayMs, 200U, 2000U);
+    if (this->holdToShapeDelayMs == clamped) {
+        return;
+    }
+    this->holdToShapeDelayMs = clamped;
+    save();
+}
 
 auto Settings::getTouchDrawingEnabled() const -> bool { return this->touchDrawing; }
 
@@ -2438,8 +2467,8 @@ auto Settings::getDeviceClassForDevice(GdkDevice* device) const -> InputDeviceTy
     return this->getDeviceClassForDevice(gdk_device_get_name(device), gdk_device_get_source(device));
 }
 
-auto Settings::getDeviceClassForDevice(const string& deviceName, GdkInputSource deviceSource) const
-        -> InputDeviceTypeOption {
+auto Settings::getDeviceClassForDevice(const string& deviceName,
+                                       GdkInputSource deviceSource) const -> InputDeviceTypeOption {
     auto search = inputDeviceClasses.find(deviceName);
     if (search != inputDeviceClasses.end()) {
         return search->second.first;

@@ -183,6 +183,13 @@
     <property name="step-increment">1</property>
     <property name="page-increment">10</property>
   </object>
+  <object class="GtkAdjustment" id="adjustmentHoldToShapeDelay">
+    <property name="lower">200</property>
+    <property name="upper">2000</property>
+    <property name="value">600</property>
+    <property name="step-increment">50</property>
+    <property name="page-increment">100</property>
+  </object>
   <object class="GtkAdjustment" id="adjustmentStrokeSuccessiveTime">
     <property name="upper">1000</property>
     <property name="value">500</property>
@@ -5356,16 +5363,45 @@ Determination Radius: Radius at which modifiers will lock in until finished draw
                                   <object class="GtkBox">
                                     <property name="visible">True</property>
                                     <property name="can-focus">False</property>
+                                    <property name="orientation">vertical</property>
+                                    <property name="spacing">6</property>
                                     <property name="margin-start">12</property>
                                     <property name="margin-end">12</property>
+                                    <property name="margin-top">6</property>
                                     <property name="margin-bottom">8</property>
                                     <child>
-                                      <object class="GtkLabel">
-                                        <property name="name">lbStrokeRecognizerMinSize</property>
+                                      <object class="GtkBox">
                                         <property name="visible">True</property>
                                         <property name="can-focus">False</property>
-                                        <property name="margin-end">6</property>
-                                        <property name="label" translatable="yes">Minimum Stroke Size</property>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="name">lbStrokeRecognizerMinSize</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="margin-end">6</property>
+                                            <property name="label" translatable="yes">Minimum Stroke Size</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">0</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkSpinButton" id="spStrokeRecognizerMinSize">
+                                            <property name="name">spStrokeRecognizerMinSize</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="adjustment">adjustmentStrokeRecognizerMinSize</property>
+                                            <property name="climb-rate">2</property>
+                                            <property name="value">25</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">1</property>
+                                          </packing>
+                                        </child>
                                       </object>
                                       <packing>
                                         <property name="expand">False</property>
@@ -5374,18 +5410,59 @@ Determination Radius: Radius at which modifiers will lock in until finished draw
                                       </packing>
                                     </child>
                                     <child>
-                                      <object class="GtkSpinButton" id="spStrokeRecognizerMinSize">
-                                        <property name="name">spStrokeRecognizerMinSize</property>
+                                      <object class="GtkCheckButton" id="cbHoldToShapeEnabled">
+                                        <property name="label" translatable="yes">Hold stylus to recognize and edit shapes</property>
+                                        <property name="name">cbHoldToShapeEnabled</property>
                                         <property name="visible">True</property>
                                         <property name="can-focus">True</property>
-                                        <property name="adjustment">adjustmentStrokeRecognizerMinSize</property>
-                                        <property name="climb-rate">2</property>
-                                        <property name="value">25</property>
+                                        <property name="receives-default">False</property>
+                                        <property name="tooltip-text" translatable="yes">Pause briefly at the end of a freehand stroke to snap it into a shape, then drag to resize or rotate before lifting the stylus.</property>
+                                        <property name="draw-indicator">True</property>
                                       </object>
                                       <packing>
                                         <property name="expand">False</property>
                                         <property name="fill">True</property>
                                         <property name="position">1</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="name">lbHoldToShapeDelay</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="margin-end">6</property>
+                                            <property name="label" translatable="yes">Hold delay (ms)</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">0</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkSpinButton" id="spHoldToShapeDelay">
+                                            <property name="name">spHoldToShapeDelay</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="adjustment">adjustmentHoldToShapeDelay</property>
+                                            <property name="climb-rate">50</property>
+                                            <property name="value">600</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">1</property>
+                                          </packing>
+                                        </child>
+                                      </object>
+                                      <packing>
+                                        <property name="expand">False</property>
+                                        <property name="fill">True</property>
+                                        <property name="position">2</property>
                                       </packing>
                                     </child>
                                   </object>
