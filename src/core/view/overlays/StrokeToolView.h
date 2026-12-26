@@ -52,6 +52,14 @@ public:
     } STROKE_REPLACEMENT_REQUEST = {};
     virtual void on(StrokeReplacementRequest, const Stroke& newStroke);
 
+    /**
+     * @brief Replace the previewed stroke in-place and schedule a repaint of dirtyRange
+     *        without finalizing or deleting the tool view.
+     */
+    static constexpr struct LivePreviewRequest {
+    } LIVE_PREVIEW_REQUEST = {};
+    void on(LivePreviewRequest, const Stroke& newStroke, const Range& dirtyRange);
+
     static constexpr struct CancellationRequest {
     } CANCELLATION_REQUEST = {};
     void deleteOn(CancellationRequest, const Range& rg);
