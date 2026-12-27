@@ -200,6 +200,9 @@ void SaveHandler::visitLayer(XmlNode* page, const Layer* l) {
     if (l->hasName()) {
         layer->setAttrib(xoj::xml_attrs::NAME_STR, l->getName().c_str());
     }
+    if (!l->isVisible()) {
+        layer->setAttrib(xoj::xml_attrs::VISIBLE_STR, xoj::xml_values::FALSE_STR);
+    }
 
     for (const auto& e: l->getElementsView()) {
         if (e->getType() == ELEMENT_STROKE) {
@@ -381,6 +384,8 @@ void SaveHandler::visitPage(XmlNode* root, ConstPageRef p, const Document* doc, 
         writeSolidBackground(background, p);
     }
 
+    writeBackgroundVisibility(background, p);
+
     // no layer, but we need to write one layer, else the old Xournal cannot read the file
     if (p->getLayerCount() == 0) {
         auto* layer = new XmlNode(TAG_NAMES[TagType::LAYER]);
@@ -409,6 +414,12 @@ void SaveHandler::writeSolidBackground(XmlNode* background, ConstPageRef p) {
 void SaveHandler::writeBackgroundName(XmlNode* background, ConstPageRef p) {
     if (p->backgroundHasName()) {
         background->setAttrib(xoj::xml_attrs::NAME_STR, p->getBackgroundName());
+    }
+}
+
+void SaveHandler::writeBackgroundVisibility(XmlNode* background, ConstPageRef p) {
+    if (!p->isLayerVisible(0)) {
+        background->setAttrib(xoj::xml_attrs::VISIBLE_STR, xoj::xml_values::FALSE_STR);
     }
 }
 

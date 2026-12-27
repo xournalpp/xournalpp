@@ -112,6 +112,15 @@ void LoadHandler::finalizePage() {
     if (this->page->getLayerCount() == 0) {
         this->page->addLayer(new Layer{});
     }
+
+    // Select the topmost visible layer, so that the user does not draw on a hidden layer
+    for (Layer::Index id = this->page->getLayerCount(); id > 0; id--) {
+        if (this->page->isLayerVisible(id)) {
+            this->page->setSelectedLayerId(id);
+            break;
+        }
+    }
+
     // this->pages already holds a reference to the page
     this->page.reset();
 }
@@ -184,6 +193,8 @@ void LoadHandler::setBgName(const std::string& name) {
     xoj_assert(!name.empty());
     this->page->setBackgroundName(name);
 }
+
+void LoadHandler::setBgVisible(bool visible) { this->page->setLayerVisible(0, visible); }
 
 void LoadHandler::setBgSolid(const PageType& bg, Color color) {
     this->page->setBackgroundType(bg);
@@ -288,9 +299,10 @@ void LoadHandler::loadBgPdf(bool attach, const fs::path& filename) {
     this->pdfFilenameParsed = true;
 }
 
-void LoadHandler::addLayer(const std::optional<std::string_view>& name) {
+void LoadHandler::addLayer(const std::optional<std::string_view>& name, bool visible) {
     xoj_assert(!this->layer);
     this->layer = std::make_unique<Layer>();
+    this->layer->setVisible(visible);
 
     if (name) {
         this->layer->setName(std::string{*name});

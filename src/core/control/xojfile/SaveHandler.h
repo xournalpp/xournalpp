@@ -71,6 +71,7 @@ protected:
     virtual void writeSolidBackground(XmlNode* background, ConstPageRef p);
     virtual void writeAudio(XmlNode* node, const AudioContent& audio);
     virtual void writeBackgroundName(XmlNode* background, ConstPageRef p);
+    virtual void writeBackgroundVisibility(XmlNode* background, ConstPageRef p);
 
 protected:
     std::unique_ptr<XmlNode> root{};

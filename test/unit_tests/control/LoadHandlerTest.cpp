@@ -569,6 +569,54 @@ TEST(ControlLoadHandler, testLayerZipped) {
     checkLayer(page, 2, std::nullopt, "l3");
 }
 
+template <class Handler>
+static auto saveAndReload(Document* doc, const fs::path& filename) -> std::unique_ptr<Document> {
+    const fs::path outPath = fs::temp_directory_path() / filename;
+    EXPECT_FALSE(fs::exists(outPath));
+    DeleteFileUponReturn safeguard(outPath);
+
+    Handler saver;
+    saver.prepareSave(doc, outPath);
+    saver.saveTo(outPath);
+    return loadTestDocument(outPath);
+}
+
+TEST(ControlLoadHandler, testLayerVisibility) {
+    // Visibility of the background and the layers
+    using Visibility = std::vector<bool>;
+    auto getVisibility = [](const XojPage& page) {
+        Visibility res;
+        for (Layer::Index id = 0; id <= page.getLayerCount(); id++) {
+            res.push_back(page.isLayerVisible(id));
+        }
+        return res;
+    };
+    auto checkDocument = [&](Document* doc) {
+        ASSERT_TRUE(doc);
+        ASSERT_EQ(doc->getPageCount(), 3);
+        EXPECT_EQ(getVisibility(*doc->getPage(0)), (Visibility{false, false, true, false}));
+        EXPECT_EQ(getVisibility(*doc->getPage(1)), (Visibility{true, false, false}));
+        EXPECT_EQ(getVisibility(*doc->getPage(2)), (Visibility{true, true, true}));
+
+        // The topmost visible layer is selected, or the topmost one if all are hidden
+        EXPECT_EQ(doc->getPage(0)->getSelectedLayerId(), 2);
+        EXPECT_EQ(doc->getPage(1)->getSelectedLayerId(), 2);
+        EXPECT_EQ(doc->getPage(2)->getSelectedLayerId(), 2);
+    };
+
+    auto doc = loadTestDocument(GET_TESTFILE(u8"load/layerVisibility.xopp"));
+    checkDocument(doc.get());
+    checkDocument(saveAndReload<SaveHandler>(doc.get(), "xournalpp-test-units_layerVisibility.xopp").get());
+
+    const XojPage copy(*doc->getPage(0));
+    EXPECT_EQ(getVisibility(copy), (Visibility{false, false, true, false}));
+
+    // Xournal rejects files with unknown attributes in the background tag, but ignores those in the layer tag
+    auto exported = saveAndReload<XojExportHandler>(doc.get(), "xournalpp-test-units_layerVisibility.xoj");
+    ASSERT_TRUE(exported);
+    EXPECT_EQ(getVisibility(*exported->getPage(0)), (Visibility{true, false, true, false}));
+}
+
 TEST(ControlLoadHandler, testStrokes) {
     auto doc = loadTestDocument(GET_TESTFILE(u8"load/strokes.xopp"));
     ASSERT_TRUE(doc);

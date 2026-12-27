@@ -258,6 +258,9 @@ void XmlParser::parseBackgroundTag(const XmlParserHelper::AttributeMap& attribut
     if (name) {
         this->builder.setBgName(std::string{*name});
     }
+    if (const auto visible = XmlParserHelper::getAttrib<bool>(xoj::xml_attrs::VISIBLE_STR, attributeMap)) {
+        this->builder.setBgVisible(*visible);
+    }
     if (optType) {
         switch (*optType) {
             case BackgroundType::SOLID:
@@ -336,8 +339,9 @@ void XmlParser::parseBgPdf(const XmlParserHelper::AttributeMap& attributeMap) {
 
 void XmlParser::parseLayerTag(const XmlParserHelper::AttributeMap& attributeMap) {
     const auto name = XmlParserHelper::getAttrib<std::string_view>(xoj::xml_attrs::NAME_STR, attributeMap);
+    const auto visible = XmlParserHelper::getAttrib<bool>(xoj::xml_attrs::VISIBLE_STR, attributeMap);
 
-    this->builder.addLayer(name);
+    this->builder.addLayer(name, visible.value_or(true));
 }
 
 void XmlParser::parseTimestampTag(const XmlParserHelper::AttributeMap& attributeMap) {

@@ -67,3 +67,7 @@ void XojExportHandler::writeAudio(XmlNode* node, const AudioContent& audio) {
 void XojExportHandler::writeBackgroundName(XmlNode* background, ConstPageRef p) {
     // Do nothing since background name is not supported by Xournal
 }
+
+void XojExportHandler::writeBackgroundVisibility(XmlNode* background, ConstPageRef p) {
+    // Do nothing since Xournal rejects files with unknown background attributes
+}

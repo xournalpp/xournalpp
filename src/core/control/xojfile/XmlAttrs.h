@@ -27,7 +27,8 @@ constexpr auto WIDTH_STR = u8"width";  // also in stroke
 constexpr auto HEIGHT_STR = u8"height";
 
 // background
-constexpr auto NAME_STR = u8"name";  // also in layer
+constexpr auto NAME_STR = u8"name";        // also in layer
+constexpr auto VISIBLE_STR = u8"visible";  // also in layer
 constexpr auto TYPE_STR = u8"type";
 constexpr auto STYLE_STR = u8"style";  // also in stroke
 constexpr auto CONFIG_STR = u8"config";

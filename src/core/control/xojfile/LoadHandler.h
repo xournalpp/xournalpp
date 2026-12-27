@@ -91,12 +91,13 @@ private:
     void finalizePage() override;
     void addAudioAttachment(const fs::path& filename) override;
     void setBgName(const std::string& name) override;
+    void setBgVisible(bool visible) override;
     void setBgSolid(const PageType& bg, Color color) override;
     void setBgPixmap(bool attach, const fs::path& filename) override;
     void setBgPixmapCloned(size_t pageNr) override;
     void setBgPdf(size_t pageno) override;
     void loadBgPdf(bool attach, const fs::path& filename) override;
-    void addLayer(const std::optional<std::string_view>& name) override;
+    void addLayer(const std::optional<std::string_view>& name, bool visible) override;
     void finalizeLayer() override;
     void addStroke(StrokeTool tool, Color color, double width, int fill, StrokeCapStyle capStyle,
                    const LineStyle& lineStyle, fs::path filename, size_t timestamp) override;
