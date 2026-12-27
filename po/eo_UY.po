@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 18:50+0000\n"
-"PO-Revision-Date: 2026-12-20 04:20\n"
+"POT-Creation-Date: 2026-12-24 10:39+0000\n"
+"PO-Revision-Date: 2026-12-27 04:21\n"
 "Last-Translator: \n"
 "Language-Team: Esperanto\n"
 "Language: eo_UY\n"
@@ -23,79 +23,79 @@ msgid "Audio folder not set or invalid! Recording won't work!\n"
 msgstr "La sondosierujo estas ne agordita aŭ ne valida! Registrado ne funkcios!\n"
 "Bonvolu agordi la sondosierujon ĉe «Agordoj > Sonregistrado»"
 
-#: ../src/core/control/Control.cpp:235
+#: ../src/core/control/Control.cpp:236
 #, c++-format
 msgid "Filesystem error: {1}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:247
+#: ../src/core/control/Control.cpp:248
 #, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:299
+#: ../src/core/control/Control.cpp:300
 msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:592
+#: ../src/core/control/Control.cpp:594
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:612
+#: ../src/core/control/Control.cpp:614
 #, c++-format
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "La ilobreta agordo «{1}» estas antaŭdifinita; ĉu krei kopion modifotan?"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:617 ../src/core/control/Control.cpp:1688
 msgid "Yes"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:617 ../src/core/control/Control.cpp:1688
 msgid "No"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:854 ../src/core/control/Control.cpp:1914
-#: ../src/core/control/Control.cpp:2281
+#: ../src/core/control/Control.cpp:856 ../src/core/control/Control.cpp:1922
+#: ../src/core/control/Control.cpp:2280
 msgid "Cancel"
 msgstr "Nuligi"
 
-#: ../src/core/control/Control.cpp:855
+#: ../src/core/control/Control.cpp:857
 msgid "Insert after current page"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:858
 msgid "Insert at end"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:859
+#: ../src/core/control/Control.cpp:861
 msgid "_Journal"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:859
+#: ../src/core/control/Control.cpp:861
 msgid "Paper B_ackground"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:862
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "Kun PDF-fono"
 
-#: ../src/core/control/Control.cpp:863
+#: ../src/core/control/Control.cpp:865
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
 "Tip: You can select {2} to insert a PDF page."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:906
+#: ../src/core/control/Control.cpp:908
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "Neniu postgluebla PDF-paĝo. Eble necesas remalfermi la dokumenton."
 
-#: ../src/core/control/Control.cpp:920
+#: ../src/core/control/Control.cpp:922
 msgid "Unable to retrieve pdf page."
 msgstr "Ne eblas akiri PDF-paĝon."
 
-#: ../src/core/control/Control.cpp:1536
+#: ../src/core/control/Control.cpp:1544
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -104,140 +104,140 @@ msgstr "Ne malfermu aŭtomate konservitajn dosierojn. Ili estas superskribotaj!\
 "Kopiu la dosierojn en alian dosierujon.\n"
 "Dosieroj en la dosierujo {1} estas nemalfermendaj."
 
-#: ../src/core/control/Control.cpp:1556
+#: ../src/core/control/Control.cpp:1564
 #, c++-format
 msgid "file: {1}"
 msgstr "dosiero: {1}"
 
-#: ../src/core/control/Control.cpp:1599
+#: ../src/core/control/Control.cpp:1607
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1611
+#: ../src/core/control/Control.cpp:1619
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1650
+#: ../src/core/control/Control.cpp:1658
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1664
+#: ../src/core/control/Control.cpp:1672
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1682
+#: ../src/core/control/Control.cpp:1690
 msgid "File version mismatch"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1683
+#: ../src/core/control/Control.cpp:1691
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "La versio de la ŝargata dosiero estas pli nova ol tiuj, kiuj estas subtenataj de ĉi tiu versio de Xournal++; tial, la dosiero eble misŝargiĝos. Ĉu malfermi malgraŭ tio?"
 
-#: ../src/core/control/Control.cpp:1706
+#: ../src/core/control/Control.cpp:1714
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1727
+#: ../src/core/control/Control.cpp:1735
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1762
+#: ../src/core/control/Control.cpp:1770
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1781
+#: ../src/core/control/Control.cpp:1789
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1782
+#: ../src/core/control/Control.cpp:1790
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1902
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1897
+#: ../src/core/control/Control.cpp:1905
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1907
+#: ../src/core/control/Control.cpp:1915
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "Proponita anstataŭiga dosiero: «{1}»"
 
-#: ../src/core/control/Control.cpp:1912
+#: ../src/core/control/Control.cpp:1920
 msgid "Select another PDF"
 msgstr "Elekti alian PDF"
 
-#: ../src/core/control/Control.cpp:1913
+#: ../src/core/control/Control.cpp:1921
 msgid "Remove PDF Background"
 msgstr "Forviŝi PDF-fonon"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1925
 msgid "Use proposed PDF"
 msgstr "Uzi proponitan PDF"
 
-#: ../src/core/control/Control.cpp:1920
+#: ../src/core/control/Control.cpp:1928
 msgid "Missing PDF background file"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2049
+#: ../src/core/control/Control.cpp:2048
 msgid "Select font"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:2068
+#: ../src/core/control/Control.cpp:2067
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "Elekti koloron"
 
-#: ../src/core/control/Control.cpp:2093
+#: ../src/core/control/Control.cpp:2092
 msgid "Unsaved Document"
 msgstr "Nekonservita dokumento"
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2273
 msgid "Document file was removed."
 msgstr "Dokumenta dosiero estis forigita."
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2273
 msgid "This document is not saved yet."
 msgstr "Ĉi tiu dokumento estas ankoraŭ ne konservita."
 
-#: ../src/core/control/Control.cpp:2276
+#: ../src/core/control/Control.cpp:2275
 msgid "Save As..."
 msgstr "Konservi kiel..."
 
-#: ../src/core/control/Control.cpp:2276 ../src/core/control/jobs/SaveJob.cpp:25
+#: ../src/core/control/Control.cpp:2275 ../src/core/control/jobs/SaveJob.cpp:25
 #: ../src/core/gui/dialog/PageTemplateDialog.cpp:136
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:73
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
 msgid "Save"
 msgstr "Konservi"
 
-#: ../src/core/control/Control.cpp:2279
+#: ../src/core/control/Control.cpp:2278
 msgid "Discard"
 msgstr "Forĵeti"
 
-#: ../src/core/control/Control.cpp:2359
+#: ../src/core/control/Control.cpp:2358
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr ""
@@ -278,21 +278,21 @@ msgstr "stirstangeto"
 msgid "tablet pad"
 msgstr "desegna tabuleto"
 
-#: ../src/core/control/ExportHelper.cpp:64
+#: ../src/core/control/ExportHelper.cpp:62
 msgid "Image file successfully created"
 msgstr "Bildodosiero sukcese kreiĝis"
 
-#: ../src/core/control/ExportHelper.cpp:77
+#: ../src/core/control/ExportHelper.cpp:75
 #: ../src/core/control/jobs/BaseExportJob.cpp:25
 msgid "Do not overwrite the background PDF! This will cause errors!"
 msgstr "Ne superskribu la fonan PDF! Tio kaŭzus erarojn!"
 
-#: ../src/core/control/ExportHelper.cpp:81
+#: ../src/core/control/ExportHelper.cpp:79
 #, c++-format
 msgid "The check for overwriting the background failed with: {1}"
 msgstr ""
 
-#: ../src/core/control/ExportHelper.cpp:101
+#: ../src/core/control/ExportHelper.cpp:99
 msgid "PDF file successfully created"
 msgstr "PDF-dosiero sukcese kreiĝis"
 
@@ -323,7 +323,7 @@ msgid "Could not load LaTeX PDF file"
 msgstr "Ne eblis ŝargi la LaTeX-PDF-dosieron"
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
-#: ../src/core/control/XournalMain.cpp:231
+#: ../src/core/control/XournalMain.cpp:214
 #: ../src/core/control/xojfile/LoadHandler.cpp:262
 #: ../src/core/control/xojfile/LoadHandler.cpp:281
 #, c++-format
@@ -345,57 +345,57 @@ msgstr "PDF-fono mankas"
 msgid "Running print operation failed with {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:124
+#: ../src/core/control/XournalMain.cpp:110
 #, c++-format
 msgid "Failed to delete file: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:126
+#: ../src/core/control/XournalMain.cpp:112
 msgid "Please delete the file manually"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:138
+#: ../src/core/control/XournalMain.cpp:124
 msgid "Xournal++ crashed last time. Would you like to restore the last edited file?"
 msgstr "Xournal++ kolapsis lastatempe. Ĉu restaŭri la laste redaktitan dosieron?"
 
-#: ../src/core/control/XournalMain.cpp:141
+#: ../src/core/control/XournalMain.cpp:127
 msgid "Recovery file detected"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:128
 msgid "Delete file"
 msgstr "Forviŝi dosieron"
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:128
 msgid "Restore file"
 msgstr "Restaŭri dosieron"
 
-#: ../src/core/control/XournalMain.cpp:162
+#: ../src/core/control/XournalMain.cpp:147
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:177
+#: ../src/core/control/XournalMain.cpp:162
 #, c++-format
 msgid "Error loading document: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:210
+#: ../src/core/control/XournalMain.cpp:193
 #, c++-format
 msgid "Error exporting image: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:239
+#: ../src/core/control/XournalMain.cpp:222
 #, c++-format
 msgid "Error saving document: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:269
+#: ../src/core/control/XournalMain.cpp:252
 #, c++-format
 msgid "Error exporting PDF: {1}"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:375
+#: ../src/core/control/XournalMain.cpp:358
 #, c++-format
 msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
@@ -410,81 +410,80 @@ msgstr "<span foreground='red' size='x-large'>Mankas la necesa fasada dosiero:\n
 "  Ne en «PATH»\n"
 "  Ne en {2}"
 
-#: ../src/core/control/XournalMain.cpp:380
+#: ../src/core/control/XournalMain.cpp:363
 msgid "\n\n"
 "Will now attempt to run without this file."
 msgstr "\n\n"
 "Nun provos ruliĝi sen ĉi tiu dosiero."
 
-#: ../src/core/control/XournalMain.cpp:402
-#: ../src/core/control/XournalMain.cpp:463
-msgid "Sorry, Xournal++ can only open one file at once.\n"
-"Others are ignored."
-msgstr "Bedaŭrinde, Xournal++ povas malfermi nur unu dosieron samtempe.\n"
-"Aliaj estas ignorataj."
-
-#: ../src/core/control/XournalMain.cpp:413
+#: ../src/core/control/XournalMain.cpp:421
 #, c++-format
 msgid "File {1} does not exist."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:417
+#: ../src/core/control/XournalMain.cpp:425
 #, c++-format
 msgid "Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
 "Consider copying the file to a local directory."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:619
+#: ../src/core/control/XournalMain.cpp:496
+msgid "Sorry, Xournal++ can only open one file at once.\n"
+"Others are ignored."
+msgstr "Bedaŭrinde, Xournal++ povas malfermi nur unu dosieron samtempe.\n"
+"Aliaj estas ignorataj."
+
+#: ../src/core/control/XournalMain.cpp:667
 msgid "Jump to Page (first Page: 1)"
 msgstr "Salti al paĝo (unua paĝo: 1)"
 
-#: ../src/core/control/XournalMain.cpp:623
+#: ../src/core/control/XournalMain.cpp:671
 msgid "Get version of xournalpp"
 msgstr "Havigi version de xournalpp"
 
-#: ../src/core/control/XournalMain.cpp:625
+#: ../src/core/control/XournalMain.cpp:673
 msgid "Disable audio for this session"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:627
+#: ../src/core/control/XournalMain.cpp:675
 msgid "Open PDF in attach mode\n"
 "                                       Ignored if no PDF file is specified."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:631
+#: ../src/core/control/XournalMain.cpp:679
 msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:636
+#: ../src/core/control/XournalMain.cpp:684
 #, c++-format
 msgid "Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
 "                                       No effect without -p/--create-pdf=foo.pdf"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:645
+#: ../src/core/control/XournalMain.cpp:693
 msgid "Export FILE as PDF"
 msgstr "Elporti dosieron kiel PDF"
 
-#: ../src/core/control/XournalMain.cpp:648
+#: ../src/core/control/XournalMain.cpp:696
 msgid "Export FILE as image files (one per page)\n"
 "                                       Guess the output format from the extension of IMGFILE\n"
 "                                       Supported formats: .png, .svg"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:654
+#: ../src/core/control/XournalMain.cpp:702
 msgid "Export without background\n"
 "                                       The exported file has transparent or white background,\n"
 "                                       depending on what its format supports\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:659
+#: ../src/core/control/XournalMain.cpp:707
 msgid "Export without ruling\n"
 "                                       The exported file has no paper ruling\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:664
+#: ../src/core/control/XournalMain.cpp:712
 msgid "Export layers progressively\n"
 "                                       In PDF export, Render layers progressively one by one.\n"
 "                                       This results in N export pages per page with N layers,\n"
@@ -492,38 +491,38 @@ msgid "Export layers progressively\n"
 "                                       The resulting PDF file can be used for a presentation.\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:673
+#: ../src/core/control/XournalMain.cpp:721
 msgid "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:678
+#: ../src/core/control/XournalMain.cpp:726
 msgid "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:682
+#: ../src/core/control/XournalMain.cpp:730
 msgid "Set DPI for PNG exports. Default is 300\n"
 "                                       No effect without -i/--create-img=foo.png"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:686
+#: ../src/core/control/XournalMain.cpp:734
 msgid "Set page width for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:691
+#: ../src/core/control/XournalMain.cpp:739
 msgid "Set page height for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --export-png-width is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:699
+#: ../src/core/control/XournalMain.cpp:747
 msgid "Advanced export options"
 msgstr "Altnivelaj opcioj pri elportado"
 
-#: ../src/core/control/XournalMain.cpp:700
+#: ../src/core/control/XournalMain.cpp:748
 msgid "Display advanced export options"
 msgstr "Montri komplikajn opciojn pri elportado"
 
@@ -557,7 +556,7 @@ msgstr "Malsukcesis trovi dosierlokon pro la jena eraro:\n"
 msgid "Custom Export"
 msgstr "Adaptite elporti"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:52
+#: ../src/core/control/jobs/CustomExportJob.cpp:53
 #: ../src/core/control/jobs/SaveJob.cpp:138
 #, c++-format
 msgid "Save file error: {1}"
@@ -2243,23 +2242,23 @@ msgstr ""
 msgid "Error code {1}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:124
+#: ../src/util/PathUtil.cpp:141
 #, c++-format
 msgid "Could not open file: {1}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:131
+#: ../src/util/PathUtil.cpp:148
 #, c++-format
 msgid "Error reading \"{1}\":\n"
 "{2}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:449
+#: ../src/util/PathUtil.cpp:466
 #, c++-format
 msgid "xournalpp-{1}"
 msgstr "xournalpp-{1}"
 
-#: ../src/util/PathUtil.cpp:458
+#: ../src/util/PathUtil.cpp:475
 #, c++-format
 msgid "Could not create folder: {1}\n"
 "Failed with error: {2}"
