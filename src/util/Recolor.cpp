@@ -74,9 +74,7 @@ public:
         const double tr2 = std::min({r, g, b});
         const double alpha = 1.0 - tr1 * negalphDark - tr2 * negalphLight;
 
-        auto channel = [&](unsigned int k) {
-            return toByte(tr1 * hDark[k] + tr2 * hLight[k] + (l + su * h[k]));
-        };
+        auto channel = [&](unsigned int k) { return toByte(tr1 * hDark[k] + tr2 * hLight[k] + (l + su * h[k])); };
         return ColorU8{channel(0), channel(1), channel(2), toByte(alpha)};
     }
 
@@ -90,8 +88,7 @@ private:
 };
 }  // namespace
 
-Recolor::Recolor(const ColorU8& light, const ColorU8& dark, bool keepHue):
-        dark(dark), light(light), keepHue(keepHue) {
+Recolor::Recolor(const ColorU8& light, const ColorU8& dark, bool keepHue): dark(dark), light(light), keepHue(keepHue) {
     recalcDiffAndOff();
 }
 
@@ -198,8 +195,7 @@ void Recolor::recolorCurrentCairoRegion(cairo_t* cr) const {
                 for (int x = px1; x < px2; ++x) {
                     const uint32_t pixel = row[x];
                     const ColorU8 converted = converter.convert(((pixel >> 16) & 0xff) / 255.0,
-                                                                ((pixel >> 8) & 0xff) / 255.0,
-                                                                (pixel & 0xff) / 255.0);
+                                                                ((pixel >> 8) & 0xff) / 255.0, (pixel & 0xff) / 255.0);
                     row[x] = (uint32_t(converted.alpha) << 24) | (uint32_t(converted.red) << 16) |
                              (uint32_t(converted.green) << 8) | uint32_t(converted.blue);
                 }
