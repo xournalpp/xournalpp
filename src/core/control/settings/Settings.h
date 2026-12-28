@@ -28,12 +28,13 @@
 #include "model/Font.h"                          // for XojFont
 #include "util/Color.h"                          // for Color
 
-#include "LatexSettings.h"      // for LatexSettings
-#include "RecolorParameters.h"  // for RecolorParameters
-#include "SettingsEnums.h"      // for InputDeviceTypeOption
-#include "ViewModes.h"          // for ViewModes
-#include "config-features.h"    // for ENABLE_AUDIO
-#include "filesystem.h"         // for path
+#include "LatexSettings.h"         // for LatexSettings
+#include "PageTemplateSettings.h"  // for PageTemplateSettings
+#include "RecolorParameters.h"     // for RecolorParameters
+#include "SettingsEnums.h"         // for InputDeviceTypeOption
+#include "ViewModes.h"             // for ViewModes
+#include "config-features.h"       // for ENABLE_AUDIO
+#include "filesystem.h"            // for path
 
 #ifdef ENABLE_AUDIO
 #include <portaudiocpp/PortAudioCpp.hxx>  // for PaDeviceIndex
@@ -102,7 +103,8 @@ private:
 
 class Settings {
 public:
-    /*[[implicit]]*/ Settings(fs::path filepath);
+    explicit Settings(fs::path savePath);
+    Settings(fs::path savePath, fs::path loadPath);
     Settings(const Settings& settings) = delete;
     void operator=(const Settings& settings) = delete;
     virtual ~Settings();
@@ -184,6 +186,13 @@ public:
     double getZoomStepScroll() const;
 
     /**
+     * Whether to force zoom to fit on loading document
+     */
+    void setForceZoomToFitOnLoad(bool force);
+    bool getForceZoomToFitOnLoad() const;
+
+
+    /**
      * Sets the screen resolution in DPI
      */
     void setDisplayDpi(int dpi);
@@ -241,6 +250,9 @@ public:
 
     void setShowPairedPages(bool showPairedPages);
     bool isShowPairedPages() const;
+
+    void setShowPageShadow(bool showPageShadow);
+    bool isShowPageShadow() const;
 
     void setPresentationMode(bool presentationMode);
     bool isPresentationMode() const;
@@ -409,9 +421,8 @@ public:
     bool isEagerPageCleanup() const;
     void setEagerPageCleanup(bool b);
 
-    std::string const& getPageTemplate() const;
-    PageTemplateSettings getPageTemplateSettings() const;
-    void setPageTemplate(const std::string& pageTemplate);
+    PageTemplateSettings const& getPageTemplateSettings() const;
+    void setPageTemplateSettings(const PageTemplateSettings& pageTemplateSettings);
 
 #ifdef ENABLE_AUDIO
     fs::path const& getAudioFolder() const;
@@ -612,13 +623,19 @@ public:
 
     LatexSettings latexSettings{};
 
-    inline const fs::path& getSettingsFile() const { return filepath; }
+    inline const fs::path& getSettingsFile() const { return savePath; }
 
 private:
     /**
-     *  The config filepath
+     *  The config file path used for saving
      */
-    fs::path filepath;
+    fs::path savePath;
+
+    /**
+     *  The config file path used for loading, may differ from savePath
+     *  when falling back to system directories
+     */
+    fs::path loadPath;
 
 private:
     /**
@@ -801,6 +818,11 @@ private:
     double zoomStepScroll{};
 
     /**
+     * Whether to force zoom to fit on loading document
+     */
+    bool forceZoomToFitOnLoad{};
+
+    /**
      * The display resolution, in pixels per inch. -1 for automatic detection
      */
     int displayDpi{};
@@ -829,6 +851,11 @@ private:
      *  Pairs pages
      */
     bool showPairedPages{};
+
+    /**
+     *  Show shadow behind pages
+     */
+    bool showPageShadow{};
 
     /**
      *  Sets presentation mode
@@ -1015,9 +1042,9 @@ private:
     RecolorParameters recolorParameters{};
 
     /**
-     * Page template String
+     * Page template (format, background, color...)
      */
-    std::string pageTemplate;
+    PageTemplateSettings pageTemplateSettings;
 
     /**
      * Unit, see XOJ_UNITS

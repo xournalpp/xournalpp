@@ -10,9 +10,10 @@
 #include <glib.h>  // for g_warning, g_error
 
 #include "control/Tool.h"  // for Tool, Tool::toolSizes
-#include "control/actions/ActionDatabase.h"
+#include "control/settings/ButtonConfig.h"
 #include "control/settings/Settings.h"  // for SElement, Settings
 #include "model/StrokeStyle.h"          // for StrokeStyle
+#include "model/TextAlignment.h"
 #include "util/Assert.h"
 #include "util/Color.h"
 #include "util/Stacktrace.h"  // for Stac...
@@ -24,8 +25,8 @@ class LineStyle;
 
 ToolListener::~ToolListener() = default;
 
-ToolHandler::ToolHandler(ToolListener* stateChangeListener, ActionDatabase* actionDB, Settings* settings):
-        stateChangeListener(stateChangeListener), actionDB(actionDB), settings(settings) {
+ToolHandler::ToolHandler(ToolListener* stateChangeListener, Settings* settings):
+        stateChangeListener(stateChangeListener), settings(settings) {
     initTools();
 }
 
@@ -73,6 +74,8 @@ void ToolHandler::initTools() {
             std::make_unique<Tool>("highlighter", TOOL_HIGHLIGHTER, Colors::yellow, thickness);
 
     tools[TOOL_TEXT - TOOL_PEN] = std::make_unique<Tool>("text", TOOL_TEXT, Colors::black, std::nullopt);
+
+    tools[TOOL_LATEX - TOOL_PEN] = std::make_unique<Tool>("latex", TOOL_LATEX, Colors::black, std::nullopt);
 
     tools[TOOL_IMAGE - TOOL_PEN] = std::make_unique<Tool>("image", TOOL_IMAGE, Colors::black, std::nullopt);
 
@@ -140,6 +143,8 @@ void ToolHandler::initTools() {
     tools[TOOL_LASER_POINTER_HIGHLIGHTER - TOOL_PEN] =
             std::make_unique<Tool>("laserPointerHighlighter", TOOL_LASER_POINTER_HIGHLIGHTER, Colors::red, thickness);
 
+    tools[TOOL_LINK - TOOL_PEN] = std::make_unique<Tool>("link", TOOL_LINK, Colors::black, std::nullopt);
+
     this->toolbarSelectedTool = &getTool(TOOL_PEN);
     this->activeTool = &getTool(TOOL_PEN);
 }
@@ -152,21 +157,13 @@ ToolHandler::~ToolHandler() {
 void ToolHandler::setEraserType(EraserType eraserType) {
     Tool& tool = this->getTool(TOOL_ERASER);
     tool.setEraserType(eraserType);
-    eraserTypeChanged();
+    this->stateChangeListener->eraserTypeChanged();
 }
 
 void ToolHandler::setButtonEraserType(EraserType eraserType, Button button) {
     Tool* tool = getButtonTool(button);
     xoj_assert(tool);
     tool->setEraserType(eraserType);
-}
-
-void ToolHandler::eraserTypeChanged() {
-    if (this->actionDB == nullptr) {
-        return;
-    }
-
-    this->actionDB->setActionState(Action::TOOL_ERASER_TYPE, this->getEraserType());
 }
 
 auto ToolHandler::getEraserType() const -> EraserType {
@@ -305,6 +302,14 @@ auto ToolHandler::getSelectPDFTextMarkerOpacity() const -> int {
     return this->getTool(TOOL_SELECT_PDF_TEXT_LINEAR).getColor().alpha;
 }
 
+void ToolHandler::setTextAlignment(TextAlignment a) { this->getTool(TOOL_TEXT).setTextAlignment(a); }
+
+auto ToolHandler::getTextAlignment() const -> TextAlignment { return this->getTool(TOOL_TEXT).getTextAlignment(); }
+
+void ToolHandler::setTextJustify(bool j) { this->getTool(TOOL_TEXT).setTextJustify(j); }
+
+auto ToolHandler::getTextJustify() const -> bool { return this->getTool(TOOL_TEXT).getTextJustify(); }
+
 auto ToolHandler::getThickness() const -> double {
     Tool* tool = this->activeTool;
     if (tool->thickness) {
@@ -417,7 +422,7 @@ void ToolHandler::setButtonStrokeType(const LineStyle& lineStyle, Button button)
 
 auto ToolHandler::getTools() const -> std::array<std::unique_ptr<Tool>, TOOL_COUNT> const& { return tools; }
 
-void ToolHandler::saveSettings() const {
+void ToolHandler::saveState() const {
     SElement& s = settings->getCustomElement("tools");
     s.clear();
 
@@ -466,7 +471,7 @@ void ToolHandler::saveSettings() const {
             st.setInt("fillAlpha", tool->getFillAlpha());
         }
 
-        if (tool->type == TOOL_PEN) {
+        if (tool->hasCapability(TOOL_CAP_LINE_STYLE)) {
             st.setString("style", StrokeStyle::formatStyle(tool->getLineStyle()));
         }
 
@@ -480,12 +485,20 @@ void ToolHandler::saveSettings() const {
                 st.setString("type", "default");
             }
         }
+
+        if (tool->hasCapability(TOOL_CAP_ALIGN)) {
+            st.setInt("align", static_cast<int>(tool->getTextAlignment()));
+        }
+
+        if (tool->hasCapability(TOOL_CAP_JUSTIFY)) {
+            st.setBool("justify", tool->getTextJustify());
+        }
     }
 
     settings->customSettingsChanged();
 }
 
-void ToolHandler::loadSettings() {
+void ToolHandler::loadState() {
     SElement& s = settings->getCustomElement("tools");
 
     std::string selectedTool;
@@ -543,16 +556,38 @@ void ToolHandler::loadSettings() {
 
                 if (st.getString("type", type)) {
                     if (type == "deleteStroke") {
-                        setEraserType(ERASER_TYPE_DELETE_STROKE);
+                        tool->setEraserType(ERASER_TYPE_DELETE_STROKE);
                     } else if (type == "whiteout") {
-                        setEraserType(ERASER_TYPE_WHITEOUT);
+                        tool->setEraserType(ERASER_TYPE_WHITEOUT);
                     } else {
-                        setEraserType(ERASER_TYPE_DEFAULT);
+                        tool->setEraserType(ERASER_TYPE_DEFAULT);
                     }
-                    eraserTypeChanged();
                 }
             }
+
+            int align;
+            if (tool->hasCapability(TOOL_CAP_ALIGN) && st.getInt("align", align)) {
+                TextAlignment al = static_cast<TextAlignment::Value>(align);
+                al.validate();
+                tool->setTextAlignment(al);
+            }
+
+            bool justify;
+            if (tool->hasCapability(TOOL_CAP_JUSTIFY) && st.getBool("justify", justify)) {
+                tool->setTextJustify(justify);
+            }
         }
+    }
+}
+
+void ToolHandler::loadButtonSettings() {
+    std::vector<Button> buttons{Button::BUTTON_ERASER,     Button::BUTTON_STYLUS_ONE,   Button::BUTTON_STYLUS_TWO,
+                                Button::BUTTON_MOUSE_LEFT, Button::BUTTON_MOUSE_MIDDLE, Button::BUTTON_MOUSE_RIGHT,
+                                Button::BUTTON_MOUSE_4,    Button::BUTTON_MOUSE_5,      Button::BUTTON_TOUCH};
+    ButtonConfig* cfg;
+    for (auto b: buttons) {
+        cfg = settings->getButtonConfig(b);
+        cfg->initButton(this, b);
     }
 }
 
@@ -562,6 +597,14 @@ bool ToolHandler::pointActiveToolToButtonTool(Button button) {
         return false;
     }
     this->activeTool = tool;
+    return true;
+}
+
+bool ToolHandler::pointActiveToolToToolType(ToolType type) {
+    if (this->activeTool->type == type) {
+        return false;
+    }
+    this->activeTool = &getTool(type);
     return true;
 }
 
@@ -613,11 +656,10 @@ auto ToolHandler::isSinglePageTool() const -> bool {
              drawingType == DRAWING_TYPE_LINE || drawingType == DRAWING_TYPE_RECTANGLE ||
              drawingType == DRAWING_TYPE_SPLINE)) ||
            toolType == TOOL_SELECT_RECT || toolType == TOOL_SELECT_REGION || toolType == TOOL_SELECT_MULTILAYER_RECT ||
-           toolType == TOOL_SELECT_MULTILAYER_REGION || toolType == TOOL_SELECT_OBJECT ||
-           toolType == TOOL_DRAW_RECT || toolType == TOOL_DRAW_ELLIPSE || toolType == TOOL_DRAW_COORDINATE_SYSTEM ||
-           toolType == TOOL_DRAW_ARROW || toolType == TOOL_DRAW_DOUBLE_ARROW || toolType == TOOL_FLOATING_TOOLBOX ||
-           toolType == TOOL_DRAW_SPLINE || toolType == TOOL_SELECT_PDF_TEXT_LINEAR ||
-           toolType == TOOL_SELECT_PDF_TEXT_RECT;
+           toolType == TOOL_SELECT_MULTILAYER_REGION || toolType == TOOL_SELECT_OBJECT || toolType == TOOL_DRAW_RECT ||
+           toolType == TOOL_DRAW_ELLIPSE || toolType == TOOL_DRAW_COORDINATE_SYSTEM || toolType == TOOL_DRAW_ARROW ||
+           toolType == TOOL_DRAW_DOUBLE_ARROW || toolType == TOOL_FLOATING_TOOLBOX || toolType == TOOL_DRAW_SPLINE ||
+           toolType == TOOL_SELECT_PDF_TEXT_LINEAR || toolType == TOOL_SELECT_PDF_TEXT_RECT || toolType == TOOL_LINK;
 }
 
 auto ToolHandler::acceptsOutOfPageEvents() const -> bool {
@@ -662,6 +704,10 @@ auto ToolHandler::getButtonTool(Button button) const -> Tool* {
             return this->mouseMiddleButtonTool.get();
         case Button::BUTTON_MOUSE_RIGHT:
             return this->mouseRightButtonTool.get();
+        case Button::BUTTON_MOUSE_4:
+            return this->mouseButton4Tool.get();
+        case Button::BUTTON_MOUSE_5:
+            return this->mouseButton5Tool.get();
         case Button::BUTTON_TOUCH:
             return this->touchDrawingButtonTool.get();
         default:
@@ -689,6 +735,12 @@ void ToolHandler::resetButtonTool(ToolType type, Button button) {
             break;
         case Button::BUTTON_MOUSE_RIGHT:
             this->mouseRightButtonTool = std::move(t);
+            break;
+        case Button::BUTTON_MOUSE_4:
+            this->mouseButton4Tool = std::move(t);
+            break;
+        case Button::BUTTON_MOUSE_5:
+            this->mouseButton5Tool = std::move(t);
             break;
         case Button::BUTTON_TOUCH:
             this->touchDrawingButtonTool = std::move(t);

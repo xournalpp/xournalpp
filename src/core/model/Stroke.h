@@ -11,17 +11,16 @@
 
 #pragma once
 
+#include <array>    // for array
 #include <cstddef>  // for size_t
 #include <memory>   // for unique_ptr
 #include <vector>   // for vector
 
-#include "model/Element.h"
-
-#include "AudioElement.h"  // for AudioElement
+#include "AudioContent.h"  // for AudioContent
+#include "Element.h"       // for Element
 #include "LineStyle.h"     // for LineStyle
 #include "Point.h"         // for Point
 
-class Element;
 class ObjectInputStream;
 class ObjectOutputStream;
 class ShapeContainer;
@@ -29,6 +28,7 @@ class ShapeContainer;
 class StrokeTool {
 public:
     enum Value { PEN, ERASER, HIGHLIGHTER };
+    static constexpr std::array<const char8_t*, 3> NAMES = {u8"pen", u8"eraser", u8"highlighter"};
     StrokeTool(Value v): value(v) {}
 
     [[nodiscard]] bool isPressureSensitive() const { return value == PEN; }
@@ -40,12 +40,24 @@ private:
     Value value = PEN;
 };
 
-enum StrokeCapStyle {
-    ROUND = 0,
-    BUTT = 1,
-    SQUARE = 2
-};  // Must match the indices in StrokeView::CAIRO_LINE_CAP
-    // and in EraserHandler::PADDING_COEFFICIENT_CAP
+class StrokeCapStyle {
+public:
+    enum Value {
+        ROUND = 0,
+        BUTT = 1,
+        SQUARE = 2
+    };  // Must match the indices in StrokeView::CAIRO_LINE_CAP
+        // and in EraserHandler::PADDING_COEFFICIENT_CAP
+    static constexpr std::array<const char8_t*, 3> NAMES = {u8"round", u8"butt", u8"square"};
+    StrokeCapStyle(Value v): value(v) {}
+
+    // Implicit conversion to underlying enum type
+    operator const Value&() const { return value; }
+    operator Value&() { return value; }
+
+private:
+    Value value;
+};
 
 class ErasableStroke;
 struct PaddedBox;
@@ -55,7 +67,7 @@ class SmallVector;
 
 using IntersectionParametersContainer = SmallVector<PathParameter, 4>;
 
-class Stroke: public AudioElement {
+class Stroke: public Element, public AudioContent {
 public:
     Stroke();
     Stroke(Stroke const&) = default;
@@ -176,6 +188,8 @@ public:
     bool hasPressure() const;
     double getAvgPressure() const;
 
+    const xoj::util::Point<double>& getOrigin() const override;
+
     void move(double dx, double dy) override;
     void scale(double x0, double y0, double fx, double fy, double rotation, bool restoreLineWidth) override;
     void rotate(double x0, double y0, double th) override;
@@ -194,8 +208,6 @@ public:
     // Serialize interface
     void serialize(ObjectOutputStream& out) const override;
     void readSerialized(ObjectInputStream& in) override;
-
-    bool rescaleWithMirror() const override;
 
 protected:
     void calcSize() const override;

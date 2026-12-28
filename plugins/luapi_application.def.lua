@@ -96,8 +96,8 @@ function app.openDialog(message, options, cb, error) end
 
 --- Allow to register menupoints and toolbar buttons. This needs to be called from initUi
 --- 
---- @param opts {menu: string, callback: string, toolbarID: string, mode:integer, accelerator:string} options (`mode`,
----  `toolbarID` and `accelerator` are optional)
+--- @param opts {menu: string, callback: string, toolbarID: string, mode:integer, accelerator:string, parentPath:string}
+---   options (`mode`, `toolbarID`, `accelerator` and `parentPath` are optional)
 --- @return {menuId:integer}
 --- 
 --- Example 1: app.registerUi({["menu"] = "HelloWorld", callback="printMessage", mode=1, accelerator="<Control>a"})
@@ -109,8 +109,16 @@ function app.openDialog(message, options, cb, error) end
 --- to a toolbar via toolbar customization or by editing the toolbar.ini file using the name "Plugin::CUSTOM_PEN_1"
 --- Note that in toolbar.ini the string "Plugin::" must always be prepended to the toolbarId specified in the plugin
 --- 
+--- Example 3: app.registerUi({menu="Document", callback="newDoc", parentPath="File/New"})
+--- registers a menu item "Document" under a submenu "File/New" in the Plugins menu.
+--- Use "/" to create nested submenus, e.g., parentPath="File/Export/PDF" creates File > Export > PDF hierarchy.
+--- 
 --- The mode and accelerator are optional. When specifying the mode, the callback function should have one parameter
 ---    that receives the mode. This is useful for callback functions that are shared among multiple menu entries.
+--- 
+--- The parentPath parameter creates submenu hierarchy. Without it, the menu item appears directly in the Plugins menu.
+--- With parentPath, the item is placed under a nested submenu path. For example, parentPath="Tools/Custom"
+--- creates "Plugins > [plugin name] > Tools > Custom > [menu item]".
 function app.registerUi(opts) end
 
 --- *
@@ -345,8 +353,8 @@ function app.addStrokes(opts) end
 ---   - allowUndoRedoAction string: Decides how the change gets introduced into the undoRedo action list "individual",
 --- "grouped" or "none"
 --- 
---- @param opts {texts:{text:string, font:{name:string, size:number}, color:integer, x:number, y:number}[],
---- allowUndoRedoAction:string}
+--- @param opts {texts:{text:string, font:{name:string, size:number}, color:integer, x:number, y:number,
+--- wrap:number|nil}[], allowUndoRedoAction:string}
 --- @return lightuserdata[] references to the created text elements
 --- 
 --- Parameters per textbox:
@@ -355,6 +363,7 @@ function app.addStrokes(opts) end
 ---   - color integer: RGB hex code for the text-color (default: color of text tool)
 ---   - x number: x-position of the box (upper left corner) (required)
 ---   - y number: y-position of the box (upper left corner) (required)
+---   - wrap number|nil: width of the wrap (default: no wrap)
 --- 
 --- Example:
 --- 
@@ -367,25 +376,30 @@ function app.addStrokes(opts) end
 ---     y = 50.0,
 ---   },
 ---   {
----     text="Testing",
+---     text="Testing some long text that may need wrapping",
 ---     font={name="Noto Sans Mono Medium", size=8.0},
 ---     color=0x0,
 ---     x = 150.0,
 ---     y = 50.0,
+---     wrap = 200.0,
 ---   },
 --- }
 function app.addTexts(opts) end
 
---- Returns a list of lua table of the texts (from current selection / current layer).
---- Is mostly inverse to app.addTexts (except getTexts will also retrieve the width/height of the textbox)
+--- Returns a list of lua table of the texts (from current selection / current layer / current page / all pages).
+--- When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for the
+--- layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+--- index together with its layer (all of them being indexed from 1).
 --- 
---- @param type string "selection" or "layer"
---- @return {text:string, font:{name:string, size:number}, color:integer, x:number, y:number, width:number,
---- height:number, ref:lightuserdata}[] texts
+--- Is mostly inverse to app.addTexts (except getTexts may also retrieve the width/height/page/layer of the textbox)
 --- 
---- Required argument: type ("selection" or "layer")
+--- @param type string "selection" or "layer" or "page" or "all"
+--- @return {text:string, font:{name:string, size:number}, color:integer, x:number, y:number, wrap:number|nil,
+--- width:number, height:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] texts
 --- 
---- Example: local texts = app.getTexts("layer")
+--- Required argument: type ("selection" or "layer" or "page" or "all")
+--- 
+--- Example: local texts = app.getTexts("all")
 --- 
 --- possible return value:
 --- {
@@ -401,9 +415,11 @@ function app.addTexts(opts) end
 ---     width = 55.0,
 ---     height = 23.0,
 ---     ref = userdata: 0x5f644c0700d0
+---     page = 1, -- Only present when called with the "all" argument
+---     layer = 1, -- Only present when called with the "all" or "page" argument
 ---   },
 ---   {
----     text = "Testing",
+---     text = "Testing some long text that may need wrapping",
 ---     font = {
 ---             name = "Noto Sans Mono Medium",
 ---             size = 8.0,
@@ -411,24 +427,130 @@ function app.addTexts(opts) end
 ---     color = 0x0,
 ---     x = 150.0,
 ---     y = 70.0,
+---     wrap = 200.0,
 ---     width = 55.0,
 ---     height = 23.0,
 ---     ref = userdata: 0x5f644c0701e8
+---     page = 2,
+---     layer = 1,
 ---   },
 --- }
 --- 
 function app.getTexts(type) end
 
---- Puts a Lua Table of the Strokes (from the selection tool / selected layer) onto the stack.
+--- Adds url links as specified to the current layer.
+--- 
+--- Global parameters:
+---   - links table: array of link-parameter-tables
+---   - allowUndoRedoAction string: Decides how the change gets introduced into the undoRedo action list "individual",
+--- "grouped" or "none"
+--- 
+--- @param opts {links:{text:string, url:string, alignment:integer|nil, font:{name:string, size:number}, color:integer,
+--- x:number, y:number}[], allowUndoRedoAction:string}
+--- @return lightuserdata[] references to the created link elements
+--- 
+--- Parameters per link:
+---   - text string: displayed text (required)
+---   - url string: url this link refers to (required)
+---   - alignment integer: text alignment, use app.C.Alignment_* (default: app.C.Alignment_left = 0)
+---   - font table {name string, size number} (default: currently configured font/size from the settings)
+---   - color integer: RGB hex code for the text-color (default: color of text tool)
+---   - x number: x-position of the box (upper left corner) (required)
+---   - y number: y-position of the box (upper left corner) (required)
+--- 
+--- Example:
+--- 
+--- local refs = app.addLinks{links={
+---   {
+---     text="Xournal++ Website",
+---     url="https://xournalpp.github.io",
+---     alignment=app.C.Alignment_left,
+---     font={name="Noto Sans Mono Medium", size=8.0},
+---     color=0x1259b9,
+---     x = 50.0,
+---     y = 50.0,
+---   },
+---   {
+---     text="email address",
+---     url="mailto:admin@example.com",
+---     alignment=app.C.Alignment_center,
+---     font={name="Noto Sans Mono Medium", size=8.0},
+---     color=0x0,
+---     x = 150.0,
+---     y = 50.0,
+---   },
+--- }
+function app.addLinks(opts) end
+
+--- Returns a list of lua table of the url links (from current selection / current layer / current page / all pages).
+--- When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for the
+--- layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+--- index together with its layer (all of them being indexed from 1).
+--- 
+--- Is mostly inverse to app.addLinks (except getLinks may also retrieve the width/height/page/layer of the link box)
+--- 
+--- @param type string "selection" or "layer" or "page" or "all"
+--- @return {text:string, url:string, alignment:integer, font:{name:string, size:number}, color:integer, x:number,
+--- y:number, width:number, height:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] links
+--- 
+--- Required argument: type ("selection" or "layer" or "page" or "all")
+--- 
+--- Example: local links = app.getLinks("all")
+--- 
+--- possible return value:
+--- {
+---   {
+---     text = "Xournal++ Website",
+---     url  = "https://xournalpp.github.io",
+---     alignment = 0,  -- app.C.Alignment_left
+---     font = {
+---             name = "Noto Sans Mono Medium",
+---             size = 8.0,
+---            },
+---     color = 0x1259b9,
+---     x = 50.0,
+---     y = 50.0,
+---     width = 89.0,
+---     height = 16.0,
+---     ref = userdata: 0x5f644c0700d0
+---     page = 1, -- Only present when called with the "all" argument
+---     layer = 1, -- Only present when called with the "all" or "page" argument
+---   },
+---   {
+---     text = "email address",
+---     url  = "mailto:admin@example.com",
+---     alignment = 1 -- app.C.Alignment_center
+---     font = {
+---             name = "Noto Sans Mono Medium",
+---             size = 8.0,
+---            },
+---     color = 0x0,
+---     x = 150.0,
+---     y = 50.0,
+---     width = 69.0,
+---     height = 16.0,
+---     ref = userdata: 0x5f644c0701e8
+---     page = 2,
+---     layer = 1,
+---   },
+--- }
+--- 
+function app.getLinks(type) end
+
+--- Puts a Lua Table of the Strokes (from the selection tool / selected layer / selected page / all document) onto the
+--- stack. When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for
+--- the layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+--- index together with its layer (all of them being indexed from 1).
+--- 
 --- Is inverse to app.addStrokes
 --- 
---- @param type string "selection" or "layer"
+--- @param type string "selection" or "layer" or "page" or "all"
 --- @return {x:number[], y:number[], pressure:number[], tool:string, width:number, color:integer, fill:number,
---- linestyle:string, ref:lightuserdata}[] strokes
+--- linestyle:string, ref:lightuserdata, page:number|nil, layer:number|nil}[] strokes
 --- 
---- Required argument: type ("selection" or "layer")
+--- Required argument: type ("selection" or "layer" or "page" or "all")
 --- 
---- Example: local strokes = app.getStrokes("selection")
+--- Example: local strokes = app.getStrokes("all")
 --- 
 --- possible return value:
 --- {
@@ -443,7 +565,9 @@ function app.getTexts(type) end
 ---             ["color"] = 0xa000f0,
 ---             ["fill"] = 0,
 ---             ["lineStyle"] = "plain",
----             ["ref"] = userdata: 0x5f644c02c538
+---             ["ref"] = userdata: 0x5f644c02c538,
+---             ["page"] = 1, -- Only present when called with "all"
+---             ["layer"] = 1, -- Only present when called with "all" or "page"
 ---         },
 ---         {
 ---             ["x"]         = {207, 207.5, 315.2, 315.29, 207.5844},
@@ -454,6 +578,8 @@ function app.getTexts(type) end
 ---             ["fill"]      = -1,
 ---             ["lineStyle"] = "plain",
 ---             ["ref"] = userdata: 0x5f644c02d440
+---             ["page"] = 2,
+---             ["layer"] = 1,
 ---         },
 ---         {
 ---             ["x"]         = {387.60, 387.6042, 500.879, 500.87, 387.604},
@@ -464,6 +590,8 @@ function app.getTexts(type) end
 ---             ["fill"]      = -1,
 ---             ["lineStyle"] = "plain",
 ---             ["ref"] = userdata: 0x5f644c0700d0
+---             ["page"] = 2,
+---             ["layer"] = 2,
 ---         },
 --- }
 function app.getStrokes(type) end
@@ -610,7 +738,6 @@ function app.changeBackgroundPdfPageNr(pageNr, relative) end
 ---      "y"      = number
 ---   }
 ---   "rotation" = number
----   "isRotationSupported" = bool
 --- }
 --- 
 --- Example 1: local penInfo = app.getToolInfo("pen")
@@ -699,18 +826,34 @@ function app.getDocumentStructure() end
 --- scrolls to page 10 (absolute mode)
 function app.scrollToPage(page, relative) end
 
---- Scrolls to the position on the selected page specified relatively (by default) or absolutely
+--- Scrolls to the position relatively (by default) or absolutely (whole layout)
 --- 
 --- @param x number
 --- @param y number
 --- @param relative boolean
 --- 
 --- Example 1: app.scrollToPos(20,10)
---- scrolls 20pt right and 10pt down (relative mode)
+--- scrolls 20 pixel right and 10 pixel down from current position (relative mode)
 --- 
 --- Example 2: app.scrollToPos(200, 50, false)
---- scrolls to page position 200pt right and 50pt down from the left page corner  (absolute mode)
+--- scrolls to absolute pixel coordinates (200, 50) from top left corner of the layout (absolute mode)
 function app.scrollToPos(x, y, relative) end
+
+--- Obtains the current absolute scroll position (position on the whole layout) and width and height of the currently
+--- visible window, measured in pixels.
+--- 
+--- @return {x:number, y:number, width:number, height:number}
+--- 
+--- Example: local scrollPos = app.getScrollPos()
+--- 
+--- return value:
+--- {
+---     ["x"] = number,
+---     ["y"] = number,
+---     ["width"] = number,
+---     ["height"] = number,
+--- }
+function app.getScrollPos() end
 
 --- Obtains the label of the specified page in the pdf background.
 --- 
@@ -806,7 +949,7 @@ function app.setZoom(zoom) end
 
 --- Exports the current document as a pdf or as a svg or png image
 --- 
---- @param opts {outputFile:string, range:string, background:string, progressiveMode: boolean}
+--- @param opts {outputFile:string, range:string, background:string, progressiveMode: boolean, backend: string}
 --- 
 --- Example 1:
 --- app.export({["outputFile"] = "Test.pdf", ["range"] = "2-5; 7", ["background"] = "none", ["progressiveMode"] = true})
@@ -818,6 +961,10 @@ function app.setZoom(zoom) end
 --- 
 --- Example 3:
 --- app.export({["outputFile"] = "Test.png", ["layerRange"] = "1-2", ["background"] = "all", ["pngWidth"] = 800})
+--- 
+--- Example 4:
+--- app.export({["outputFile"] = "Test.pdf", ["backend"] = "cairo"})
+--- uses the cairo backend for the PDF export, which has a proper support for cropped pages.
 function app.export(opts) end
 
 --- Opens a file and by default asks the user what to do with the old document.
@@ -880,14 +1027,18 @@ function app.openFile(path, pageNr, oldDocument) end
 --- maxWidth=400}}}
 function app.addImages(opts) end
 
---- Puts a Lua Table of the Images (from the selection tool / selected layer) onto the stack.
+--- Puts a Lua Table of the Images (from the selection tool / selected layer / selected page / all document) onto the
+--- stack. When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for
+--- the layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+--- index together with its layer (all of them being indexed from 1).
+--- 
 --- Is inverse to app.addImages
 --- 
---- @param type string "selection" or "layer"
+--- @param type string "selection" or "layer" or "page" or "all"
 --- @return {x:number, y:number, width:number, height:number, data:string, format:string, imageWidth:number,
---- imageHeight:number, ref:lightuserdata}[] images
+--- imageHeight:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] images
 --- 
---- Required argument: type ("selection" or "layer")
+--- Required argument: type ("selection" or "layer" or "page" or "all")
 --- 
 --- Example: local images = app.getImages("selection")
 --- 
@@ -903,6 +1054,8 @@ function app.addImages(opts) end
 ---         ["imageWidth"] = integer,
 ---         ["imageHeight"] = integer,
 ---         ["ref"] = userdata: 0x5f644c0700d0
+---         ["page"] = 1, -- Only present when called with "all"
+---         ["layer"] = 1, -- Only present when called with "all" or "page"
 ---     },
 ---     {
 ---         ...
@@ -1052,6 +1205,8 @@ function app.setFont(font) end
 ---| "goto-last"
 ---| "goto-next-annotated-page"
 ---| "goto-previous-annotated-page"
+---| "navigate-back"
+---| "navigate-forward"
 ---| "new-page-before"
 ---| "new-page-after"
 ---| "new-page-at-end"
@@ -1093,7 +1248,8 @@ function app.setFont(font) end
 ---| "audio-seek-backwards"
 ---| "select-font"
 ---| "font"
----| "tex"
+---| "text-alignment"
+---| "text-justify"
 ---| "plugin-manager"
 ---| "help"
 ---| "demo"
@@ -1152,6 +1308,8 @@ app.C = {
     Tool_selectPdfTextRect = 22,
     Tool_laserPointerPen = 23,
     Tool_laserPointerHighlighter = 24,
+    Tool_link = 25,
+    Tool_latex = 26,
     EraserType_none = 0,
     EraserType_default = 1,
     EraserType_whiteout = 2,
@@ -1160,4 +1318,7 @@ app.C = {
     OrderChange_bringForward = 1,
     OrderChange_sendBackward = 2,
     OrderChange_sendToBack = 3,
+    Alignment_left = 0,
+    Alignment_center = 1,
+    Alignment_right = 2,
 }

@@ -4,14 +4,18 @@
 #include <string>  // for string, allocator, ope...
 
 #include "control/pagetype/PageTypeHandler.h"  // for PageTypeHandler
+#include "control/xml/XmlImageNode.h"          // for XmlImageNode
 #include "control/xml/XmlNode.h"               // for XmlNode
 #include "control/xml/XmlTextNode.h"           // for XmlTextNode
+#include "control/xojfile/XmlAttrs.h"          // for xml_attrs
+#include "control/xojfile/XmlTags.h"           // for xml_tags
+#include "model/Image.h"                       // for Image
 #include "model/PageType.h"                    // for PageTypeFormat, PageType
 #include "model/XojPage.h"                     // for XojPage
 
 #include "config.h"  // for PROJECT_STRING, PROJEC...
 
-class AudioElement;
+class AudioContent;
 class Stroke;
 class XmlAudioNode;
 class XmlPointNode;
@@ -19,6 +23,8 @@ class XmlPointNode;
 XojExportHandler::XojExportHandler() = default;
 
 XojExportHandler::~XojExportHandler() = default;
+
+void XojExportHandler::visitImage(XmlImageNode* image, const Image* i) { image->setImage(i->getImage()); }
 
 /**
  * Export the fill attributes
@@ -29,16 +35,18 @@ void XojExportHandler::visitStrokeExtended(XmlPointNode* stroke, const Stroke* s
 }
 
 void XojExportHandler::writeHeader() {
-    this->root->setAttrib("creator", PROJECT_STRING);
+    this->root->setAttrib(xoj::xml_attrs::CREATOR_STR, PROJECT_STRING);
     // Keep this version on 2, as this is anyway not read by Xournal
-    this->root->setAttrib("fileversion", "2");
+    this->root->setAttrib(xoj::xml_attrs::FILEVERSION_STR, "2");
     this->root->addChild(
-            new XmlTextNode("title", std::string{"Xournal document (Compatibility) - see "} + PROJECT_HOMEPAGE_URL));
+            new XmlTextNode(xoj::xml_tags::NAMES[xoj::xml_tags::Type::TITLE],
+                            std::string{"Xournal document (Compatibility) - see "} + PROJECT_HOMEPAGE_URL));
 }
 
 void XojExportHandler::writeSolidBackground(XmlNode* background, ConstPageRef p) {
-    background->setAttrib("type", "solid");
-    background->setAttrib("color", getColorStr(p->getBackgroundColor()));
+    using xoj::xml_attrs::BackgroundType;
+    background->setAttrib(xoj::xml_attrs::TYPE_STR, BackgroundType::NAMES[BackgroundType::SOLID]);
+    background->setAttrib(xoj::xml_attrs::COLOR_STR, getColorStr(p->getBackgroundColor()));
 
     PageTypeFormat bgFormat = p->getBackgroundType().format;
     std::string format;
@@ -49,11 +57,11 @@ void XojExportHandler::writeSolidBackground(XmlNode* background, ConstPageRef p)
         format = "plain";
     }
 
-    background->setAttrib("style", format);
+    background->setAttrib(xoj::xml_attrs::STYLE_STR, format);
 }
 
-void XojExportHandler::writeTimestamp(XmlAudioNode* xmlAudioNode, const AudioElement* audioElement) {
-    // Do nothing since timestamp are not supported by Xournal
+void XojExportHandler::writeAudio(XmlNode* node, const AudioContent& audio) {
+    // Do nothing since audio is not supported by Xournal
 }
 
 void XojExportHandler::writeBackgroundName(XmlNode* background, ConstPageRef p) {

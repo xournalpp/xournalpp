@@ -2,11 +2,13 @@
 
 #include <algorithm>  // for max
 #include <memory>     // for unique_ptr, allocator
+#include <stdexcept>  // for invalid_argument, runtime_error
 #include <string>     // for string
 
 #include <gio/gio.h>  // for g_file_new_for_commandlin...
 #include <glib.h>     // for g_message, g_error
 
+#include "control/jobs/ExportParameters.h"  // for EXPORT_FORMAT
 #include "control/jobs/ImageExport.h"       // for ImageExport, EXPORT_GRAPH...
 #include "control/jobs/ProgressListener.h"  // for DummyProgressListener
 #include "model/Document.h"                 // for Document
@@ -20,12 +22,12 @@
 
 namespace ExportHelper {
 
-auto exportImg(Document* doc, fs::path output, const char* range, const char* layerRange, int pngDpi, int pngWidth,
-               int pngHeight, ExportBackgroundType exportBackground) -> int {
+void exportImg(Document* doc, fs::path outfile, const char* range, const char* layerRange, int pngDpi, int pngWidth,
+               int pngHeight, ExportBackgroundType exportBackground) {
 
-    ExportGraphicsFormat format = EXPORT_GRAPHICS_PNG;
+    ExportFormat format = EXPORT_GRAPHICS_PNG;
 
-    if (output.extension() == ".svg") {
+    if (outfile.extension() == ".svg") {
         format = EXPORT_GRAPHICS_SVG;
     }
 
@@ -36,9 +38,7 @@ auto exportImg(Document* doc, fs::path output, const char* range, const char* la
         exportRange.emplace_back(0, doc->getPageCount() - 1);
     }
 
-    DummyProgressListener progress;
-
-    ImageExport imgExport(doc, std::move(output), format, exportBackground, exportRange);
+    ImageExport imgExport(doc, std::move(outfile), format, exportBackground, exportRange);
 
     if (format == EXPORT_GRAPHICS_PNG) {
         if (pngDpi > 0) {
@@ -52,21 +52,18 @@ auto exportImg(Document* doc, fs::path output, const char* range, const char* la
 
     imgExport.setLayerRange(layerRange);
 
-    imgExport.exportGraphics(&progress);
+    imgExport.exportGraphics();
 
     std::string errorMsg = imgExport.getLastErrorMsg();
     if (!errorMsg.empty()) {
-        g_message("Error exporting image: %s\n", errorMsg.c_str());
-        return -3;
+        throw std::runtime_error(errorMsg);
     }
 
     g_message("%s", _("Image file successfully created"));
-
-    return 0;  // no error
 }
 
-auto exportPdf(Document* doc, const fs::path& output, const char* range, const char* layerRange,
-               ExportBackgroundType exportBackground, bool progressiveMode, ExportBackend backend) -> int {
+void exportPdf(Document* doc, const fs::path& output, const char* range, const char* layerRange,
+               ExportBackgroundType exportBackground, bool progressiveMode, PdfExportBackend backend) {
     std::unique_ptr<XojPdfExport> pdfe = XojPdfExportFactory::createExport(doc, nullptr, backend);
     pdfe->setExportBackground(exportBackground);
 
@@ -75,13 +72,11 @@ auto exportPdf(Document* doc, const fs::path& output, const char* range, const c
     try {
         if (!backgroundPDF.empty() && fs::exists(backgroundPDF)) {
             if (fs::weakly_canonical(output) == fs::weakly_canonical(backgroundPDF)) {
-                g_message("Do not overwrite the background PDF! This will cause errors!");
-                return -3;  // Return error code for export failure
+                throw std::invalid_argument{_("Do not overwrite the background PDF! This will cause errors!")};
             }
         }
     } catch (const fs::filesystem_error& fe) {
-        g_warning("The check for overwriting the background failed with: %s", fe.what());
-        return -3;  // Return error code for export failure
+        throw std::runtime_error{FS(_F("The check for overwriting the background failed with: {1}") % fe.what())};
     }
 
     bool exportSuccess = 0;  // Return of the export job
@@ -98,13 +93,10 @@ auto exportPdf(Document* doc, const fs::path& output, const char* range, const c
     }
 
     if (!exportSuccess) {
-        g_message("%s", pdfe->getLastError().c_str());
-        return -3;
+        throw std::runtime_error{pdfe->getLastError()};
     }
 
     g_message("%s", _("PDF file successfully created"));
-
-    return 0;  // no error
 }
 
 }  // namespace ExportHelper

@@ -39,6 +39,12 @@ constexpr auto const* DEFAULT_FONT = "Sans";
 constexpr auto DEFAULT_FONT_SIZE = 12;
 constexpr auto DEFAULT_TOOLBAR = "Portrait";
 
+/// Zoomstep value for Ctrl - and Zoom In and Out Button. Effect depends on dpi (REAL_PERCENTAGE_VALUE * zoom100Value)
+constexpr auto DEFAULT_ZOOM_STEP{10.};
+
+/// Zoomstep value for Ctrl-Scroll zooming. Effect depends on dpi (REAL_PERCENTAGE_VALUE * zoom100Value)
+constexpr auto DEFAULT_ZOOM_STEP_SCROLL{1.};
+
 #define SAVE_BOOL_PROP(var) xmlNode = saveProperty((const char*)#var, (var) ? "true" : "false", root)
 #define SAVE_STRING_PROP(var) xmlNode = saveProperty((const char*)#var, (var).empty() ? "" : (var).data(), root)
 #define SAVE_FONT_PROP(var) xmlNode = saveProperty((const char*)#var, var.asString().c_str(), root)
@@ -49,7 +55,11 @@ constexpr auto DEFAULT_TOOLBAR = "Portrait";
     com = xmlNewComment((const xmlChar*)(var)); \
     xmlAddPrevSibling(xmlNode, com);
 
-Settings::Settings(fs::path filepath): filepath(std::move(filepath)) { loadDefault(); }
+Settings::Settings(fs::path savePath): savePath(std::move(savePath)), loadPath(this->savePath) { loadDefault(); }
+
+Settings::Settings(fs::path savePath, fs::path loadPath): savePath(std::move(savePath)), loadPath(std::move(loadPath)) {
+    loadDefault();
+}
 
 Settings::~Settings() = default;
 
@@ -62,6 +72,7 @@ void Settings::loadDefault() {
 
     this->maximized = false;
     this->showPairedPages = false;
+    this->showPageShadow = true;
     this->presentationMode = false;
 
     this->numColumns = 1;  // only one of these applies at a time
@@ -79,8 +90,8 @@ void Settings::loadDefault() {
     this->edgePanSpeed = 20.0;
     this->edgePanMaxMult = 5.0;
 
-    this->zoomStep = 10.0;
-    this->zoomStepScroll = 2.0;
+    this->zoomStep = DEFAULT_ZOOM_STEP;
+    this->zoomStepScroll = DEFAULT_ZOOM_STEP_SCROLL;
 
     this->displayDpi = -1;  // Automatic detection
 
@@ -166,6 +177,12 @@ void Settings::loadDefault() {
     // Right button
     this->buttonConfig[BUTTON_MOUSE_RIGHT] = std::make_unique<ButtonConfig>(TOOL_NONE, Colors::black, TOOL_SIZE_NONE,
                                                                             DRAWING_TYPE_DEFAULT, ERASER_TYPE_NONE);
+    // 4th button
+    this->buttonConfig[BUTTON_MOUSE_4] = std::make_unique<ButtonConfig>(TOOL_NONE, Colors::black, TOOL_SIZE_NONE,
+                                                                        DRAWING_TYPE_DEFAULT, ERASER_TYPE_NONE);
+    // 5th button
+    this->buttonConfig[BUTTON_MOUSE_5] = std::make_unique<ButtonConfig>(TOOL_NONE, Colors::black, TOOL_SIZE_NONE,
+                                                                        DRAWING_TYPE_DEFAULT, ERASER_TYPE_NONE);
     // Touch
     this->buttonConfig[BUTTON_TOUCH] = std::make_unique<ButtonConfig>(TOOL_NONE, Colors::black, TOOL_SIZE_NONE,
                                                                       DRAWING_TYPE_DEFAULT, ERASER_TYPE_NONE);
@@ -201,7 +218,7 @@ void Settings::loadDefault() {
     this->backgroundColor = Colors::xopp_gainsboro02;
 
     // clang-format off
-	this->pageTemplate = "xoj/template\ncopyLastPageSettings=true\nsize=595.275591x841.889764\nbackgroundType=lined\nbackgroundColor=#ffffff\n";
+	this->pageTemplateSettings.parse("xoj/template\ncopyLastPageSettings=true\nsize=595.275591x841.889764\nbackgroundType=lined\nbackgroundColor=#ffffff\n");
     // clang-format on
 
 #ifdef ENABLE_AUDIO
@@ -424,8 +441,17 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
         this->zoomStep = tempg_ascii_strtod(reinterpret_cast<const char*>(value), nullptr);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("zoomStepScroll")) == 0) {
         this->zoomStepScroll = tempg_ascii_strtod(reinterpret_cast<const char*>(value), nullptr);
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("forceZoomToFitOnLoad")) == 0) {
+        this->forceZoomToFitOnLoad = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("displayDpi")) == 0) {
-        this->displayDpi = g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10);
+        int dpi = static_cast<int>(g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10));
+        // -1 means automatic detection; anything else must be within the calibration slider's range
+        // (0 or negative values would break pasting/scaling, see https://github.com/xournalpp/xournalpp/issues/6720)
+        if (dpi != -1 && (dpi < 50 || dpi > 400)) {
+            g_warning("Settings::Invalid displayDpi value \"%s\". Reset to automatic detection.", value);
+            dpi = -1;
+        }
+        this->displayDpi = dpi;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("mainWndWidth")) == 0) {
         this->mainWndWidth = g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("mainWndHeight")) == 0) {
@@ -469,6 +495,8 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
         this->layoutBottomToTop = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("showPairedPages")) == 0) {
         this->showPairedPages = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("showPageShadow")) == 0) {
+        this->showPageShadow = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("numPairsOffset")) == 0) {
         this->numPairsOffset = g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("presentationMode")) == 0) {
@@ -506,7 +534,7 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("pluginDisabled")) == 0) {
         this->pluginDisabled = reinterpret_cast<const char*>(value);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("pageTemplate")) == 0) {
-        this->pageTemplate = reinterpret_cast<const char*>(value);
+        this->pageTemplateSettings.parse(reinterpret_cast<const char*>(value));
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sizeUnit")) == 0) {
         this->sizeUnit = reinterpret_cast<const char*>(value);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("audioFolder")) == 0) {
@@ -806,6 +834,9 @@ void Settings::loadButtonConfig() {
                 if (xoj::tool::hasCapability(type, TOOL_CAP_COLOR)) {
                     if (int iColor; e.getInt("color", iColor)) {
                         cfg->color = Color(as_unsigned(iColor));
+                    } else {
+                        // If not specified: do not change
+                        cfg->color = std::nullopt;
                     }
                 }
             }
@@ -827,12 +858,12 @@ void Settings::loadButtonConfig() {
 auto Settings::load() -> bool {
     xmlKeepBlanksDefault(0);
 
-    if (!fs::exists(filepath)) {
-        g_warning("Settings file %s does not exist. Regenerating. ", filepath.string().c_str());
+    if (!fs::exists(loadPath)) {
+        g_warning("Settings file %s does not exist. Regenerating. ", loadPath.string().c_str());
         save();
     }
 
-    xmlDocPtr doc = xmlParseFile(char_cast(filepath.u8string().c_str()));
+    xmlDocPtr doc = xmlParseFile(char_cast(loadPath.u8string().c_str()));
 
     if (doc == nullptr) {
         g_warning("Settings::load:: doc == null, could not load Settings!\n");
@@ -841,14 +872,14 @@ auto Settings::load() -> bool {
 
     xmlNodePtr cur = xmlDocGetRootElement(doc);
     if (cur == nullptr) {
-        g_message("The settings file \"%s\" is empty", filepath.string().c_str());
+        g_message("The settings file \"%s\" is empty", loadPath.string().c_str());
         xmlFreeDoc(doc);
 
         return false;
     }
 
     if (xmlStrcmp(cur->name, reinterpret_cast<const xmlChar*>("settings"))) {
-        g_message("File \"%s\" is of the wrong type", filepath.string().c_str());
+        g_message("File \"%s\" is of the wrong type", loadPath.string().c_str());
         xmlFreeDoc(doc);
 
         return false;
@@ -951,8 +982,8 @@ void Settings::saveButtonConfig() {
                 e.setString("size", toolSizeToString(cfg->size).data());
             }
 
-            if (xoj::tool::hasCapability(type, TOOL_CAP_COLOR)) {
-                e.setIntHex("color", int32_t(uint32_t(cfg->color)));
+            if (xoj::tool::hasCapability(type, TOOL_CAP_COLOR) && cfg->color) {
+                e.setIntHex("color", int32_t(uint32_t(*cfg->color)));
             }
         }
 
@@ -985,8 +1016,6 @@ void Settings::save() {
     xmlDocPtr doc = nullptr;
     xmlNodePtr root = nullptr;
     xmlNodePtr xmlNode = nullptr;
-
-    xmlIndentTreeOutput = true;
 
     doc = xmlNewDoc(reinterpret_cast<const xmlChar*>("1.0"));
     if (doc == nullptr) {
@@ -1021,6 +1050,7 @@ void Settings::save() {
     SAVE_DOUBLE_PROP(edgePanMaxMult);
     SAVE_DOUBLE_PROP(zoomStep);
     SAVE_DOUBLE_PROP(zoomStepScroll);
+    SAVE_BOOL_PROP(forceZoomToFitOnLoad);
     SAVE_INT_PROP(displayDpi);
     SAVE_INT_PROP(mainWndWidth);
     SAVE_INT_PROP(mainWndHeight);
@@ -1041,6 +1071,7 @@ void Settings::save() {
     SAVE_INT_PROP(numRows);
     SAVE_BOOL_PROP(viewFixedRows);
     SAVE_BOOL_PROP(showPairedPages);
+    SAVE_BOOL_PROP(showPageShadow);
     SAVE_BOOL_PROP(layoutVertical);
     SAVE_BOOL_PROP(layoutRightToLeft);
     SAVE_BOOL_PROP(layoutBottomToTop);
@@ -1149,6 +1180,7 @@ void Settings::save() {
     SAVE_UINT_PROP(preloadPagesAfter);
     SAVE_BOOL_PROP(eagerPageCleanup);
 
+    const auto pageTemplate = pageTemplateSettings.toString();
     SAVE_STRING_PROP(pageTemplate);
     ATTACH_COMMENT("Config for new pages");
 
@@ -1244,7 +1276,7 @@ void Settings::save() {
         saveData(root, p.first, p.second);
     }
 
-    xmlSaveFormatFileEnc(char_cast(filepath.u8string().c_str()), doc, "UTF-8", 1);
+    xmlSaveFormatFileEnc(char_cast(savePath.u8string().c_str()), doc, "UTF-8", true);
     xmlFreeDoc(doc);
 }
 
@@ -1747,20 +1779,14 @@ void Settings::setDefaultPdfExportName(const std::u8string& name) {
     save();
 }
 
-auto Settings::getPageTemplate() const -> string const& { return this->pageTemplate; }
+auto Settings::getPageTemplateSettings() const -> PageTemplateSettings const& { return this->pageTemplateSettings; }
 
-auto Settings::getPageTemplateSettings() const -> PageTemplateSettings {
-    PageTemplateSettings model;
-    model.parse(this->pageTemplate);
-    return model;
-}
-
-void Settings::setPageTemplate(const string& pageTemplate) {
-    if (this->pageTemplate == pageTemplate) {
+void Settings::setPageTemplateSettings(const PageTemplateSettings& newSettings) {
+    if (this->pageTemplateSettings == newSettings) {
         return;
     }
 
-    this->pageTemplate = pageTemplate;
+    this->pageTemplateSettings = newSettings;
 
     save();
 }
@@ -1813,6 +1839,17 @@ void Settings::setShowPairedPages(bool showPairedPages) {
 }
 
 auto Settings::isShowPairedPages() const -> bool { return this->showPairedPages; }
+
+void Settings::setShowPageShadow(bool showPageShadow) {
+    if (this->showPageShadow == showPageShadow) {
+        return;
+    }
+
+    this->showPageShadow = showPageShadow;
+    save();
+}
+
+auto Settings::isShowPageShadow() const -> bool { return this->showPageShadow; }
 
 void Settings::setPresentationMode(bool presentationMode) {
     if (this->presentationMode == presentationMode) {
@@ -1970,6 +2007,18 @@ void Settings::setZoomStepScroll(double zoomStepScroll) {
 }
 
 auto Settings::getZoomStepScroll() const -> double { return this->zoomStepScroll; }
+
+void Settings::setForceZoomToFitOnLoad(bool force) {
+    if (this->forceZoomToFitOnLoad == force) {
+        return;
+    }
+
+    this->forceZoomToFitOnLoad = force;
+
+    save();
+}
+
+auto Settings::getForceZoomToFitOnLoad() const -> bool { return this->forceZoomToFitOnLoad; }
 
 void Settings::setEdgePanSpeed(double speed) {
     if (this->edgePanSpeed == speed) {

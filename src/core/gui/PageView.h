@@ -42,6 +42,7 @@ class Selector;
 class Settings;
 class Text;
 class TextEditor;
+class LinkHandler;
 class VerticalToolHandler;
 class XournalView;
 class Element;
@@ -88,9 +89,12 @@ public:
 
     double getWidth() const override;
     double getHeight() const override;
+
+    cairo_operator_t getHighlighterOperator() const override;
     // End of Repaintable interface
 
-    xoj::util::Rectangle<double> toWindowCoordinates(const xoj::util::Rectangle<double>& r) const override;
+    xoj::util::Point<double> toWidgetCoordinates(const xoj::util::Point<double>& p) const override;
+    xoj::util::Rectangle<double> toWidgetCoordinates(const xoj::util::Rectangle<double>& r) const override;
 
 
     void setSelected(bool selected);
@@ -101,6 +105,8 @@ public:
     inline bool isVisible() const { return visible; }
 
     void endText();
+
+    void endLink();
 
     void endSpline();
 
@@ -122,16 +128,6 @@ public:
      * given point on the display
      */
     bool containsPoint(int x, int y, bool local = false) const;
-
-    /**
-     * Returns Row assigned in current layout
-     */
-    int getMappedRow() const;
-
-    /**
-     * Returns Column assigned in current layout
-     */
-    int getMappedCol() const;
 
     GdkRGBA getSelectionColor() override;
     bool hasBuffer() const;
@@ -159,22 +155,8 @@ public:
     int getDisplayHeight() const;
     double getDisplayHeightDouble() const;
 
-    /**
-     * Returns the x coordinate of this XojPageView with
-     * respect to the display
-     */
-    int getX() const override;
-
-    /**
-     * Returns the y coordinate of this XojPageView with
-     * respect to the display
-     */
-    int getY() const override;
-
-    const TexImage* getSelectedTex() const;
-    const Text* getSelectedText() const;
-
-    xoj::util::Rectangle<double> getRect() const;
+    /// Returns the position of the upper-left corner in Layout pixel-coordinates
+    xoj::util::Point<int> getPixelPosition() const;
 
 public:  // event handler
     bool onButtonPressEvent(const PositionInputData& pos);
@@ -199,6 +181,9 @@ public:  // event handler
 
     void deleteLaserPointerHandler();
 
+    void setGridCoordinates(xoj::util::Point<int> pos);
+    xoj::util::Point<int> getGridCoordinates() const;
+
 public:  // listener
     void rectChanged(xoj::util::Rectangle<double>& rect) override;
     void rangeChanged(Range& range) override;
@@ -207,7 +192,15 @@ public:  // listener
     void elementsChanged(const std::vector<const Element*>& elements, const Range& range) override;
 
 private:
+    /**
+     * @return true if Shift is held and there is a selection on this page to add to. Elements on another page can't
+     *         be added: they are taken from the selection's source layer.
+     */
+    bool addsToSelection(const PositionInputData& pos) const;
+
     void startText(double x, double y);
+
+    void startLink();
 
     void drawLoadingPage(cairo_t* cr);
 
@@ -230,11 +223,6 @@ private:
      * @returns true iff a URI link exists near/at (targetX, targetY) => a popover was shown
      */
     bool displayLinkPopover(std::shared_ptr<XojPdfPage> page, double targetX, double targetY);
-
-    void setX(int x);
-    void setY(int y);
-
-    void setMappedRowCol(int row, int col);  // row, column assigned by mapper during layout.
 
     /**
      * Shows the floating toolbox at the location of an input event
@@ -279,13 +267,16 @@ private:
      */
     Text* oldtext;
 
-    bool visible = true;
+    bool visible = false;
     bool selected = false;
 
     xoj::view::Mask buffer;
     std::mutex drawingMutex;
 
     bool inEraser = false;
+    bool startEditingOnButtonRelease = false;
+    bool inLatex = false;
+    bool inLatexDoubleClick = false;
 
     /**
      * Vertical Space
@@ -302,12 +293,8 @@ private:
     bool rerenderComplete = false;
     bool sizeChanged = false;
 
-    int dispX{};  // position on display - set in Layout::layoutPages
-    int dispY{};
+    xoj::util::Point<int> gridCoordinates;  ///< Coordinates in the layout grid
 
-
-    int mappedRow{};
-    int mappedCol{};
 
     DeviceId currentSequenceDeviceId;
 
@@ -318,6 +305,9 @@ private:
     friend class SelectObject;
     friend class PlayObject;
     friend class PdfFloatingToolbox;
-    // only function allowed to setX(), setY(), setMappedRowCol():
-    friend void Layout::layoutPages(int width, int height);
+
+    /**
+     * The Link Editor
+     */
+    std::unique_ptr<LinkHandler> linkHandler;
 };

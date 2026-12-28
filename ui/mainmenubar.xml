@@ -385,9 +385,17 @@
      <attribute name="accel">&lt;Ctrl&gt;Page_Up</attribute>
     </item>
     <item>
+     <attribute name="label" translatable="yes">Jump _Back</attribute>
+     <attribute name="action">win.navigate-back</attribute>
+    </item>
+    <item>
      <attribute name="label" translatable="yes">_Goto Page</attribute>
      <attribute name="action">win.goto-page</attribute>
      <attribute name="accel">&lt;Ctrl&gt;g</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Jump _Forward</attribute>
+     <attribute name="action">win.navigate-forward</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">_Next Page</attribute>
@@ -448,6 +456,14 @@
     <item>
      <attribute name="label" translatable="yes">Duplicate Page</attribute>
      <attribute name="action">win.duplicate-page</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Move Page _Up</attribute>
+     <attribute name="action">win.move-page-towards-beginning</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">Move Page _Down</attribute>
+     <attribute name="action">win.move-page-towards-end</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">Append New PDF Pages</attribute>
@@ -541,6 +557,18 @@
      <attribute name="action">win.select-tool</attribute>
      <attribute name="target" type="t">4</attribute> <!-- TOOL_TEXT -->
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;t</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">_Link</attribute>
+     <attribute name="action">win.select-tool</attribute>
+     <attribute name="target" type="t">25</attribute> <!-- TOOL_LINK -->
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;u</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">LaTe_X</attribute>
+     <attribute name="action">win.select-tool</attribute>
+     <attribute name="target" type="t">26</attribute> <!-- TOOL_LATEX -->
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;x</attribute>
     </item>
     <item>
      <attribute name="label" translatable="yes">_Image</attribute>
@@ -843,11 +871,6 @@
      <attribute name="label" translatable="yes">Back</attribute>
      <attribute name="action">win.audio-seek-backwards</attribute>
      <attribute name="class">audio</attribute> <!-- Gets removed when audio is disabled -->
-    </item>
-    <item>
-     <attribute name="label" translatable="yes">Add/Edit TeX</attribute>
-     <attribute name="action">win.tex</attribute>
-     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;x</attribute>
     </item>
    </section>
   </submenu>

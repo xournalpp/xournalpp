@@ -30,10 +30,14 @@ TEST(SettingsTest, testReadWrite) {
 
         Settings settings(outPath);
         settings.transactionStart();
-        settings.setAudioDisabled(true);                               // bool
-        settings.setDefaultSaveName(u8"foo/bar€_%H");                  // u8string
-        settings.setPreferredLocale("es");                             // string
-        settings.setPageTemplate("wasd");                              // string
+        settings.setAudioDisabled(true);               // bool
+        settings.setDefaultSaveName(u8"foo/bar€_%H");  // u8string
+        settings.setPreferredLocale("es");             // string
+        PageTemplateSettings tp;
+        tp.parse("xoj/"
+                 "template\ncopyLastPageSettings=false\ncopyLastPageSize=true\nsize=5.123x8.764\nbackgroundType="
+                 "cµßtom\nbackgroundTypeConfig=m1=3,®ændomString=↓↓↓\nbackgroundColor=#abcdef\n");
+        settings.setPageTemplateSettings(tp);                          // string
         settings.setDisplayDpi(123);                                   // int
         settings.setStabilizerDrag(3.1415);                            // double
         settings.setBackgroundColor(Color(123, 45, 67));               // Color
@@ -53,7 +57,7 @@ TEST(SettingsTest, testReadWrite) {
         EXPECT_EQ(settings.getDefaultSaveName(), loaded.getDefaultSaveName());                              // u8string
         EXPECT_EQ(settings.getDefaultPdfExportName(), loaded.getDefaultPdfExportName());                    // u8string
         EXPECT_EQ(settings.getPreferredLocale(), loaded.getPreferredLocale());                              // string
-        EXPECT_EQ(settings.getPageTemplate(), loaded.getPageTemplate());                                    // string
+        EXPECT_EQ(settings.getPageTemplateSettings(), loaded.getPageTemplateSettings());                    // string
         EXPECT_EQ(settings.getDisplayDpi(), loaded.getDisplayDpi());                                        // int
         EXPECT_EQ(settings.getAddHorizontalSpaceAmountLeft(), loaded.getAddHorizontalSpaceAmountLeft());    // int
         EXPECT_EQ(settings.getStabilizerDrag(), loaded.getStabilizerDrag());                                // double

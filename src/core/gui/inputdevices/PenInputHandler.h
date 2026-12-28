@@ -29,10 +29,12 @@ protected:
      */
     bool deviceClassPressed = false;
     /**
-     * modifier variables storing whether button 2 and 3 are pressed
+     * modifier variables storing whether button 2, 3, 4, and 5 are pressed
      */
     bool modifier2 = false;
     bool modifier3 = false;
+    bool modifier4 = false;
+    bool modifier5 = false;
 
     /**
      * Reference to the last event
@@ -60,6 +62,13 @@ protected:
      * The scroll offset vector
      */
     xoj::util::Point<double> scrollOffsetVector{0., 0.};
+
+    /**
+     * Whether the current input sequence started outside of a page area (e.g. on the margins between or beside
+     * pages). Such input sequences act as if the hand tool were selected: dragging scrolls the view, independent
+     * of the currently active tool.
+     */
+    bool inputStartedOutsidePageArea = false;
 
     /**
      * Flag whether pen is within the widget

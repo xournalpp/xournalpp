@@ -80,7 +80,7 @@ public:
     fs::path getPdfFilepath() const;
     fs::path createSaveFoldername(const fs::path& lastSavePath) const;
     fs::path createSaveFilename(DocumentType type, std::u8string_view defaultSaveName,
-                                std::u8string_view defaultPfdName = u8"") const;
+                                std::u8string_view defaultPfdName = u8"", bool rethrowExceptions = false) const;
 
     fs::path getEvMetadataFilename() const;
 

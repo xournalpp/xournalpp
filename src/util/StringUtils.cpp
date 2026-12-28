@@ -2,6 +2,8 @@
 
 #include <cstring>
 #include <sstream>  // std::istringstream
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include <glib.h>
@@ -82,4 +84,50 @@ auto StringUtils::iequals(const string& a, const string& b) -> bool {
 
 
     return result == 0;
+}
+
+namespace {
+
+constexpr std::string_view ELLIPSIS_STR = "...";
+
+auto ellipsize(std::string_view sv, std::size_t max_width, bool fromLeft) -> std::string {
+    xoj_assert(max_width > ELLIPSIS_STR.size());
+    const auto length = g_utf8_strlen(sv.data(), as_signed(sv.size()));
+
+    if (length <= as_signed(max_width)) {
+        return std::string{sv};
+    }
+
+    const auto kept = as_signed(max_width - ELLIPSIS_STR.size());
+    const char* boundary = g_utf8_offset_to_pointer(sv.data(), fromLeft ? length - kept : kept);
+    const std::string_view keptPart = fromLeft ? sv.substr(static_cast<std::size_t>(boundary - sv.data())) :
+                                                 sv.substr(0, static_cast<std::size_t>(boundary - sv.data()));
+
+    std::string str;
+    str.reserve(keptPart.size() + ELLIPSIS_STR.size());
+    if (fromLeft) {
+        str.append(ELLIPSIS_STR);
+        str.append(keptPart);
+    } else {
+        str.append(keptPart);
+        str.append(ELLIPSIS_STR);
+    }
+    return str;
+}
+
+}  // namespace
+
+auto StringUtils::ellipsize(std::string_view sv, std::size_t max_width) -> std::string {
+    return ::ellipsize(sv, max_width, false);
+}
+
+auto StringUtils::ellipsizeLeft(std::string_view sv, std::size_t max_width) -> std::string {
+    return ::ellipsize(sv, max_width, true);
+}
+
+auto StringUtils::markup_escape(std::string_view sv) -> std::string {
+    auto escaped = g_markup_escape_text(sv.data(), as_signed(sv.size()));
+    std::string str{escaped};
+    g_free(escaped);
+    return str;
 }

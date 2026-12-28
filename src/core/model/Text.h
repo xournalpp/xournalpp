@@ -16,21 +16,24 @@
 
 #include <pango/pango.h>
 
-#include "model/Element.h"
+#include "util/Point.h"
 #include "util/raii/GObjectSPtr.h"
 
-#include "AudioElement.h"  // for AudioElement
-#include "Font.h"          // for XojFont
+#include "AudioContent.h"
+#include "Font.h"  // for XojFont
+#include "RectangularElement.h"
+#include "TextAlignment.h"
 
-class Element;
 class ObjectInputStream;
 class ObjectOutputStream;
 class XojPdfRectangle;
 
-class Text: public AudioElement {
+class Text: public RectangularElement, public AudioContent {
 public:
     Text();
     ~Text() override;
+
+    static constexpr double NO_WRAP = -1;
 
 public:
     void setFont(const XojFont& font);
@@ -42,19 +45,23 @@ public:
     const std::string& getText() const;
     void setText(std::string text);
 
-    void setWidth(double width);
-    void setHeight(double height);
-
     void setInEditing(bool inEditing);
     bool isInEditing() const;
 
     xoj::util::GObjectSPtr<PangoLayout> createPangoLayout() const;
     void updatePangoFont(PangoLayout* layout) const;
 
-    void scale(double x0, double y0, double fx, double fy, double rotation, bool restoreLineWidth) override;
-    void rotate(double x0, double y0, double th) override;
+    /// Set the text's wrapping width. Use Text::NO_WRAP to disable wrapping
+    void setWrap(double wrap);
 
-    bool rescaleOnlyAspectRatio() const override;
+    /// Return Text::NO_WRAP if wrapping is disabled
+    inline double getWrap() const { return wrapWidth; }
+
+    void setAlignment(TextAlignment a);
+    inline TextAlignment getAlign() const { return align; }
+
+    inline void setJustify(bool j) { this->justify = j; }
+    inline bool getJustify() const { return justify; }
 
     auto cloneText() const -> std::unique_ptr<Text>;
     auto clone() const -> ElementPtr override;
@@ -64,9 +71,16 @@ public:
     void serialize(ObjectOutputStream& out) const override;
     void readSerialized(ObjectInputStream& in) override;
 
+    struct Boxes {
+        xoj::util::Size<double> theoreticalSize;
+        /// Could be larger or smaller than the theoretical size, and there could be an offset
+        xoj::util::Rectangle<double> effectiveBounds;
+    };
+    /// Get the boxes out of a Pango context, ignoring any affine transformation
+    static Boxes computeBoxesForLayout(PangoLayout* layout, double wrapWidth);
+
 protected:
     void calcSize() const override;
-    void updateSnapping() const;
 
 public:
     std::vector<XojPdfRectangle> findText(const std::string& search) const;
@@ -75,6 +89,17 @@ private:
     XojFont font;
 
     std::string text;
+
+    /**
+     * The size of the Pango layout, without any affine transformation applied (so in Text element coordinates)
+     *
+     * Could be larger or smaller than the theoretical size this->naturalSize, and there could be an offset
+     */
+    mutable xoj::util::Rectangle<double> effectiveBounds;
+
+    double wrapWidth = NO_WRAP;  ///< NO_WRAP for no wrap
+    TextAlignment align = TextAlignment::LEFT;
+    bool justify = false;  ///< Stretch whitespaces to make all complete lines have the same width
 
     bool inEditing = false;
 };

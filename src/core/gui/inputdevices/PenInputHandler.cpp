@@ -97,34 +97,24 @@ auto PenInputHandler::actionStart(InputEvent const& event) -> bool {
     // Used for pressure inference
     this->lastPressure = 0.0;
 
-    // Flag running input
     ToolHandler* toolHandler = this->inputContext->getToolHandler();
+
     ToolType toolType = toolHandler->getToolType();
 
-    //
     if (toolType != TOOL_IMAGE) {
+        // Flag running input
         this->inputRunning = true;
     } else {
         this->deviceClassPressed = false;
     }
 
     this->penInWidget = true;
+    this->sequenceStartPage = currentPage;
 
     GtkXournal* xournal = this->inputContext->getXournal();
 
-    XournalppCursor* cursor = xournal->view->getCursor();
-    cursor->setMouseDown(true);
-
-
-    // Save the starting offset when hand-tool is selected to get a reference for the scroll-offset
-    if (toolType == TOOL_HAND) {
-        this->scrollStartPosition = event.absolute;
-    }
-
-    this->sequenceStartPage = currentPage;
-
     // hand tool don't change the selection, so you can scroll e.g. with your touchscreen without remove the selection
-    bool changeSelection = xournal->selection && toolHandler->getToolType() != TOOL_HAND;
+    bool changeSelection = xournal->selection && toolType != TOOL_HAND;
     if ((event.state & GDK_SHIFT_MASK)) {
         // When tap single selection is enabled
         if (toolHandler->supportsTapFilter() && inputContext->getSettings()->getStrokeFilterEnabled()) {
@@ -153,14 +143,32 @@ auto PenInputHandler::actionStart(InputEvent const& event) -> bool {
             xournal->selection->mouseDown(selType, selectionPos.x, selectionPos.y);
             return true;
         }
-
-        xournal->view->clearSelection();
-        changeTool(event);
-        // stop early to prevent drawing when clicking outside of the selection with the intention of deselecting
-        if (toolHandler->isDrawingTool()) {
-            return true;
+        if (currentPage) {
+            xournal->view->clearSelection();
+            changeTool(event);
+            // stop early to prevent drawing when clicking outside of the selection with the intention of deselecting
+            if (toolHandler->isDrawingTool()) {
+                return true;
+            }
         }
     }
+
+    if (!currentPage && toolHandler->pointActiveToolToToolType(TOOL_HAND)) {
+        // If the input starts outside a page, we make it act as hand tool instead.
+        this->inputStartedOutsidePageArea = true;
+        toolHandler->fireToolChanged();
+    }
+
+    // By this point the tool may have changed due either `changeTool` or `pointActiveToolToToolType` above.
+    toolType = toolHandler->getToolType();
+
+    // Save the starting offset when hand-tool is selected to get a reference for the scroll-offset
+    if (toolType == TOOL_HAND) {
+        this->scrollStartPosition = event.absolute;
+    }
+
+    XournalppCursor* cursor = xournal->view->getCursor();
+    cursor->setMouseDown(true);
 
     // Forward event to page
     if (currentPage) {
@@ -277,7 +285,7 @@ auto PenInputHandler::actionMotion(InputEvent const& event) -> bool {
     eventX -= h;
     eventY -= v;
 
-    GtkWidget* widget = gtk_widget_get_parent(this->inputContext->getView()->getWidget());
+    GtkWidget* widget = this->inputContext->getView()->getWidget();
     gint width = gtk_widget_get_allocated_width(widget);
     gint height = gtk_widget_get_allocated_height(widget);
 
@@ -290,9 +298,14 @@ auto PenInputHandler::actionMotion(InputEvent const& event) -> bool {
     GtkXournal* xournal = this->inputContext->getXournal();
     ToolHandler* toolHandler = this->inputContext->getToolHandler();
 
-    this->changeTool(event);
+    // If this is a drag starting outside the page area, we'd have set active tool to HAND.
+    // In this case we don't want changeTool to change it back to the toolbar / button tool.
+    if (!this->inputStartedOutsidePageArea) {
+        this->changeTool(event);
+    }
 
     if (toolHandler->getToolType() == TOOL_HAND) {
+        this->updateLastEvent(event);
         if (this->deviceClassPressed) {
             this->handleScrollEvent(event);
             return true;
@@ -407,6 +420,8 @@ auto PenInputHandler::actionEnd(InputEvent const& event) -> bool {
     EditSelection* selection = xournal->view->getSelection();
 
     cursor->setMouseDown(false);
+
+    this->inputStartedOutsidePageArea = false;
 
     bool cancelAction = isCurrentTapSelection(event);
 
@@ -531,7 +546,7 @@ void PenInputHandler::actionLeaveWindow(InputEvent const& event) {
         eventX -= h;
         eventY -= v;
 
-        GtkWidget* widget = gtk_widget_get_parent(this->inputContext->getView()->getWidget());
+        GtkWidget* widget = this->inputContext->getView()->getWidget();
         gint width = gtk_widget_get_allocated_width(widget);
         gint height = gtk_widget_get_allocated_height(widget);
 

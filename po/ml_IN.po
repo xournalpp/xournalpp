@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-13 06:33+0000\n"
-"PO-Revision-Date: 2026-09-20 04:30\n"
+"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Malayalam\n"
 "Language: ml_IN\n"
@@ -14,186 +14,229 @@ msgstr ""
 "X-Crowdin-Project: xournalpp\n"
 "X-Crowdin-Project-ID: 363247\n"
 "X-Crowdin-Language: ml-IN\n"
-"X-Crowdin-File: /release-1.3/xournalpp.pot\n"
-"X-Crowdin-File-ID: 52\n"
+"X-Crowdin-File: /master/xournalpp.pot\n"
+"X-Crowdin-File-ID: 38\n"
 
 #: ../src/core/control/AudioController.cpp:120
 msgid "Audio folder not set or invalid! Recording won't work!\n"
 "Please set the recording folder under \"Preferences > Audio recording\""
 msgstr "ഓഡിയോ ഫോൾഡർ സജ്ജമാക്കിയില്ല/അസാധുവാണ്! ആയതിനാൽ റെക്കോർഡിംഗ് പ്രവർത്തനയോഗ്യമല്ല! ദയവായി ശരിയായ റെക്കോർഡിങ് ഫോൾഡർ \"മുൻഗണനകൾ (Preferences) > ഓഡിയോ റെക്കോർഡിങ് (Audio recording)\" വഴി സജ്ജമാക്കുക"
 
-#: ../src/core/control/Control.cpp:234
+#: ../src/core/control/Control.cpp:235
+#, c++-format
 msgid "Filesystem error: {1}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:246
+#: ../src/core/control/Control.cpp:247
+#, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:579
+#: ../src/core/control/Control.cpp:299
+msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:592
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:599
+#: ../src/core/control/Control.cpp:612
+#, c++-format
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "\"{1}\" എന്ന ടൂൾബാർ ക്രമീകരണം മുൻപേ തിട്ടപ്പെടുത്തിയതാണ്, അത് പുനർക്രമീകരിക്കാൻ താങ്കൾ പുതിയൊരു പകർപ്പ് നിർമിക്കുമോ?"
 
-#: ../src/core/control/Control.cpp:602 ../src/core/control/Control.cpp:1576
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
 msgid "Yes"
 msgstr "അതെ"
 
-#: ../src/core/control/Control.cpp:602 ../src/core/control/Control.cpp:1576
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
 msgid "No"
 msgstr "ഇല്ല"
 
-#: ../src/core/control/Control.cpp:832 ../src/core/control/Control.cpp:1796
-#: ../src/core/control/Control.cpp:2124
+#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "റദ്ദാക്കുക"
 
-#: ../src/core/control/Control.cpp:833
+#: ../src/core/control/Control.cpp:852
 msgid "Insert after current page"
 msgstr "നിലവിലുള്ള താളിനു ശേഷം ചേർക്കുക"
 
-#: ../src/core/control/Control.cpp:834
+#: ../src/core/control/Control.cpp:853
 msgid "Insert at end"
 msgstr "അവസാനം ചേർക്കുക"
 
-#: ../src/core/control/Control.cpp:837
+#: ../src/core/control/Control.cpp:856
 msgid "_Journal"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:837
+#: ../src/core/control/Control.cpp:856
 msgid "Paper B_ackground"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:838
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:42
+#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "പിഡിഎഫ് പശ്ചാത്തലം സഹിതം"
 
-#: ../src/core/control/Control.cpp:841
+#: ../src/core/control/Control.cpp:860
+#, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
 "Tip: You can select {2} to insert a PDF page."
 msgstr ""
 
-#: ../src/core/control/Control.cpp:884
+#: ../src/core/control/Control.cpp:903
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "കൂട്ടിച്ചേർക്കാനായി പിഡിഎഫ് താളുകൾ ലഭ്യമല്ല. നിങ്ങൾ ഒരിക്കൽ കൂടി ഡോക്യുമെന്റ് തുറക്കേണ്ടതായി വരും."
 
-#: ../src/core/control/Control.cpp:898
+#: ../src/core/control/Control.cpp:917
 msgid "Unable to retrieve pdf page."
 msgstr "പിഡിഎഫ് താൾ ലഭ്യമാക്കാൻ സാധിക്കുന്നില്ല."
 
-#: ../src/core/control/Control.cpp:1500
+#: ../src/core/control/Control.cpp:1533
+#, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
 "Files from Folder {1} cannot be opened."
 msgstr "ഓട്ടോസേവ് ചെയ്ത ഫയലുകൾ തുറക്കരുത്. അവ വീണ്ടും മാറ്റി നിര്മിക്കപ്പെട്ടേക്കും. അവ മറ്റൊരു ഫോൾഡറിലേക്ക് പകർത്തുക. ഫോൾഡർ {1}-ലുള്ള ഫയലുകൾ തുറക്കാൻ സാധിക്കുന്നില്ല."
 
-#: ../src/core/control/Control.cpp:1520
+#: ../src/core/control/Control.cpp:1553
+#, c++-format
 msgid "file: {1}"
 msgstr "ഫയൽ: {1}"
 
-#: ../src/core/control/Control.cpp:1553
-msgid "Error opening file \"{1}\""
-msgstr "ഫയൽ തുറക്കാൻ പരാജയപ്പെട്ടു: {1}"
+#: ../src/core/control/Control.cpp:1596
+#, c++-format
+msgid "<i>Above error repeated {1} times</i>"
+msgstr ""
 
-#: ../src/core/control/Control.cpp:1578
+#: ../src/core/control/Control.cpp:1608
+#, c++-format
+msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1647
+#, c++-format
+msgid "Error opening file \"{1}\".\n\n"
+"<tt>{2}</tt>\n"
+"<b>{3}</b>"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1661
+#, c++-format
+msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
+"Error messages:\n"
+"<tt>{1}</tt>"
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1679
 msgid "File version mismatch"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1579
+#: ../src/core/control/Control.cpp:1680
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "ഇപ്പോൾ തുറക്കാൻ ശ്രമിക്കുന്ന ഫയലിന്റെ പതിപ്പ് Xournal++ പിന്തുണയ്ക്കുന്ന പതിപ്പിനേക്കാൾ പുതുതാണ്. ആയതിനാൽ ശരിയായ വിധം ഫയൽ പ്രവർത്തിച്ചേക്കണമെന്നില്ല. എന്തുതന്നെയായാലും ഫയൽ തുറക്കണോ?"
 
-#: ../src/core/control/Control.cpp:1602
+#: ../src/core/control/Control.cpp:1703
+#, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1623
+#: ../src/core/control/Control.cpp:1724
+#, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1668
+#: ../src/core/control/Control.cpp:1759
+#, c++-format
+msgid "Error reading template file \"{1}\""
+msgstr ""
+
+#: ../src/core/control/Control.cpp:1778
+#, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1669
+#: ../src/core/control/Control.cpp:1779
+#, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1776
+#: ../src/core/control/Control.cpp:1891
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "അറ്റാച്ച് ചെയ്ത പശ്ചാത്തല ഫയൽ കണ്ടെത്താൻ സാധിച്ചില്ല. അത് മറ്റൊരിടത്തേക്ക് മാറ്റിയതോ, പുനർനാമകരണം ചെയ്തതോ, അല്ലെങ്കിൽ നീക്കം ചെയ്തതോ ആയിരിക്കാം."
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1894
+#, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "പശ്ചാത്തല ഫയൽ \"{1}\" കണ്ടെത്താൻ സാധിച്ചില്ല. അത് മറ്റൊരിടത്തേക്ക് മാറ്റിയതോ, പുനർനാമകരണം ചെയ്തതോ, അല്ലെങ്കിൽ നീക്കം ചെയ്തതോ ആയിരിക്കാം.\n"
 "അത് അവസാനം കണ്ട പാത: \"{2}\""
 
-#: ../src/core/control/Control.cpp:1789
+#: ../src/core/control/Control.cpp:1904
+#, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "പകരം ഉപയോഗിക്കേണ്ട നിർദ്ദിഷ്ട ഫൈൽ: \"{1}\""
 
-#: ../src/core/control/Control.cpp:1794
+#: ../src/core/control/Control.cpp:1909
 msgid "Select another PDF"
 msgstr "മറ്റൊരു പിഡിഎഫ് തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/control/Control.cpp:1795
+#: ../src/core/control/Control.cpp:1910
 msgid "Remove PDF Background"
 msgstr "പിഡിഎഫ് പശ്ചാത്തലം നീക്കം ചെയ്യുക"
 
-#: ../src/core/control/Control.cpp:1799
+#: ../src/core/control/Control.cpp:1914
 msgid "Use proposed PDF"
 msgstr "മുന്നോട്ട് വച്ച പിഡിഎഫ് ഉപയോഗിക്കുക"
 
-#: ../src/core/control/Control.cpp:1802
+#: ../src/core/control/Control.cpp:1917
 msgid "Missing PDF background file"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1931
+#: ../src/core/control/Control.cpp:2046
 msgid "Select font"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1950
+#: ../src/core/control/Control.cpp:2065
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "നിറം തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/control/Control.cpp:1975
+#: ../src/core/control/Control.cpp:2090
 msgid "Unsaved Document"
 msgstr "സേവ് ചെയ്യാത്ത ഡോക്യുമെന്റ്"
 
-#: ../src/core/control/Control.cpp:2117
+#: ../src/core/control/Control.cpp:2274
 msgid "Document file was removed."
 msgstr "ഡോക്യുമെന്റ് ഫയൽ നീക്കം ചെയ്യപ്പെട്ടു."
 
-#: ../src/core/control/Control.cpp:2117
+#: ../src/core/control/Control.cpp:2274
 msgid "This document is not saved yet."
 msgstr "ഈ ഡോക്യുമെന്റ് ഇത് വരെ സേവ് ചെയ്യപ്പെട്ടിട്ടില്ല."
 
-#: ../src/core/control/Control.cpp:2119
+#: ../src/core/control/Control.cpp:2276
 msgid "Save As..."
 msgstr "സേവ് തരം..."
 
-#: ../src/core/control/Control.cpp:2119 ../src/core/control/jobs/SaveJob.cpp:25
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:85
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:291
+#: ../src/core/control/Control.cpp:2276 ../src/core/control/jobs/SaveJob.cpp:25
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:136
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:73
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
 msgid "Save"
 msgstr "സേവ്"
 
-#: ../src/core/control/Control.cpp:2122
+#: ../src/core/control/Control.cpp:2279
 msgid "Discard"
 msgstr "ഒഴിവാക്കുക"
 
-#: ../src/core/control/Control.cpp:2207
+#: ../src/core/control/Control.cpp:2357
+#, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr ""
 
@@ -233,41 +276,55 @@ msgstr "ട്രാക്‌പോയിന്റ്"
 msgid "tablet pad"
 msgstr "ടാബ്ലറ്റ് പാഡ്"
 
-#: ../src/core/control/ExportHelper.cpp:63
+#: ../src/core/control/ExportHelper.cpp:64
 msgid "Image file successfully created"
 msgstr "ചിത്രത്തിന്റെ ഫയൽ വിജയകരമായി നിർമ്മിക്കപ്പെട്ടു"
 
-#: ../src/core/control/ExportHelper.cpp:105
+#: ../src/core/control/ExportHelper.cpp:77
+#: ../src/core/control/jobs/BaseExportJob.cpp:25
+msgid "Do not overwrite the background PDF! This will cause errors!"
+msgstr "പിഡിഎഫ് പശ്ചാത്തലം തിരുത്തരുത്! അവ പിശകുകൾക്ക് കാരണമാകും!"
+
+#: ../src/core/control/ExportHelper.cpp:81
+#, c++-format
+msgid "The check for overwriting the background failed with: {1}"
+msgstr ""
+
+#: ../src/core/control/ExportHelper.cpp:101
 msgid "PDF file successfully created"
 msgstr "പിഡിഎഫ് ഫയൽ വിജയകരമായി നിർമ്മിക്കപ്പെട്ടു"
 
-#: ../src/core/control/LatexController.cpp:80
+#: ../src/core/control/LatexController.cpp:81
 msgid "Global template file does not exist. Please check your settings."
 msgstr "ആഗോള ടെമ്പ്ലേറ്റ് നിലവിലില്ല. ദയവായി നിങ്ങളുടെ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക."
 
-#: ../src/core/control/LatexController.cpp:85
+#: ../src/core/control/LatexController.cpp:86
 msgid "Failed to read global template file. Please check your settings."
 msgstr "ആഗോള ടെമ്പ്ലേറ്റ് ഫയൽ വായിക്കുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി നിങ്ങളുടെ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക."
 
-#: ../src/core/control/LatexController.cpp:91
+#: ../src/core/control/LatexController.cpp:92
 msgid "Global template file is not a regular file. Please check your settings. "
 msgstr "ആഗോള ടെമ്പ്ലേറ്റ് ഒരു സാധാരണ ഫയൽ അല്ല. ദയവായി നിങ്ങളുടെ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക. "
 
-#: ../src/core/control/LatexController.cpp:241
+#: ../src/core/control/LatexController.cpp:183
+#, c++-format
 msgid "Latex generation encountered an error: {1} (exit code: {2})"
 msgstr "ലാറ്റെക് (LaTeX) ഉത്‌പാദക സംവിധാനം ഒരു പിശക് നേരിട്ടു: {1} (നിർഗമന കോഡ്: {2})"
 
-#: ../src/core/control/LatexController.cpp:310
+#: ../src/core/control/LatexController.cpp:244
+#, c++-format
 msgid "Could not load LaTeX PDF file: {1}"
 msgstr "ലാറ്റെക് (LaTeX) പി. ഡി. എഫ്. (PDF) ഫയൽ തുറക്കാൻ സാധിച്ചില്ല: {1}"
 
-#: ../src/core/control/LatexController.cpp:315
+#: ../src/core/control/LatexController.cpp:249
 msgid "Could not load LaTeX PDF file"
 msgstr "ലാറ്റെക് (LaTeX) പി. ഡി. എഫ്. (PDF) ഫയൽ തുറക്കാൻ സാധിച്ചില്ല"
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
-#: ../src/core/control/xojfile/LoadHandler.cpp:483
-#: ../src/core/control/xojfile/LoadHandler.cpp:499
+#: ../src/core/control/XournalMain.cpp:231
+#: ../src/core/control/xojfile/LoadHandler.cpp:262
+#: ../src/core/control/xojfile/LoadHandler.cpp:281
+#, c++-format
 msgid "Error reading PDF: {1}"
 msgstr "പി. ഡി. എഫ്. (PDF) വായിക്കാൻ പരാജയപ്പെട്ടു: {1}"
 
@@ -281,10 +338,12 @@ msgid "PDF background missing"
 msgstr "പിഡിഎഫ് പശ്ചാത്തലം കാണ്മാനില്ല"
 
 #: ../src/core/control/PrintHandler.cpp:122
+#, c++-format
 msgid "Running print operation failed with {1}"
 msgstr "പ്രിന്റ് പ്രവർത്തനം നടപ്പിലാക്കുന്നതിൽ {1} സഹിതം പരാജയപ്പെട്ടു"
 
 #: ../src/core/control/XournalMain.cpp:124
+#, c++-format
 msgid "Failed to delete file: {1}"
 msgstr "ഫയൽ നീക്കം ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു: {1}"
 
@@ -309,15 +368,32 @@ msgid "Restore file"
 msgstr "ഫയൽ തിരികെ കൊണ്ടുവരിക"
 
 #: ../src/core/control/XournalMain.cpp:162
+#, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted."
 msgstr "പശ്ചാത്തല ഫയൽ \"{1}\" കണ്ടെത്താൻ സാധിച്ചില്ല. അത് മറ്റൊരിടത്തേക്ക് മാറ്റിയതോ, പുനർനാമകരണം ചെയ്തതോ, അല്ലെങ്കിൽ നീക്കം ചെയ്തതോ ആയിരിക്കാം."
 
-#: ../src/core/control/XournalMain.cpp:226
-#: ../src/core/control/XournalMain.cpp:234
-msgid "Error: {1}"
-msgstr "തെറ്റ്: {1}"
+#: ../src/core/control/XournalMain.cpp:177
+#, c++-format
+msgid "Error loading document: {1}"
+msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:376
+#: ../src/core/control/XournalMain.cpp:210
+#, c++-format
+msgid "Error exporting image: {1}"
+msgstr ""
+
+#: ../src/core/control/XournalMain.cpp:239
+#, c++-format
+msgid "Error saving document: {1}"
+msgstr ""
+
+#: ../src/core/control/XournalMain.cpp:269
+#, c++-format
+msgid "Error exporting PDF: {1}"
+msgstr ""
+
+#: ../src/core/control/XournalMain.cpp:375
+#, c++-format
 msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
 "Could not find them at any location.\n"
@@ -330,78 +406,81 @@ msgstr "<span foreground='red' size='x-large'>ആവശ്യമുള്ള യ
 "  പ്രവർത്തന പാതയിലല്ല\n"
 "  {2}-ൽ അല്ല"
 
-#: ../src/core/control/XournalMain.cpp:381
+#: ../src/core/control/XournalMain.cpp:380
 msgid "\n\n"
 "Will now attempt to run without this file."
 msgstr "\n\n"
 "ഈ ഫൈൽ ഇല്ലാതെ പ്രവർത്തിക്കാൻ ഇപ്പോൾ ശ്രമിക്കും."
 
-#: ../src/core/control/XournalMain.cpp:403
-#: ../src/core/control/XournalMain.cpp:464
+#: ../src/core/control/XournalMain.cpp:402
+#: ../src/core/control/XournalMain.cpp:463
 msgid "Sorry, Xournal++ can only open one file at once.\n"
 "Others are ignored."
 msgstr "ക്ഷമിക്കണം, Xournal++-നു ഒരു സമയം ഒറ്റ ഫയൽ മാത്രമേ തുറക്കാൻ സാധിക്കുകയുള്ളൂ.\n"
 "മറ്റുള്ളവ തിരസ്കരിക്കപ്പെടും."
 
-#: ../src/core/control/XournalMain.cpp:414
+#: ../src/core/control/XournalMain.cpp:413
+#, c++-format
 msgid "File {1} does not exist."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:418
+#: ../src/core/control/XournalMain.cpp:417
+#, c++-format
 msgid "Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
 "Consider copying the file to a local directory."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:620
+#: ../src/core/control/XournalMain.cpp:619
 msgid "Jump to Page (first Page: 1)"
 msgstr "താളിലേക്ക് ചാടുക (ആദ്യത്തെ താൾ: 1)"
 
-#: ../src/core/control/XournalMain.cpp:624
+#: ../src/core/control/XournalMain.cpp:623
 msgid "Get version of xournalpp"
 msgstr "Xournalpp-യുടെ പതിപ്പ് ലഭിക്കുക"
 
-#: ../src/core/control/XournalMain.cpp:626
+#: ../src/core/control/XournalMain.cpp:625
 msgid "Disable audio for this session"
 msgstr "ഈ സെഷനിൽ ഓഡിയോ പ്രവർത്തനരഹിതമാക്കുക"
 
-#: ../src/core/control/XournalMain.cpp:628
+#: ../src/core/control/XournalMain.cpp:627
 msgid "Open PDF in attach mode\n"
 "                                       Ignored if no PDF file is specified."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:632
+#: ../src/core/control/XournalMain.cpp:631
 msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:637
+#: ../src/core/control/XournalMain.cpp:636
+#, c++-format
 msgid "Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
 "                                       No effect without -p/--create-pdf=foo.pdf"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:646
+#: ../src/core/control/XournalMain.cpp:645
 msgid "Export FILE as PDF"
 msgstr "ഫയൽ പിഡിഎഫ് ആയി എക്സ്പോർട്ട് ചെയ്യുക"
 
-#: ../src/core/control/XournalMain.cpp:649
+#: ../src/core/control/XournalMain.cpp:648
 msgid "Export FILE as image files (one per page)\n"
 "                                       Guess the output format from the extension of IMGFILE\n"
 "                                       Supported formats: .png, .svg"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:655
+#: ../src/core/control/XournalMain.cpp:654
 msgid "Export without background\n"
 "                                       The exported file has transparent or white background,\n"
 "                                       depending on what its format supports\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:660
+#: ../src/core/control/XournalMain.cpp:659
 msgid "Export without ruling\n"
 "                                       The exported file has no paper ruling\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:665
+#: ../src/core/control/XournalMain.cpp:664
 msgid "Export layers progressively\n"
 "                                       In PDF export, Render layers progressively one by one.\n"
 "                                       This results in N export pages per page with N layers,\n"
@@ -409,101 +488,73 @@ msgid "Export layers progressively\n"
 "                                       The resulting PDF file can be used for a presentation.\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:674
+#: ../src/core/control/XournalMain.cpp:673
 msgid "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:679
+#: ../src/core/control/XournalMain.cpp:678
 msgid "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:683
+#: ../src/core/control/XournalMain.cpp:682
 msgid "Set DPI for PNG exports. Default is 300\n"
 "                                       No effect without -i/--create-img=foo.png"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:687
+#: ../src/core/control/XournalMain.cpp:686
 msgid "Set page width for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:692
+#: ../src/core/control/XournalMain.cpp:691
 msgid "Set page height for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --export-png-width is used"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:700
+#: ../src/core/control/XournalMain.cpp:699
 msgid "Advanced export options"
 msgstr "വിപുലമായ എക്സ്പോർട്ട് സംവിധാനങ്ങൾ"
 
-#: ../src/core/control/XournalMain.cpp:701
+#: ../src/core/control/XournalMain.cpp:700
 msgid "Display advanced export options"
 msgstr "വിപുലമായ എക്സ്പോർട്ട് സംവിധാനങ്ങൾ കാണിക്കുക"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:21
+#, c++-format
 msgid "Error while autosaving: {1}"
 msgstr "ഓട്ടോസേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു: {1}"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:46
+#, c++-format
 msgid "Autosaving to {1}"
 msgstr "{1}-ലേക്ക് ഓട്ടോസേവ് ചെയ്യുന്നു"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:73
+#, c++-format
 msgid "Could not rename autosave file from \"{1}\" to \"{2}\": {3}"
 msgstr "ഓട്ടോസേവ് ഫയൽ നാമം \"{1}\"-ൽ നിന്നും \"{2}\"-ലേക്ക് തിരുത്താൻ സാധിച്ചില്ല: {3}"
 
-#: ../src/core/control/jobs/BaseExportJob.cpp:40
-msgid "Do not overwrite the background PDF! This will cause errors!"
-msgstr "പിഡിഎഫ് പശ്ചാത്തലം തിരുത്തരുത്! അവ പിശകുകൾക്ക് കാരണമാകും!"
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:46
+#: ../src/core/control/jobs/BaseExportJob.cpp:31
 msgid "The check for overwriting the background failed with:\n"
 msgstr "പശ്ചാത്തലം മാറ്റിയെഴുതുന്നതിനു വേണ്ടിയുള്ള പരിശോധനയിൽ ഇത് സഹിതം പരാജയപ്പെട്ടു:\n"
 
-#: ../src/core/control/jobs/BaseExportJob.cpp:78
-msgid "Export File"
-msgstr ""
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:78
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:162
-msgid "Export"
-msgstr "എക്സ്പോര്‍ട്ട്‌"
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:94
+#: ../src/core/control/jobs/BaseExportJob.cpp:44
+#, c++-format
 msgid "Failed to resolve path with the following error:\n"
 "{1}"
 msgstr "പാത തിരിച്ചറിയുന്നതിൽ ഇനി പറയുന്ന പിശകോടെ പരാജയപ്പെട്ടു: {1}"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:27
+#: ../src/core/control/jobs/CustomExportJob.cpp:21
 msgid "Custom Export"
 msgstr "ഇഷ്ടാനുസൃതമായി എക്സ്പോർട്ട്"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:29
-#: ../src/core/control/jobs/PdfExportJob.cpp:20
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:31
-msgid "PDF files"
-msgstr "പിഡിഎഫ് ഫയലുകൾ"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:30
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:36
-msgid "PNG graphics"
-msgstr "പിഎൻജി ഗ്രാഫിക്സ്"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:31
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:35
-msgid "SVG graphics"
-msgstr "എസ് വി ജി (SVG) ഗ്രാഫിക്സ്"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:32
-msgid "Xournal (Compatibility)"
-msgstr "Xournal (പൊരുത്തം)"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:132
-#: ../src/core/control/jobs/SaveJob.cpp:139
+#: ../src/core/control/jobs/CustomExportJob.cpp:52
+#: ../src/core/control/jobs/SaveJob.cpp:138
+#, c++-format
 msgid "Save file error: {1}"
 msgstr "ഫയൽ സേവ് ചെയ്യുന്നതിനിടെ പിശക്: {1}"
 
@@ -511,15 +562,15 @@ msgstr "ഫയൽ സേവ് ചെയ്യുന്നതിനിടെ പ
 msgid "Unsupported graphics format: "
 msgstr "നിരവലംബമായ ഗ്രാഫിക്സ് തരം: "
 
-#: ../src/core/control/jobs/ImageExport.cpp:169
+#: ../src/core/control/jobs/ImageExport.cpp:168
 msgid "Error save image #1"
 msgstr "ചിത്രം സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു #1"
 
-#: ../src/core/control/jobs/ImageExport.cpp:178
+#: ../src/core/control/jobs/ImageExport.cpp:177
 msgid "Error while exporting the pdf background: I cannot find the pdf page number "
 msgstr "പി. ഡി. എഫ്. എക്സ്പോര്ട്ട് ചെയ്യുന്നതിനിടെ പരാജയപ്പെട്ടു. പി. ഡി. എഫ്-ന്റെ താൾ നമ്പർ കണ്ടെത്താൻ സാധിച്ചില്ല "
 
-#: ../src/core/control/jobs/ImageExport.cpp:202
+#: ../src/core/control/jobs/ImageExport.cpp:201
 msgid "Error save image #2"
 msgstr "ചിത്രം സേവ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു #2"
 
@@ -527,15 +578,18 @@ msgstr "ചിത്രം സേവ് ചെയ്യുന്നതിൽ പ
 msgid "PDF Export"
 msgstr "പിഡിഎഫ് എക്സ്പോർട്ട്"
 
-#: ../src/core/control/jobs/SaveJob.cpp:123
+#: ../src/core/control/jobs/SaveJob.cpp:122
+#, c++-format
 msgid "Save file error, can't backup: {1}"
 msgstr "ഫയൽ സേവ് ചെയ്യുന്നതിനിടെ പിശക്, ബാക്കപ്പ് നിർമിക്കാൻ സാധിക്കില്ല: {1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:60
+#: ../src/core/control/latex/LatexGenerator.cpp:108
+#, c++-format
 msgid "Failed to parse LaTeX generator command: {1}"
 msgstr "ലാറ്റെക് (LaTeX) ഉത്പാദിപ്പിക്കുന്ന കമാൻഡ് വായിച്ചെടുക്കുന്നതിൽ പരാജയപ്പെട്ടു: {1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:66
+#: ../src/core/control/latex/LatexGenerator.cpp:114
+#, c++-format
 msgid "Failed to find LaTeX generator program in PATH: {1}\n\n"
 "Since installation is detected within Flatpak, you need to install the Flatpak freedesktop Tex Live extension. For example, by running:\n\n"
 "$ flatpak install flathub org.freedesktop.Sdk.Extension.texlive"
@@ -543,89 +597,93 @@ msgstr "ലാറ്റെക് (LaTeX) ഉത്പാദിപ്പിക്
 "ഫ്ലാറ്റ്പാക്കിനകത്ത് ഇൻസ്റ്റാളേഷൻ കണ്ടെത്തിയതിനാൽ, നിങ്ങൾക്ക് ഫ്ലാറ്റ്പാക് ഫ്രീഡെസ്ക്ടോപ് ടെക്സ് ലൈവ് എക്സ്റ്റൻഷൻ ഇൻസ്റ്റാൾ ചെയ്യേണ്ടതായി വരും. ഉദാഹരണത്തിന്, ഇപ്രകാരം പ്രവർത്തിക്കുക:\n\n"
 "$ flatpak install flathub org.freedesktop.Sdk.Extension.texlive"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:71
+#: ../src/core/control/latex/LatexGenerator.cpp:119
+#, c++-format
 msgid "Failed to find LaTeX generator program in PATH: {1}"
 msgstr "ലാറ്റെക് (LaTeX) ഉത്പാദിപ്പിക്കുന്ന പ്രോഗ്രാം \"{1}\" എന്ന പാതയിൽ കണ്ടെത്തുന്നതിൽ പരാജയപ്പെട്ടു"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:79
+#: ../src/core/control/latex/LatexGenerator.cpp:127
+#, c++-format
 msgid "Could not save .tex file: {1}"
 msgstr ".ടെക്സ് ഫയൽ സേവ് ചെയ്യാൻ സാധിച്ചില്ല: {1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:94
+#: ../src/core/control/latex/LatexGenerator.cpp:142
+#, c++-format
 msgid "Could not start {1}: {2} (exit code: {3})"
 msgstr "{1} ആരംഭിക്കാൻ സാധിച്ചില്ല: {2} (നിർഗമന കോഡ്: {3})"
 
 #: ../src/core/control/layer/LayerController.cpp:424
+#, c++-format
 msgid "Layer {1}"
 msgstr "പാളി {1}"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:27
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:28
 msgid "Could not load pagetemplates.ini file"
 msgstr "പേജ്ടെംപ്ലേറ്റ്സ്.ഐഎൻഐ (pagetemplates.ini) ഫൈൽ തുറക്കാൻ സാധിച്ചില്ല"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:31
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:32
 msgid "Plain"
 msgstr "ലളിതമായ"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:32
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:33
 msgid "Ruled"
 msgstr "റൂൾഡ്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:33
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:34
 msgid "Ruled with vertical line"
 msgstr "കുത്തനെയുള്ള റൂൾഡ് വരകൾ"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:34
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:35
 msgid "Staves"
 msgstr "സ്റ്റേവ്സ്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:35
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:36
 msgid "Graph"
 msgstr "ഗ്രാഫ്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:36
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:37
 msgid "Dotted"
 msgstr "ഡോട്ട് ഇട്ടത്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:37
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:38
 msgid "Isometric Dotted"
 msgstr "ഐസോമെട്രിക് ആയി ഡോട്ടുകൾ ഉള്ളത്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:38
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:39
 msgid "Isometric Graph"
 msgstr "ഐസോമെട്രിക് ഗ്രാഫ്"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:43
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:405
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:44
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:401
 msgid "Image"
 msgstr "ചിത്രം"
 
-#: ../src/core/control/settings/Settings.cpp:154
+#: ../src/core/control/settings/Settings.cpp:165
 msgid "%F-Note-%H-%M"
 msgstr "%F-കുറിപ്പ്-%H-%M"
 
-#: ../src/core/control/settings/Settings.cpp:155
+#: ../src/core/control/settings/Settings.cpp:166
 msgid "%{name}_annotated"
 msgstr "%{name}_വ്യാഖ്യാനിച്ചു"
 
-#: ../src/core/control/tools/EditSelection.cpp:478
+#: ../src/core/control/tools/EditSelection.cpp:445
 msgid "Arrange"
 msgstr "ക്രമീകരിക്കുക"
 
-#: ../src/core/control/tools/EditSelection.cpp:493
+#: ../src/core/control/tools/EditSelection.cpp:460
 msgid "Bring forward"
 msgstr "മുന്നോട്ട് കൊണ്ടുവരിക"
 
-#: ../src/core/control/tools/EditSelection.cpp:504
+#: ../src/core/control/tools/EditSelection.cpp:471
 msgid "Send backward"
 msgstr "പിന്നിലേക്ക് അയക്കുക"
 
-#: ../src/core/control/tools/EditSelection.cpp:511
+#: ../src/core/control/tools/EditSelection.cpp:478
 msgid "Send to back"
 msgstr "പിന്നോട്ടയക്കുക"
 
 #: ../src/core/control/tools/ImageHandler.cpp:41
-#: ../src/core/model/Image.cpp:161 ../src/core/model/Image.cpp:165
+#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:145
 msgid "Failed to load image"
 msgstr ""
 
@@ -633,214 +691,216 @@ msgstr ""
 msgid "Error while opening image file: "
 msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:135
-msgid "The file is no valid .xopp file (Mimetype missing): \"{1}\""
-msgstr "ഫയൽ നേരായ വിധത്തിലുള്ള .എക്സ്ഓപിപി (.xopp) ഫയൽ അല്ല (മൈമ്ടൈപ്പ് കണ്ടെത്തിയില്ല): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:143
-msgid "The file is no valid .xopp file (Mimetype wrong): \"{1}\""
-msgstr "ഫയൽ നേരായ വിധത്തിലുള്ള .എക്സ്ഓപിപി (.xopp) ഫയൽ അല്ല (മൈമ്ടൈപ്പ് തെറ്റാണ്): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:152
-msgid "The file is no valid .xopp file (Version missing): \"{1}\""
-msgstr "ഫയൽ നേരായ വിധത്തിലുള്ള .എക്സ്ഓപിപി (.xopp) ഫയൽ അല്ല (പതിപ്പ് കാണ്മാനില്ല): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:165
-msgid "The file is not a valid .xopp file (Version string corrupted): \"{1}\""
-msgstr "ഫയൽ നേരായ വിധത്തിലുള്ള .എക്സ്ഓപിപി (.xopp) ഫയൽ അല്ല (പതിപ്പിന്റെ സ്ട്രിംഗ് അസാധുവാണ്): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:174
-msgid "Failed to open content.xml in zip archive: \"{1}\""
-msgstr "സിപ് ആർകൈവിനകത്തുള്ള (zip archive) കോൺടെന്റ്.എക്സ്എംഎൽ (content.xml) തുറക്കാൻ സാധിച്ചില്ല: \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:182
-msgid "Could not open file: \"{1}\""
-msgstr "ഫയൽ തുറക്കാൻ സാധിച്ചില്ല: \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:249
-msgid "XML Parser error: {1}"
-msgstr "എക്സ്എംഎൽ വായിക്കുന്നതിൽ പിശക്: {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:252
-msgid "Unknown parser error"
-msgstr "അജ്ഞാതമായ പാഴ്സർ പിശക്"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:263
-msgid "Document is not complete (maybe the end is cut off?)"
-msgstr "ഡോക്യുമെന്റ് പൂർണമല്ല (അവസാന ഭാഗം ഒഴിവാക്കപ്പെട്ടിരിക്കാം?)"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:267
-msgid "Document is corrupted (no pages found in file)"
-msgstr "ഡോക്യുമെന്റ് അസാധുവായിരിക്കുന്നു (ഫയലിൽ ഒരു താള് പോലും കണ്ടെത്തിയില്ല)"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:312
-msgid "Unexpected root tag: {1}"
-msgstr "പ്രതീക്ഷിക്കാത്ത മൂല ടാഗ്: {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:333
-msgid "Unexpected tag in document: \"{1}\""
-msgstr "ഡോക്യൂമെന്റിൽ അപ്രതീക്ഷിതമായ ടാഗ്: \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:387
-#: ../src/core/control/xojfile/LoadHandler.cpp:417
-msgid "Could not read image: {1}. Error message: {2}"
-msgstr "ചിത്രം വായിക്കാൻ സാധിച്ചില്ല: {1}. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: {2}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:428
-msgid "Could not read page number for cloned background image: {1}."
-msgstr "ക്ലോൺ ചെയ്ത പശ്ചാത്തല ചിത്രത്തെ സംബന്ധിച്ച താളിന്റെ സംഖ്യ വായിച്ചെടുക്കാൻ സാധിച്ചില്ല: {1}."
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:436
-msgid "Unknown pixmap::domain type: {1}"
-msgstr "അറിവില്ലാത്ത പിക്സ്മാപ്::ഡൊമൈൻ (pixmap::domain) തരം:{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:490
-msgid "Unknown domain type: {1}"
-msgstr "ഡൊമൈൻ തരം അജ്ഞാതം: {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:528
-msgid "Unknown background type: {1}"
-msgstr "അജ്ഞാതമായ പശ്ചാത്തല തരം: {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:553
-msgid "Error reading width of a stroke: {1}"
-msgstr "സ്‌ട്രോക്കിന്റെ വീതി അളക്കുന്നതിൽ പരാജയപ്പെട്ടു: {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:622
-msgid "Unknown stroke cap type: \"{1}\", assuming round"
-msgstr "അജ്ഞാതമായ സ്ട്രോക്ക് ക്യാപ് തരം: \"{1}\", വട്ടത്തിലുള്ളതെന്ന് അനുമാനിക്കുന്നു"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:640
-msgid "Unknown stroke type: \"{1}\", assuming pen"
-msgstr "അജ്ഞാതമായ സ്ട്രോക്ക് തരം: \"{1}\", പേന ആണെന്ന് അനുമാനിക്കുന്നു"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:811
-#: ../src/core/control/xojfile/LoadHandler.cpp:827
-#: ../src/core/control/xojfile/LoadHandler.cpp:1140
-#: ../src/core/control/xojfile/LoadHandler.cpp:1154
+#: ../src/core/control/xojfile/LoadHandler.cpp:124
+#: ../src/core/control/xojfile/LoadHandler.cpp:141
+#: ../src/core/control/xojfile/LoadHandler.cpp:734
+#: ../src/core/control/xojfile/LoadHandler.cpp:748
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: {2}"
 msgstr "അറ്റാച്ച്മെന്റ് തുറക്കാൻ സാധിച്ചില്ല: {1}. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: {2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:820
-#: ../src/core/control/xojfile/LoadHandler.cpp:1146
-#: ../src/core/control/xojfile/LoadHandler.cpp:1165
+#: ../src/core/control/xojfile/LoadHandler.cpp:133
+#: ../src/core/control/xojfile/LoadHandler.cpp:740
+#: ../src/core/control/xojfile/LoadHandler.cpp:758
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: No valid file size provided"
 msgstr "അറ്റാച്ച്മെന്റ് തുറക്കാൻ സാധിച്ചില്ല: {1}. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: ഫയലിന്റെ വലിപ്പം നൽകിയില്ല"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:839
+#: ../src/core/control/xojfile/LoadHandler.cpp:151
+msgid "Unable to create temporary file for audio attachment"
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:163
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: Could not read file"
 msgstr "അറ്റാച്ച്മെന്റ് തുറക്കാൻ സാധിച്ചില്ല: {1}. പിശക് സംബന്ധിച്ച സന്ദേശം: ഫയൽ വായിക്കാൻ സാധിച്ചില്ല"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:848
-msgid "Could not open attachment: {1}. Error message: Could not write file"
-msgstr "അറ്റാച്ച്മെന്റ് തുറക്കാൻ സാധിച്ചില്ല: {1}. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: ഫയലിലേക്ക് എഴുതാൻ സാധിച്ചില്ല"
+#: ../src/core/control/xojfile/LoadHandler.cpp:170
+#, c++-format
+msgid "Could not open attachment: {1}. Error message: Could not write temporary file"
+msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1035
-msgid "Wrong count of points ({1})"
-msgstr "തെറ്റായ പോയിന്റ്‌സിന്റെ സംഖ്യ ({1})"
+#: ../src/core/control/xojfile/LoadHandler.cpp:203
+#: ../src/core/control/xojfile/LoadHandler.cpp:228
+#, c++-format
+msgid "Could not read image: {1}. Error message: {2}"
+msgstr "ചിത്രം വായിക്കാൻ സാധിച്ചില്ല: {1}. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: {2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1051
-msgid "xoj-File: {1}"
-msgstr "എക്സ്ഓജെ-ഫയൽ (xoj-File): {1}"
+#: ../src/core/control/xojfile/LoadHandler.cpp:238
+#, c++-format
+msgid "Cloned pixmap page background on page {1} references inexistent page {2}"
+msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1052
-msgid "Wrong number of pressure values, got {1}, expected {2}"
-msgstr "തെറ്റായ സമ്മർദ്ദത്തിന്റെ മൂല്യങ്ങൾ, ലഭിച്ചത് {1}, പ്രതീക്ഷിച്ചത് {2}"
+#: ../src/core/control/xojfile/LoadHandler.cpp:555
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Mimetype missing). Error message: {2}"
+msgstr ""
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1184
+#: ../src/core/control/xojfile/LoadHandler.cpp:562
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Mimetype wrong): \"{2}\""
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:570
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Version missing). Error message: {2}"
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:583
+#, c++-format
+msgid "The file \"{1}\" is not a valid .xopp file (Version string corrupted): \"{2}\""
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:592
+#, c++-format
+msgid "Could not open file: \"{1}\""
+msgstr "ഫയൽ തുറക്കാൻ സാധിച്ചില്ല: \"{1}\""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:608
+#, c++-format
+msgid "XML Parser error: {1}"
+msgstr "എക്സ്എംഎൽ വായിക്കുന്നതിൽ പിശക്: {1}"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:618
+msgid "Failed to read from compressed file"
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:627
+msgid "Invalid XML data read"
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:641
+msgid "Document is not complete.\n"
+"We have tried recovering the data that could be read, but the last element may have been discarded, and the end of the file is likely missing."
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:648
+msgid "Document is corrupted (no document tag found in file)"
+msgstr ""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:651
+msgid "Document is corrupted (no pages found in file)"
+msgstr "ഡോക്യുമെന്റ് അസാധുവായിരിക്കുന്നു (ഫയലിൽ ഒരു താള് പോലും കണ്ടെത്തിയില്ല)"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:791
+#, c++-format
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "ആവശ്യപ്പെട്ട താത്കാലിക ഫയൽ അറ്റാച്മെന്റിനു വേണ്ടി കണ്ടെത്താൻ സാധിച്ചില്ല {1}"
 
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:72
-msgid "Attribute color not set!"
-msgstr "ആട്രിബ്യുട്ട് നിറം സജ്ജമാക്കിയില്ല!"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:80
-msgid "Unknown color value \"{1}\""
-msgstr "നിറത്തിന്റെ മൂല്യം അജ്ഞാതം \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:96
-msgid "Color \"{1}\" unknown (not defined in default color list)!"
-msgstr "\"{1}\" നിറം അജ്ഞാതമാണ് (നിർദിഷ്ട നിറങ്ങളുടെ പട്ടികയിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല)!"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:123
-msgid "Attribute \"{1}\" could not be parsed as double, the value is nullptr"
-msgstr "ആട്രിബ്യുട്ട് \"{1}\" 'ഡബിൾ' ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം നൾപോയിന്റർ (nullptr) ആണ്"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:130
-msgid "Attribute \"{1}\" could not be parsed as double, the value is \"{2}\""
-msgstr "ആട്രിബ്യൂട്ട് \"{1}\" 'ഡബിൾ' ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം \"{2}\" ആണ്"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:140
-msgid "Attribute \"{1}\" could not be parsed as int, the value is nullptr"
-msgstr "ആട്രിബ്യുട്ട് \"{1}\" 'ഇന്റ്' ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം നൾപോയിന്റർ (nullptr) ആണ്"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:147
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:166
-msgid "Attribute \"{1}\" could not be parsed as int, the value is \"{2}\""
-msgstr "ആട്രിബ്യുട്ട് \"{1}\" 'ഇന്റ്' ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം \"{2}\" ആണ്"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:178
-msgid "Attribute \"{1}\" could not be parsed as size_t, the value is nullptr"
-msgstr "ആട്രിബ്യുട്ട് \"{1}\" 'സൈസ്_ടി' (size_t) ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം നൾപോയിന്റർ (nullptr) ആണ്"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:185
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:205
-msgid "Attribute \"{1}\" could not be parsed as size_t, the value is \"{2}\""
-msgstr "ആട്രിബ്യുട്ട് \"{1}\" 'സൈസ്_ടി' (size_t) ആയി സ്വീകരിക്കാൻ സാധിക്കില്ല, മൂല്യം \"{2}\" ആണ്"
-
-#: ../src/core/control/xojfile/SaveHandler.cpp:257
+#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "പശ്ചാത്തലം എഴുതാൻ സാധിച്ചില്ല \"{1}\", {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:362
+#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "പശ്ചാത്തലം എഴുതാൻ സാധിച്ചില്ല \"{1}\". എന്നിരുന്നാലും തുടരുന്നു."
 
+#: ../src/core/control/xojfile/XmlParser.cpp:126
+#, c++-format
+msgid "Ignoring unexpected {1} tag inside unrecognized document structure"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:131
+#, c++-format
+msgid "Ignoring unexpected {1} tag under {2}"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:180
+#, c++-format
+msgid "Unexpected text in {1} node: \"{2}\""
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:278
+msgid "Attribute \"type\" not found in background tag. Ignoring tag"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:317
+msgid "Domain \"clone\" is invalid for PDF backgrounds. Using \"absolute\" instead"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:327
+msgid "PDF background filename is empty"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:347
+#, c++-format
+msgid "Discarding unused audio timestamp element. Filename: {1}"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:424
+msgid "Found stroke that contains an odd number of valid coordinates. Discarding the last value"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:435
+#, c++-format
+msgid "Found stroke with more coordinates than pressure points: {1}, expected {2}. Shrinking stroke to match pressure point count"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:441
+#, c++-format
+msgid "Found stroke with too many pressure points: {1}, expected {2}. Discarding remaining pressure points"
+msgstr ""
+
+#: ../src/core/control/xojfile/XmlParser.cpp:576
+#, c++-format
+msgid "Ignoring attachment tag under {1}"
+msgstr ""
+
 #: ../src/core/gui/GladeGui.cpp:25
+#, c++-format
 msgid "Error loading glade file \"{1}\" (try to load \"{2}\")"
 msgstr "ഗ്ലേഡ് ഫയൽ \"{1}\" ലോഡ് ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു (\"{2}\" ലോഡ് ചെയ്യാൻ ശ്രമിക്കൂ)"
 
-#: ../src/core/gui/PageView.cpp:403
+#: ../src/core/gui/LinkPopover.cpp:70
+msgid "Double click to edit. CTRL + click to open."
+msgstr ""
+
+#: ../src/core/gui/PageView.cpp:410
+#, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "ഓഡിയോ റെക്കോർഡിങ് പ്രവർത്തിപ്പിക്കാൻ സാധിക്കുന്നില്ല {1}"
 
-#: ../src/core/gui/PageView.cpp:944
+#: ../src/core/gui/PageView.cpp:993
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "ലോഡ് ചെയ്യുന്നു..."
 
-#: ../src/core/gui/PageView.cpp:1001
+#: ../src/core/gui/PageView.cpp:1050
+#, c++-format
 msgid "Scroll to page {1}"
 msgstr "{1}-ആം താളിലേക്ക് സ്ക്രോൾ ചെയ്യുക"
 
-#: ../src/core/gui/PageView.cpp:1003
+#: ../src/core/gui/PageView.cpp:1052
 msgid "Add missing page"
 msgstr "കാണാതായ താൾ ചേർക്കുക"
 
-#: ../src/core/gui/SearchBar.cpp:89
+#: ../src/core/gui/SearchBar.cpp:90
 msgid "Text found once on this page"
 msgstr "ഈ താളിൽ ടെക്സ്റ്റ് ഒരു തവണ കണ്ടെത്തി"
 
-#: ../src/core/gui/SearchBar.cpp:91
+#: ../src/core/gui/SearchBar.cpp:92
 #, c-format
 msgid "Text found %zu times on this page"
 msgstr ""
 
-#: ../src/core/gui/SearchBar.cpp:96
+#: ../src/core/gui/SearchBar.cpp:97
 msgid "Text not found"
 msgstr "ടെക്സ്റ്റ് കണ്ടെത്തിയില്ല"
 
-#: ../src/core/gui/SearchBar.cpp:139
+#: ../src/core/gui/SearchBar.cpp:144
+#, c++-format
 msgid "Text found once on page {1}"
 msgstr "താളിൽ ടെക്സ്റ്റ് ഒരു തവണ കണ്ടെത്തി {1}"
 
-#: ../src/core/gui/SearchBar.cpp:140
+#: ../src/core/gui/SearchBar.cpp:145
+#, c++-format
 msgid "Text found {1} times on page {2} ({3} of {1})"
 msgstr "{2}-ആം താളിൽ ({1}-ലെ {3}) ടെക്സ്റ്റ് {1} തവണ കണ്ടെത്തി"
 
-#: ../src/core/gui/SearchBar.cpp:145
+#: ../src/core/gui/SearchBar.cpp:150
 msgid "Text not found, searched on all pages"
 msgstr "ടെക്സ്റ്റ് കണ്ടെത്തിയില്ല, എല്ലാ താളുകളിലും തിരഞ്ഞു"
 
@@ -881,12 +941,12 @@ msgid "Thin"
 msgstr ""
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:506
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:509
 msgid "Medium"
 msgstr "ഇടത്തരം"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:507
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:510
 msgid "Thick"
 msgstr "കനത്തിലുള്ളത്"
 
@@ -903,24 +963,24 @@ msgid "Tool - don't change"
 msgstr "ടൂൾ - മാറ്റരുത്"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:79
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:378
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:494
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:372
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:497
 msgid "Pen"
 msgstr "പേന"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:80
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:381
 msgid "Eraser"
 msgstr "ഇറേസർ"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:81
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:401
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:495
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:395
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:498
 msgid "Highlighter"
 msgstr "ഹൈലൈറ്റർ"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:82
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:403
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
 msgid "Text"
 msgstr "ടെക്സ്റ്റ്"
 
@@ -958,7 +1018,7 @@ msgid "Select multi layer rect"
 msgstr "അനേകം പാളികൾക്ക് മേൽ റെക്ട് തിരഞ്ഞെടുക്കുക"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:91
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:447
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:443
 msgid "Hand"
 msgstr "കൈ"
 
@@ -975,107 +1035,116 @@ msgid "Select Area Text from pdf"
 msgstr "പിഡിഎഫിൽ നിന്നും ഏരിയ ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കുക"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:119
+msgid "Color - don't change"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:121
+msgid "Custom color"
+msgstr ""
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:127
 msgid "Drawing Type - don't change"
 msgstr "വരയ്ക്കുന്ന ശൈലി - മാറ്റരുത്"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:121
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:129
 msgid "Normal drawing"
 msgstr "സാധാരണ വര"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:123
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:131
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:39
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:424
 msgid "Draw Line"
 msgstr "ലൈൻ വരയ്ക്കുക"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:125
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:133
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:34
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:417
 msgid "Draw Rectangle"
 msgstr "ദീർഘചതുരം വരയ്ക്കുക"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:127
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:135
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:35
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:422
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:418
 msgid "Draw Ellipse"
 msgstr "ദീർഘവൃത്തം വരയ്‌ക്കുക"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:129
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:419
 msgid "Draw Arrow"
 msgstr "അമ്പ് വരയ്ക്കുക"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:131
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:139
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:425
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
 msgid "Draw Double Arrow"
 msgstr "ഇരട്ട തലയുള്ള അമ്പ് വരയ്ക്കുക"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:133
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:427
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:141
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
 msgid "Draw Coordinate System"
 msgstr ""
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:135
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:420
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
 #: ../src/core/undo/RecognizerUndoAction.cpp:61
 msgid "Shape Recognizer"
 msgstr "ആകൃതി തിരിച്ചറിയുന്നത്"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:145
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:42
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:429
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:425
 msgid "Draw Spline"
 msgstr "സ്പ്ലൈൻ വരയ്ക്കുക"
 
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:162
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
 msgid "Export Logs"
 msgstr ""
 
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:81
+msgid "Export"
+msgstr "എക്സ്പോര്‍ട്ട്‌"
+
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:115
+#, c++-format
 msgid "Failed to parse external editor command: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:131
+#, c++-format
 msgid "Could not spawn editor: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:162
+#, c++-format
 msgid "Could not wait for editor: {1}"
 msgstr ""
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:171
+#, c++-format
 msgid "Editor exited with bad status {1}"
 msgstr ""
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:15
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:8
 msgid "All files"
 msgstr "എല്ലാ ഫയലുകളും"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:22
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:203
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:15
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:200
 msgid "Supported files"
 msgstr "അനുവദനീയമായ ഫയലുകൾ"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:32
-msgid "Xournal files"
-msgstr "Xournal ഫയലുകൾ"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:33
-msgid "Xournal++ files"
-msgstr "Xournal++ ഫയലുകൾ"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:34
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:120
-msgid "Xournal++ template"
-msgstr "Xournal++ ടെമ്പ്ലേറ്റ്"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:40
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:44
 msgid "Image files"
 msgstr ""
 
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:51
+msgid "Latex files"
+msgstr ""
+
 #: ../src/core/gui/dialog/FormatDialog.cpp:50
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:94
 #: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:163
 msgid "Custom"
 msgstr "ഇഷ്ടാനുസൃതം"
@@ -1088,44 +1157,37 @@ msgstr "സിസ്റ്റം സ്ഥിരസ്ഥിതി"
 msgid "Previously selected language not available anymore!"
 msgstr "മുൻപ് തിരഞ്ഞെടുത്ത ഭാഷ ഇനി മുതൽ ലഭ്യമല്ല!"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:56
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:65
 msgid "LaTeX editor theme:"
 msgstr "ലാറ്റെക് (LaTeX) എഡിറ്ററിന്റെ തീം:"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:66
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:75
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr "ജിടികെ സോഴ്സ് വ്യൂ (GtkSourceView) Xournal++ നിർമിക്കുന്ന സമയം പ്രവർത്തനരഹിതമാക്കിയിരുന്നു! അതിനാൽ ചില സംവിധാനങ്ങൾ ലഭ്യമാവില്ല."
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:158
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "{1}-ലുള്ള ആഗോള ടെമ്പ്ലേറ്റ് ഫയൽ തുറക്കാൻ സാധിക്കുന്നില്ല. ആ ഫയൽ നിലവിലുണ്ടോ?"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:169
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
 msgid "Sample LaTeX file generated successfully."
 msgstr "ഉദാഹരണ (ലാറ്റെക്) LaTeX ഫയൽ വിജയകരമായി ഉത്പാദിപ്പിച്ചു."
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:171
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "പിശക്: {1}. ദയവായി {2}-ന്റെ ഉള്ളടക്കം പരിശോധിക്കുക"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:182
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr "പിശക്: {1} ശരിയായ ഫയൽ അല്ല. ദയവായി നിങ്ങളുടെ ലാറ്റെക് (LaTeX) ടെമ്പ്ലേറ്റ് ഫയൽ ക്രമീകരങ്ങൾ പരിശോധിക്കുക. "
 
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:116
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:84
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:135
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:72
 msgid "Save File"
 msgstr "ഫയൽ സേവ്"
-
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:116
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:80
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:19
-msgid "_Cancel"
-msgstr "_ഉപേക്ഷിക്കുക"
-
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:117
-msgid "_Save"
-msgstr "_സേവ്"
 
 #: ../src/core/gui/dialog/PluginDialogEntry.cpp:28
 msgid "default enabled"
@@ -1165,17 +1227,26 @@ msgid "PDF Text Marker"
 msgstr ""
 
 #: ../src/core/gui/dialog/SelectOpacityDialog.cpp:49
+#, c++-format
 msgid "<b>{1}</b>\n"
 "{2}{3}"
 msgstr ""
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:275
+#: ../src/core/gui/dialog/SettingsDialog.cpp:204
+msgid "Select folder for audio recordings"
+msgstr ""
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:290
 msgid "Enable pressure sensitivity or pressure inference to change this setting!"
 msgstr "ഈ ക്രമീകരണം മാറ്റുവാൻ സമ്മർദ്ദം തിരിച്ചറിയൽ, അല്ലെങ്കിൽ സമ്മർദാനുമാനം പ്രാപ്തമാക്കുക!"
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:279
+#: ../src/core/gui/dialog/SettingsDialog.cpp:294
 msgid "Filter input pressure. Multiply the pressure by the pressure multiplier. If less than the minimum, use the minimum pressure."
 msgstr "ഇൻപുട്ട് സമ്മർദ്ദം ഫിൽറ്റർ ചെയ്യുക. സമ്മർദ്ദ ഗുണിതസംഖ്യ ഉപയോഗിച്ച് സമ്മർദ്ദം ഗുണിക്കുക. മിനിമം സമ്മർദ്ദത്തെക്കാൾ കുറവെങ്കിൽ, മിനിമം അളവ് തന്നെ ഉപയോഗിക്കുക."
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:1125
+msgid "Folder not set - Select a folder to enable recording"
+msgstr ""
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:31
 msgid "Built-in palettes"
@@ -1186,6 +1257,7 @@ msgid "User palettes"
 msgstr ""
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:99
+#, c++-format
 msgid "<i>The palettes shown below are obtained from the <a href=\"{1}\">Built-in palettes</a> and <a href=\"{2}\">User palettes</a> directories:</i>\n"
 msgstr ""
 
@@ -1222,30 +1294,47 @@ msgstr "ടൂൾബാറുകൾ"
 msgid "New"
 msgstr "പുതിയത്"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:49
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:65
 msgid "Attach file to the journal"
 msgstr "ജേർണലിലേക്ക് ഫൈൽ അറ്റാച്ച് ചെയ്യുക"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:81
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 msgid "_Open"
 msgstr "_തുറക്കുക"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:123
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
+msgid "Select folder"
+msgstr ""
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:20
+msgid "_Cancel"
+msgstr "_ഉപേക്ഷിക്കുക"
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:118
 msgid "Open template file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:136
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:197
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:290
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:131
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:194
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:281
 msgid "Open file"
 msgstr "ഫയൽ തുറക്കുക"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:155
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:150
 msgid "Annotate Pdf file"
 msgstr ""
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:173
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:168
 msgid "Choose image file"
+msgstr ""
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:212
+msgid "Choose Latex template file"
+msgstr ""
+
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:80
+msgid "Export File"
 msgstr ""
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:30
@@ -1261,6 +1350,7 @@ msgid "Load file"
 msgstr "ഫയൽ തുറക്കുക"
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:107
+#, c++-format
 msgid "This image could not be loaded. Error message: {1}"
 msgstr "ഈ ചിത്രം പ്രദർശിപ്പിക്കാൻ സാധിച്ചില്ല. പിശകിനെ സംബന്ധിച്ച സന്ദേശം: {1}"
 
@@ -1277,79 +1367,77 @@ msgid "Show only not used pages (one unused page)"
 msgstr "ഉപയോഗിക്കാത്ത താളുകൾ മാത്രം കാണിക്കുക (ഒരു ഉപയോഗിക്കാത്ത താൾ)"
 
 #: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:57
+#, c++-format
 msgid "Show only not used pages ({1} unused pages)"
 msgstr "ഉപയോഗിക്കാത്ത താളുകൾ മാത്രം കാണിക്കുക ({1} ഉപയോഗിക്കാത്ത താളുകൾ)"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:162
+#, c++-format
 msgid "Removed tool item {1} from Toolbar {2} ID {3}"
 msgstr "ടൂൾബാർ {2} ID {3}-ൽ നിന്നും ടൂൾ തരം {1} നീക്കം ചെയ്തു"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:164
+#, c++-format
 msgid "Removed tool item from Toolbar {1} ID {2}"
 msgstr "ടൂൾബാർ {1} ID {2}-ൽ നിന്നും ടൂൾ തരം നീക്കം ചെയ്തു"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:168
+#, c++-format
 msgid "Could not remove tool item {1} from Toolbar {2} on position {3}"
 msgstr "ഉപകരണ ഘടകം {1} ടൂൾബാർ {2}-ലെ {3}-ആം സ്ഥാനത്തു നിന്നും നീക്കം ചെയ്യാൻ സാധിച്ചില്ല"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:173
+#, c++-format
 msgid "Could not remove tool item from Toolbar {1} on position {2}"
 msgstr "ഉപകരണ ഘടകം ടൂൾബാർ {1}-ലെ {2}-ആം സ്ഥാനത്തു നിന്നും നീക്കം ചെയ്യാൻ സാധിച്ചില്ല"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:61
-msgid "Separator"
-msgstr "വേർപെടുത്തൽ"
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:62
-msgid "Spacer"
-msgstr "വിടവ്"
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:79
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:66
 msgctxt "Item category in toolbar customization dialog"
 msgid "Audio"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:80
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:67
 msgctxt "Item category in toolbar customization dialog"
 msgid "Colors"
 msgstr "നിറങ്ങൾ"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:81
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:68
 msgctxt "Item category in toolbar customization dialog"
 msgid "Files"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:82
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:69
 msgctxt "Item category in toolbar customization dialog"
 msgid "Miscellaneous"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:83
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:70
 msgctxt "Item category in toolbar customization dialog"
 msgid "Navigation"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:84
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:71
 msgctxt "Item category in toolbar customization dialog"
 msgid "Selection"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:85
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:72
 msgctxt "Item category in toolbar customization dialog"
 msgid "Tools"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:86
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:73
 msgctxt "Item category in toolbar customization dialog"
 msgid "Separators"
 msgstr ""
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:87
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:74
 msgctxt "Item category in toolbar customization dialog"
 msgid "Plugins"
 msgstr ""
 
 #: ../src/core/gui/menus/menubar/Menubar.cpp:54
+#, c++-format
 msgid "Error loading menubar XML file (try to load \"{1}\")"
 msgstr ""
 
@@ -1362,34 +1450,34 @@ msgstr "എല്ലാ താളുകൾക്കും ബാധകമാക�
 msgid "Plugin Manager"
 msgstr ""
 
-#: ../src/core/gui/menus/menubar/PluginsSubmenu.cpp:32
+#: ../src/core/gui/menus/menubar/PluginsSubmenu.cpp:34
 msgid "Plugin"
 msgstr ""
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:61
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:68
 msgctxt "The selected document will be removed from the recent files list"
 msgid "Dismiss"
 msgstr ""
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:100
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:108
 msgid "No recent files"
 msgstr "സമീപകാല ഫയലുകൾ ഒന്നുമില്ല"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:110
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:118
 msgid "Clear list"
 msgstr "പട്ടിക നീക്കം ചെയ്യുക"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:182
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:190
 msgctxt "In the submenu for removing recent documents, this will display on top of the list xournal++ files to separate them from PDF files"
 msgid "Xournal++ Files"
 msgstr ""
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:191
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:199
 msgctxt "In the submenu for removing recent documents, this will display on top of the list PDF files to separate them from xournal++ files"
 msgid "PDF Files"
 msgstr ""
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:198
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:206
 msgctxt "This opens a submenu of the recent files list, and clicking on individual entries in this submenu will remove it from the recent files list"
 msgid "Dismiss a single document"
 msgstr ""
@@ -1434,286 +1522,324 @@ msgstr "സ്ട്രോക്ക് തിരിച്ചറിയുന്�
 msgid "Drawing Type Combo"
 msgstr "വരയ്ക്കുന്ന ശൈലി കോംബോ"
 
-#: ../src/core/gui/toolbarMenubar/FontButton.cpp:74
+#: ../src/core/gui/toolbarMenubar/FontButton.cpp:82
 msgid "Font"
 msgstr "ഫോണ്ട്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:69
+#: ../src/core/gui/toolbarMenubar/SeparatorItem.cpp:16
+msgid "Separator"
+msgstr "വേർപെടുത്തൽ"
+
+#: ../src/core/gui/toolbarMenubar/SpacerItem.cpp:19
+msgid "Spacer"
+msgstr "വിടവ്"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:71
+#, c++-format
 msgid "Could not parse general toolbar.ini file: {1}\n"
 "No Toolbars will be available"
 msgstr "പൊതുവായ ടൂൾബാർ.ഐഎൻഐ (toolbar.ini) ഫയൽ വിശകലനം ചെയ്യാൻ സാധിച്ചില്ല: {1}"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:78
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:80
+#, c++-format
 msgid "Could not parse custom toolbar.ini file: {1}\n"
 "Toolbars will not be available"
 msgstr "ടൂൾബാർ.ഐഎൻഐ (toolbar.ini) ഫയൽ വിശകലനം ചെയ്യാൻ സാധിച്ചില്ല: {1}"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:289
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:280
 msgid "New Xournal"
 msgstr "പുതിയ Xournal"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:292
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:283
 msgid "Export as PDF"
 msgstr "പിഡിഎഫ് ആയി എക്സ്പോർട്ട് ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:284
 msgid "Print"
 msgstr "പ്രിൻ്റ് ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:302
-#: ../src/core/undo/UndoRedoHandler.cpp:179
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
+#: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr "പഴയപടിയാക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:305
-#: ../src/core/undo/UndoRedoHandler.cpp:191
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
+#: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr "വീണ്ടും ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:299
 msgid "Cut"
 msgstr "കട്ട്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:300
 msgid "Copy"
 msgstr "പകർത്തുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:310
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:301
 #: ../src/core/undo/AddUndoAction.cpp:72
 msgid "Paste"
 msgstr "ഒട്ടിക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:312
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:303
 msgid "Search"
 msgstr "തിരയുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:314
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:305
 #: ../src/core/undo/DeleteUndoAction.cpp:74
 msgid "Delete"
 msgstr "നീക്കം ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
 msgid "Rotation Snapping"
 msgstr "കറക്കൽ സ്നാപ്പിങ്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:318
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
 msgid "Grid Snapping"
 msgstr "ഗ്രിഡ് സ്നാപ്പിങ്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:326
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
 msgid "Paired pages"
 msgstr "ജോഡിയാക്കിയ താളുകൾ"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:319
 msgid "Presentation mode"
 msgstr "അവതരണ മട്ട്‌"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:329
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:320
 msgid "Toggle fullscreen"
 msgstr "പൂർണ്ണസ്‌ക്രീൻ ടോഗിൾ ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:330
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:321
 msgid "Toggle sidebar"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:332
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:323
 msgid "Manage Toolbars"
 msgstr "ടൂൾബാറുകൾ ക്രമീകരിക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:334
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:325
 msgid "Customize Toolbars"
 msgstr "ടൂൾബാറുകൾ ഇഷ്ടാനുസൃതമാക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:336
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:327
 msgid "Zoom out"
 msgstr "ചെറുതാക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
 msgid "Zoom in"
 msgstr "വലുതാക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:338
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:329
 msgid "Zoom fit to screen"
 msgstr "സ്ക്രീനിന് സമമായി സൂം ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:330
 msgid "Zoom to 100%"
 msgstr "100% വലുപ്പത്തിലേക്ക് എത്തിക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:346
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
 msgid "Go to first page"
 msgstr "അടുത്ത താളിലേക്ക് പോകുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:459
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:338
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:462
 msgid "Back"
 msgstr "പിന്നോട്ട്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
+msgid "Jump back"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:340
 msgid "Go to page"
 msgstr "താളിലേക്ക് പോകുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:342
+msgid "Jump forward"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:343
 msgid "Next"
 msgstr "അടുത്തത്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:350
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:344
 msgid "Go to last page"
 msgstr "അവസാനത്തെ താളിലേക്ക് പോകുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:353
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
 msgid "Go to previous layer"
 msgstr "മുൻപത്തെ താളിലേക്ക് പോവുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:354
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
 msgid "Go to next layer"
 msgstr "അടുത്ത പാളിയിലേക്ക് പോകുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:355
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
 msgid "Go to top layer"
 msgstr "മുകളിലത്തെ പാളിയിലേക്ക് പോവുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:352
 msgid "Next annotated page"
 msgstr "അടുത്ത വ്യാഖ്യാനിക്കപ്പെട്ട താൾ"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:364
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
 msgid "Insert page"
 msgstr "താൾ ചേർക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:366
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:360
 msgid "Delete current page"
 msgstr "നിലവിലുള്ള താൾ നീക്കം ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:374
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:383
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:391
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:368
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
 msgid "standard"
 msgstr "സാധാരണ"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:375
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:393
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:369
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
 msgid "dashed"
 msgstr "ഡാഷുകൾ ഉള്ളത്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:376
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:395
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:370
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:389
 msgid "dash-/ dotted"
 msgstr "ഡാഷ്-/ ഡോട്ടുള്ളത്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:371
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:391
 msgid "dotted"
 msgstr "ഡോട്ട് ഇട്ടത്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:384
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:378
 msgid "whiteout"
 msgstr "വൈറ്റ്ഔട്ട്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:379
 msgid "delete stroke"
 msgstr "സ്ട്രോക്ക് നീക്കം ചെയ്യുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:398
+msgid "Add/Edit Link"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:400
 msgid "Add/Edit TeX"
 msgstr "ടെക്സ് (TeX) ചേർക്കുക/തിരുത്തുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:402
 msgid "Default Tool"
 msgstr "മൂല ഉപകരണം"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:408
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
 #: ../src/core/gui/toolbarMenubar/ToolPdfCombocontrol.cpp:14
 msgid "Select Linear PDF Text"
 msgstr "രേഖീയമായ പിഡിഎഫ് ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:410
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
 msgid "Select PDF Text in Rectangle"
 msgstr "ദീർഘചതുരത്തിലെ പിഡിഎഫ് ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:412
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:408
 msgid "Setsquare"
 msgstr "സെറ്റ്സ്‌ക്വയർ"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:413
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:409
 msgid "Compass"
 msgstr "കോമ്പസ്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:412
 msgid "Toggle Touch Drawing"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:432
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:13
 msgid "Select Region"
 msgstr "മണ്ഡലം തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:434
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:430
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:12
 msgid "Select Rectangle"
 msgstr "ദീർഘചതുരം തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:437
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:433
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:16
 msgid "Select Multi-Layer Region"
 msgstr "അനേകം പാളികൾക്ക് മേൽ മണ്ഡലം തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:440
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:436
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:14
 msgid "Select Multi-Layer Rectangle"
 msgstr "അനേകം പാളികൾക്ക് മേൽ ദീർഘചതുരം തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:442
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:438
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:18
 msgid "Select Object"
 msgstr "വസ്തു തിരഞ്ഞെടുക്കുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:444
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:440
 msgid "Vertical Space"
 msgstr "കുത്തനെയുള്ള വ്യാപ്തി"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:442
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:19
 msgid "Play Object"
 msgstr "വസ്തു പ്രവർത്തിപ്പിക്കുക"
 
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
+msgid "Justify text"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:448
+msgid "Align text to the left"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:450
+msgid "Center text"
+msgstr ""
+
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:452
+msgid "Align text to the right"
+msgstr ""
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:455
 msgid "Record Audio / Stop Recording"
 msgstr "ഓഡിയോ റെക്കോർഡ് ചെയ്യുക/നിറുത്തുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:454
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:457
 msgid "Pause / Play"
 msgstr "നിറുത്തുക/തുടരുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:455
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:458
 msgid "Stop"
 msgstr "നിര്‍ത്തുക"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:457
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:460
 msgid "Forward"
 msgstr "മുന്നോട്ട്"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:493
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:496
 msgid "Laser pointer"
 msgstr ""
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:499
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:502
 msgid "Fill"
 msgstr "ഫിൽ"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:500
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
 msgid "Fill Opacity"
 msgstr "ഫിൽ ഒപാസിറ്റി"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:506
 msgid "Very Fine"
 msgstr "വളരെ നേർത്ത"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:504
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:507
 msgid "Fine"
 msgstr "നേർത്ത"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:509
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:512
 msgid "Very Thick"
 msgstr "വളരെ കനത്തിലുള്ള"
 
@@ -1746,15 +1872,18 @@ msgid "Page"
 msgstr "താൾ"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:82
+#, c++-format
 msgctxt "Page {pagenumber} \"of {pagecount}\""
 msgid " of {1}"
 msgstr " -ന്റെ {1}"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:85
+#, c++-format
 msgid "PDF Page {1}"
 msgstr "പിഡിഎഫ് താൾ {1}"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:87
+#, c++-format
 msgid "PDF {1}"
 msgstr "പിഡിഎഫ് {1}"
 
@@ -1838,24 +1967,25 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "പകർത്തുക"
 
-#: ../src/core/model/Document.cpp:330 ../src/core/model/Document.cpp:339
-#: ../src/core/model/Document.cpp:342
+#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
+#: ../src/core/model/Document.cpp:343
+#, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "ഡോക്യുമെന്റ് തുറക്കപ്പെട്ടില്ല! ({1}), {2}"
 
-#: ../src/core/model/Image.cpp:161 ../src/core/model/Image.cpp:171
+#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:151
 msgid "Error: "
 msgstr ""
 
-#: ../src/core/model/Image.cpp:165 ../src/core/model/Image.cpp:175
+#: ../src/core/model/Image.cpp:145 ../src/core/model/Image.cpp:155
 msgid "Unrecoverable error"
 msgstr ""
 
-#: ../src/core/model/Image.cpp:171 ../src/core/model/Image.cpp:175
+#: ../src/core/model/Image.cpp:151 ../src/core/model/Image.cpp:155
 msgid "Failed to close image stream"
 msgstr ""
 
-#: ../src/core/model/XojPage.cpp:173
+#: ../src/core/model/XojPage.cpp:176
 msgid "Background"
 msgstr "പശ്ചാത്തലം"
 
@@ -1876,6 +2006,7 @@ msgid "PDF page number is out of range"
 msgstr ""
 
 #: ../src/core/pdf/base/PdfExportBackend.cpp:21
+#, c++-format
 msgid "Unknown pdf backend: {1}. Available backends are: {2}. Using default backend."
 msgstr ""
 
@@ -1922,7 +2053,12 @@ msgstr "ലാറ്റെക് (LaTeX)"
 msgid "text"
 msgstr "ടെക്സ്റ്റ്"
 
-#: ../src/core/undo/ColorUndoAction.cpp:97
+#: ../src/core/undo/AddUndoAction.cpp:100
+#: ../src/core/undo/DeleteUndoAction.cpp:102
+msgid "link"
+msgstr ""
+
+#: ../src/core/undo/ColorUndoAction.cpp:81
 msgid "Change color"
 msgstr "നിറം മാറ്റുക"
 
@@ -1930,11 +2066,11 @@ msgstr "നിറം മാറ്റുക"
 msgid "Emergency saved document"
 msgstr "അടിയന്തിരമായി സേവ് ചെയ്ത ഡോക്യുമെന്റ്"
 
-#: ../src/core/undo/FillUndoAction.cpp:88
+#: ../src/core/undo/FillUndoAction.cpp:86
 msgid "Change stroke fill"
 msgstr "സ്ട്രോക്ക് ഫിൽ മാറ്റുക"
 
-#: ../src/core/undo/FontUndoAction.cpp:118
+#: ../src/core/undo/FontUndoAction.cpp:90
 msgid "Change font"
 msgstr "ഫോണ്ട് മാറ്റുക"
 
@@ -1970,7 +2106,7 @@ msgstr "എലെമെന്റുകൾ ചേർക്കുക"
 msgid "Rename layer"
 msgstr "പാളി പുനർനാമകരണം ചെയ്യുക"
 
-#: ../src/core/undo/LineStyleUndoAction.cpp:86
+#: ../src/core/undo/LineStyleUndoAction.cpp:70
 msgid "Change line style"
 msgstr "ലൈൻ ശൈലി മാറ്റുക"
 
@@ -2006,7 +2142,7 @@ msgstr "പാളി നീക്കം ചെയ്യുക"
 msgid "Rotation"
 msgstr "കറക്കം"
 
-#: ../src/core/undo/ScaleUndoAction.cpp:62
+#: ../src/core/undo/ScaleUndoAction.cpp:60
 msgid "Scale"
 msgstr "സ്കെയിൽ"
 
@@ -2026,23 +2162,25 @@ msgstr "താൾ താഴേക്ക് നീക്കുക"
 msgid "Edit text"
 msgstr "ടെക്സ്റ്റ് തിരുത്തുക"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:114
+#: ../src/core/undo/UndoRedoHandler.cpp:117
+#, c++-format
 msgid "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "\"{1}\" പഴയപടിയാക്കാൻ സാധിച്ചില്ല\n"
 "എന്തോ തകരാർ സംഭവിച്ചു... ദയവായി ബഗ്ഗ്‌ റിപ്പോർട്ട് എഴുതുക…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:140
+#: ../src/core/undo/UndoRedoHandler.cpp:141
+#, c++-format
 msgid "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "\"{1}\" വീണ്ടും ചെയ്യാൻ സാധിച്ചില്ല\n"
 "എന്തോ തകരാർ സംഭവിച്ചു... ദയവായി ബഗ്ഗ്‌ റിപ്പോർട്ട് എഴുതുക…"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:174
+#: ../src/core/undo/UndoRedoHandler.cpp:191
 msgid "Undo: "
 msgstr "പഴയപടിയാക്കുക: "
 
-#: ../src/core/undo/UndoRedoHandler.cpp:186
+#: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr "വീണ്ടും ചെയ്യുക: "
 
@@ -2062,50 +2200,73 @@ msgstr "എലമെന്റ്::പാർസ്() (ElementRange::parse()): ഇ
 msgid "ElementRange::parse(): element indices start with 1"
 msgstr "എലമെന്റ്::പാർസ്() (ElementRange::parse()): എലമെന്റ് ഇൻഡക്സുകൾ തുടങ്ങുന്നത് 1 മുതൽ ആരംഭിക്കുന്നു"
 
-#: ../src/util/OutputStream.cpp:27
+#: ../src/util/GzInputStream.cpp:48
+#, c++-format
+msgid "Error opening file \"{1}\":\n"
+"{2}"
+msgstr ""
+
+#: ../src/util/GzInputStream.cpp:62 ../src/util/ZipInputStream.cpp:52
+#, c++-format
+msgid "Error occurred while closing file\n"
+"Error code {1}"
+msgstr ""
+
+#: ../src/util/OutputStream.cpp:30
+#, c++-format
 msgid "Error opening file: \"{1}\""
 msgstr "ഫയൽ തുറക്കാൻ പരാജയപ്പെട്ടു: {1}"
 
-#: ../src/util/OutputStream.cpp:48
+#: ../src/util/OutputStream.cpp:51
+#, c++-format
 msgid "Error writing data to file: \"{1}\""
 msgstr ""
 
-#: ../src/util/OutputStream.cpp:49
+#: ../src/util/OutputStream.cpp:52
+#, c++-format
 msgid "Error code {1}. Message:"
 msgstr ""
 
-#: ../src/util/OutputStream.cpp:69
+#: ../src/util/OutputStream.cpp:72
+#, c++-format
 msgid "Error occurred while closing file: \"{1}\""
 msgstr ""
 
-#: ../src/util/OutputStream.cpp:70
+#: ../src/util/OutputStream.cpp:73
+#, c++-format
 msgid "Error code {1}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:125
+#: ../src/util/PathUtil.cpp:124
+#, c++-format
 msgid "Could not open file: {1}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:132
+#: ../src/util/PathUtil.cpp:131
+#, c++-format
 msgid "Error reading \"{1}\":\n"
 "{2}"
 msgstr ""
 
-#: ../src/util/PathUtil.cpp:409
+#: ../src/util/PathUtil.cpp:449
+#, c++-format
 msgid "xournalpp-{1}"
 msgstr "xournalpp-{1}"
 
-#: ../src/util/PathUtil.cpp:418
+#: ../src/util/PathUtil.cpp:458
+#, c++-format
 msgid "Could not create folder: {1}\n"
 "Failed with error: {2}"
 msgstr "ഫോൾഡർ നിർമിക്കാൻ സാധിച്ചില്ല: {1}\n"
 "പിശകോടെ പരാജയപ്പെട്ടു: {2}"
 
-#: ../src/util/Util.cpp:76
+#: ../src/util/Util.cpp:66
+#, c++-format
 msgid "Error {1} executing system command: {2}"
 msgstr "സിസ്റ്റം നിർദ്ദേശം പാലിക്കുന്നതിൽ {1} പരാജയം നേരിട്ടു: {2}"
 
 #: ../src/util/XojMsgBox.cpp:186
+#, c++-format
 msgid "The file {1} already exists! Do you want to replace it?"
 msgstr ""
 
@@ -2118,7 +2279,14 @@ msgid "Replace"
 msgstr "പകരം വയ്ക്കുക"
 
 #: ../src/util/XojMsgBox.cpp:216
+#, c++-format
 msgid "Unable to open the link: {1}\n"
+"{2}"
+msgstr ""
+
+#: ../src/util/ZipInputStream.cpp:38
+#, c++-format
+msgid "Error opening file \"{1}\" in zip archive:\n"
 "{2}"
 msgstr ""
 
@@ -2127,14 +2295,17 @@ msgid "xoj-preview-extractor: call with INPUT.xoj OUTPUT.png"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ഇപ്രകാരം വിളിക്കുക: INPUT.xoj OUTPUT.png"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:140
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" is not .xoj file"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ഫയൽ \"{1}\" ഒരു .xoj ഫയൽ അല്ല"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:144
+#, c++-format
 msgid "xoj-preview-extractor: opening input file \"{1}\" failed"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ഇൻപുട്ട് ഫയൽ \"{1}\" തുറക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:148
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" contains no preview"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ഫയൽ \"{1}\"-ൽ പ്രീവ്യൂ അടങ്ങിയിട്ടില്ല"
 
@@ -2143,10 +2314,12 @@ msgid "xoj-preview-extractor: no preview and page found, maybe an invalid file?"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): പ്രീവ്യൂ ഇല്ല, താളും കണ്ടെത്തിയില്ല. ഒരുപക്ഷെ അസാധുവായ ഫയൽ ആയേക്കാം?"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:193
+#, c++-format
 msgid "xoj-preview-extractor: could not find icon \"{1}\""
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ചിഹ്നം കണ്ടെത്താനായില്ല \"{1}\""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:211
+#, c++-format
 msgid "xoj-preview-extractor: opening output file \"{1}\" failed"
 msgstr "എക്സ്ഓജെ-പ്രീവ്യൂ-എക്സ്ട്രാക്ടർ (xoj-preview-extractor): ഔട്ട്പുട്ട് ഫയൽ \"{1}\" തുറക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
@@ -2198,11 +2371,12 @@ msgid "Close"
 msgstr ""
 
 #: ../ui/backgroundSelection.glade:49 ../ui/deviceList.glade:94
-#: ../ui/exportSettings.glade:457 ../ui/extEdTexDialog.glade:168
+#: ../ui/exportSettings.glade:492 ../ui/extEdTexDialog.glade:168
 #: ../ui/goto.glade:108 ../ui/intEdTexDialog.glade:203
-#: ../ui/pageFormat.glade:346 ../ui/pageTemplate.glade:278
-#: ../ui/plugin.glade:114 ../ui/renameLayerDialog.glade:71
-#: ../ui/selectOpacity.glade:134 ../ui/settings.glade:6522
+#: ../ui/linkDialog.glade:275 ../ui/pageFormat.glade:346
+#: ../ui/pageTemplate.glade:278 ../ui/plugin.glade:114
+#: ../ui/renameLayerDialog.glade:71 ../ui/selectOpacity.glade:134
+#: ../ui/settings.glade:6643
 msgid "Ok"
 msgstr "ശരി"
 
@@ -2251,7 +2425,7 @@ msgstr "<i>നിങ്ങളുടെ സിസ്റ്റത്തിന്�
 msgid "Try out your devices in the area below"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:70 ../ui/settings.glade:1630
+#: ../ui/deviceTestingArea.glade:70 ../ui/settings.glade:1694
 #: ../ui/settingsDeviceClassConfig.glade:35
 msgid "Mouse"
 msgstr "മൗസ്"
@@ -2271,67 +2445,77 @@ msgctxt "mouse button"
 msgid "Right"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:124 ../ui/settings.glade:2170
+#: ../ui/deviceTestingArea.glade:124
+msgctxt "mouse button"
+msgid "4th"
+msgstr ""
+
+#: ../ui/deviceTestingArea.glade:138
+msgctxt "mouse button"
+msgid "5th"
+msgstr ""
+
+#: ../ui/deviceTestingArea.glade:152 ../ui/settings.glade:2234
 msgid "Stylus"
 msgstr "സ്റ്റൈലസ്"
 
-#: ../ui/deviceTestingArea.glade:136 ../ui/deviceTestingArea.glade:190
+#: ../ui/deviceTestingArea.glade:164 ../ui/deviceTestingArea.glade:218
 msgctxt "the tip of the stylus"
 msgid "Tip"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:150 ../ui/settings.glade:1987
+#: ../ui/deviceTestingArea.glade:178 ../ui/settings.glade:2051
 msgid "Button 1"
 msgstr "ബട്ടൺ 1"
 
-#: ../ui/deviceTestingArea.glade:164 ../ui/settings.glade:2019
+#: ../ui/deviceTestingArea.glade:192 ../ui/settings.glade:2083
 msgid "Button 2"
 msgstr "ബട്ടൺ 2"
 
-#: ../ui/deviceTestingArea.glade:256 ../ui/settings.glade:2250
-#: ../ui/settings.glade:2838 ../ui/settingsDeviceClassConfig.glade:38
+#: ../ui/deviceTestingArea.glade:284 ../ui/settings.glade:2314
+#: ../ui/settings.glade:2902 ../ui/settingsDeviceClassConfig.glade:38
 msgid "Touchscreen"
 msgstr "ടച്ച്സ്ക്രീൻ"
 
-#: ../ui/deviceTestingArea.glade:374
+#: ../ui/deviceTestingArea.glade:402
 msgid "In use"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:388 ../ui/deviceTestingArea.glade:402
+#: ../ui/deviceTestingArea.glade:416 ../ui/deviceTestingArea.glade:430
 msgctxt "stylus hover"
 msgid "Hover"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:443
+#: ../ui/deviceTestingArea.glade:471
 msgid "Show logs"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:455
+#: ../ui/deviceTestingArea.glade:483
 msgid "Export debug info"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:477
+#: ../ui/deviceTestingArea.glade:505
 msgid "To clear the logs, simply close and reopen the settings dialog"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:491
+#: ../ui/deviceTestingArea.glade:519
 msgid "Select this option if the \"Tip\" sign does not light up when using the stylus and pressing one of its buttons.\n\n"
 "Unselect this option if the \"Tip\" sign is on while the stylus is hovering (but not touching the screen or tablet)."
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:500
+#: ../ui/deviceTestingArea.glade:528
 msgid "Emulate stylus tip contact on button press"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:547
+#: ../ui/deviceTestingArea.glade:575
 msgid "<i>Change the device class below if your device is not correctly recognized (e.g. your active stylus shows up as touchscreen)</i>"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:568
+#: ../ui/deviceTestingArea.glade:596
 msgid "Last device used:"
 msgstr ""
 
-#: ../ui/deviceTestingArea.glade:588
+#: ../ui/deviceTestingArea.glade:616
 msgid "Show all known devices"
 msgstr ""
 
@@ -2348,7 +2532,7 @@ msgid "Height"
 msgstr "ഉയരം"
 
 #: ../ui/exportSettings.glade:53 ../ui/settings.glade:260
-#: ../ui/settings.glade:277 ../ui/settings.glade:3737
+#: ../ui/settings.glade:277 ../ui/settings.glade:3816
 msgid "None"
 msgstr "ഒന്നുമില്ല"
 
@@ -2410,6 +2594,10 @@ msgstr ""
 msgid "Backend"
 msgstr ""
 
+#: ../ui/exportSettings.glade:426
+msgid "Export format"
+msgstr ""
+
 #: ../ui/extEdTexDialog.glade:23 ../ui/intEdTexDialog.glade:18
 msgid "Insert Latex"
 msgstr "ലാറ്റെക് (LaTeX) ചേർക്കുക"
@@ -2442,129 +2630,161 @@ msgstr ""
 msgid "Command Output"
 msgstr "കമാൻഡ് ഫലം"
 
-#: ../ui/latexSettings.glade:36
+#: ../ui/latexSettings.glade:30
 msgid "Always check LaTeX dependencies before running"
 msgstr "പ്രവർത്തിപ്പിക്കുന്നതിന് മുൻപ് എപ്പോഴും ലാറ്റെക് (LaTeX) ഡിപെൻഡൻസികൾ ശ്രദ്ധിക്കണം"
 
-#: ../ui/latexSettings.glade:40
+#: ../ui/latexSettings.glade:34
 msgid "If enabled, check that required LaTeX packages are installed and that the LaTeX commands are available before running the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:48
+#: ../ui/latexSettings.glade:42
 msgid "General LaTeX tool settings"
 msgstr ""
 
-#: ../ui/latexSettings.glade:76
+#: ../ui/latexSettings.glade:70
 msgid "Default LaTeX Text"
 msgstr "സ്ഥിരസ്ഥിതിയിലുള്ള ലാറ്റെക് (LaTeX) ടെക്സ്റ്റ്"
 
-#: ../ui/latexSettings.glade:105
+#: ../ui/latexSettings.glade:99
 msgid "The LaTeX file to use as a template for the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:107
+#: ../ui/latexSettings.glade:101
 msgid "Global template file path"
 msgstr "ഗ്ലോബൽ ടെമ്പ്ലേറ്റ് ഫയൽ പാത"
 
-#: ../ui/latexSettings.glade:119
+#: ../ui/latexSettings.glade:113
 msgid "The following strings will be substituted in the global template file when running the LaTeX tool:"
 msgstr ""
 
-#: ../ui/latexSettings.glade:133
+#: ../ui/latexSettings.glade:127
 msgid "%%XPP_TOOL_INPUT%%"
 msgstr "%%XPP_TOOL_INPUT%%"
 
-#: ../ui/latexSettings.glade:145
+#: ../ui/latexSettings.glade:139
 msgid "The math mode formula typed in the LaTeX tool."
 msgstr ""
 
-#: ../ui/latexSettings.glade:158
-msgid "Choose a global LaTeX template file"
-msgstr "ആഗോള ലാറ്റെക് (LaTeX) ടെമ്പ്ലേറ്റ് ഫയൽ തിരഞ്ഞെടുക്കുക"
-
-#: ../ui/latexSettings.glade:170
+#: ../ui/latexSettings.glade:162
 msgid "%%XPP_TEXT_COLOR%%"
 msgstr "%%XPP_TEXT_COLOR%%"
 
-#: ../ui/latexSettings.glade:182
+#: ../ui/latexSettings.glade:174
 msgid "The current color of the Text Tool, in hex RGB format."
 msgstr ""
 
-#: ../ui/latexSettings.glade:195
+#: ../ui/latexSettings.glade:186
+msgid "%%XPP_VARNAME%%"
+msgstr ""
+
+#: ../ui/latexSettings.glade:198
+msgid "Any custom variable defined with a %xpp:varname=value directive in the formula input."
+msgstr ""
+
+#: ../ui/latexSettings.glade:211
 msgid "Template file settings"
 msgstr ""
 
-#: ../ui/latexSettings.glade:224
+#: ../ui/latexSettings.glade:240
 msgid "LaTeX generation command"
 msgstr "ലാറ്റെക് (LaTeX) നിർമാണ കമാൻഡ്"
 
-#: ../ui/latexSettings.glade:245
+#: ../ui/latexSettings.glade:261
 msgid "Test configuration"
 msgstr "പരിശോധന സജ്ജീകരണം"
 
-#: ../ui/latexSettings.glade:249
+#: ../ui/latexSettings.glade:265
 msgid "Test if the current configuration is valid by running the LaTeX generation command on the global template file with a test formula."
 msgstr ""
 
-#: ../ui/latexSettings.glade:265
+#: ../ui/latexSettings.glade:281
 msgid "LaTeX executable settings"
 msgstr "ലാറ്റെക് (LaTeX) പ്രവർത്തനശേഷിയുള്ള ക്രമീകരണങ്ങൾ"
 
-#: ../ui/latexSettings.glade:340
+#: ../ui/latexSettings.glade:356
 msgid "Line numbers"
 msgstr "ലൈൻ സംഖ്യ"
 
-#: ../ui/latexSettings.glade:354
+#: ../ui/latexSettings.glade:370
 msgid "Auto-indent"
 msgstr "സ്വമേധയാ ഇൻഡന്റ് ചെയ്യുക"
 
-#: ../ui/latexSettings.glade:368
+#: ../ui/latexSettings.glade:384
 msgid "Syntax highlighting"
 msgstr "സിന്റാക്സ് ഹൈലൈറ്റ്"
 
-#: ../ui/latexSettings.glade:400
+#: ../ui/latexSettings.glade:416
 msgid "Wrap text"
 msgstr "ടെക്സ്റ്റ് ആവരണം ചെയ്യുക"
 
-#: ../ui/latexSettings.glade:434
+#: ../ui/latexSettings.glade:450
 msgid "Use font from system theme."
 msgstr ""
 
-#: ../ui/latexSettings.glade:454
+#: ../ui/latexSettings.glade:470
 msgid "Font: "
 msgstr "ഫോണ്ട്: "
 
-#: ../ui/latexSettings.glade:469
+#: ../ui/latexSettings.glade:485
 msgid "Pick the Editor's Font"
 msgstr ""
 
-#: ../ui/latexSettings.glade:516
+#: ../ui/latexSettings.glade:532
 msgid "You can optionally use an external editor program instead of the built-in editor. If you enable the option below, the provided editor command (defaulting to $EDITOR) will start with a popup that only shows a preview and potential error message instead of the normal one with a built-in editor. The environment variable XPP_TEXT_COLOR is set to the current Text Tool color in hex RGB format."
 msgstr ""
 
-#: ../ui/latexSettings.glade:532
+#: ../ui/latexSettings.glade:548
 msgid "Use external Editor"
 msgstr ""
 
-#: ../ui/latexSettings.glade:549
+#: ../ui/latexSettings.glade:565
 msgid "Editor command"
 msgstr ""
 
-#: ../ui/latexSettings.glade:574
+#: ../ui/latexSettings.glade:590
 msgid "Extension of temporary file"
 msgstr ""
 
-#: ../ui/latexSettings.glade:595
+#: ../ui/latexSettings.glade:611
 msgid "Automatically confirm on editor exit"
 msgstr ""
 
-#: ../ui/latexSettings.glade:625
+#: ../ui/latexSettings.glade:641
 msgid "External Editor (Expert user only)"
 msgstr ""
 
-#: ../ui/latexSettings.glade:641
+#: ../ui/latexSettings.glade:657
 msgid "Editor settings"
 msgstr "തിരുത്തൽ യന്ത്രത്തിന്റെ ക്രമീകരണങ്ങൾ"
+
+#: ../ui/linkDialog.glade:63
+msgid "Text:"
+msgstr ""
+
+#: ../ui/linkDialog.glade:181
+msgid "URL:"
+msgstr ""
+
+#: ../ui/linkDialog.glade:200
+msgid "http://"
+msgstr ""
+
+#: ../ui/linkDialog.glade:201
+msgid "https://"
+msgstr ""
+
+#: ../ui/linkDialog.glade:202
+msgid "mailto:"
+msgstr ""
+
+#: ../ui/linkDialog.glade:203
+msgid "file://"
+msgstr ""
+
+#: ../ui/linkDialog.glade:204
+msgid "<custom>"
+msgstr ""
 
 #: ../ui/main.glade:31
 msgid " = Floating Toolbox (experimental) ="
@@ -2692,19 +2912,19 @@ msgstr ""
 msgid "Plugin changes are only applied after Xournal++ is restarted"
 msgstr ""
 
-#: ../ui/pluginEntry.glade:51
+#: ../ui/pluginEntry.glade:59
 msgid "Author: "
 msgstr "ലേഖകൻ: "
 
-#: ../ui/pluginEntry.glade:88
+#: ../ui/pluginEntry.glade:97
 msgid "Path: "
 msgstr ""
 
-#: ../ui/pluginEntry.glade:124
+#: ../ui/pluginEntry.glade:134
 msgid "Version: "
 msgstr "പതിപ്പ്: "
 
-#: ../ui/pluginEntry.glade:159
+#: ../ui/pluginEntry.glade:170
 msgid "enabled,"
 msgstr ""
 
@@ -3006,860 +3226,876 @@ msgstr ""
 msgid "Right Mouse Button"
 msgstr ""
 
-#: ../ui/settings.glade:1599
+#: ../ui/settings.glade:1615
+msgid "4th Mouse Button"
+msgstr ""
+
+#: ../ui/settings.glade:1647
+msgid "5th Mouse Button"
+msgstr ""
+
+#: ../ui/settings.glade:1663
 msgid "Mouse Buttons"
 msgstr "മൗസ് ബട്ടണുകൾ"
 
-#: ../ui/settings.glade:1677
+#: ../ui/settings.glade:1741
 msgid "<i>Pressure Sensitivity allows you to draw lines with different widths, depending on how much pressure you apply to the pen. If your tablet does not support this feature this setting has no effect.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:1691
+#: ../ui/settings.glade:1755
 msgid "Enable Pressure Sensitivity"
 msgstr "സമ്മർദ്ദം തിരിച്ചറിയുന്നത് പ്രവർത്തനക്ഷമമാക്കുക"
 
-#: ../ui/settings.glade:1721
+#: ../ui/settings.glade:1785
 msgid "<i>Some devices report unexpectedly small or large pressures. This can be fixed by setting a minimum pressure or scaling the pressure reported by the device.</i>"
 msgstr "<i>ചില ഉപകരണങ്ങൾ അപ്രതീക്ഷിതമായി കുറഞ്ഞതോ കൂടിയതോ ആയ സമ്മർദ്ദം രേഖപ്പെടുത്തും. ഇത് പരിഹരിക്കാൻ ഉപകരണം രേഖപ്പെടുത്തുന്ന ഏറ്റവും കുറഞ്ഞ സമ്മർദ്ദം സെറ്റ് ചെയ്യുകയോ, അല്ലെങ്കിൽ ആ സമ്മർദ്ദത്തെ സ്കെയിൽ ചെയ്യുകയോ ചെയ്യാം. </i>"
 
-#: ../ui/settings.glade:1743
+#: ../ui/settings.glade:1807
 msgid "Minimum Pressure:"
 msgstr "ഏറ്റവും കുറഞ്ഞ സമ്മർദ്ദം:"
 
-#: ../ui/settings.glade:1754
+#: ../ui/settings.glade:1818
 msgid "Pressure Multiplier: "
 msgstr ""
 
-#: ../ui/settings.glade:1813
+#: ../ui/settings.glade:1877
 msgid "Sensitivity Scale"
 msgstr ""
 
-#: ../ui/settings.glade:1829
+#: ../ui/settings.glade:1893
 msgid "Pressure Sensitivity"
 msgstr ""
 
-#: ../ui/settings.glade:1853
+#: ../ui/settings.glade:1917
 msgid "<i>With some setup, pen strokes have artifacts at their beginning. This can be avoided by ignoring the first few events/stroke-points when the pen touches the screen.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:1871
+#: ../ui/settings.glade:1935
 msgid "Ignore the first"
 msgstr "ഒന്നാമത്തേത് അവഗണിക്കുക"
 
-#: ../ui/settings.glade:1889
+#: ../ui/settings.glade:1953
 msgid "1"
 msgstr "1"
 
-#: ../ui/settings.glade:1905
+#: ../ui/settings.glade:1969
 msgid "events"
 msgstr ""
 
-#: ../ui/settings.glade:1926
+#: ../ui/settings.glade:1990
 msgid "Artifact workaround"
 msgstr ""
 
-#: ../ui/settings.glade:1953
+#: ../ui/settings.glade:2017
 msgid "<i>Specify the tools that will be selected if a button of the stylus is pressed or the eraser is used. After releasing the button, the previous tool will be selected.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2067
+#: ../ui/settings.glade:2131
 msgid "Stylus Buttons"
 msgstr "സ്റ്റൈലസ് ബട്ടണുകൾ"
 
-#: ../ui/settings.glade:2099
+#: ../ui/settings.glade:2163
 msgid "Stylus-based eraser is visible"
 msgstr "സ്റ്റൈലസ് ബന്ധമുള്ള ഇറേസർ ദൃഷ്ടിയിലുണ്ട്"
 
-#: ../ui/settings.glade:2114
+#: ../ui/settings.glade:2178
 msgctxt "eraser is never visible"
 msgid "Never"
 msgstr "ഒരിക്കലും ചെയ്യരുത്"
 
-#: ../ui/settings.glade:2115
+#: ../ui/settings.glade:2179
 msgctxt "eraser is always visible"
 msgid "Always"
 msgstr "എപ്പോഴും"
 
-#: ../ui/settings.glade:2116
+#: ../ui/settings.glade:2180
 msgctxt "eraser is only visible when floating"
 msgid "When floating"
 msgstr ""
 
-#: ../ui/settings.glade:2117
+#: ../ui/settings.glade:2181
 msgctxt "eraser is only visible when touching the screen"
 msgid "When touching"
 msgstr ""
 
-#: ../ui/settings.glade:2139
+#: ../ui/settings.glade:2203
 msgid "Eraser visibility"
 msgstr "ഇറേസർ ദൃശ്യത"
 
-#: ../ui/settings.glade:2217
+#: ../ui/settings.glade:2281
 msgid "<i>You can configure devices, not identified by GTK as touchscreen, to behave as if they were one.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2277
+#: ../ui/settings.glade:2341
 msgid "<i>If your hardware does not support hand recognition, Xournal++ can disable your touchscreen when your pen is near the screen.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2291
+#: ../ui/settings.glade:2355
 msgid "Enable internal Hand Recognition"
 msgstr ""
 
-#: ../ui/settings.glade:2321
+#: ../ui/settings.glade:2385
 msgid "Disabling Method"
 msgstr "പ്രവർത്തന രഹിതമാക്കും വിധം"
 
-#: ../ui/settings.glade:2332
+#: ../ui/settings.glade:2396
 msgid "Timeout"
 msgstr ""
 
-#: ../ui/settings.glade:2346
+#: ../ui/settings.glade:2410
 msgid "Autodetect"
 msgstr "സ്വമേധയാ കണ്ടെത്തുക"
 
-#: ../ui/settings.glade:2375
+#: ../ui/settings.glade:2439
 msgid "s <i>(after which the touchscreen will be reactivated again)</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2420
+#: ../ui/settings.glade:2484
 msgid "<i>Specify commands that are called once Hand Recognition triggers. The commands will be executed in the UI Thread, make sure they are not blocking!</i>"
 msgstr "<i>ഹാൻഡ് റെക്കഗ്നിഷൻ പ്രവർത്തനം ആരംഭിക്കുമ്പോൾ വിളിക്കേണ്ട കമാൻഡുകൾ കുറിച്ച് വയ്ക്കുക. യുഐ ത്രെഡ് മുഖേന അവ പ്രവർത്തിപ്പിക്കപ്പെടും. അവ തടയപ്പെടുന്നില്ലെന്ന് ഉറപ്പു വരുത്തുക!</i>"
 
-#: ../ui/settings.glade:2443
+#: ../ui/settings.glade:2507
 msgid "Enable"
 msgstr "പ്രവർത്തനക്ഷമമാക്കുക"
 
-#: ../ui/settings.glade:2454
+#: ../ui/settings.glade:2518
 msgid "Disable"
 msgstr "പ്രവർത്തന രഹിതമാക്കുക"
 
-#: ../ui/settings.glade:2487 ../ui/settings.glade:2500
+#: ../ui/settings.glade:2551 ../ui/settings.glade:2564
 msgid "Test"
 msgstr "പരിശോധന"
 
-#: ../ui/settings.glade:2533
+#: ../ui/settings.glade:2597
 msgid "Custom Commands (for Method \"Custom\")"
 msgstr "ഇഷ്ടാനുസൃത കമാൻഡുകൾ (\"ഇഷ്ടാനുസൃതം\" എന്ന വിധത്തിന്)"
 
-#: ../ui/settings.glade:2556
+#: ../ui/settings.glade:2620
 msgid "Hand Recognition"
 msgstr ""
 
-#: ../ui/settings.glade:2583
+#: ../ui/settings.glade:2647
 msgid "<i>Use pinch gestures to zoom journal pages.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2597
+#: ../ui/settings.glade:2661
 msgid "Enable zoom gestures (requires restart)"
 msgstr ""
 
-#: ../ui/settings.glade:2615
+#: ../ui/settings.glade:2679
 msgid "When drawing with touch, two-finger gestures intended to pan the view can instead cause it to zoom, causing performance issues.\n"
 "This setting can make it easier to draw with touch."
 msgstr ""
 
-#: ../ui/settings.glade:2621
+#: ../ui/settings.glade:2685
 msgid "Start zooming after a distance "
 msgstr ""
 
-#: ../ui/settings.glade:2633
+#: ../ui/settings.glade:2697
 msgid "1.0"
 msgstr "1.0"
 
-#: ../ui/settings.glade:2648
+#: ../ui/settings.glade:2712
 msgid "% greater than the initial distance between the two touches."
 msgstr "% ഇരു സ്പർശ തലങ്ങൾ തമ്മിലുള്ള ദൂരത്തേക്കാൾ കൂടുതൽ."
 
-#: ../ui/settings.glade:2686
+#: ../ui/settings.glade:2750
 msgid "Zoom Gestures"
 msgstr "സൂം ആംഗ്യങ്ങൾ"
 
-#: ../ui/settings.glade:2713
+#: ../ui/settings.glade:2777
 msgid "<i>Use the touchscreen like a multi-touch-aware pen.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2727
+#: ../ui/settings.glade:2791
 msgid "Enable touch drawing"
 msgstr ""
 
-#: ../ui/settings.glade:2732
+#: ../ui/settings.glade:2796
 msgid "Use two fingers to pan/zoom and one finger to use the selected tool."
 msgstr ""
 
-#: ../ui/settings.glade:2747
+#: ../ui/settings.glade:2811
 msgid "Touch Drawing"
 msgstr ""
 
-#: ../ui/settings.glade:2774
+#: ../ui/settings.glade:2838
 msgid "<i>Disabling GTK's built-in touchscreen scrolling can work around scrolling bugs on some platforms. Consider changing this setting if you experience jumps/sudden changes in scroll position when attempting to scroll with a touchscreen.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2788
+#: ../ui/settings.glade:2852
 msgid "Disable GTK's built-in inertial scroll functionality (requires restart)."
 msgstr ""
 
-#: ../ui/settings.glade:2807
+#: ../ui/settings.glade:2871
 msgid "Touch Scrolling"
 msgstr ""
 
-#: ../ui/settings.glade:2894
+#: ../ui/settings.glade:2958
 msgid "Show Menubar on Startup"
 msgstr ""
 
-#: ../ui/settings.glade:2912
+#: ../ui/settings.glade:2976
 msgid "<i>Toggle visibility of menubar with F10</i>"
 msgstr ""
 
-#: ../ui/settings.glade:2930
+#: ../ui/settings.glade:2994
 msgid "Show filepath in title bar"
 msgstr "ടൈറ്റിൽ ബാറിൽ ഫയലിന്റെ പാത കാണിക്കുക"
 
-#: ../ui/settings.glade:2945
+#: ../ui/settings.glade:3009
 msgid "Show page number in title bar"
 msgstr "ടൈറ്റിൽ ബാറിൽ താൾ സംഖ്യ കാണിക്കുക"
 
-#: ../ui/settings.glade:2985
+#: ../ui/settings.glade:3049
 msgid "Border color for current page and other selections"
 msgstr "ഈ താളിനും മറ്റു തിരഞ്ഞെടുത്തവയ്ക്കുമുള്ള അതിര് നിറം"
 
-#: ../ui/settings.glade:2999
+#: ../ui/settings.glade:3063
 msgid "Border color"
 msgstr "അതിര് നിറം"
 
-#: ../ui/settings.glade:3012
+#: ../ui/settings.glade:3076
 msgid "Background color between pages"
 msgstr "താളുകൾക്കിടയിലെ പശ്ചാത്തല നിറം"
 
-#: ../ui/settings.glade:3038
+#: ../ui/settings.glade:3102
 msgid "Selection Color (Text, Stroke Selection etc.)"
 msgstr "തിരഞ്ഞെടുത്ത നിറം (ടെക്സ്റ്റ്, തിരഞ്ഞെടുത്ത സ്ട്രോക്ക് തുടങ്ങിയവ)"
 
-#: ../ui/settings.glade:3064
+#: ../ui/settings.glade:3128
 msgid "Active Selection Color (Search Results etc.)"
 msgstr ""
 
-#: ../ui/settings.glade:3086
+#: ../ui/settings.glade:3150
 msgid "Use available Stock Icons (requires restart)"
 msgstr ""
 
-#: ../ui/settings.glade:3107
+#: ../ui/settings.glade:3171
 msgid "Icon Theme"
 msgstr "ചിഹ്നത്തിന്റെ തീം"
 
-#: ../ui/settings.glade:3122
+#: ../ui/settings.glade:3186
 msgid "Color"
 msgstr "നിറം"
 
-#: ../ui/settings.glade:3136
+#: ../ui/settings.glade:3200
 msgid "(requires restart)"
 msgstr "(റീസ്റ്റാർട്ട് ആവശ്യമാണ്)"
 
-#: ../ui/settings.glade:3159
+#: ../ui/settings.glade:3223
 msgid "Theme Variant:"
 msgstr ""
 
-#: ../ui/settings.glade:3179
+#: ../ui/settings.glade:3243
 msgid "Use system default"
 msgstr ""
 
-#: ../ui/settings.glade:3180
+#: ../ui/settings.glade:3244
 msgid "Force light theme"
 msgstr ""
 
-#: ../ui/settings.glade:3181
+#: ../ui/settings.glade:3245
 msgid "Force dark theme"
 msgstr ""
 
-#: ../ui/settings.glade:3194
+#: ../ui/settings.glade:3258
 msgid "(this may not work, depending on your system theme)"
 msgstr ""
 
-#: ../ui/settings.glade:3215
+#: ../ui/settings.glade:3275
+msgid "Show shadow behind pages"
+msgstr ""
+
+#: ../ui/settings.glade:3294
 msgid "Colors"
 msgstr "നിറങ്ങൾ"
 
-#: ../ui/settings.glade:3231
+#: ../ui/settings.glade:3310
 msgid "Global"
 msgstr "ഗ്ലോബൽ"
 
-#: ../ui/settings.glade:3259
+#: ../ui/settings.glade:3338
 msgid "Recolor Drawing Area (might introduce lags when moving selections)"
 msgstr ""
 
-#: ../ui/settings.glade:3264
+#: ../ui/settings.glade:3343
 msgid "Recolors the drawing area so that light regions get the \"Light Color\" and dark regions get the \"Dark Color\". Other colors are interpolated accordingly. Can be use to implement a dark-mode."
 msgstr ""
 
-#: ../ui/settings.glade:3274
+#: ../ui/settings.glade:3353
 msgid "Recolor Previews in the Sidebar"
 msgstr ""
 
-#: ../ui/settings.glade:3279
+#: ../ui/settings.glade:3358
 msgid "Recolors the previews in the sidebar (Page/Layer Preview) the same way as the drawing area."
 msgstr ""
 
-#: ../ui/settings.glade:3293
+#: ../ui/settings.glade:3372
 msgid "The color light regions are translated to\n"
 "(use a dark color for a dark-mode)"
 msgstr ""
 
-#: ../ui/settings.glade:3308
+#: ../ui/settings.glade:3387
 msgid "The color dark regions are translated to\n"
 "(use a light color for dark-mode)"
 msgstr ""
 
-#: ../ui/settings.glade:3324
+#: ../ui/settings.glade:3403
 msgid "Dark Color"
 msgstr ""
 
-#: ../ui/settings.glade:3338
+#: ../ui/settings.glade:3417
 msgid "Light Color"
 msgstr ""
 
-#: ../ui/settings.glade:3351
+#: ../ui/settings.glade:3430
 msgid "Recoloring (allows theming)"
 msgstr ""
 
-#: ../ui/settings.glade:3383
+#: ../ui/settings.glade:3462
 msgid "Cursor icon for pen"
 msgstr "പേനയ്ക്കുള്ള കഴ്സർ ചിഹ്നം"
 
-#: ../ui/settings.glade:3398
+#: ../ui/settings.glade:3477
 msgctxt "stylus cursor uses no icon"
 msgid "No icon"
 msgstr "ചിഹ്നമില്ല"
 
-#: ../ui/settings.glade:3399
+#: ../ui/settings.glade:3478
 msgctxt "stylus cursor uses a small dot"
 msgid "Small dot icon"
 msgstr "ചെറിയ ഡോട്ട് ചിഹ്നം"
 
-#: ../ui/settings.glade:3400
+#: ../ui/settings.glade:3479
 msgctxt "stylus cursor uses a big pen icon"
 msgid "Big pen icon"
 msgstr "വലിയ പേന ചിഹ്നം"
 
-#: ../ui/settings.glade:3401
+#: ../ui/settings.glade:3480
 msgctxt "stylus cursor uses system cursor"
 msgid "System cursor"
 msgstr "സിസ്റ്റം കഴ്സർ"
 
-#: ../ui/settings.glade:3426
+#: ../ui/settings.glade:3505
 msgid "Highlight cursor position"
 msgstr "കഴ്സർ നിൽക്കുന്നിടം ഹൈലൈറ്റ് ചെയ്യുക"
 
-#: ../ui/settings.glade:3431
+#: ../ui/settings.glade:3510
 msgid "Draw a transparent circle around the cursor"
 msgstr ""
 
-#: ../ui/settings.glade:3449 ../ui/settings.glade:3592
+#: ../ui/settings.glade:3528 ../ui/settings.glade:3671
 msgid "Choose the color to use for \"Highlight cursor position\""
 msgstr "\"കഴ്സർ നിൽക്കുന്നിടം ഹൈലൈറ്റ്\" ചെയ്യുന്നതിന് വേണ്ടിയുള്ള നിറം തിരഞ്ഞെടുക്കുക"
 
-#: ../ui/settings.glade:3463
+#: ../ui/settings.glade:3542
 msgid "Circle Color"
 msgstr "വൃത്തത്തിന്റെ നിറം"
 
-#: ../ui/settings.glade:3487 ../ui/settings.glade:3538
-#: ../ui/settings.glade:5030
+#: ../ui/settings.glade:3566 ../ui/settings.glade:3617
+#: ../ui/settings.glade:5153
 msgid "pixels"
 msgstr ""
 
-#: ../ui/settings.glade:3515
+#: ../ui/settings.glade:3594
 msgid "Radius"
 msgstr "വൃത്തപരിധി"
 
-#: ../ui/settings.glade:3551
+#: ../ui/settings.glade:3630
 msgid "30"
 msgstr "30"
 
-#: ../ui/settings.glade:3567
+#: ../ui/settings.glade:3646
 msgid "Border Width"
 msgstr "അതിര് വീതി"
 
-#: ../ui/settings.glade:3606
+#: ../ui/settings.glade:3685
 msgid "Border Color"
 msgstr "അതിര് നിറം"
 
-#: ../ui/settings.glade:3638
+#: ../ui/settings.glade:3717
 msgid "Cursor"
 msgstr "കഴ്സർ"
 
-#: ../ui/settings.glade:3663
+#: ../ui/settings.glade:3742
 msgid "Show sidebar on the right side"
 msgstr "സൈഡ്ബാർ വലത് വശത്ത് കാണിക്കുക"
 
-#: ../ui/settings.glade:3678
+#: ../ui/settings.glade:3757
 msgid "Show vertical scrollbar on the left side"
 msgstr "ഇടത് വശത്ത് കുത്തനെയുള്ള സ്‌ക്രോൾബാർ കാണിക്കുക"
 
-#: ../ui/settings.glade:3697
+#: ../ui/settings.glade:3776
 msgid "Left / Right-Handed"
 msgstr "ഇടത്/വലത് ഹസ്തം"
 
-#: ../ui/settings.glade:3722
+#: ../ui/settings.glade:3801
 msgid "Page numbering  "
 msgstr "താൾ സംഖ്യ തിട്ടപ്പെടുത്തും വിധം  "
 
-#: ../ui/settings.glade:3738
+#: ../ui/settings.glade:3817
 msgid "Below preview"
 msgstr "താഴെ പ്രീവ്യൂ"
 
-#: ../ui/settings.glade:3739
+#: ../ui/settings.glade:3818
 msgid "Circle background"
 msgstr "വൃത്തത്തിന്റെ പശ്ചാത്തലം"
 
-#: ../ui/settings.glade:3740
+#: ../ui/settings.glade:3819
 msgid "Square background"
 msgstr ""
 
-#: ../ui/settings.glade:3760
+#: ../ui/settings.glade:3839
 msgid "Sidebar"
 msgstr "സൈഡ്ബാർ"
 
-#: ../ui/settings.glade:3786
+#: ../ui/settings.glade:3865
 msgid "Hide the horizontal scrollbar"
 msgstr "തിരശ്ചീനമായ സ്‌ക്രോൾബാർ മറയ്ക്കുക"
 
-#: ../ui/settings.glade:3801
+#: ../ui/settings.glade:3880
 msgid "Hide the vertical scrollbar"
 msgstr "കുത്തനെയുള്ള സ്‌ക്രോൾബാർ മറയ്ക്കുക"
 
-#: ../ui/settings.glade:3816
+#: ../ui/settings.glade:3895
 msgid "Disable scrollbar fade out"
 msgstr "സ്‌ക്രോൾബാർ ഫെയ്ഡ് ഔട്ട് പ്രവർത്തനരഹിതമാക്കുക"
 
-#: ../ui/settings.glade:3834
+#: ../ui/settings.glade:3913
 msgid "Scrollbars"
 msgstr "സ്ക്രോൾബാറുകൾ"
 
-#: ../ui/settings.glade:3888
+#: ../ui/settings.glade:3967
 msgid "When an element is selected and moved past the visible portion of the canvas, pan the screen by an amount equal to this percentage of the visible part of the canvas. "
 msgstr ""
 
-#: ../ui/settings.glade:3890
+#: ../ui/settings.glade:3969
 msgid "Base speed"
 msgstr "മൂല വേഗത"
 
-#: ../ui/settings.glade:3901
+#: ../ui/settings.glade:3980
 msgid "Multiply the panning speed by up to this amount, based on how much of the selected element is out of view."
 msgstr ""
 
-#: ../ui/settings.glade:3903
+#: ../ui/settings.glade:3982
 msgid "Max multiplier"
 msgstr "ഏറ്റവും വലിയ ഗുണിതസംഖ്യ"
 
-#: ../ui/settings.glade:3916
+#: ../ui/settings.glade:3995
 msgid "Selection Edge Panning"
 msgstr ""
 
-#: ../ui/settings.glade:3941 ../ui/settings.glade:4015
+#: ../ui/settings.glade:4020 ../ui/settings.glade:4094
 #: ../ui/mainmenubar.xml:205
 msgid "Show Menubar"
 msgstr ""
 
-#: ../ui/settings.glade:3956 ../ui/settings.glade:4030
+#: ../ui/settings.glade:4035 ../ui/settings.glade:4109
 msgid "Show Toolbar"
 msgstr "ടൂൾബാർ കാണിക്കുക"
 
-#: ../ui/settings.glade:3971 ../ui/settings.glade:4060
+#: ../ui/settings.glade:4050 ../ui/settings.glade:4139
 #: ../ui/mainmenubar.xml:210
 msgid "Show Sidebar"
 msgstr ""
 
-#: ../ui/settings.glade:3990 ../ui/mainmenubar.xml:193
+#: ../ui/settings.glade:4069 ../ui/mainmenubar.xml:193
 msgid "Fullscreen"
 msgstr "പൂർണ്ണ സ്ക്രീൻ"
 
-#: ../ui/settings.glade:4045
+#: ../ui/settings.glade:4124
 msgid "Go Fullscreen"
 msgstr "പൂർണ സ്ക്രീനിലേക്ക് പ്രവേശിക്കുക"
 
-#: ../ui/settings.glade:4080
+#: ../ui/settings.glade:4159
 msgid "Select toolbar:"
 msgstr "ടൂൾബാർ തിരഞ്ഞെടുക്കുക:"
 
-#: ../ui/settings.glade:4113
+#: ../ui/settings.glade:4192
 msgid "Presentation Mode"
 msgstr ""
 
-#: ../ui/settings.glade:4142
+#: ../ui/settings.glade:4221
 msgid "Pre-load pages before"
 msgstr ""
 
-#: ../ui/settings.glade:4154
+#: ../ui/settings.glade:4233
 msgid "Pre-load pages after"
 msgstr ""
 
-#: ../ui/settings.glade:4191
+#: ../ui/settings.glade:4270
 msgid "Clear cached paged while scrolling"
 msgstr "ക്യാഷിൽ സൂക്ഷിച്ചു വച്ചിരിക്കുന്ന താളുകൾ സ്ക്രോൾ ചെയ്യുന്നതിനിടെ നീക്കം ചെയ്യുക"
 
-#: ../ui/settings.glade:4218
+#: ../ui/settings.glade:4297
 msgid "Performance"
 msgstr "പ്രകടനം"
 
-#: ../ui/settings.glade:4249
+#: ../ui/settings.glade:4328
 msgid "View"
 msgstr ""
 
-#: ../ui/settings.glade:4298
+#: ../ui/settings.glade:4377
 msgid "Speed for Ctrl + Scroll"
 msgstr ""
 
-#: ../ui/settings.glade:4325
+#: ../ui/settings.glade:4404
 msgid "Speed for a Zoomstep"
 msgstr ""
 
-#: ../ui/settings.glade:4385
+#: ../ui/settings.glade:4464
 msgid "Zoom Speed"
 msgstr "സൂം വേഗത"
 
-#: ../ui/settings.glade:4412
+#: ../ui/settings.glade:4489
+msgid "Force zoom to fit on document load"
+msgstr ""
+
+#: ../ui/settings.glade:4508
+msgid "Default Zoom"
+msgstr ""
+
+#: ../ui/settings.glade:4535
 msgid "<i>To make sure on 100% zoom the size of elements is natural.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:4432
+#: ../ui/settings.glade:4555
 msgid "<i>Put a ruler on your screen and move the slider until both rulers match.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:4448
+#: ../ui/settings.glade:4571
 msgid "Automatic"
 msgstr ""
 
-#: ../ui/settings.glade:4505
+#: ../ui/settings.glade:4628
 msgid "The unit of the ruler is cm"
 msgstr ""
 
-#: ../ui/settings.glade:4526
+#: ../ui/settings.glade:4649
 msgid "Display DPI Calibration"
 msgstr "ഡിസ്‌പ്ലേയുടെ ഡിപിഐ (DPI) സജ്ജീകരണം"
 
-#: ../ui/settings.glade:4557
+#: ../ui/settings.glade:4680
 msgid "Zoom"
 msgstr "സൂം"
 
-#: ../ui/settings.glade:4606
+#: ../ui/settings.glade:4729
 msgid "<i>If you add additional space beside the pages you can choose the area of the screen you would like to work on.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:4729
+#: ../ui/settings.glade:4852
 msgid "Add additional horizontal space"
 msgstr ""
 
-#: ../ui/settings.glade:4745
+#: ../ui/settings.glade:4868
 msgid "Add additional vertical space"
 msgstr ""
 
-#: ../ui/settings.glade:4763
+#: ../ui/settings.glade:4886
 msgid "<i>or</i>"
 msgstr ""
 
-#: ../ui/settings.glade:4775
+#: ../ui/settings.glade:4898
 msgid "Unlimited scrolling"
 msgstr ""
 
-#: ../ui/settings.glade:4799
+#: ../ui/settings.glade:4922
 msgid "<i>The amount is specified in pixels.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:4831
+#: ../ui/settings.glade:4954
 msgid "Scrolling outside the page"
 msgstr "താളിനു പുറത്ത് സ്ക്രോൾ ചെയ്യുക"
 
-#: ../ui/settings.glade:4858
+#: ../ui/settings.glade:4981
 msgid "Offset first page this many pages when <b>Pair Pages</b> enabled"
 msgstr ""
 
-#: ../ui/settings.glade:4859
+#: ../ui/settings.glade:4982
 msgid "First Page Offset "
 msgstr ""
 
-#: ../ui/settings.glade:4872
+#: ../ui/settings.glade:4995
 msgid "Usually 0 or 1"
 msgstr "സാധാരണയായി 0 അല്ലെങ്കിൽ 1"
 
-#: ../ui/settings.glade:4891
+#: ../ui/settings.glade:5014
 msgid "Paired Pages"
 msgstr "ജോഡിയാക്കിയ താളുകൾ"
 
-#: ../ui/settings.glade:4917
+#: ../ui/settings.glade:5040
 msgid "when scrolling to end of last page"
 msgstr ""
 
-#: ../ui/settings.glade:4932
+#: ../ui/settings.glade:5055
 msgid "when drawing on last page"
 msgstr ""
 
-#: ../ui/settings.glade:4947
+#: ../ui/settings.glade:5070
 msgid "disabled"
 msgstr ""
 
-#: ../ui/settings.glade:4965
+#: ../ui/settings.glade:5088
 msgid "Automatically Add Empty Last Page (excluding PDFs)"
 msgstr "ഒടുക്കം അനൈച്ഛികമായി ഒഴിഞ്ഞ താളുകൾ ചേർക്കുക (പിഡിഎഫുകൾ ഒഴികെ)"
 
-#: ../ui/settings.glade:4989
+#: ../ui/settings.glade:5112
 msgid "Enable  with determination radius of "
 msgstr "പ്രവർത്തനക്ഷമമാക്കുക, തിട്ടപ്പെടുത്തൽ ആരം "
 
-#: ../ui/settings.glade:4994
+#: ../ui/settings.glade:5117
 msgid "Drag LEFT from start point acts like shift key is being held.\n"
 "Drag UP acts as if Control key is being held.\n\n"
 "Determination Radius: Radius at which modifiers will lock in until finished drawing.\n\n"
 "<i>Useful for operating without keyboard.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5044
+#: ../ui/settings.glade:5167
 msgid "Drawing Tools - Set Modifiers by Draw Direction (Experimental)"
 msgstr ""
 
-#: ../ui/settings.glade:5061
+#: ../ui/settings.glade:5184
 msgid "Preserve line width"
 msgstr ""
 
-#: ../ui/settings.glade:5066
+#: ../ui/settings.glade:5189
 msgid "After resizing a selection, the line width of all strokes will be the same as before the resizing operation. "
 msgstr "തിരഞ്ഞെടുത്തവയുടെ വലിപ്പം പുനർനിർണയിച്ച ശേഷം എല്ലാ സ്ട്രോക്കുകളുടെയും വീതി പുനർനിർണയത്തിന് മുൻപുള്ള വീതിയ്ക്ക് സമമായിരിക്കും. "
 
-#: ../ui/settings.glade:5077
+#: ../ui/settings.glade:5200
 msgid "Resizing"
 msgstr ""
 
-#: ../ui/settings.glade:5113
+#: ../ui/settings.glade:5236
 msgid "Rotation snapping tolerance"
 msgstr ""
 
-#: ../ui/settings.glade:5125
+#: ../ui/settings.glade:5248
 msgid "Grid snapping tolerance"
 msgstr ""
 
-#: ../ui/settings.glade:5167
+#: ../ui/settings.glade:5290
 msgid "Grid size"
 msgstr "ഗ്രിഡ് വലുപ്പം"
 
-#: ../ui/settings.glade:5198
+#: ../ui/settings.glade:5321
 msgid "Use snapping for recognized shapes"
 msgstr ""
 
-#: ../ui/settings.glade:5202
+#: ../ui/settings.glade:5325
 msgid "If activated, shapes that have been recognized by the shape recognizer will be snapped to the grid automatically. This may lead to unexpected results if you have the shape recognizer turned on while writing."
 msgstr ""
 
-#: ../ui/settings.glade:5217
+#: ../ui/settings.glade:5340
 msgid "Snapping"
 msgstr "സ്നാപ്പിങ്"
 
-#: ../ui/settings.glade:5245
+#: ../ui/settings.glade:5368
 msgid "Minimum Stroke Size"
 msgstr "ഏറ്റവും കുറഞ്ഞ സ്ട്രോക്ക് വലുപ്പം"
 
-#: ../ui/settings.glade:5300
+#: ../ui/settings.glade:5423
 msgctxt "Short taps/clicks will trigger special actions"
 msgid "Enable Tap action"
 msgstr "രണ്ടുവട്ടം സ്പർശിച്ചാലുള്ള പ്രവൃത്തി സജ്ജമാക്കുക"
 
-#: ../ui/settings.glade:5305
+#: ../ui/settings.glade:5428
 msgid "Do not draw for inputs of short time and length unless it comes in short succession. Instead, show floating toolbox."
 msgstr ""
 
-#: ../ui/settings.glade:5317
+#: ../ui/settings.glade:5440
 msgid "Time limit (ms)"
 msgstr ""
 
-#: ../ui/settings.glade:5329
+#: ../ui/settings.glade:5452
 msgid "Time limit: taps lasting longer will not trigger a special action\n\n"
 "<i>Recommended: 150ms</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5349
+#: ../ui/settings.glade:5472
 msgid "Length limit: taps moving further away will not trigger a special action\n\n"
 "<i>Recommended: 1 mm</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5369
+#: ../ui/settings.glade:5492
 msgid "Length limit (mm)"
 msgstr ""
 
-#: ../ui/settings.glade:5380
+#: ../ui/settings.glade:5503
 msgid "Frequency limit (ms)"
 msgstr ""
 
-#: ../ui/settings.glade:5392
+#: ../ui/settings.glade:5515
 msgid "Frequency limit: A tap happening within this time period after a stroke will not trigger a special action.\n\n"
 "<i>Recommended: 500ms</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5409
+#: ../ui/settings.glade:5532
 msgid "Try to select object first."
 msgstr ""
 
-#: ../ui/settings.glade:5414 ../ui/settings.glade:5444
+#: ../ui/settings.glade:5537 ../ui/settings.glade:5567
 msgid "Try to select object first; if nothing selected then show floating toolbox if enabled."
 msgstr ""
 
-#: ../ui/settings.glade:5427
+#: ../ui/settings.glade:5550
 msgid "All three conditions must be met before stroke is ignored.\n"
 "It must be short in time and length and we can't have ignored another stroke recently."
 msgstr "സ്ട്രോക്ക് അവഗണിക്കപ്പെടുന്നതിന് മുൻപ് എല്ലാ മൂന്ന് നിബന്ധനകളും പാലിച്ചിരിക്കണം.\n"
 "അത് സമയത്തിലും നീളത്തിലും ചെറുതായിരിക്കണം, മറ്റൊരു സ്ട്രോക്ക് സമീപസമയത്തിൽ അവഗണിക്കപ്പെട്ടിട്ടുണ്ടായിരിക്കരുത്."
 
-#: ../ui/settings.glade:5430
+#: ../ui/settings.glade:5553
 msgid "Settings:"
 msgstr "ക്രമീകരണങ്ങള്‍:"
 
-#: ../ui/settings.glade:5439
+#: ../ui/settings.glade:5562
 msgid "Show Floating Toolbox"
 msgstr ""
 
-#: ../ui/settings.glade:5458
+#: ../ui/settings.glade:5581
 msgid "Action on Tool Tap"
 msgstr "ടൂൾ തൊടുമ്പോഴുള്ള പ്രവർത്തനം"
 
-#: ../ui/settings.glade:5486
+#: ../ui/settings.glade:5609
 msgid "<i>Re-render PDF backgrounds more often while zooming for better render quality.\n"
 "<b>Note:</b> This should not affect print quality.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5508
+#: ../ui/settings.glade:5631
 msgid "When zoomed in on a high-resolution PDF, each re-render can take a long time. Setting this to a large value causes these re-renders to happen less often.\n\n"
 "Set this to 0% to always re-render on zoom."
 msgstr ""
 
-#: ../ui/settings.glade:5511
+#: ../ui/settings.glade:5634
 msgid "Re-render when the page's zoom changes by more than "
 msgstr ""
 
-#: ../ui/settings.glade:5524
+#: ../ui/settings.glade:5647
 msgid "0.00"
 msgstr "0.00"
 
-#: ../ui/settings.glade:5541
+#: ../ui/settings.glade:5664
 msgid "%."
 msgstr "%."
 
-#: ../ui/settings.glade:5562
+#: ../ui/settings.glade:5685
 msgid "PDF Cache"
 msgstr "പിഡിഎഫ് കാഷ് (cache)"
 
-#: ../ui/settings.glade:5593
+#: ../ui/settings.glade:5716
 msgid "Drawing Area"
 msgstr ""
 
-#: ../ui/settings.glade:5640
+#: ../ui/settings.glade:5763
 msgid "<i>Select the tool and Settings if you press the Default Button.</i>"
 msgstr "<i>സ്ഥിരസ്ഥിതി ബട്ടൺ അമർത്തിയെങ്കിൽ ടൂളും ക്രമീകരണങ്ങളും തിരഞ്ഞെടുക്കുക.</i>"
 
-#: ../ui/settings.glade:5692
+#: ../ui/settings.glade:5815
 msgid "<b>Default tool</b>"
 msgstr ""
 
-#: ../ui/settings.glade:5728
+#: ../ui/settings.glade:5851
 msgid "<i>The laser pointer allows to write strokes that will fade out after a short while.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5749
+#: ../ui/settings.glade:5872
 msgid "Fade out delay (in ms)"
 msgstr ""
 
-#: ../ui/settings.glade:5801
+#: ../ui/settings.glade:5924
 msgid "<b>Laser pointer</b>"
 msgstr ""
 
-#: ../ui/settings.glade:5841
+#: ../ui/settings.glade:5964
 msgid "Tools"
 msgstr ""
 
-#: ../ui/settings.glade:5894
+#: ../ui/settings.glade:6017
 msgid "<i>\n"
 "Using the checkbox the audio system can be disabled or enabled for future sessions (restart required).\n"
 "Disabling audio for a single session can be achieved using the <tt>--disable-audio</tt> flag on the command line.\n"
 "</i>"
 msgstr ""
 
-#: ../ui/settings.glade:5910
+#: ../ui/settings.glade:6033
 msgid "Disable Audio"
 msgstr ""
 
-#: ../ui/settings.glade:5932
+#: ../ui/settings.glade:6055
 msgid "Enable or Disable Audio"
 msgstr "ഓഡിയോ പ്രവർത്തന സജ്ജമോ പ്രവർത്തന രഹിതമോ ആക്കുക"
 
-#: ../ui/settings.glade:5959
+#: ../ui/settings.glade:6082
 msgid "<i>Audio recordings are currently stored in a separate folder and referenced from the journal.</i>"
 msgstr "<i>ഓഡിയോ റെക്കോർഡിങ്ങുകൾ നിലവിൽ മറ്റൊരു ഫോൾഡറിൽ സൂക്ഷിക്കപ്പെട്ടിരിക്കുന്നു. അവ ജേർണലിൽ നിന്നും റഫറൻസ് ചെയ്യപ്പെടുന്നു.</i>"
 
-#: ../ui/settings.glade:5978 ../ui/settings.glade:6014
+#: ../ui/settings.glade:6101 ../ui/settings.glade:6135
 msgid "Storage Folder"
 msgstr ""
 
-#: ../ui/settings.glade:5993
-msgid "Select Folder"
-msgstr "ഫോൾഡർ തിരഞ്ഞെടുക്കുക"
-
-#: ../ui/settings.glade:6041
+#: ../ui/settings.glade:6162
 msgid "<i>Specify the audio devices used for recording and playback of audio attachments.\n"
 "If available select <small><tt>pulse</tt></small> as input / output device.</i>"
 msgstr ""
 
-#: ../ui/settings.glade:6065
+#: ../ui/settings.glade:6186
 msgid "Input Device"
 msgstr "ഇൻപുട്ട് ഉപകരണം"
 
-#: ../ui/settings.glade:6087
+#: ../ui/settings.glade:6208
 msgid "Output Device"
 msgstr "ഔട്പുട്ട് ഉപകരണം"
 
-#: ../ui/settings.glade:6118
+#: ../ui/settings.glade:6239
 msgid "Audio Devices"
 msgstr "ഓഡിയോ ഉപകരണങ്ങൾ"
 
-#: ../ui/settings.glade:6147
+#: ../ui/settings.glade:6268
 msgid "Sample Rate"
 msgstr ""
 
-#: ../ui/settings.glade:6158
+#: ../ui/settings.glade:6279
 msgid "Gain"
 msgstr "നേട്ടം"
 
-#: ../ui/settings.glade:6205
+#: ../ui/settings.glade:6326
 msgid "Recording Quality"
 msgstr "റെക്കോർഡിംഗ് ഗുണമേന്മ"
 
-#: ../ui/settings.glade:6231
+#: ../ui/settings.glade:6352
 msgid "Default Seek Time (in seconds)"
 msgstr "സ്ഥിരസ്ഥിതിയിലുള്ള തിരച്ചിൽ സമയം (സെക്കന്റുകളിൽ)"
 
-#: ../ui/settings.glade:6244
+#: ../ui/settings.glade:6365
 msgid "1,00"
 msgstr "1,00"
 
-#: ../ui/settings.glade:6263
+#: ../ui/settings.glade:6384
 msgid "Playback Settings"
 msgstr ""
 
-#: ../ui/settings.glade:6277
+#: ../ui/settings.glade:6398
 msgid "<i>Changes take only effect on new recordings and playbacks.</i>"
 msgstr "<i>മാറ്റങ്ങൾ പുതിയ റെക്കോർഡിങ്ങുകളിലും പ്ലേബാക്കുകളിലും മാത്രമേ ബാധകമാകുന്നുളളൂ.</i>"
 
-#: ../ui/settings.glade:6308
+#: ../ui/settings.glade:6429
 msgid "Audio Recording"
 msgstr "ഓഡിയോ റെക്കോർഡിങ്"
 
-#: ../ui/settings.glade:6381
+#: ../ui/settings.glade:6502
 msgid "<i>Select language (requires restart)</i>"
 msgstr "<i>ഭാഷ തിരഞ്ഞെടുക്കുക (റീസ്റ്റാർട്ട് ആവശ്യമാണ്)</i>"
 
-#: ../ui/settings.glade:6413 ../ui/settings.glade:6459
+#: ../ui/settings.glade:6534 ../ui/settings.glade:6580
 msgid "Language"
 msgstr "ഭാഷ"
 
-#: ../ui/settings.glade:6429
+#: ../ui/settings.glade:6550
 msgid "Language Settings"
 msgstr "ഭാഷാ ക്രമീകരണങ്ങള്‍"
 
-#: ../ui/settings.glade:6483
+#: ../ui/settings.glade:6604
 msgid "Palette"
 msgstr ""
 
@@ -3871,31 +4107,31 @@ msgstr "ഉപകരണം"
 msgid "Disable drawing for this device"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:125
+#: ../ui/settingsButtonConfig.glade:138
 msgid "Eraser Type - don't change"
 msgstr "ഇറേസർ തരം - മാറ്റരുത്"
 
-#: ../ui/settingsButtonConfig.glade:126 ../ui/settingsButtonConfig.glade:144
+#: ../ui/settingsButtonConfig.glade:139 ../ui/settingsButtonConfig.glade:157
 msgid "Standard"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:127
+#: ../ui/settingsButtonConfig.glade:140
 msgid "Whiteout"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:128
+#: ../ui/settingsButtonConfig.glade:141
 msgid "Delete stroke"
 msgstr "സ്ട്രോക്ക് നീക്കം ചെയ്യുക"
 
-#: ../ui/settingsButtonConfig.glade:143
+#: ../ui/settingsButtonConfig.glade:156
 msgid "Stroke Type - don't change"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:145
+#: ../ui/settingsButtonConfig.glade:158
 msgid "Dashed"
 msgstr ""
 
-#: ../ui/settingsButtonConfig.glade:146
+#: ../ui/settingsButtonConfig.glade:159
 msgid "Dash-dotted"
 msgstr ""
 
@@ -4153,247 +4389,271 @@ msgid "_Previous Page"
 msgstr ""
 
 #: ../ui/mainmenubar.xml:388
+msgid "Jump _Back"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:392
 msgid "_Goto Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:393
+#: ../ui/mainmenubar.xml:397
+msgid "Jump _Forward"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:401
 msgid "_Next Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:398
+#: ../ui/mainmenubar.xml:406
 msgid "_Last Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:405
+#: ../ui/mainmenubar.xml:413
 msgid "_Previous Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:410
+#: ../ui/mainmenubar.xml:418
 msgid "_Next Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:415
+#: ../ui/mainmenubar.xml:423
 msgid "_Top Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:421
+#: ../ui/mainmenubar.xml:429
 msgid "N_ext Annotated Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:426
+#: ../ui/mainmenubar.xml:434
 msgid "P_revious Annotated Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:436
+#: ../ui/mainmenubar.xml:444
 msgid "New Page _Before"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:440
+#: ../ui/mainmenubar.xml:448
 msgid "New Page _After"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:445
+#: ../ui/mainmenubar.xml:453
 msgid "New Page at _End"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:449
+#: ../ui/mainmenubar.xml:457
 msgid "Duplicate Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:453
+#: ../ui/mainmenubar.xml:461
+msgid "Move Page _Up"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:465
+msgid "Move Page _Down"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:469
 msgid "Append New PDF Pages"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:457
+#: ../ui/mainmenubar.xml:473
 msgid "Configure Page Template"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:461
+#: ../ui/mainmenubar.xml:477
 msgid "_Delete Page"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:468
+#: ../ui/mainmenubar.xml:484
 msgid "Add a _Layer above the active layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:477
+#: ../ui/mainmenubar.xml:493
 msgid "Delete Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:482
+#: ../ui/mainmenubar.xml:498
 msgid "Merge Layer Down"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:487
+#: ../ui/mainmenubar.xml:503
 msgid "Rename Layer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:494
+#: ../ui/mainmenubar.xml:510
 msgid "Paper _Format"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:498
+#: ../ui/mainmenubar.xml:514
 msgid "Paper _Color"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:507
+#: ../ui/mainmenubar.xml:523
 msgid "_Tools"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:510
+#: ../ui/mainmenubar.xml:526
 msgid "_Pen"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:516
+#: ../ui/mainmenubar.xml:532
 msgid "_Eraser"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:522
+#: ../ui/mainmenubar.xml:538
 msgid "Select Linear Text"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:528
+#: ../ui/mainmenubar.xml:544
 msgid "Select Text In Rectangle"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:534
+#: ../ui/mainmenubar.xml:550
 msgid "_Highlighter"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:540
+#: ../ui/mainmenubar.xml:556
 msgid "_Text"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:546
+#: ../ui/mainmenubar.xml:562
+msgid "_Link"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:568
+msgid "LaTe_X"
+msgstr ""
+
+#: ../ui/mainmenubar.xml:574
 msgid "_Image"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:552
+#: ../ui/mainmenubar.xml:580
 msgid "_Default Tool"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:559
+#: ../ui/mainmenubar.xml:587
 msgid "Drawing Type"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:561
+#: ../ui/mainmenubar.xml:589
 msgid "_Shape Recognizer"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:591
+#: ../ui/mainmenubar.xml:619
 msgid "Draw _Line"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:632
+#: ../ui/mainmenubar.xml:660
 msgid "_Vertical Space"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:644
+#: ../ui/mainmenubar.xml:672
 msgid "H_and Tool"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:660
+#: ../ui/mainmenubar.xml:688
 msgid "Pen _Options"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:663 ../ui/mainmenubar.xml:725
-#: ../ui/mainmenubar.xml:772
+#: ../ui/mainmenubar.xml:691 ../ui/mainmenubar.xml:753
+#: ../ui/mainmenubar.xml:800
 msgid "_very fine"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:668 ../ui/mainmenubar.xml:730
-#: ../ui/mainmenubar.xml:777
+#: ../ui/mainmenubar.xml:696 ../ui/mainmenubar.xml:758
+#: ../ui/mainmenubar.xml:805
 msgid "_fine"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:673 ../ui/mainmenubar.xml:735
-#: ../ui/mainmenubar.xml:782
+#: ../ui/mainmenubar.xml:701 ../ui/mainmenubar.xml:763
+#: ../ui/mainmenubar.xml:810
 msgid "_medium"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:678 ../ui/mainmenubar.xml:740
-#: ../ui/mainmenubar.xml:787
+#: ../ui/mainmenubar.xml:706 ../ui/mainmenubar.xml:768
+#: ../ui/mainmenubar.xml:815
 msgid "_thick"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:683 ../ui/mainmenubar.xml:745
-#: ../ui/mainmenubar.xml:792
+#: ../ui/mainmenubar.xml:711 ../ui/mainmenubar.xml:773
+#: ../ui/mainmenubar.xml:820
 msgid "ver_y thick"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:712 ../ui/mainmenubar.xml:799
+#: ../ui/mainmenubar.xml:740 ../ui/mainmenubar.xml:827
 msgid "Fi_ll"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:716 ../ui/mainmenubar.xml:803
+#: ../ui/mainmenubar.xml:744 ../ui/mainmenubar.xml:831
 msgid "Fill opacity"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:722
+#: ../ui/mainmenubar.xml:750
 msgid "Eraser Optio_ns"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:752
+#: ../ui/mainmenubar.xml:780
 msgid "_standard"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:757
+#: ../ui/mainmenubar.xml:785
 msgid "_whiteout"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:762
+#: ../ui/mainmenubar.xml:790
 msgid "_delete strokes"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:769
+#: ../ui/mainmenubar.xml:797
 msgid "Highlighter Opti_ons"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:809
+#: ../ui/mainmenubar.xml:837
 msgid "Select PDF Text Options"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:812
+#: ../ui/mainmenubar.xml:840
 msgid "Marker Opacity"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:818
+#: ../ui/mainmenubar.xml:846
 msgid "Text Font..."
 msgstr ""
 
-#: ../ui/mainmenubar.xml:823
+#: ../ui/mainmenubar.xml:851
 msgid "Record / Stop"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:828
+#: ../ui/mainmenubar.xml:856
 msgid "Pause"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:855
+#: ../ui/mainmenubar.xml:878
 msgid "_Help"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:859
+#: ../ui/mainmenubar.xml:882
 msgid "Help"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:863
+#: ../ui/mainmenubar.xml:886
 msgid "Run Gtk3 demo"
 msgstr ""
 
-#: ../ui/mainmenubar.xml:867
+#: ../ui/mainmenubar.xml:890
 msgid "About"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:17
+#: ../resources-templates/pagetemplates.ini.in:16
 msgid "Ruled with vertical line on the right"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:42
+#: ../resources-templates/pagetemplates.ini.in:41
 msgid "Graph with border"
 msgstr ""
 
-#: ../resources-templates/pagetemplates.ini.in:47
+#: ../resources-templates/pagetemplates.ini.in:46
 msgid "Graph with border (bold every 5th)"
 msgstr ""
 
@@ -4418,31 +4678,35 @@ msgid "Xournal++"
 msgstr ""
 
 #: ../resources-templates/toolbar.ini.in:77
+msgid "Tablet mode"
+msgstr ""
+
+#: ../resources-templates/toolbar.ini.in:83
 msgid "Right hand Note Taking"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:80
+#: ../resources-templates/toolbar.ini.in:86
 msgid "Toolbar Left"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:86
+#: ../resources-templates/toolbar.ini.in:92
 msgid "Toolbar Right"
 msgstr ""
 
-#: ../resources-templates/toolbar.ini.in:101
+#: ../resources-templates/toolbar.ini.in:107
 msgid "Empty Toolbar"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:5
 msgid "Note-taking application"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
 msgid "Take handwritten notes"
 msgstr ""
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:8
-msgid "tablet;Wacom;pen input;PDF Annotation;markup"
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
+msgid "tablet;Wacom;pen input;PDF Annotation;markup;journal;handwriting;diary;notes;"
 msgstr ""
 
 #: ../resources-templates/com.github.xournalpp.xournalpp.appdata.xml.in:8

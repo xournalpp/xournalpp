@@ -20,6 +20,7 @@
 
 #include "model/OverlayBase.h"
 #include "model/PageRef.h"  // for PageRef
+#include "model/Text.h"
 #include "util/Color.h"     // for Color
 #include "util/Range.h"
 #include "util/raii/CStringWrapper.h"
@@ -27,15 +28,18 @@
 #include "util/raii/GSourceURef.h"
 #include "util/raii/PangoSPtr.h"
 
-class Text;
 class XojFont;
 class Control;
 class TextEditorCallbacks;
 struct KeyEvent;
+class FlyingClickableIcon;
+class TextAlignment;
 
 namespace xoj::util {
 template <class T>
 class DispatchPool;
+template <class T>
+struct Point;
 };
 
 namespace xoj::view {
@@ -52,9 +56,11 @@ public:
 
     bool onKeyPressEvent(const KeyEvent& event);
     bool onKeyReleaseEvent(const KeyEvent& event);
-    void mousePressed(double x, double y);
-    void mouseMoved(double x, double y);
+    void mousePressed(double x, double y);  ///< Coordinates are in Page coordinates
+    void mouseMoved(double x, double y);    ///< Coordinates are in Page coordinates
     void mouseReleased();
+
+    bool isEventInEditor(double x, double y) const;  ///< Coordinates are in Page coordinates
 
     /**
      * @brief Returns a pointer to the edited Text element.
@@ -67,6 +73,8 @@ public:
 
     void setFont(XojFont font);
     void setColor(Color color);
+    void setAlignment(TextAlignment al);
+    void setJustify(bool justify);
 
     PangoLayout* getUpToDateLayout() const;
 
@@ -75,7 +83,9 @@ public:
     Color getSelectionColor() const;
 
     const Range& getCursorBox() const;
-    const Range& getContentBoundingBox() const;
+    inline const Range& getContentBoundingBox() const { return previousBoundingBox; }
+    inline const Text::Boxes& getBoxes() const { return boxes; }
+    inline double getCurrentWrapWidth() const { return currentWrapWidth; }
 
     bool isCursorVisible() const;
 
@@ -84,6 +94,8 @@ public:
     void cutToClipboard();
     void pasteFromClipboard();
     void selectAtCursor(TextEditor::SelectType ty);
+
+    void onViewCreation() const;  ///< Call upon creation of a view
 
 private:
     void toggleOverwrite();
@@ -111,12 +123,12 @@ private:
 
     void setSelectionAttributesToPangoLayout(PangoLayout* pl) const;
 
-    Range computeBoundingBox() const;
+    void updateBoxes();
     void repaintEditor(bool sizeChanged = true);
 
     /**
      * @brief Compute the cursor's location
-     * @return The bounding box of the cursor, in TextBox coordinates (i.e relative to the text box upper left corner)
+     * @return The bounding box of the cursor, in TextBox coordinates (i.e before applying this->transformationMatrix)
      *          The bounding box is returned even if the cursor is currently not visible (blinking...)
      * WARNING: The returned box may have width == 0 (if in insertion mode or at the end of a line). In this case, the
      *          width of the displayed cursor should be decided by the view class (depending on zoom for instance)
@@ -139,10 +151,11 @@ private:
     void jumpALine(GtkTextIter* textIter, int count);
 
     void findPos(GtkTextIter* iter, double x, double y) const;
-    void markPos(double x, double y, bool extendSelection);
+    void markPos(double x, double y, bool extendSelection);  ///< Coordinates are in Text coordinates
 
     void contentsChanged(bool forceCreateUndoAction = false);
     void updateCursorBox();
+    void updateDraggableIcons() const;  ///< Update the position of the handles
 
     void updateTextElementContent();
 
@@ -167,7 +180,7 @@ private:
     xoj::util::GObjectSPtr<GtkTextBuffer> buffer;
     xoj::util::GObjectSPtr<PangoLayout> layout;
 
-    enum class LayoutStatus { UP_TO_DATE, NEEDS_ATTRIBUTES_UPDATE, NEEDS_COMPLETE_UPDATE };
+    enum class LayoutStatus { UP_TO_DATE, NEEDS_ATTRIBUTES_UPDATE, NEEDS_PARAMETERS_UPDATE, NEEDS_COMPLETE_UPDATE };
     mutable LayoutStatus layoutStatus;
 
     // InputMethod preedit data
@@ -182,16 +195,27 @@ private:
      * we need to repaint the union of the current and previous bboxes.
      */
     Range previousBoundingBox;
-    Range cursorBox;
+
+    /// @brief Tracks the Pango boxes of the editor from the last render.
+    Text::Boxes boxes;
+
+    Range cursorBox;  ///< in Text coordinates
 
     std::shared_ptr<xoj::util::DispatchPool<xoj::view::TextEditionView>> viewPool;
 
+    std::unique_ptr<FlyingClickableIcon> moveIcon;
+    std::unique_ptr<FlyingClickableIcon> extendIcon;
+
+    double currentWrapWidth;  ///< Wrap width. May differ from textElement->getWrap() while resizing the text area
+
     /**
-     * @brief Coordinate of the virtual cursor, in Pango coordinates.
      * (The virtual cursor is used when moving the cursor vertically (e.g. pressing up arrow), to get a good "vertical
      * move" feeling, even if we pass by (say) an empty line)
      */
-    int virtualCursorAbscissa = 0;
+    struct VirtualCursorPosition {
+        int pangoLineNumber = 0;  ///< Line number in displayed text
+        int abscissa = 0;         ///< In Pango coordinates
+    } virtualCursorPosition;
 
     // cursor blinking timings. In millisecond.
     unsigned int cursorBlinkingTimeOn = 0;

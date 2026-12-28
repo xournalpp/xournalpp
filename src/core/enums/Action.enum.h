@@ -86,6 +86,8 @@ enum class Action : size_t {
     GOTO_LAST,
     GOTO_NEXT_ANNOTATED_PAGE,
     GOTO_PREVIOUS_ANNOTATED_PAGE,
+    NAVIGATE_BACK,
+    NAVIGATE_FORWARD,
 
     // Menu Journal
     NEW_PAGE_BEFORE,
@@ -138,7 +140,8 @@ enum class Action : size_t {
 
     SELECT_FONT,
     FONT,  ///< Action whose state is the font's description
-    TEX,
+    TEXT_ALIGNMENT,
+    TEXT_JUSTIFY,
 
     // Plugin Menu
     PLUGIN_MANAGER,

@@ -13,11 +13,15 @@
 
 /* --- Stable features --- */
 
+#cmakedefine ENABLE_X11
+
 #cmakedefine ENABLE_PLUGINS
 
 #cmakedefine ENABLE_GTK_SOURCEVIEW
 
 #cmakedefine ENABLE_AUDIO
+
+#cmakedefine01 ENABLE_FLOAT_FROM_CHARS
 
 /* --- Testing features --- */
 

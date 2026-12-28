@@ -20,13 +20,15 @@
 #include <cairo.h>                  // for cairo_surface_t, cairo_status_t
 #include <gdk-pixbuf/gdk-pixbuf.h>  // for GdkPixbufFormat, GdkPixbuf
 
-#include "Element.h"  // for Element
+#include "util/raii/CairoWrappers.h"
+
+#include "RectangularElement.h"
 
 class ObjectInputStream;
 class ObjectOutputStream;
 
 
-class Image: public Element {
+class Image: public RectangularElement {
 public:
     Image();
     Image(const Image&) = delete;
@@ -36,9 +38,6 @@ public:
     virtual ~Image();
 
 public:
-    void setWidth(double width);
-    void setHeight(double height);
-
     /// Set the image data by copying the data from the provided string_view.
     void setImage(std::string_view data);
 
@@ -59,9 +58,6 @@ public:
     /// Returns the internal surface that contains the rendered image data.
     cairo_surface_t* getImage() const;
 
-    void scale(double x0, double y0, double fx, double fy, double rotation, bool restoreLineWidth) override;
-    void rotate(double x0, double y0, double th) override;
-
     auto clone() const -> ElementPtr override;
 
     bool hasData() const;
@@ -72,12 +68,10 @@ public:
     /// Return the length of the raw data.
     size_t getRawDataLength() const;
 
-    /// Return the size of the raw image, or (-1, -1) if the image has not been rendered yet.
-    std::pair<int, int> getImageSize() const;
+    /// Returns the raw data
+    inline const std::string& getBinaryData() const { return data; }
 
     [[maybe_unused]] GdkPixbufFormat* getImageFormat() const;
-
-    static constexpr std::pair<int, int> NOSIZE = std::make_pair(-1, -1);
 
 public:
     // Serialize interface
@@ -89,11 +83,10 @@ private:
 
 private:
     /// Temporary surface used as a render buffer.
-    mutable cairo_surface_t* image = nullptr;
+    mutable xoj::util::raii::CairoSurfaceSPtr image;
 
     /// Image format information.
     mutable GdkPixbufFormat* format = nullptr;
-    mutable std::pair<int, int> imageSize = {-1, -1};
 
     std::string data;
 };

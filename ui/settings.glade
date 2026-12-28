@@ -1590,6 +1590,70 @@ Illegal characters are replaced with "_"</property>
                                         <property name="position">3</property>
                                       </packing>
                                     </child>
+                                    <child>
+                                      <object class="GtkFrame" id="sidMouse4">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label-xalign">0.009999999776482582</property>
+                                        <child>
+                                          <object class="GtkBox" id="hboxMouse4">
+                                            <property name="name">hboxMouse4</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="margin-start">12</property>
+                                            <property name="margin-end">12</property>
+                                            <property name="margin-bottom">8</property>
+                                            <child>
+                                              <placeholder/>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child type="label">
+                                          <object class="GtkLabel" id="sidLabelMouse4">
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="label" translatable="yes">4th Mouse Button</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                      <packing>
+                                        <property name="expand">False</property>
+                                        <property name="fill">True</property>
+                                        <property name="position">4</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkFrame" id="sidMouse5">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label-xalign">0.009999999776482582</property>
+                                        <child>
+                                          <object class="GtkBox" id="hboxMouse5">
+                                            <property name="name">hboxMouse5</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="margin-start">12</property>
+                                            <property name="margin-end">12</property>
+                                            <property name="margin-bottom">8</property>
+                                            <child>
+                                              <placeholder/>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child type="label">
+                                          <object class="GtkLabel" id="sidLabelMouse5">
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="label" translatable="yes">5th Mouse Button</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                      <packing>
+                                        <property name="expand">False</property>
+                                        <property name="fill">True</property>
+                                        <property name="position">5</property>
+                                      </packing>
+                                    </child>
                                   </object>
                                 </child>
                                 <child type="label">
@@ -2969,7 +3033,7 @@ This setting can make it easier to draw with touch.</property>
                                         <property name="can-focus">False</property>
                                         <property name="label-xalign">0.009999999776482582</property>
                                         <child>
-                                          <!-- n-columns=2 n-rows=7 -->
+                                          <!-- n-columns=2 n-rows=8 -->
                                           <object class="GtkGrid" id="grid2">
                                             <property name="visible">True</property>
                                             <property name="can-focus">False</property>
@@ -3203,6 +3267,21 @@ This setting can make it easier to draw with touch.</property>
                                               <packing>
                                                 <property name="left-attach">0</property>
                                                 <property name="top-attach">5</property>
+                                                <property name="width">2</property>
+                                              </packing>
+                                            </child>
+                                            <child>
+                                              <object class="GtkCheckButton" id="cbShowPageShadow">
+                                                <property name="label" translatable="yes">Show shadow behind pages</property>
+                                                <property name="name">cbShowPageShadow</property>
+                                                <property name="visible">True</property>
+                                                <property name="can-focus">True</property>
+                                                <property name="receives-default">False</property>
+                                                <property name="draw-indicator">True</property>
+                                              </object>
+                                              <packing>
+                                                <property name="left-attach">0</property>
+                                                <property name="top-attach">7</property>
                                                 <property name="width">2</property>
                                               </packing>
                                             </child>
@@ -4405,6 +4484,50 @@ This setting can make it easier to draw with touch.</property>
                                 <property name="expand">False</property>
                                 <property name="fill">True</property>
                                 <property name="position">0</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkFrame" id="sid109">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <property name="label-xalign">0.009999999776482582</property>
+                                <child>
+                                  <object class="GtkBox" id="box20">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="margin-end">12</property>
+                                    <property name="margin-bottom">8</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkCheckButton" id="cbForceZoomToFitOnLoad">
+                                        <property name="label" translatable="yes">Force zoom to fit on document load</property>
+                                        <property name="name">cbForceZoomToFitOnLoad </property>
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="receives-default">False</property>
+                                        <property name="draw-indicator">True</property>
+                                      </object>
+                                      <packing>
+                                        <property name="expand">False</property>
+                                        <property name="fill">True</property>
+                                        <property name="position">0</property>
+                                      </packing>
+                                    </child>
+                                  </object>
+                                </child>
+                                <child type="label">
+                                  <object class="GtkLabel" id="sid112">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes">Default Zoom</property>
+                                  </object>
+                                </child>
+                              </object>
+                              <packing>
+                                <property name="expand">False</property>
+                                <property name="fill">True</property>
+                                <property name="position">3</property>
                               </packing>
                             </child>
                             <child>
@@ -5999,13 +6122,11 @@ Disabling audio for a single session can be achieved using the &lt;tt&gt;--disab
                                           </packing>
                                         </child>
                                         <child>
-                                          <object class="GtkFileChooserButton" id="fcAudioPath">
+                                          <object class="GtkButton" id="fcAudioPath">
                                             <property name="name">fcAudioPath</property>
                                             <property name="visible">True</property>
                                             <property name="can-focus">False</property>
                                             <property name="hexpand">True</property>
-                                            <property name="action">select-folder</property>
-                                            <property name="title" translatable="yes">Select Folder</property>
                                           </object>
                                           <packing>
                                             <property name="expand">False</property>

@@ -24,7 +24,12 @@
 class ObjectInputStream;
 class ObjectOutputStream;
 
-enum ElementType { ELEMENT_STROKE = 1, ELEMENT_IMAGE, ELEMENT_TEXIMAGE, ELEMENT_TEXT };
+namespace xoj::util {
+template <class T>
+struct Point;
+};
+
+enum ElementType { ELEMENT_STROKE = 1, ELEMENT_IMAGE, ELEMENT_TEXIMAGE, ELEMENT_TEXT, ELEMENT_LINK };
 
 class ShapeContainer {
 public:
@@ -39,6 +44,10 @@ using ElementPtr = std::unique_ptr<Element>;
 class Element: public Serializable {
 protected:
     Element(ElementType type);
+    Element(const Element&) = default;
+    Element& operator=(const Element&) = default;
+    Element(Element&&) = default;
+    Element& operator=(Element&&) = default;
 
 public:
     ~Element() override = default;
@@ -49,35 +58,26 @@ public:
 public:
     ElementType getType() const;
 
-    void setX(double x);
-    void setY(double y);
-    double getX() const;
-    double getY() const;
+    virtual const xoj::util::Point<double>& getOrigin() const = 0;
 
-    virtual void move(double dx, double dy);
+    virtual void move(double dx, double dy) = 0;
     virtual void scale(double x0, double y0, double fx, double fy, double rotation, bool restoreLineWidth) = 0;
     virtual void rotate(double x0, double y0, double th) = 0;
 
     void setColor(Color color);
     Color getColor() const;
 
-    double getElementWidth() const;
-    double getElementHeight() const;
+    const xoj::util::Rectangle<double>& getSnappedBounds() const;
 
-    xoj::util::Rectangle<double> getSnappedBounds() const;
+    const xoj::util::Rectangle<double>& getBoundingBox() const;
 
-    xoj::util::Rectangle<double> boundingRect() const;
+    /// Returns true if the element's bounding box intersects the given rectangle, in Page coordinates
+    bool intersectsArea(double x, double y, double width, double height) const;
+    /// Returns the distance between the element "as drawn" and the point (x,y), in Page coordinates
+    virtual double distanceTo(double x, double y) const = 0;
+    bool hasBoundingBoxContaining(double x, double y) const;
 
-    virtual bool intersectsArea(const GdkRectangle* src) const;
-    virtual bool intersectsArea(double x, double y, double width, double height) const;
-    /// Returns the distance between the element "as drawn" and the point (x,y)
-    virtual double distanceTo(double x, double y) const;
-
-    virtual bool isInSelection(ShapeContainer* container) const;
-
-    virtual bool rescaleOnlyAspectRatio() const;
-    virtual bool rescaleWithMirror() const;
-
+    virtual bool isInSelection(ShapeContainer* container) const = 0;
     /**
      * Take 1:1 copy of this element
      */
@@ -91,28 +91,20 @@ protected:
     virtual void calcSize() const = 0;
 
 protected:
-    // If the size has been calculated
+    /// Whether the size has been calculated or not
     mutable bool sizeCalculated = false;
 
-    mutable double width = 0;
-    mutable double height = 0;
+    /// Rectangular area containing the element as drawn
+    mutable xoj::util::Rectangle<double> boundingBox{};
 
-    // The position on the screen
-    mutable double x = 0;
-    mutable double y = 0;
-
-    // The position and dimensions on the screen used for snapping
+    /// The position and dimensions on the screen used for snapping
     mutable xoj::util::Rectangle<double> snappedBounds{};
 
 private:
-    /**
-     * Type of this element
-     */
+    /// Type of this element
     ElementType type;
 
-    /**
-     * The color in RGB format
-     */
+    /// The color in RGB format
     Color color{0U};
 };
 

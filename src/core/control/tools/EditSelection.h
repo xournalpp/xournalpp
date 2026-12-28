@@ -20,7 +20,6 @@
 
 #include <cairo.h>  // for cairo_t, cairo_matrix_t
 
-#include "control/ToolEnums.h"               // for ToolSize
 #include "model/Element.h"                   // for Element, Element::Index
 #include "model/ElementContainer.h"          // for ElementContainer
 #include "model/ElementInsertionPosition.h"  // for InsertionOrder
@@ -139,11 +138,6 @@ public:
     double getRotation() const;
 
     /**
-     * Get if the selection supports being rotated
-     */
-    bool isRotationSupported() const;
-
-    /**
      * Get the source page (where the selection was done)
      */
     PageRef getSourcePage() const;
@@ -153,16 +147,6 @@ public:
      */
     Layer* getSourceLayer() const;
 
-    /**
-     * Get the X coordinate in View coordinates (absolute)
-     */
-    int getXOnViewAbsolute() const;
-
-    /**
-     * Get the Y coordinate in View coordinates (absolute)
-     */
-    int getYOnViewAbsolute() const;
-
     inline XojPageView* getView() const { return view; }
 
 public:
@@ -170,8 +154,7 @@ public:
      * Sets the tool size for pen or eraser, returns an undo action
      * (or nullptr if nothing is done)
      */
-    UndoActionPtr setSize(ToolSize size, const double* thicknessPen, const double* thicknessHighlighter,
-                          const double* thicknessEraser);
+    UndoActionPtr setSize(double thicknessPen, double thicknessHighlighter, double thicknessEraser);
 
     /**
      * Set the line style of all strokes, return an undo action
@@ -279,12 +262,12 @@ public:
 
 public:
     /**
-     * Handles mouse input for moving and resizing, coordinates are relative to "view"
+     * Handles mouse input for moving and resizing, in pixel-coordinates relative to "view"
      */
     void mouseDown(CursorSelectionType type, double x, double y);
 
     /**
-     * Handles mouse input for moving and resizing, coordinates are relative to "view"
+     * Handles mouse input for moving and resizing, in pixel-coordinates relative to "view"
      */
     void mouseMove(double x, double y, bool alt);
 
@@ -402,22 +385,6 @@ private:  // DATA
     double relMousePosY{};
     double relMousePosRotX{};
     double relMousePosRotY{};
-
-    /**
-     * If both scale axes should have the same scale factor, e.g. for Text
-     * (we can only set the font size for text)
-     */
-    bool preserveAspectRatio = false;
-
-    /**
-     * If mirrors are allowed e.g. for strokes
-     */
-    bool supportMirroring = true;
-
-    /**
-     * Support rotation
-     */
-    bool supportRotation = true;
 
     /**
      * Size of the editing handles

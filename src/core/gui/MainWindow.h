@@ -39,6 +39,7 @@ class XournalView;
 class PdfFloatingToolbox;
 class FloatingToolbox;
 class GladeSearchpath;
+class StatusBar;
 
 class Menubar;
 
@@ -113,14 +114,6 @@ public:
     [[maybe_unused]] Menubar* getMenubar() const;
 
     /**
-     * Get the position of the top left corner of screen (X11) or the window (Wayland)
-     * relative to the Xournal Widget top left corner
-     *
-     * @see Util::toWidgetCoords()
-     */
-    xoj::util::Point<double> getNegativeXournalWidgetPos() const;
-
-    /**
      * Disable kinetic scrolling if there is a touchscreen device that was manually mapped to another enabled input
      * device class. This is required so the GtkScrolledWindow does not swallow all the events.
      */
@@ -129,6 +122,8 @@ public:
 
     /// Infer the window's DPI from available monitor info and use it to set the default zoom value.
     void setDPI() const;
+
+    StatusBar* getStatusBar() const { return statusbar.get(); }
 
 private:
     void initXournalWidget();
@@ -189,8 +184,12 @@ private:
 
     bool sidebarVisible = true;
 
+    /// The last monitor the window has been moved to -- used for setting dpi
+    GdkMonitor* lastMonitor = nullptr;
+
     xoj::util::WidgetSPtr boxContainerWidget;
     xoj::util::WidgetSPtr panedContainerWidget;
     xoj::util::WidgetSPtr mainContentWidget;
     xoj::util::WidgetSPtr sidebarWidget;
+    std::unique_ptr<StatusBar> statusbar;
 };

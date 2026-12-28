@@ -30,6 +30,7 @@ public:
     NonAudioTreatment fadeOutNonAudio;
     EditionTreatment showCurrentEdition;
     ColorTreatment noColor;
+    cairo_operator_t highlighterOperator = CAIRO_OPERATOR_MULTIPLY;
 
     static Context createDefault(cairo_t* cr) { return {cr, NORMAL_NON_AUDIO, HIDE_CURRENT_EDITING, NORMAL_COLOR}; }
     static Context createColorBlind(cairo_t* cr) { return {cr, NORMAL_NON_AUDIO, HIDE_CURRENT_EDITING, COLORBLIND}; }
@@ -46,6 +47,7 @@ class TexImageView;
 class ImageView;
 class StrokeView;
 class TextView;
+class LinkView;
 
 constexpr double OPACITY_NO_AUDIO = 0.3;
 };  // namespace view

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-13 06:33+0000\n"
-"PO-Revision-Date: 2026-09-20 04:30\n"
+"POT-Creation-Date: 2026-11-25 17:25+0000\n"
+"PO-Revision-Date: 2026-11-29 04:22\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Simplified\n"
 "Language: zh_CN\n"
@@ -14,8 +14,8 @@ msgstr ""
 "X-Crowdin-Project: xournalpp\n"
 "X-Crowdin-Project-ID: 363247\n"
 "X-Crowdin-Language: zh-CN\n"
-"X-Crowdin-File: /release-1.3/xournalpp.pot\n"
-"X-Crowdin-File-ID: 52\n"
+"X-Crowdin-File: /master/xournalpp.pot\n"
+"X-Crowdin-File-ID: 38\n"
 
 #: ../src/core/control/AudioController.cpp:120
 msgid "Audio folder not set or invalid! Recording won't work!\n"
@@ -23,57 +23,65 @@ msgid "Audio folder not set or invalid! Recording won't work!\n"
 msgstr "音频文件夹未设置或无效！录音功能将无法使用！\n"
 "请在“偏好设置 > 音频录制”中设置录音文件夹"
 
-#: ../src/core/control/Control.cpp:234
+#: ../src/core/control/Control.cpp:235
+#, c++-format
 msgid "Filesystem error: {1}"
 msgstr "文件系统错误： {1}"
 
-#: ../src/core/control/Control.cpp:246
+#: ../src/core/control/Control.cpp:247
+#, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr "无法删除旧的自动保存文件“{1}”：{2}"
 
-#: ../src/core/control/Control.cpp:579
+#: ../src/core/control/Control.cpp:299
+msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
+msgstr "音频设备初始化失败，你可以在`设置→音频`中禁用音频支持"
+
+#: ../src/core/control/Control.cpp:592
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
 msgstr "您已经删除了活动工具栏，请退回到默认工具栏。"
 
-#: ../src/core/control/Control.cpp:599
+#: ../src/core/control/Control.cpp:612
+#, c++-format
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "工具条配置\"{1}\"是预置的，要产生一个拷贝到编辑?"
 
-#: ../src/core/control/Control.cpp:602 ../src/core/control/Control.cpp:1576
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
 msgid "Yes"
 msgstr "是"
 
-#: ../src/core/control/Control.cpp:602 ../src/core/control/Control.cpp:1576
+#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
 msgid "No"
 msgstr "否"
 
-#: ../src/core/control/Control.cpp:832 ../src/core/control/Control.cpp:1796
-#: ../src/core/control/Control.cpp:2124
+#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
+#: ../src/core/control/Control.cpp:2281
 msgid "Cancel"
 msgstr "取消"
 
-#: ../src/core/control/Control.cpp:833
+#: ../src/core/control/Control.cpp:852
 msgid "Insert after current page"
 msgstr "在当前页面后插入"
 
-#: ../src/core/control/Control.cpp:834
+#: ../src/core/control/Control.cpp:853
 msgid "Insert at end"
 msgstr "在结尾插入"
 
-#: ../src/core/control/Control.cpp:837
+#: ../src/core/control/Control.cpp:856
 msgid "_Journal"
 msgstr "页面(_J)"
 
-#: ../src/core/control/Control.cpp:837
+#: ../src/core/control/Control.cpp:856
 msgid "Paper B_ackground"
 msgstr "纸张背景(_A)"
 
-#: ../src/core/control/Control.cpp:838
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:42
+#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "使用PDF背景"
 
-#: ../src/core/control/Control.cpp:841
+#: ../src/core/control/Control.cpp:860
+#, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
 "Tip: You can select {2} to insert a PDF page."
@@ -81,15 +89,16 @@ msgstr "您当前的文档不包含 PDF 页面编号 {1}\n"
 "是否要插入此页面？\n\n"
 "提示：您可以选择 {2} 来插入 PDF 页面。"
 
-#: ../src/core/control/Control.cpp:884
+#: ../src/core/control/Control.cpp:903
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "没有可添加的 PDF 页面，您可能需要重新打开该文档。"
 
-#: ../src/core/control/Control.cpp:898
+#: ../src/core/control/Control.cpp:917
 msgid "Unable to retrieve pdf page."
 msgstr "无法获取 PDF 页面。"
 
-#: ../src/core/control/Control.cpp:1500
+#: ../src/core/control/Control.cpp:1533
+#, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
 "Files from Folder {1} cannot be opened."
@@ -97,110 +106,148 @@ msgstr "请勿打开自动保存文件。它们可能会被覆盖！\n"
 "复制文件到另一个文件夹。\n"
 "无法打开文件夹 {1} 中的文件。"
 
-#: ../src/core/control/Control.cpp:1520
+#: ../src/core/control/Control.cpp:1553
+#, c++-format
 msgid "file: {1}"
 msgstr "文件： {1}"
 
-#: ../src/core/control/Control.cpp:1553
-msgid "Error opening file \"{1}\""
-msgstr "打开文件\"{1}\"出错"
+#: ../src/core/control/Control.cpp:1596
+#, c++-format
+msgid "<i>Above error repeated {1} times</i>"
+msgstr "<i>上述错误重复出现 {1} 次</i>"
 
-#: ../src/core/control/Control.cpp:1578
+#: ../src/core/control/Control.cpp:1608
+#, c++-format
+msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
+msgstr "<i>&lt;{1} 行错误信息&gt;</i>"
+
+#: ../src/core/control/Control.cpp:1647
+#, c++-format
+msgid "Error opening file \"{1}\".\n\n"
+"<tt>{2}</tt>\n"
+"<b>{3}</b>"
+msgstr "打开文件“{1}”时出错。\n\n"
+"<tt>{2}</tt>\n"
+"<b>{3}</b>"
+
+#: ../src/core/control/Control.cpp:1661
+#, c++-format
+msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
+"Error messages:\n"
+"<tt>{1}</tt>"
+msgstr "文件加载过程中出现了一些错误。部分信息可能已丢失。除非您确定所有必要信息都已正确加载，否则请勿覆盖旧文件。\n\n"
+"错误信息：\n"
+"<tt>{1}</tt>"
+
+#: ../src/core/control/Control.cpp:1679
 msgid "File version mismatch"
 msgstr "文件版本不匹配"
 
-#: ../src/core/control/Control.cpp:1579
+#: ../src/core/control/Control.cpp:1680
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "正在加载的文件格式版本比当前版本 Xournal++ 支持的文件格式版本更新，可能无法正确加载，仍要打开？"
 
-#: ../src/core/control/Control.cpp:1602
+#: ../src/core/control/Control.cpp:1703
+#, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "读取 PDF 文件 \"{1}\" 时出错\n"
 "{2}"
 
-#: ../src/core/control/Control.cpp:1623
+#: ../src/core/control/Control.cpp:1724
+#, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr "读取 PNG 文件“{1}”时出错"
 
-#: ../src/core/control/Control.cpp:1668
+#: ../src/core/control/Control.cpp:1759
+#, c++-format
+msgid "Error reading template file \"{1}\""
+msgstr "读取 PNG 文件“{1}”时出错"
+
+#: ../src/core/control/Control.cpp:1778
+#, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr "无法确定路径是否存在“{1}”：{2}"
 
-#: ../src/core/control/Control.cpp:1669
+#: ../src/core/control/Control.cpp:1779
+#, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr "该文件不存在：\n"
 "\"{1}\""
 
-#: ../src/core/control/Control.cpp:1776
+#: ../src/core/control/Control.cpp:1891
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "无法找到所附的背景文件。它可能已被移动、重命名或删除。"
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1894
+#, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "无法找到背景文件“{1}”。它可能已被移动、重命名或删除。\n"
 "它最后一次出现是在：“{2}”"
 
-#: ../src/core/control/Control.cpp:1789
+#: ../src/core/control/Control.cpp:1904
+#, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "拟议替换文件：\"{1}\""
 
-#: ../src/core/control/Control.cpp:1794
+#: ../src/core/control/Control.cpp:1909
 msgid "Select another PDF"
 msgstr "选择其他PDF"
 
-#: ../src/core/control/Control.cpp:1795
+#: ../src/core/control/Control.cpp:1910
 msgid "Remove PDF Background"
 msgstr "去掉PDF背景"
 
-#: ../src/core/control/Control.cpp:1799
+#: ../src/core/control/Control.cpp:1914
 msgid "Use proposed PDF"
 msgstr "使用拟议的 PDF"
 
-#: ../src/core/control/Control.cpp:1802
+#: ../src/core/control/Control.cpp:1917
 msgid "Missing PDF background file"
 msgstr "缺少 PDF 背景文件"
 
-#: ../src/core/control/Control.cpp:1931
+#: ../src/core/control/Control.cpp:2046
 msgid "Select font"
 msgstr "选择字体"
 
-#: ../src/core/control/Control.cpp:1950
+#: ../src/core/control/Control.cpp:2065
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "选色"
 
-#: ../src/core/control/Control.cpp:1975
+#: ../src/core/control/Control.cpp:2090
 msgid "Unsaved Document"
 msgstr "未保存文档"
 
-#: ../src/core/control/Control.cpp:2117
+#: ../src/core/control/Control.cpp:2274
 msgid "Document file was removed."
 msgstr "文档已删除。"
 
-#: ../src/core/control/Control.cpp:2117
+#: ../src/core/control/Control.cpp:2274
 msgid "This document is not saved yet."
 msgstr "此文档尚未保存。"
 
-#: ../src/core/control/Control.cpp:2119
+#: ../src/core/control/Control.cpp:2276
 msgid "Save As..."
-msgstr "另存为..."
+msgstr "另存为……"
 
-#: ../src/core/control/Control.cpp:2119 ../src/core/control/jobs/SaveJob.cpp:25
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:85
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:291
+#: ../src/core/control/Control.cpp:2276 ../src/core/control/jobs/SaveJob.cpp:25
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:136
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:73
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
 msgid "Save"
 msgstr "保存"
 
-#: ../src/core/control/Control.cpp:2122
+#: ../src/core/control/Control.cpp:2279
 msgid "Discard"
 msgstr "丢弃"
 
-#: ../src/core/control/Control.cpp:2207
+#: ../src/core/control/Control.cpp:2357
+#, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr "创建 Gtk 演示子进程失败: {1} (退出代码: {2})"
 
@@ -240,41 +287,55 @@ msgstr "小红点"
 msgid "tablet pad"
 msgstr "数位板"
 
-#: ../src/core/control/ExportHelper.cpp:63
+#: ../src/core/control/ExportHelper.cpp:64
 msgid "Image file successfully created"
 msgstr "图片文件创建成功"
 
-#: ../src/core/control/ExportHelper.cpp:105
+#: ../src/core/control/ExportHelper.cpp:77
+#: ../src/core/control/jobs/BaseExportJob.cpp:25
+msgid "Do not overwrite the background PDF! This will cause errors!"
+msgstr "请勿覆盖背景 PDF！这将造成故障！"
+
+#: ../src/core/control/ExportHelper.cpp:81
+#, c++-format
+msgid "The check for overwriting the background failed with: {1}"
+msgstr "用于覆盖背景的检查失败： {1}"
+
+#: ../src/core/control/ExportHelper.cpp:101
 msgid "PDF file successfully created"
 msgstr "PDF文件成功建立"
 
-#: ../src/core/control/LatexController.cpp:80
+#: ../src/core/control/LatexController.cpp:81
 msgid "Global template file does not exist. Please check your settings."
 msgstr "缺少全局模板文件，请检查你的设置。"
 
-#: ../src/core/control/LatexController.cpp:85
+#: ../src/core/control/LatexController.cpp:86
 msgid "Failed to read global template file. Please check your settings."
 msgstr "无法读取全局模板文件，请检查你的设置。"
 
-#: ../src/core/control/LatexController.cpp:91
+#: ../src/core/control/LatexController.cpp:92
 msgid "Global template file is not a regular file. Please check your settings. "
 msgstr "全局模板文件格式不正确，请检查你的设置。 "
 
-#: ../src/core/control/LatexController.cpp:241
+#: ../src/core/control/LatexController.cpp:183
+#, c++-format
 msgid "Latex generation encountered an error: {1} (exit code: {2})"
 msgstr "LaTeX 生成时遇到错误：{1} (错误代码：{2})"
 
-#: ../src/core/control/LatexController.cpp:310
+#: ../src/core/control/LatexController.cpp:244
+#, c++-format
 msgid "Could not load LaTeX PDF file: {1}"
 msgstr "无法加载 LaTeX PDF 文件: {1}"
 
-#: ../src/core/control/LatexController.cpp:315
+#: ../src/core/control/LatexController.cpp:249
 msgid "Could not load LaTeX PDF file"
 msgstr "无法加载 LaTeX PDF 文件"
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
-#: ../src/core/control/xojfile/LoadHandler.cpp:483
-#: ../src/core/control/xojfile/LoadHandler.cpp:499
+#: ../src/core/control/XournalMain.cpp:231
+#: ../src/core/control/xojfile/LoadHandler.cpp:262
+#: ../src/core/control/xojfile/LoadHandler.cpp:281
+#, c++-format
 msgid "Error reading PDF: {1}"
 msgstr "读入PDF出错：{1}"
 
@@ -289,10 +350,12 @@ msgid "PDF background missing"
 msgstr "PDF背景丢失"
 
 #: ../src/core/control/PrintHandler.cpp:122
+#, c++-format
 msgid "Running print operation failed with {1}"
 msgstr "使用 {1} 运行打印操作失败"
 
 #: ../src/core/control/XournalMain.cpp:124
+#, c++-format
 msgid "Failed to delete file: {1}"
 msgstr "文件删除失败：{1}"
 
@@ -317,15 +380,32 @@ msgid "Restore file"
 msgstr "还原文件"
 
 #: ../src/core/control/XournalMain.cpp:162
+#, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted."
 msgstr "无法找到背景文件“{1}”。它可能已被移动、改名或删除。"
 
-#: ../src/core/control/XournalMain.cpp:226
-#: ../src/core/control/XournalMain.cpp:234
-msgid "Error: {1}"
-msgstr "错误：{1}"
+#: ../src/core/control/XournalMain.cpp:177
+#, c++-format
+msgid "Error loading document: {1}"
+msgstr "加载文档时出错：{1}"
 
-#: ../src/core/control/XournalMain.cpp:376
+#: ../src/core/control/XournalMain.cpp:210
+#, c++-format
+msgid "Error exporting image: {1}"
+msgstr "导出图像时出错：{1}"
+
+#: ../src/core/control/XournalMain.cpp:239
+#, c++-format
+msgid "Error saving document: {1}"
+msgstr "保存文档时出错：{1}"
+
+#: ../src/core/control/XournalMain.cpp:269
+#, c++-format
+msgid "Error exporting PDF: {1}"
+msgstr "导出 PDF 时出错：{1}"
+
+#: ../src/core/control/XournalMain.cpp:375
+#, c++-format
 msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
 "Could not find them at any location.\n"
@@ -339,24 +419,26 @@ msgstr "<span foreground='red' size='x-large'>缺失必要的用户界面文件�
 "  不在工作目录下\n"
 "  不在 {2}"
 
-#: ../src/core/control/XournalMain.cpp:381
+#: ../src/core/control/XournalMain.cpp:380
 msgid "\n\n"
 "Will now attempt to run without this file."
 msgstr "\n\n"
 "将尝试在不使用此文件的情况下运行。"
 
-#: ../src/core/control/XournalMain.cpp:403
-#: ../src/core/control/XournalMain.cpp:464
+#: ../src/core/control/XournalMain.cpp:402
+#: ../src/core/control/XournalMain.cpp:463
 msgid "Sorry, Xournal++ can only open one file at once.\n"
 "Others are ignored."
 msgstr "对不起，Xournal++ 只能一次打开一个文件。\n"
 "其他文件已被忽略。"
 
-#: ../src/core/control/XournalMain.cpp:414
+#: ../src/core/control/XournalMain.cpp:413
+#, c++-format
 msgid "File {1} does not exist."
 msgstr "文件 {1} 不存在。"
 
-#: ../src/core/control/XournalMain.cpp:418
+#: ../src/core/control/XournalMain.cpp:417
+#, c++-format
 msgid "Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
 "Consider copying the file to a local directory."
@@ -364,29 +446,30 @@ msgstr "文件系统错误： {1}\n"
 "抱歉，Xournal++ 无法打开文件： {2}\n"
 "考虑将文件复制到本地目录。"
 
-#: ../src/core/control/XournalMain.cpp:620
+#: ../src/core/control/XournalMain.cpp:619
 msgid "Jump to Page (first Page: 1)"
 msgstr "跳到页面(第一页:1)"
 
-#: ../src/core/control/XournalMain.cpp:624
+#: ../src/core/control/XournalMain.cpp:623
 msgid "Get version of xournalpp"
 msgstr "获取xournalp版本信息"
 
-#: ../src/core/control/XournalMain.cpp:626
+#: ../src/core/control/XournalMain.cpp:625
 msgid "Disable audio for this session"
 msgstr "禁用此会话的音频"
 
-#: ../src/core/control/XournalMain.cpp:628
+#: ../src/core/control/XournalMain.cpp:627
 msgid "Open PDF in attach mode\n"
 "                                       Ignored if no PDF file is specified."
 msgstr "以附件模式打开 PDF 文件\n\n"
 "如果未指定 PDF 文件，则忽略此操作。"
 
-#: ../src/core/control/XournalMain.cpp:632
+#: ../src/core/control/XournalMain.cpp:631
 msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr "使用 FILE 指定的 PDF 作为背景保存 xopp 文件"
 
-#: ../src/core/control/XournalMain.cpp:637
+#: ../src/core/control/XournalMain.cpp:636
+#, c++-format
 msgid "Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
 "                                       No effect without -p/--create-pdf=foo.pdf"
@@ -394,11 +477,11 @@ msgstr "使用提供的后端导出 PDF 文件。\n\n"
 "可用后端：{1}\n\n"
 "不使用 `-p/--create-pdf=foo.pdf` 参数无效。"
 
-#: ../src/core/control/XournalMain.cpp:646
+#: ../src/core/control/XournalMain.cpp:645
 msgid "Export FILE as PDF"
 msgstr "导出为 PDF"
 
-#: ../src/core/control/XournalMain.cpp:649
+#: ../src/core/control/XournalMain.cpp:648
 msgid "Export FILE as image files (one per page)\n"
 "                                       Guess the output format from the extension of IMGFILE\n"
 "                                       Supported formats: .png, .svg"
@@ -406,7 +489,7 @@ msgstr "将文件导出为图像文件（每页一个）\n\n"
 "根据 IMGFILE 文件的扩展名猜测输出格式\n\n"
 "支持的格式：.png、.svg"
 
-#: ../src/core/control/XournalMain.cpp:655
+#: ../src/core/control/XournalMain.cpp:654
 msgid "Export without background\n"
 "                                       The exported file has transparent or white background,\n"
 "                                       depending on what its format supports\n"
@@ -414,13 +497,13 @@ msgstr "无背景导出\n"
 "                                 导出文件包含白色或透明背景，\n"
 "                                 取决于文件的导出格式\n"
 
-#: ../src/core/control/XournalMain.cpp:660
+#: ../src/core/control/XournalMain.cpp:659
 msgid "Export without ruling\n"
 "                                       The exported file has no paper ruling\n"
 msgstr "无规则导出\n"
 "                                 导出的文件没有文档结构\n"
 
-#: ../src/core/control/XournalMain.cpp:665
+#: ../src/core/control/XournalMain.cpp:664
 msgid "Export layers progressively\n"
 "                                       In PDF export, Render layers progressively one by one.\n"
 "                                       This results in N export pages per page with N layers,\n"
@@ -432,25 +515,25 @@ msgstr "逐层导出\n\n"
 "图层堆栈会逐步构建。\n\n"
 "生成的 PDF 文件可用于演示文稿。\n"
 
-#: ../src/core/control/XournalMain.cpp:674
+#: ../src/core/control/XournalMain.cpp:673
 msgid "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr "仅导出 RANGE 指定的页码（例如“2-3,5,7-”)\n\n"
 "不使用 -p/--create-pdf 或 -i/--create-img 参数无效"
 
-#: ../src/core/control/XournalMain.cpp:679
+#: ../src/core/control/XournalMain.cpp:678
 msgid "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr "仅导出 RANGE 指定的图层（例如“2-3,5,7-”)\n\n"
 "不使用 -p/--create-pdf 或 -i/--create-img 参数无效"
 
-#: ../src/core/control/XournalMain.cpp:683
+#: ../src/core/control/XournalMain.cpp:682
 msgid "Set DPI for PNG exports. Default is 300\n"
 "                                       No effect without -i/--create-img=foo.png"
 msgstr "设置导出为 PNG 图片时的DPI，默认为 300\n"
 "                                 在未使用 -i/--create-img=foo.png 时无效"
 
-#: ../src/core/control/XournalMain.cpp:687
+#: ../src/core/control/XournalMain.cpp:686
 msgid "Set page width for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
@@ -458,7 +541,7 @@ msgstr "设置导出页面为 PNG 图片时的宽度\n"
 "                                 当未使用 -i/--create-img=foo.png 时无效\n"
 "                                 当使用 --export-png-dpi 时无效"
 
-#: ../src/core/control/XournalMain.cpp:692
+#: ../src/core/control/XournalMain.cpp:691
 msgid "Set page height for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --export-png-width is used"
@@ -466,74 +549,46 @@ msgstr "设置导出页面为 PNG 图片时的高度\n"
 "                                 当未使用 -i/--create-img=foo.png 时无效\n"
 "                                 当使用 --export-png-dpi 或 --export-png-width 时无效"
 
-#: ../src/core/control/XournalMain.cpp:700
+#: ../src/core/control/XournalMain.cpp:699
 msgid "Advanced export options"
 msgstr "高级导出选项"
 
-#: ../src/core/control/XournalMain.cpp:701
+#: ../src/core/control/XournalMain.cpp:700
 msgid "Display advanced export options"
 msgstr "显示高级导出选项"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:21
+#, c++-format
 msgid "Error while autosaving: {1}"
 msgstr "自动保存时出错: {1}"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:46
+#, c++-format
 msgid "Autosaving to {1}"
 msgstr "正在自动保存为 {1}"
 
 #: ../src/core/control/jobs/AutosaveJob.cpp:73
+#, c++-format
 msgid "Could not rename autosave file from \"{1}\" to \"{2}\": {3}"
 msgstr "无法将自动保存的文件 \"{1}\" 重新命名为 \"{2}\": {3}"
 
-#: ../src/core/control/jobs/BaseExportJob.cpp:40
-msgid "Do not overwrite the background PDF! This will cause errors!"
-msgstr "请勿覆盖背景 PDF！这将造成故障！"
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:46
+#: ../src/core/control/jobs/BaseExportJob.cpp:31
 msgid "The check for overwriting the background failed with:\n"
 msgstr "覆盖背景失败：\n"
 
-#: ../src/core/control/jobs/BaseExportJob.cpp:78
-msgid "Export File"
-msgstr "导出文件"
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:78
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:162
-msgid "Export"
-msgstr "输出"
-
-#: ../src/core/control/jobs/BaseExportJob.cpp:94
+#: ../src/core/control/jobs/BaseExportJob.cpp:44
+#, c++-format
 msgid "Failed to resolve path with the following error:\n"
 "{1}"
 msgstr "因如下错误而无法解析路径:{1}"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:27
+#: ../src/core/control/jobs/CustomExportJob.cpp:21
 msgid "Custom Export"
 msgstr "自定义导出"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:29
-#: ../src/core/control/jobs/PdfExportJob.cpp:20
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:31
-msgid "PDF files"
-msgstr "PDF文件"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:30
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:36
-msgid "PNG graphics"
-msgstr "PNG 图形"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:31
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:35
-msgid "SVG graphics"
-msgstr "SVG 矢量图形"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:32
-msgid "Xournal (Compatibility)"
-msgstr "Xournal (兼容)"
-
-#: ../src/core/control/jobs/CustomExportJob.cpp:132
-#: ../src/core/control/jobs/SaveJob.cpp:139
+#: ../src/core/control/jobs/CustomExportJob.cpp:52
+#: ../src/core/control/jobs/SaveJob.cpp:138
+#, c++-format
 msgid "Save file error: {1}"
 msgstr "保存文件错误：{1}"
 
@@ -541,15 +596,15 @@ msgstr "保存文件错误：{1}"
 msgid "Unsupported graphics format: "
 msgstr "不支持的绘图格式： "
 
-#: ../src/core/control/jobs/ImageExport.cpp:169
+#: ../src/core/control/jobs/ImageExport.cpp:168
 msgid "Error save image #1"
 msgstr "保存图像 #1 时出错"
 
-#: ../src/core/control/jobs/ImageExport.cpp:178
+#: ../src/core/control/jobs/ImageExport.cpp:177
 msgid "Error while exporting the pdf background: I cannot find the pdf page number "
 msgstr "导出pdf背景错误: 无法找到pdf页码 "
 
-#: ../src/core/control/jobs/ImageExport.cpp:202
+#: ../src/core/control/jobs/ImageExport.cpp:201
 msgid "Error save image #2"
 msgstr "保存图像 #2 时出错"
 
@@ -557,15 +612,18 @@ msgstr "保存图像 #2 时出错"
 msgid "PDF Export"
 msgstr "输出为PDF"
 
-#: ../src/core/control/jobs/SaveJob.cpp:123
+#: ../src/core/control/jobs/SaveJob.cpp:122
+#, c++-format
 msgid "Save file error, can't backup: {1}"
 msgstr "保存文件出错，不能备份：{1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:60
+#: ../src/core/control/latex/LatexGenerator.cpp:108
+#, c++-format
 msgid "Failed to parse LaTeX generator command: {1}"
 msgstr "解析 LaTeX 生成命令失败:{1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:66
+#: ../src/core/control/latex/LatexGenerator.cpp:114
+#, c++-format
 msgid "Failed to find LaTeX generator program in PATH: {1}\n\n"
 "Since installation is detected within Flatpak, you need to install the Flatpak freedesktop Tex Live extension. For example, by running:\n\n"
 "$ flatpak install flathub org.freedesktop.Sdk.Extension.texlive"
@@ -573,89 +631,93 @@ msgstr "在 PATH 中找不到 LaTeX 生成器：{1}\n\n"
 "检测到本软件已经在 Flatpak 中安装， 您需要安装 Flatpak freedesktop 的 Tex Live 扩展。 例如，您可以执行如下命令：\n\n"
 "$ flatpak install flatthub org.freedesktop.Sdk.Extension.texlive"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:71
+#: ../src/core/control/latex/LatexGenerator.cpp:119
+#, c++-format
 msgid "Failed to find LaTeX generator program in PATH: {1}"
 msgstr "路径中无法找到 LaTeX 生成器: {1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:79
+#: ../src/core/control/latex/LatexGenerator.cpp:127
+#, c++-format
 msgid "Could not save .tex file: {1}"
 msgstr "无法保存 .tex 文件：{1}"
 
-#: ../src/core/control/latex/LatexGenerator.cpp:94
+#: ../src/core/control/latex/LatexGenerator.cpp:142
+#, c++-format
 msgid "Could not start {1}: {2} (exit code: {3})"
 msgstr "无法启动 {1}: {2} (退出代码: {3})"
 
 #: ../src/core/control/layer/LayerController.cpp:424
+#, c++-format
 msgid "Layer {1}"
 msgstr "{1}图层"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:27
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:28
 msgid "Could not load pagetemplates.ini file"
 msgstr "无法加载 pagempempui.ini 文件"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:31
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:32
 msgid "Plain"
 msgstr "空白"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:32
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:33
 msgid "Ruled"
 msgstr "定标"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:33
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:34
 msgid "Ruled with vertical line"
 msgstr "信笺纸"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:34
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:35
 msgid "Staves"
 msgstr "五线谱纸"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:35
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:36
 msgid "Graph"
 msgstr "图形"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:36
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:37
 msgid "Dotted"
 msgstr "点虚线"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:37
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:38
 msgid "Isometric Dotted"
 msgstr "等距网格点"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:38
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:39
 msgid "Isometric Graph"
 msgstr "等距网格线"
 
-#: ../src/core/control/pagetype/PageTypeHandler.cpp:43
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:405
+#: ../src/core/control/pagetype/PageTypeHandler.cpp:44
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:401
 msgid "Image"
 msgstr "图片"
 
-#: ../src/core/control/settings/Settings.cpp:154
+#: ../src/core/control/settings/Settings.cpp:165
 msgid "%F-Note-%H-%M"
 msgstr "%F-笔记-%H-%M"
 
-#: ../src/core/control/settings/Settings.cpp:155
+#: ../src/core/control/settings/Settings.cpp:166
 msgid "%{name}_annotated"
 msgstr "%{name}_已批注"
 
-#: ../src/core/control/tools/EditSelection.cpp:478
+#: ../src/core/control/tools/EditSelection.cpp:445
 msgid "Arrange"
 msgstr "排列"
 
-#: ../src/core/control/tools/EditSelection.cpp:493
+#: ../src/core/control/tools/EditSelection.cpp:460
 msgid "Bring forward"
 msgstr "上移一层"
 
-#: ../src/core/control/tools/EditSelection.cpp:504
+#: ../src/core/control/tools/EditSelection.cpp:471
 msgid "Send backward"
 msgstr "下移一层"
 
-#: ../src/core/control/tools/EditSelection.cpp:511
+#: ../src/core/control/tools/EditSelection.cpp:478
 msgid "Send to back"
 msgstr "置于底层"
 
 #: ../src/core/control/tools/ImageHandler.cpp:41
-#: ../src/core/model/Image.cpp:161 ../src/core/model/Image.cpp:165
+#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:145
 msgid "Failed to load image"
 msgstr "载入图像失败"
 
@@ -663,214 +725,217 @@ msgstr "载入图像失败"
 msgid "Error while opening image file: "
 msgstr "打开图像文件时发生错误： "
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:135
-msgid "The file is no valid .xopp file (Mimetype missing): \"{1}\""
-msgstr "文件不是有效的 .xopp 文件 (Mimetype 缺失): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:143
-msgid "The file is no valid .xopp file (Mimetype wrong): \"{1}\""
-msgstr "文件不是有效的 .xopp 文件 (Mimetype 错误): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:152
-msgid "The file is no valid .xopp file (Version missing): \"{1}\""
-msgstr "文件不是有效的 .xopp 文件 (版本缺失): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:165
-msgid "The file is not a valid .xopp file (Version string corrupted): \"{1}\""
-msgstr "文件不是有效的 .xopp 文件 (版本字符串损坏): \"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:174
-msgid "Failed to open content.xml in zip archive: \"{1}\""
-msgstr "从 zip 文件 \"{1}\" 中打开 content.xml 失败"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:182
-msgid "Could not open file: \"{1}\""
-msgstr "不能打开文件\"{1}\""
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:249
-msgid "XML Parser error: {1}"
-msgstr "XML 解析器错误：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:252
-msgid "Unknown parser error"
-msgstr "未知的解析器错误"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:263
-msgid "Document is not complete (maybe the end is cut off?)"
-msgstr "文档文件不完整"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:267
-msgid "Document is corrupted (no pages found in file)"
-msgstr "文档已损坏 (文件中没有找到页面)"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:312
-msgid "Unexpected root tag: {1}"
-msgstr "意外的根标签：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:333
-msgid "Unexpected tag in document: \"{1}\""
-msgstr "文档中意外的标签：“{1}”"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:387
-#: ../src/core/control/xojfile/LoadHandler.cpp:417
-msgid "Could not read image: {1}. Error message: {2}"
-msgstr "未能读入图像：{1}。错误提示为：{2}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:428
-msgid "Could not read page number for cloned background image: {1}."
-msgstr "无法为克隆背景图像读取页码： {1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:436
-msgid "Unknown pixmap::domain type: {1}"
-msgstr "未知的 pixmap::domain 类型：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:490
-msgid "Unknown domain type: {1}"
-msgstr "未知的域类型：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:528
-msgid "Unknown background type: {1}"
-msgstr "未知背景类型：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:553
-msgid "Error reading width of a stroke: {1}"
-msgstr "读入笔划粗细出错：{1}"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:622
-msgid "Unknown stroke cap type: \"{1}\", assuming round"
-msgstr "未知笔划端点类型：“{1}”，将假设为圆形"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:640
-msgid "Unknown stroke type: \"{1}\", assuming pen"
-msgstr "未知笔划类型：“{1}”，将假设为笔"
-
-#: ../src/core/control/xojfile/LoadHandler.cpp:811
-#: ../src/core/control/xojfile/LoadHandler.cpp:827
-#: ../src/core/control/xojfile/LoadHandler.cpp:1140
-#: ../src/core/control/xojfile/LoadHandler.cpp:1154
+#: ../src/core/control/xojfile/LoadHandler.cpp:124
+#: ../src/core/control/xojfile/LoadHandler.cpp:141
+#: ../src/core/control/xojfile/LoadHandler.cpp:734
+#: ../src/core/control/xojfile/LoadHandler.cpp:748
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: {2}"
 msgstr "无法打开附件: {1}. 错误消息: {2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:820
-#: ../src/core/control/xojfile/LoadHandler.cpp:1146
-#: ../src/core/control/xojfile/LoadHandler.cpp:1165
+#: ../src/core/control/xojfile/LoadHandler.cpp:133
+#: ../src/core/control/xojfile/LoadHandler.cpp:740
+#: ../src/core/control/xojfile/LoadHandler.cpp:758
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: No valid file size provided"
 msgstr "无法打开附件: {1}. 错误消息: 没有提供有效的文件大小"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:839
+#: ../src/core/control/xojfile/LoadHandler.cpp:151
+msgid "Unable to create temporary file for audio attachment"
+msgstr "无法创建音频附件的临时文件"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:163
+#, c++-format
 msgid "Could not open attachment: {1}. Error message: Could not read file"
 msgstr "无法打开附件: {1}. 错误消息: 无法读取文件"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:848
-msgid "Could not open attachment: {1}. Error message: Could not write file"
-msgstr "无法打开附件: {1}. 错误消息: 无法写入文件"
+#: ../src/core/control/xojfile/LoadHandler.cpp:170
+#, c++-format
+msgid "Could not open attachment: {1}. Error message: Could not write temporary file"
+msgstr "无法打开附件：{1}。错误信息：无法写入临时文件"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1035
-msgid "Wrong count of points ({1})"
-msgstr "点数 ({1}) 错误"
+#: ../src/core/control/xojfile/LoadHandler.cpp:203
+#: ../src/core/control/xojfile/LoadHandler.cpp:228
+#, c++-format
+msgid "Could not read image: {1}. Error message: {2}"
+msgstr "未能读入图像：{1}。错误提示为：{2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1051
-msgid "xoj-File: {1}"
-msgstr "xoj-文件: {1}"
+#: ../src/core/control/xojfile/LoadHandler.cpp:238
+#, c++-format
+msgid "Cloned pixmap page background on page {1} references inexistent page {2}"
+msgstr "页面 {1} 上的克隆像素图页面背景引用了不存在的页面 {2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1052
-msgid "Wrong number of pressure values, got {1}, expected {2}"
-msgstr "笔压力值错误，读取 {1}，预期 {2}"
+#: ../src/core/control/xojfile/LoadHandler.cpp:555
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Mimetype missing). Error message: {2}"
+msgstr "文件“{1}”不是有效的 .xopp 文件（缺少 Mimetype）。错误信息：{2}"
 
-#: ../src/core/control/xojfile/LoadHandler.cpp:1184
+#: ../src/core/control/xojfile/LoadHandler.cpp:562
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Mimetype wrong): \"{2}\""
+msgstr "文件“{1}”不是有效的 .xopp 文件（Mimetype 错误）：“{2}”"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:570
+#, c++-format
+msgid "The file \"{1}\" is no valid .xopp file (Version missing). Error message: {2}"
+msgstr "文件“{1}”不是有效的 .xopp 文件（缺少版本信息）。错误信息：{2}"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:583
+#, c++-format
+msgid "The file \"{1}\" is not a valid .xopp file (Version string corrupted): \"{2}\""
+msgstr "文件“{1}”不是有效的.xopp文件（版本字符串已损坏）：“{2}”"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:592
+#, c++-format
+msgid "Could not open file: \"{1}\""
+msgstr "不能打开文件\"{1}\""
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:608
+#, c++-format
+msgid "XML Parser error: {1}"
+msgstr "XML 解析器错误：{1}"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:618
+msgid "Failed to read from compressed file"
+msgstr "读取压缩文件失败"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:627
+msgid "Invalid XML data read"
+msgstr "读取的 XML 数据无效"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:641
+msgid "Document is not complete.\n"
+"We have tried recovering the data that could be read, but the last element may have been discarded, and the end of the file is likely missing."
+msgstr "文档不完整。\n"
+"我们已尝试恢复可读取的数据，但最后一个元素可能已被丢弃，文件末尾部分可能缺失。"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:648
+msgid "Document is corrupted (no document tag found in file)"
+msgstr "文档已损坏（文件中未找到文档标签）"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:651
+msgid "Document is corrupted (no pages found in file)"
+msgstr "文档已损坏 (文件中没有找到页面)"
+
+#: ../src/core/control/xojfile/LoadHandler.cpp:791
+#, c++-format
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr "未找到附件 {1} 所要求的临时文件"
 
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:72
-msgid "Attribute color not set!"
-msgstr "颜色未设置"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:80
-msgid "Unknown color value \"{1}\""
-msgstr "未知颜色值 “{1}”"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:96
-msgid "Color \"{1}\" unknown (not defined in default color list)!"
-msgstr "色彩\"{1}\"未定义！"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:123
-msgid "Attribute \"{1}\" could not be parsed as double, the value is nullptr"
-msgstr "变量\"{1}\"不能为浮点数，其值为NULL"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:130
-msgid "Attribute \"{1}\" could not be parsed as double, the value is \"{2}\""
-msgstr "变量\"{1\"}不能为浮点数，其值为\"{2}\""
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:140
-msgid "Attribute \"{1}\" could not be parsed as int, the value is nullptr"
-msgstr "变量\"{1}\"不能为整数，其值为NULL"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:147
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:166
-msgid "Attribute \"{1}\" could not be parsed as int, the value is \"{2}\""
-msgstr "变量\"{1\"}不能为整数，其值为\"{2}\""
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:178
-msgid "Attribute \"{1}\" could not be parsed as size_t, the value is nullptr"
-msgstr "变量\"{1}\"不能被解析为size_t类型，其值为 nullptr"
-
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:185
-#: ../src/core/control/xojfile/LoadHandlerHelper.cpp:205
-msgid "Attribute \"{1}\" could not be parsed as size_t, the value is \"{2}\""
-msgstr "属性 \"{1}\" 无法被解析为 size_t, 其值为 \"{2}\""
-
-#: ../src/core/control/xojfile/SaveHandler.cpp:257
+#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "未能写上背景\"{1}\", {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:362
+#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "未能写上背景\"{1}\"，不管啦继续哦..."
 
+#: ../src/core/control/xojfile/XmlParser.cpp:126
+#, c++-format
+msgid "Ignoring unexpected {1} tag inside unrecognized document structure"
+msgstr "忽略未识别文档结构中意外出现的 {1} 标签"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:131
+#, c++-format
+msgid "Ignoring unexpected {1} tag under {2}"
+msgstr "忽略 {2} 下的意外 {1} 标签"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:180
+#, c++-format
+msgid "Unexpected text in {1} node: \"{2}\""
+msgstr "{1} 节点中出现意外文本：“{2}”"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:278
+msgid "Attribute \"type\" not found in background tag. Ignoring tag"
+msgstr "background 标签中未找到属性“type”。忽略该标签。"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:317
+msgid "Domain \"clone\" is invalid for PDF backgrounds. Using \"absolute\" instead"
+msgstr "对于 PDF 背景，域“clone”无效。请改用“absolute”。"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:327
+msgid "PDF background filename is empty"
+msgstr "PDF 背景文件名为空"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:347
+#, c++-format
+msgid "Discarding unused audio timestamp element. Filename: {1}"
+msgstr "丢弃未使用的音频时间戳元素。文件名：{1}"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:424
+msgid "Found stroke that contains an odd number of valid coordinates. Discarding the last value"
+msgstr "发现一个笔画包含奇数个有效坐标。舍弃最后一个值。"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:435
+#, c++-format
+msgid "Found stroke with more coordinates than pressure points: {1}, expected {2}. Shrinking stroke to match pressure point count"
+msgstr "发现笔画坐标数量多于压力点数量：{1}，预期为 {2}。正在缩减笔画以匹配压力点数量。"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:441
+#, c++-format
+msgid "Found stroke with too many pressure points: {1}, expected {2}. Discarding remaining pressure points"
+msgstr "发现一个压力点过多的中风点：{1}，预期为{2}。已舍弃剩余的压力点。"
+
+#: ../src/core/control/xojfile/XmlParser.cpp:576
+#, c++-format
+msgid "Ignoring attachment tag under {1}"
+msgstr "忽略 {1} 下的附件标签"
+
 #: ../src/core/gui/GladeGui.cpp:25
+#, c++-format
 msgid "Error loading glade file \"{1}\" (try to load \"{2}\")"
 msgstr "加载glade文件\"{1}\"出错(尝试加载\"{2}\")"
 
-#: ../src/core/gui/PageView.cpp:403
+#: ../src/core/gui/LinkPopover.cpp:70
+msgid "Double click to edit. CTRL + click to open."
+msgstr "双击编辑。按住 Ctrl Ctrl 并单击以打开。"
+
+#: ../src/core/gui/PageView.cpp:410
+#, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "无法播放音频录音 {1}"
 
-#: ../src/core/gui/PageView.cpp:944
+#: ../src/core/gui/PageView.cpp:993
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "加载中..."
 
-#: ../src/core/gui/PageView.cpp:1001
+#: ../src/core/gui/PageView.cpp:1050
+#, c++-format
 msgid "Scroll to page {1}"
 msgstr "滚动到页面 {1}"
 
-#: ../src/core/gui/PageView.cpp:1003
+#: ../src/core/gui/PageView.cpp:1052
 msgid "Add missing page"
 msgstr "添加缺失页面"
 
-#: ../src/core/gui/SearchBar.cpp:89
+#: ../src/core/gui/SearchBar.cpp:90
 msgid "Text found once on this page"
-msgstr "在这个页面找到一次文本"
+msgstr "在此页面中找到 1 处符合的文字"
 
-#: ../src/core/gui/SearchBar.cpp:91
+#: ../src/core/gui/SearchBar.cpp:92
 #, c-format
 msgid "Text found %zu times on this page"
-msgstr "此页面找到的 %zu 次文本"
+msgstr "在此页面中找到 %zu 处符合的文字"
 
-#: ../src/core/gui/SearchBar.cpp:96
+#: ../src/core/gui/SearchBar.cpp:97
 msgid "Text not found"
 msgstr "文本未找到"
 
-#: ../src/core/gui/SearchBar.cpp:139
+#: ../src/core/gui/SearchBar.cpp:144
+#, c++-format
 msgid "Text found once on page {1}"
 msgstr "文本在第{1}页上找到"
 
-#: ../src/core/gui/SearchBar.cpp:140
+#: ../src/core/gui/SearchBar.cpp:145
+#, c++-format
 msgid "Text found {1} times on page {2} ({3} of {1})"
 msgstr "文本在第 {2} 页中出现 {1} 次 (第 {3} 次，共 {1} 次)"
 
-#: ../src/core/gui/SearchBar.cpp:145
+#: ../src/core/gui/SearchBar.cpp:150
 msgid "Text not found, searched on all pages"
 msgstr "找遍所有页面未找到文本"
 
@@ -911,12 +976,12 @@ msgid "Thin"
 msgstr "细"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:506
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:509
 msgid "Medium"
 msgstr "中"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:507
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:510
 msgid "Thick"
 msgstr "粗"
 
@@ -933,24 +998,24 @@ msgid "Tool - don't change"
 msgstr "工具 - 不更改"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:79
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:378
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:494
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:372
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:497
 msgid "Pen"
 msgstr "画笔"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:80
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:381
 msgid "Eraser"
 msgstr "橡皮"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:81
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:401
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:495
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:395
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:498
 msgid "Highlighter"
 msgstr "荧光笔"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:82
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:403
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
 msgid "Text"
 msgstr "文本"
 
@@ -988,7 +1053,7 @@ msgid "Select multi layer rect"
 msgstr "选择多层矩形"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:91
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:447
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:443
 msgid "Hand"
 msgstr "手形工具"
 
@@ -1005,107 +1070,116 @@ msgid "Select Area Text from pdf"
 msgstr "从 PDF 中选择区域文本"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:119
+msgid "Color - don't change"
+msgstr "颜色 - 不更改"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:121
+msgid "Custom color"
+msgstr "自定义颜色"
+
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:127
 msgid "Drawing Type - don't change"
 msgstr "绘制类型 - 不更改"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:121
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:129
 msgid "Normal drawing"
 msgstr "正常绘画"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:123
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:131
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:39
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:424
 msgid "Draw Line"
 msgstr "绘制直线"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:125
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:133
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:34
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:417
 msgid "Draw Rectangle"
 msgstr "绘制矩形"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:127
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:135
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:35
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:422
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:418
 msgid "Draw Ellipse"
 msgstr "绘制椭圆"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:129
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:36
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:419
 msgid "Draw Arrow"
 msgstr "绘制箭头"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:131
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:139
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:38
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:425
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:421
 msgid "Draw Double Arrow"
 msgstr "绘制双箭头"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:133
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:427
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:141
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:423
 msgid "Draw Coordinate System"
 msgstr "绘制坐标系统"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:135
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:420
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
 #: ../src/core/undo/RecognizerUndoAction.cpp:61
 msgid "Shape Recognizer"
 msgstr "识别形状"
 
-#: ../src/core/gui/dialog/ButtonConfigGui.cpp:137
+#: ../src/core/gui/dialog/ButtonConfigGui.cpp:145
 #: ../src/core/gui/toolbarMenubar/DrawingTypeComboToolButton.cpp:42
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:429
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:425
 msgid "Draw Spline"
 msgstr "绘制样条曲线"
 
-#: ../src/core/gui/dialog/DeviceTestingArea.cpp:162
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
 msgid "Export Logs"
 msgstr "导出日志"
 
+#: ../src/core/gui/dialog/DeviceTestingArea.cpp:175
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:81
+msgid "Export"
+msgstr "输出"
+
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:115
+#, c++-format
 msgid "Failed to parse external editor command: {1}"
 msgstr "解析外部编辑器命令失败：{1}"
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:131
+#, c++-format
 msgid "Could not spawn editor: {1}"
 msgstr "无法生成编辑器： {1}"
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:162
+#, c++-format
 msgid "Could not wait for editor: {1}"
 msgstr "无法等待编辑器： {1}"
 
 #: ../src/core/gui/dialog/ExtEdLatexDialog.cpp:171
+#, c++-format
 msgid "Editor exited with bad status {1}"
 msgstr "编辑器以错误状态退出 {1}"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:15
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:8
 msgid "All files"
 msgstr "所有文件"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:22
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:203
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:15
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:200
 msgid "Supported files"
 msgstr "支撑文件"
 
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:32
-msgid "Xournal files"
-msgstr "Xournal文件"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:33
-msgid "Xournal++ files"
-msgstr "Xournal++ 文件"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:34
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:120
-msgid "Xournal++ template"
-msgstr "Xournal++ 模板"
-
-#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:40
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:44
 msgid "Image files"
 msgstr "图像文件"
 
+#: ../src/core/gui/dialog/FileChooserFiltersHelper.cpp:51
+msgid "Latex files"
+msgstr "Latex 文件"
+
 #: ../src/core/gui/dialog/FormatDialog.cpp:50
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:94
 #: ../src/core/gui/menus/popoverMenus/PageTypeSelectionPopover.cpp:163
 msgid "Custom"
 msgstr "设置"
@@ -1118,44 +1192,37 @@ msgstr "系统默认"
 msgid "Previously selected language not available anymore!"
 msgstr "已选择的语言不再可用！"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:56
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:65
 msgid "LaTeX editor theme:"
 msgstr "LaTeX 编辑器主题："
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:66
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:75
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr "在构建 Xournal++ 时禁用了 GtkSourceView！一些选项将不可用。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:158
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "无法在 {1} 打开全局模板文件，该文件是否存在？"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:169
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
 msgid "Sample LaTeX file generated successfully."
 msgstr "已成功生成示例 LaTeX 文件。"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:171
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "错误： {1}。请检查 {2} 的内容"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:182
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr "错误： {1} 不是常规文件。请检查您的 LaTeX 模板文件设置。 "
 
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:116
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:84
+#: ../src/core/gui/dialog/PageTemplateDialog.cpp:135
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:72
 msgid "Save File"
 msgstr "保存文件"
-
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:116
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:80
-#: ../src/core/gui/dialog/XojSaveDlg.cpp:19
-msgid "_Cancel"
-msgstr "取消 (_C)"
-
-#: ../src/core/gui/dialog/PageTemplateDialog.cpp:117
-msgid "_Save"
-msgstr "保存(_S)"
 
 #: ../src/core/gui/dialog/PluginDialogEntry.cpp:28
 msgid "default enabled"
@@ -1195,18 +1262,27 @@ msgid "PDF Text Marker"
 msgstr "PDF 文本标记"
 
 #: ../src/core/gui/dialog/SelectOpacityDialog.cpp:49
+#, c++-format
 msgid "<b>{1}</b>\n"
 "{2}{3}"
 msgstr "<b>{1}</b>\n"
 "{2}{3}"
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:275
+#: ../src/core/gui/dialog/SettingsDialog.cpp:204
+msgid "Select folder for audio recordings"
+msgstr "选择包含音频文件的文件夹"
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:290
 msgid "Enable pressure sensitivity or pressure inference to change this setting!"
 msgstr "启用压感或压力提示以更改此设置！"
 
-#: ../src/core/gui/dialog/SettingsDialog.cpp:279
+#: ../src/core/gui/dialog/SettingsDialog.cpp:294
 msgid "Filter input pressure. Multiply the pressure by the pressure multiplier. If less than the minimum, use the minimum pressure."
 msgstr "过滤输入压力，压力乘以压力乘数，如果小于最小压力，则使用最小压力。"
+
+#: ../src/core/gui/dialog/SettingsDialog.cpp:1125
+msgid "Folder not set - Select a folder to enable recording"
+msgstr "文件夹未设置 - 选择要启用录制的文件夹"
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:31
 msgid "Built-in palettes"
@@ -1217,6 +1293,7 @@ msgid "User palettes"
 msgstr "用户调色板"
 
 #: ../src/core/gui/dialog/SettingsDialogPaletteTab.cpp:99
+#, c++-format
 msgid "<i>The palettes shown below are obtained from the <a href=\"{1}\">Built-in palettes</a> and <a href=\"{2}\">User palettes</a> directories:</i>\n"
 msgstr "<i>下方显示的调色板来自<a href=\"{1}\">内置调色板</a>和<a href=\"{2}\">用户调色板</a>目录：</i>\n"
 
@@ -1254,31 +1331,48 @@ msgstr "工具条"
 msgid "New"
 msgstr "新建"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:49
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:65
 msgid "Attach file to the journal"
 msgstr "将文件附加到日记"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:81
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
 msgid "_Open"
 msgstr "打开(_O)"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:123
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
+msgid "Select folder"
+msgstr "选择文件夹"
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:82
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:20
+msgid "_Cancel"
+msgstr "取消 (_C)"
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:118
 msgid "Open template file"
 msgstr "打开模板文件"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:136
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:197
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:290
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:131
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:194
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:281
 msgid "Open file"
 msgstr "打开文件"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:155
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:150
 msgid "Annotate Pdf file"
 msgstr "标注 PDF 文件"
 
-#: ../src/core/gui/dialog/XojOpenDlg.cpp:173
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:168
 msgid "Choose image file"
 msgstr "选择图像文件"
+
+#: ../src/core/gui/dialog/XojOpenDlg.cpp:212
+msgid "Choose Latex template file"
+msgstr "选择 Latex 模板文件"
+
+#: ../src/core/gui/dialog/XojSaveDlg.cpp:80
+msgid "Export File"
+msgstr "导出文件"
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:30
 msgid "Select Image"
@@ -1293,6 +1387,7 @@ msgid "Load file"
 msgstr "加载文件"
 
 #: ../src/core/gui/dialog/backgroundSelect/ImagesDialog.cpp:107
+#, c++-format
 msgid "This image could not be loaded. Error message: {1}"
 msgstr "无法加载此图像。错误消息: {1}"
 
@@ -1309,79 +1404,77 @@ msgid "Show only not used pages (one unused page)"
 msgstr "只显示未使用页面(一个未使用页面)"
 
 #: ../src/core/gui/dialog/backgroundSelect/PdfPagesDialog.cpp:57
+#, c++-format
 msgid "Show only not used pages ({1} unused pages)"
 msgstr "只显示未使用页面({1}个未使用页面)"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:162
+#, c++-format
 msgid "Removed tool item {1} from Toolbar {2} ID {3}"
 msgstr "已从ID为 {3} 的工具栏 {2} 中移除工具 {1}"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:164
+#, c++-format
 msgid "Removed tool item from Toolbar {1} ID {2}"
 msgstr "已从工具栏 {1} 移除工具项 ID {2}"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:168
+#, c++-format
 msgid "Could not remove tool item {1} from Toolbar {2} on position {3}"
 msgstr "无法移除工具栏 {2} 位置 {3} 上的工具项 {1}"
 
 #: ../src/core/gui/dialog/toolbarCustomize/ToolbarAdapter.cpp:173
+#, c++-format
 msgid "Could not remove tool item from Toolbar {1} on position {2}"
 msgstr "无法从工具栏 {1} 位置 {2} 移除工具项"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:61
-msgid "Separator"
-msgstr "分割线"
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:62
-msgid "Spacer"
-msgstr "间隔"
-
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:79
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:66
 msgctxt "Item category in toolbar customization dialog"
 msgid "Audio"
 msgstr "音频"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:80
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:67
 msgctxt "Item category in toolbar customization dialog"
 msgid "Colors"
 msgstr "颜色"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:81
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:68
 msgctxt "Item category in toolbar customization dialog"
 msgid "Files"
 msgstr "文件"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:82
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:69
 msgctxt "Item category in toolbar customization dialog"
 msgid "Miscellaneous"
 msgstr "其他界面选项"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:83
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:70
 msgctxt "Item category in toolbar customization dialog"
 msgid "Navigation"
 msgstr "导航栏"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:84
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:71
 msgctxt "Item category in toolbar customization dialog"
 msgid "Selection"
 msgstr "选择"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:85
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:72
 msgctxt "Item category in toolbar customization dialog"
 msgid "Tools"
 msgstr "工具"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:86
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:73
 msgctxt "Item category in toolbar customization dialog"
 msgid "Separators"
 msgstr "分隔符"
 
-#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:87
+#: ../src/core/gui/dialog/toolbarCustomize/ToolbarCustomizeDialog.cpp:74
 msgctxt "Item category in toolbar customization dialog"
 msgid "Plugins"
 msgstr "插件"
 
 #: ../src/core/gui/menus/menubar/Menubar.cpp:54
+#, c++-format
 msgid "Error loading menubar XML file (try to load \"{1}\")"
 msgstr "加载菜单栏 XML 文件时出错（尝试加载“{1}”）"
 
@@ -1394,34 +1487,34 @@ msgstr "应用到所有页面"
 msgid "Plugin Manager"
 msgstr "插件管理器"
 
-#: ../src/core/gui/menus/menubar/PluginsSubmenu.cpp:32
+#: ../src/core/gui/menus/menubar/PluginsSubmenu.cpp:34
 msgid "Plugin"
 msgstr "插件"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:61
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:68
 msgctxt "The selected document will be removed from the recent files list"
 msgid "Dismiss"
 msgstr "移除文档"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:100
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:108
 msgid "No recent files"
 msgstr "没有最近打开的文件"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:110
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:118
 msgid "Clear list"
 msgstr "清除列表"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:182
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:190
 msgctxt "In the submenu for removing recent documents, this will display on top of the list xournal++ files to separate them from PDF files"
 msgid "Xournal++ Files"
 msgstr "Xournal++ 文件"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:191
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:199
 msgctxt "In the submenu for removing recent documents, this will display on top of the list PDF files to separate them from xournal++ files"
 msgid "PDF Files"
 msgstr "PDF 文件"
 
-#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:198
+#: ../src/core/gui/menus/menubar/RecentDocumentsSubmenu.cpp:206
 msgctxt "This opens a submenu of the recent files list, and clicking on individual entries in this submenu will remove it from the recent files list"
 msgid "Dismiss a single document"
 msgstr "单独移除文档"
@@ -1466,288 +1559,326 @@ msgstr "笔划识别"
 msgid "Drawing Type Combo"
 msgstr "绘制类型组合"
 
-#: ../src/core/gui/toolbarMenubar/FontButton.cpp:74
+#: ../src/core/gui/toolbarMenubar/FontButton.cpp:82
 msgid "Font"
 msgstr "字体"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:69
+#: ../src/core/gui/toolbarMenubar/SeparatorItem.cpp:16
+msgid "Separator"
+msgstr "分割线"
+
+#: ../src/core/gui/toolbarMenubar/SpacerItem.cpp:19
+msgid "Spacer"
+msgstr "间隔"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:71
+#, c++-format
 msgid "Could not parse general toolbar.ini file: {1}\n"
 "No Toolbars will be available"
 msgstr "未能解析一般文件toolbar.ini: {1}\n"
 "工具条将不可用"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:78
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:80
+#, c++-format
 msgid "Could not parse custom toolbar.ini file: {1}\n"
 "Toolbars will not be available"
 msgstr "未能解析配置文件toolbar.ini: {1}\n"
 "工具条将不可用"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:289
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:280
 msgid "New Xournal"
 msgstr "新建日记"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:292
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:283
 msgid "Export as PDF"
 msgstr "导出为 PDF"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:284
 msgid "Print"
 msgstr "打印"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:302
-#: ../src/core/undo/UndoRedoHandler.cpp:179
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:293
+#: ../src/core/undo/UndoRedoHandler.cpp:196
 msgid "Undo"
 msgstr "撤销"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:305
-#: ../src/core/undo/UndoRedoHandler.cpp:191
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:296
+#: ../src/core/undo/UndoRedoHandler.cpp:208
 msgid "Redo"
 msgstr "重复"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:299
 msgid "Cut"
 msgstr "剪切"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:300
 msgid "Copy"
 msgstr "拷贝"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:310
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:301
 #: ../src/core/undo/AddUndoAction.cpp:72
 msgid "Paste"
 msgstr "粘贴"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:312
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:303
 msgid "Search"
 msgstr "搜索"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:314
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:305
 #: ../src/core/undo/DeleteUndoAction.cpp:74
 msgid "Delete"
 msgstr "删除"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:308
 msgid "Rotation Snapping"
 msgstr "旋转吸附"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:318
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:309
 msgid "Grid Snapping"
 msgstr "网格吸附"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:326
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:317
 msgid "Paired pages"
 msgstr "双页模式"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:319
 msgid "Presentation mode"
 msgstr "演讲模式"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:329
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:320
 msgid "Toggle fullscreen"
 msgstr "全屏"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:330
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:321
 msgid "Toggle sidebar"
 msgstr "切换侧边栏"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:332
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:323
 msgid "Manage Toolbars"
 msgstr "管理工具栏"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:334
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:325
 msgid "Customize Toolbars"
 msgstr "自定义工具栏"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:336
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:327
 msgid "Zoom out"
 msgstr "缩小"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:328
 msgid "Zoom in"
 msgstr "放大"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:338
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:329
 msgid "Zoom fit to screen"
 msgstr "适合屏幕"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:330
 msgid "Zoom to 100%"
 msgstr "原始尺寸"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:346
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:337
 msgid "Go to first page"
 msgstr "首页"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:459
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:338
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:462
 msgid "Back"
 msgstr "后退"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:339
+msgid "Jump back"
+msgstr "向后跳转"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:340
 msgid "Go to page"
 msgstr "跳转到页面"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:342
+msgid "Jump forward"
+msgstr "向前跳转"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:343
 msgid "Next"
 msgstr "下一个"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:350
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:344
 msgid "Go to last page"
 msgstr "末页"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:353
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:347
 msgid "Go to previous layer"
 msgstr "跳至上一层"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:354
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:348
 msgid "Go to next layer"
 msgstr "跳至下一层"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:355
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:349
 msgid "Go to top layer"
 msgstr "跳至顶部层"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:352
 msgid "Next annotated page"
 msgstr "下一个标注页面"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:364
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:358
 msgid "Insert page"
 msgstr "插入页面"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:366
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:360
 msgid "Delete current page"
 msgstr "删除当前页"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:374
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:383
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:391
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:368
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
 msgid "standard"
 msgstr "标准"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:375
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:393
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:369
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:387
 msgid "dashed"
 msgstr "横虚线"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:376
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:395
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:370
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:389
 msgid "dash-/ dotted"
 msgstr "点划线"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:377
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:397
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:371
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:391
 msgid "dotted"
 msgstr "点虚线"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:384
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:378
 msgid "whiteout"
 msgstr "涂白"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:385
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:379
 msgid "delete stroke"
 msgstr "删除笔划"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:398
+msgid "Add/Edit Link"
+msgstr "添加/编辑链接"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:400
 msgid "Add/Edit TeX"
 msgstr "插入/编辑TeX"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:402
 msgid "Default Tool"
 msgstr "默认工具"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:408
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:404
 #: ../src/core/gui/toolbarMenubar/ToolPdfCombocontrol.cpp:14
 msgid "Select Linear PDF Text"
 msgstr "选择线性 PDF 文本"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:410
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:406
 msgid "Select PDF Text in Rectangle"
 msgstr "在矩形中选择 PDF 文本"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:412
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:408
 msgid "Setsquare"
 msgstr "三角板"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:413
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:409
 msgid "Compass"
 msgstr "圆规"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:412
 msgid "Toggle Touch Drawing"
 msgstr "切换到触摸板的绘画输入"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:432
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:428
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:13
 msgid "Select Region"
 msgstr "选择区域"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:434
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:430
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:12
 msgid "Select Rectangle"
 msgstr "选择矩形"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:437
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:433
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:16
 msgid "Select Multi-Layer Region"
 msgstr "选择多层区域"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:440
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:436
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:14
 msgid "Select Multi-Layer Rectangle"
 msgstr "选择多层矩形"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:442
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:438
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:18
 msgid "Select Object"
 msgstr "选择对象"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:444
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:440
 msgid "Vertical Space"
 msgstr "垂直间距"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:442
 #: ../src/core/gui/toolbarMenubar/ToolSelectCombocontrol.cpp:19
 msgid "Play Object"
 msgstr "播放对象"
 
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:446
+msgid "Justify text"
+msgstr "对齐文本"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:448
+msgid "Align text to the left"
+msgstr "文本左对齐"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:450
+msgid "Center text"
+msgstr "文本居中"
+
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:452
+msgid "Align text to the right"
+msgstr "文本右对齐"
+
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:455
 msgid "Record Audio / Stop Recording"
 msgstr "录制音频/停止录制"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:454
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:457
 msgid "Pause / Play"
 msgstr "暂停/播放"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:455
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:458
 msgid "Stop"
 msgstr "停止"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:457
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:460
 msgid "Forward"
 msgstr "下一步"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:493
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:496
 msgid "Laser pointer"
 msgstr "激光笔"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:499
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:502
 msgid "Fill"
 msgstr "填充"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:500
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
 msgid "Fill Opacity"
 msgstr "填充不透明度"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:503
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:506
 msgid "Very Fine"
 msgstr "极细"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:504
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:507
 msgid "Fine"
 msgstr "细"
 
-#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:509
+#: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:512
 msgid "Very Thick"
 msgstr "非常粗"
 
@@ -1780,15 +1911,18 @@ msgid "Page"
 msgstr "页面"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:82
+#, c++-format
 msgctxt "Page {pagenumber} \"of {pagecount}\""
 msgid " of {1}"
 msgstr " 页，共{1} 页"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:85
+#, c++-format
 msgid "PDF Page {1}"
 msgstr "PDF页码{1}"
 
 #: ../src/core/gui/toolbarMenubar/ToolPageSpinner.cpp:87
+#, c++-format
 msgid "PDF {1}"
 msgstr "PDF {1}"
 
@@ -1872,24 +2006,25 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "拷贝"
 
-#: ../src/core/model/Document.cpp:330 ../src/core/model/Document.cpp:339
-#: ../src/core/model/Document.cpp:342
+#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
+#: ../src/core/model/Document.cpp:343
+#, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "文档未加载！({1}), {2}"
 
-#: ../src/core/model/Image.cpp:161 ../src/core/model/Image.cpp:171
+#: ../src/core/model/Image.cpp:141 ../src/core/model/Image.cpp:151
 msgid "Error: "
 msgstr "错误："
 
-#: ../src/core/model/Image.cpp:165 ../src/core/model/Image.cpp:175
+#: ../src/core/model/Image.cpp:145 ../src/core/model/Image.cpp:155
 msgid "Unrecoverable error"
 msgstr "不可恢复的错误"
 
-#: ../src/core/model/Image.cpp:171 ../src/core/model/Image.cpp:175
+#: ../src/core/model/Image.cpp:151 ../src/core/model/Image.cpp:155
 msgid "Failed to close image stream"
 msgstr "无法关闭图片流"
 
-#: ../src/core/model/XojPage.cpp:173
+#: ../src/core/model/XojPage.cpp:176
 msgid "Background"
 msgstr "背景"
 
@@ -1910,6 +2045,7 @@ msgid "PDF page number is out of range"
 msgstr "PDF 页码超出范围"
 
 #: ../src/core/pdf/base/PdfExportBackend.cpp:21
+#, c++-format
 msgid "Unknown pdf backend: {1}. Available backends are: {2}. Using default backend."
 msgstr "未知的 pdf后端： {1}. 可用的后端是： {2}. 使用默认后端。"
 
@@ -1956,7 +2092,12 @@ msgstr "latex"
 msgid "text"
 msgstr "文本"
 
-#: ../src/core/undo/ColorUndoAction.cpp:97
+#: ../src/core/undo/AddUndoAction.cpp:100
+#: ../src/core/undo/DeleteUndoAction.cpp:102
+msgid "link"
+msgstr "链接"
+
+#: ../src/core/undo/ColorUndoAction.cpp:81
 msgid "Change color"
 msgstr "改变颜色"
 
@@ -1964,11 +2105,11 @@ msgstr "改变颜色"
 msgid "Emergency saved document"
 msgstr "紧急保存的文档"
 
-#: ../src/core/undo/FillUndoAction.cpp:88
+#: ../src/core/undo/FillUndoAction.cpp:86
 msgid "Change stroke fill"
 msgstr "更改笔划填充样式"
 
-#: ../src/core/undo/FontUndoAction.cpp:118
+#: ../src/core/undo/FontUndoAction.cpp:90
 msgid "Change font"
 msgstr "改变字体"
 
@@ -2004,7 +2145,7 @@ msgstr "插入元素"
 msgid "Rename layer"
 msgstr "重命名图层"
 
-#: ../src/core/undo/LineStyleUndoAction.cpp:86
+#: ../src/core/undo/LineStyleUndoAction.cpp:70
 msgid "Change line style"
 msgstr "更改线条样式"
 
@@ -2040,7 +2181,7 @@ msgstr "删除层"
 msgid "Rotation"
 msgstr "旋转"
 
-#: ../src/core/undo/ScaleUndoAction.cpp:62
+#: ../src/core/undo/ScaleUndoAction.cpp:60
 msgid "Scale"
 msgstr "缩放"
 
@@ -2060,23 +2201,25 @@ msgstr "向后移动页面"
 msgid "Edit text"
 msgstr "编辑文本"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:114
+#: ../src/core/undo/UndoRedoHandler.cpp:117
+#, c++-format
 msgid "Could not undo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "未能撤销操作\"{1}\"\n"
 "有错误发生***请提交一个错误报告***"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:140
+#: ../src/core/undo/UndoRedoHandler.cpp:141
+#, c++-format
 msgid "Could not redo \"{1}\"\n"
 "Something went wrong… Please write a bug report…"
 msgstr "未能重复操作\"{1}\"\n"
 "有错误发生***请提交一个错误报告***"
 
-#: ../src/core/undo/UndoRedoHandler.cpp:174
+#: ../src/core/undo/UndoRedoHandler.cpp:191
 msgid "Undo: "
 msgstr "撤销："
 
-#: ../src/core/undo/UndoRedoHandler.cpp:186
+#: ../src/core/undo/UndoRedoHandler.cpp:203
 msgid "Redo: "
 msgstr "重复："
 
@@ -2096,51 +2239,76 @@ msgstr "ElementRange::parse()：间隔必须按增加顺序排列。"
 msgid "ElementRange::parse(): element indices start with 1"
 msgstr "ElementRange::parse(): 元素索引以1开始"
 
-#: ../src/util/OutputStream.cpp:27
+#: ../src/util/GzInputStream.cpp:48
+#, c++-format
+msgid "Error opening file \"{1}\":\n"
+"{2}"
+msgstr "打开文件“{1}”时出错：\n"
+"{2}"
+
+#: ../src/util/GzInputStream.cpp:62 ../src/util/ZipInputStream.cpp:52
+#, c++-format
+msgid "Error occurred while closing file\n"
+"Error code {1}"
+msgstr "关闭文件时发生错误\n"
+"错误代码 {1}"
+
+#: ../src/util/OutputStream.cpp:30
+#, c++-format
 msgid "Error opening file: \"{1}\""
 msgstr "打开文件\"{1}\"出错"
 
-#: ../src/util/OutputStream.cpp:48
+#: ../src/util/OutputStream.cpp:51
+#, c++-format
 msgid "Error writing data to file: \"{1}\""
 msgstr "将数据写入文件时出错：\"{1}\""
 
-#: ../src/util/OutputStream.cpp:49
+#: ../src/util/OutputStream.cpp:52
+#, c++-format
 msgid "Error code {1}. Message:"
 msgstr "错误代码 {1}。信息："
 
-#: ../src/util/OutputStream.cpp:69
+#: ../src/util/OutputStream.cpp:72
+#, c++-format
 msgid "Error occurred while closing file: \"{1}\""
 msgstr "关闭文件时出错：“{1}”"
 
-#: ../src/util/OutputStream.cpp:70
+#: ../src/util/OutputStream.cpp:73
+#, c++-format
 msgid "Error code {1}"
 msgstr "错误代码 {1}"
 
-#: ../src/util/PathUtil.cpp:125
+#: ../src/util/PathUtil.cpp:124
+#, c++-format
 msgid "Could not open file: {1}"
 msgstr "无法打开文件：{1}"
 
-#: ../src/util/PathUtil.cpp:132
+#: ../src/util/PathUtil.cpp:131
+#, c++-format
 msgid "Error reading \"{1}\":\n"
 "{2}"
 msgstr "读取“{1}”时出错：\n"
 "{2}"
 
-#: ../src/util/PathUtil.cpp:409
+#: ../src/util/PathUtil.cpp:449
+#, c++-format
 msgid "xournalpp-{1}"
 msgstr "xournalpp-{1}"
 
-#: ../src/util/PathUtil.cpp:418
+#: ../src/util/PathUtil.cpp:458
+#, c++-format
 msgid "Could not create folder: {1}\n"
 "Failed with error: {2}"
 msgstr "无法创建文件夹:{1}\n"
 "因为如下错误导致失败:{2}"
 
-#: ../src/util/Util.cpp:76
+#: ../src/util/Util.cpp:66
+#, c++-format
 msgid "Error {1} executing system command: {2}"
 msgstr "错误 {1} 执行系统命令: {2}"
 
 #: ../src/util/XojMsgBox.cpp:186
+#, c++-format
 msgid "The file {1} already exists! Do you want to replace it?"
 msgstr "文件：{1} 已存在！是否要替换它？"
 
@@ -2153,9 +2321,17 @@ msgid "Replace"
 msgstr "替换"
 
 #: ../src/util/XojMsgBox.cpp:216
+#, c++-format
 msgid "Unable to open the link: {1}\n"
 "{2}"
 msgstr "无法打开链接: {1}\n"
+"{2}"
+
+#: ../src/util/ZipInputStream.cpp:38
+#, c++-format
+msgid "Error opening file \"{1}\" in zip archive:\n"
+"{2}"
+msgstr "打开压缩文件“{1}”时出错：\n"
 "{2}"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:127
@@ -2163,14 +2339,17 @@ msgid "xoj-preview-extractor: call with INPUT.xoj OUTPUT.png"
 msgstr "xoj-preview-extractor: 调用 INPUT.xoj OUTPUT.png"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:140
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" is not .xoj file"
 msgstr "xoj-preview-extractor: \"{1}\" 不是 .xoj 文件"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:144
+#, c++-format
 msgid "xoj-preview-extractor: opening input file \"{1}\" failed"
 msgstr "xoj-preview-extractor: 打开导入文件 \"{1}\" 失败"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:148
+#, c++-format
 msgid "xoj-preview-extractor: file \"{1}\" contains no preview"
 msgstr "xoj-preview-extractor: 文件 \"{1}\" 没有预览"
 
@@ -2179,10 +2358,12 @@ msgid "xoj-preview-extractor: no preview and page found, maybe an invalid file?"
 msgstr "xoj-preview-extractor: 没有预览和页面，可能是无效的文件？"
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:193
+#, c++-format
 msgid "xoj-preview-extractor: could not find icon \"{1}\""
 msgstr "xoj-preview-extractor: 找不到图标 \"{1}\""
 
 #: ../src/xoj-preview-extractor/xournalpp-thumbnailer.cpp:211
+#, c++-format
 msgid "xoj-preview-extractor: opening output file \"{1}\" failed"
 msgstr "xoj-preview-extractor: 打开导出文件 \"{1}\" 失败"
 
@@ -2235,11 +2416,12 @@ msgid "Close"
 msgstr "关闭"
 
 #: ../ui/backgroundSelection.glade:49 ../ui/deviceList.glade:94
-#: ../ui/exportSettings.glade:457 ../ui/extEdTexDialog.glade:168
+#: ../ui/exportSettings.glade:492 ../ui/extEdTexDialog.glade:168
 #: ../ui/goto.glade:108 ../ui/intEdTexDialog.glade:203
-#: ../ui/pageFormat.glade:346 ../ui/pageTemplate.glade:278
-#: ../ui/plugin.glade:114 ../ui/renameLayerDialog.glade:71
-#: ../ui/selectOpacity.glade:134 ../ui/settings.glade:6522
+#: ../ui/linkDialog.glade:275 ../ui/pageFormat.glade:346
+#: ../ui/pageTemplate.glade:278 ../ui/plugin.glade:114
+#: ../ui/renameLayerDialog.glade:71 ../ui/selectOpacity.glade:134
+#: ../ui/settings.glade:6643
 msgid "Ok"
 msgstr "确定"
 
@@ -2288,7 +2470,7 @@ msgstr "<i>将设备类分配给您系统的每个输入设备。 只有当您�
 msgid "Try out your devices in the area below"
 msgstr "在下方的区域测试您的设备"
 
-#: ../ui/deviceTestingArea.glade:70 ../ui/settings.glade:1630
+#: ../ui/deviceTestingArea.glade:70 ../ui/settings.glade:1694
 #: ../ui/settingsDeviceClassConfig.glade:35
 msgid "Mouse"
 msgstr "鼠标"
@@ -2308,68 +2490,78 @@ msgctxt "mouse button"
 msgid "Right"
 msgstr "右键"
 
-#: ../ui/deviceTestingArea.glade:124 ../ui/settings.glade:2170
+#: ../ui/deviceTestingArea.glade:124
+msgctxt "mouse button"
+msgid "4th"
+msgstr "第四"
+
+#: ../ui/deviceTestingArea.glade:138
+msgctxt "mouse button"
+msgid "5th"
+msgstr "第五"
+
+#: ../ui/deviceTestingArea.glade:152 ../ui/settings.glade:2234
 msgid "Stylus"
 msgstr "触控笔"
 
-#: ../ui/deviceTestingArea.glade:136 ../ui/deviceTestingArea.glade:190
+#: ../ui/deviceTestingArea.glade:164 ../ui/deviceTestingArea.glade:218
 msgctxt "the tip of the stylus"
 msgid "Tip"
 msgstr "按下"
 
-#: ../ui/deviceTestingArea.glade:150 ../ui/settings.glade:1987
+#: ../ui/deviceTestingArea.glade:178 ../ui/settings.glade:2051
 msgid "Button 1"
 msgstr "按钮1"
 
-#: ../ui/deviceTestingArea.glade:164 ../ui/settings.glade:2019
+#: ../ui/deviceTestingArea.glade:192 ../ui/settings.glade:2083
 msgid "Button 2"
 msgstr "按钮 2"
 
-#: ../ui/deviceTestingArea.glade:256 ../ui/settings.glade:2250
-#: ../ui/settings.glade:2838 ../ui/settingsDeviceClassConfig.glade:38
+#: ../ui/deviceTestingArea.glade:284 ../ui/settings.glade:2314
+#: ../ui/settings.glade:2902 ../ui/settingsDeviceClassConfig.glade:38
 msgid "Touchscreen"
 msgstr "触摸屏"
 
-#: ../ui/deviceTestingArea.glade:374
+#: ../ui/deviceTestingArea.glade:402
 msgid "In use"
 msgstr "正在使用"
 
-#: ../ui/deviceTestingArea.glade:388 ../ui/deviceTestingArea.glade:402
+#: ../ui/deviceTestingArea.glade:416 ../ui/deviceTestingArea.glade:430
 msgctxt "stylus hover"
 msgid "Hover"
 msgstr "悬停"
 
-#: ../ui/deviceTestingArea.glade:443
+#: ../ui/deviceTestingArea.glade:471
 msgid "Show logs"
 msgstr "显示日志"
 
-#: ../ui/deviceTestingArea.glade:455
+#: ../ui/deviceTestingArea.glade:483
 msgid "Export debug info"
 msgstr "导出调试信息"
 
-#: ../ui/deviceTestingArea.glade:477
+#: ../ui/deviceTestingArea.glade:505
 msgid "To clear the logs, simply close and reopen the settings dialog"
 msgstr "要清除日志，只需关闭并重新打开首选项"
 
-#: ../ui/deviceTestingArea.glade:491
+#: ../ui/deviceTestingArea.glade:519
 msgid "Select this option if the \"Tip\" sign does not light up when using the stylus and pressing one of its buttons.\n\n"
 "Unselect this option if the \"Tip\" sign is on while the stylus is hovering (but not touching the screen or tablet)."
 msgstr "如果在使用触控笔并按下其中一个按钮时“按下”没有亮起，请选择此选项。\n\n"
 "如果触控笔悬停时“按下”亮起(但不触摸屏幕或触控板)，请取消选择此选项。"
 
-#: ../ui/deviceTestingArea.glade:500
+#: ../ui/deviceTestingArea.glade:528
 msgid "Emulate stylus tip contact on button press"
 msgstr "使用按钮模拟触控笔按下"
 
-#: ../ui/deviceTestingArea.glade:547
+#: ../ui/deviceTestingArea.glade:575
 msgid "<i>Change the device class below if your device is not correctly recognized (e.g. your active stylus shows up as touchscreen)</i>"
 msgstr "<i>如果您的设备无法正确识别，请更改下面的设备类别(例如您的活动样式显示为触摸屏)</i>"
 
-#: ../ui/deviceTestingArea.glade:568
+#: ../ui/deviceTestingArea.glade:596
 msgid "Last device used:"
 msgstr "最后使用的设备："
 
-#: ../ui/deviceTestingArea.glade:588
+#: ../ui/deviceTestingArea.glade:616
 msgid "Show all known devices"
 msgstr "显示所有已知设备"
 
@@ -2386,7 +2578,7 @@ msgid "Height"
 msgstr "高度"
 
 #: ../ui/exportSettings.glade:53 ../ui/settings.glade:260
-#: ../ui/settings.glade:277 ../ui/settings.glade:3737
+#: ../ui/settings.glade:277 ../ui/settings.glade:3816
 msgid "None"
 msgstr "无"
 
@@ -2449,6 +2641,10 @@ msgstr "启用时，每个页面的图层将被逐一添加，由此产生的 PD
 msgid "Backend"
 msgstr "后端"
 
+#: ../ui/exportSettings.glade:426
+msgid "Export format"
+msgstr "导出格式"
+
 #: ../ui/extEdTexDialog.glade:23 ../ui/intEdTexDialog.glade:18
 msgid "Insert Latex"
 msgstr "插入LaTeX"
@@ -2481,129 +2677,161 @@ msgstr "TeX 源码"
 msgid "Command Output"
 msgstr "命令行输出"
 
-#: ../ui/latexSettings.glade:36
+#: ../ui/latexSettings.glade:30
 msgid "Always check LaTeX dependencies before running"
 msgstr "运行前总是检查 LaTeX 依赖关系"
 
-#: ../ui/latexSettings.glade:40
+#: ../ui/latexSettings.glade:34
 msgid "If enabled, check that required LaTeX packages are installed and that the LaTeX commands are available before running the LaTeX tool."
 msgstr "启用时，请检查是否安装了所需的 LaTeX 软件包以及运行 LaTeX 工具之前检查 LaTeX 命令是否可以使用。"
 
-#: ../ui/latexSettings.glade:48
+#: ../ui/latexSettings.glade:42
 msgid "General LaTeX tool settings"
 msgstr "常规 LaTeX 工具设置"
 
-#: ../ui/latexSettings.glade:76
+#: ../ui/latexSettings.glade:70
 msgid "Default LaTeX Text"
 msgstr "默认 LaTeX 文本"
 
-#: ../ui/latexSettings.glade:105
+#: ../ui/latexSettings.glade:99
 msgid "The LaTeX file to use as a template for the LaTeX tool."
 msgstr "以 LaTeX 文件作为 LaTeX 工具的模板。"
 
-#: ../ui/latexSettings.glade:107
+#: ../ui/latexSettings.glade:101
 msgid "Global template file path"
 msgstr "全局模板文件路径"
 
-#: ../ui/latexSettings.glade:119
+#: ../ui/latexSettings.glade:113
 msgid "The following strings will be substituted in the global template file when running the LaTeX tool:"
 msgstr "当运行 LaTeX 工具时，以下字符串将在全局模板文件中被替换："
 
-#: ../ui/latexSettings.glade:133
+#: ../ui/latexSettings.glade:127
 msgid "%%XPP_TOOL_INPUT%%"
 msgstr "%%XPP_TOOL_INPUT%%"
 
-#: ../ui/latexSettings.glade:145
+#: ../ui/latexSettings.glade:139
 msgid "The math mode formula typed in the LaTeX tool."
 msgstr "在 LaTeX 工具中键入的数学模式公式。"
 
-#: ../ui/latexSettings.glade:158
-msgid "Choose a global LaTeX template file"
-msgstr "选择LaTex全局模板文件"
-
-#: ../ui/latexSettings.glade:170
+#: ../ui/latexSettings.glade:162
 msgid "%%XPP_TEXT_COLOR%%"
 msgstr "%%XPP_TEXT_COLOR%%"
 
-#: ../ui/latexSettings.glade:182
+#: ../ui/latexSettings.glade:174
 msgid "The current color of the Text Tool, in hex RGB format."
 msgstr "文本工具的当前颜色，为十六进制RGB格式。"
 
-#: ../ui/latexSettings.glade:195
+#: ../ui/latexSettings.glade:186
+msgid "%%XPP_VARNAME%%"
+msgstr "%%XPP_VARNAME%%"
+
+#: ../ui/latexSettings.glade:198
+msgid "Any custom variable defined with a %xpp:varname=value directive in the formula input."
+msgstr "在公式输入中使用 %xpp:varname=value 指令定义的任何自定义变量。"
+
+#: ../ui/latexSettings.glade:211
 msgid "Template file settings"
 msgstr "模板文件设置"
 
-#: ../ui/latexSettings.glade:224
+#: ../ui/latexSettings.glade:240
 msgid "LaTeX generation command"
 msgstr "LaTeX 生成命令"
 
-#: ../ui/latexSettings.glade:245
+#: ../ui/latexSettings.glade:261
 msgid "Test configuration"
 msgstr "测试配置"
 
-#: ../ui/latexSettings.glade:249
+#: ../ui/latexSettings.glade:265
 msgid "Test if the current configuration is valid by running the LaTeX generation command on the global template file with a test formula."
 msgstr "通过使用测试公式在全局模板文件上运行LaTeX生成命令，以测试当前配置是否有效。"
 
-#: ../ui/latexSettings.glade:265
+#: ../ui/latexSettings.glade:281
 msgid "LaTeX executable settings"
 msgstr "LaTeX 可执行文件设置"
 
-#: ../ui/latexSettings.glade:340
+#: ../ui/latexSettings.glade:356
 msgid "Line numbers"
 msgstr "行号"
 
-#: ../ui/latexSettings.glade:354
+#: ../ui/latexSettings.glade:370
 msgid "Auto-indent"
 msgstr "自动缩进"
 
-#: ../ui/latexSettings.glade:368
+#: ../ui/latexSettings.glade:384
 msgid "Syntax highlighting"
 msgstr "语法高亮"
 
-#: ../ui/latexSettings.glade:400
+#: ../ui/latexSettings.glade:416
 msgid "Wrap text"
 msgstr "自动换行"
 
-#: ../ui/latexSettings.glade:434
+#: ../ui/latexSettings.glade:450
 msgid "Use font from system theme."
 msgstr "使用系统主题字体。"
 
-#: ../ui/latexSettings.glade:454
+#: ../ui/latexSettings.glade:470
 msgid "Font: "
 msgstr "字体： "
 
-#: ../ui/latexSettings.glade:469
+#: ../ui/latexSettings.glade:485
 msgid "Pick the Editor's Font"
 msgstr "选择编辑器字体"
 
-#: ../ui/latexSettings.glade:516
+#: ../ui/latexSettings.glade:532
 msgid "You can optionally use an external editor program instead of the built-in editor. If you enable the option below, the provided editor command (defaulting to $EDITOR) will start with a popup that only shows a preview and potential error message instead of the normal one with a built-in editor. The environment variable XPP_TEXT_COLOR is set to the current Text Tool color in hex RGB format."
 msgstr "你也可以选择使用外部编辑器程序，而不是内置编辑器。如果你启用下面的选项，所提供的编辑器命令（默认是 $EDITOR）会以一个弹出窗口启动，这个窗口只会显示预览和可能的错误信息，而不是正常情况下带有内置编辑器的窗口。环境变量 XPP_TEXT_COLOR 会被设置为当前文本工具的颜色（以十六进制 RGB 格式表示）。"
 
-#: ../ui/latexSettings.glade:532
+#: ../ui/latexSettings.glade:548
 msgid "Use external Editor"
 msgstr "使用外部编辑器"
 
-#: ../ui/latexSettings.glade:549
+#: ../ui/latexSettings.glade:565
 msgid "Editor command"
 msgstr "编辑器指令"
 
-#: ../ui/latexSettings.glade:574
+#: ../ui/latexSettings.glade:590
 msgid "Extension of temporary file"
 msgstr "扩展临时文件"
 
-#: ../ui/latexSettings.glade:595
+#: ../ui/latexSettings.glade:611
 msgid "Automatically confirm on editor exit"
 msgstr "编辑器退出时自动确认"
 
-#: ../ui/latexSettings.glade:625
+#: ../ui/latexSettings.glade:641
 msgid "External Editor (Expert user only)"
 msgstr "外部编辑器 (仅限专业用户)"
 
-#: ../ui/latexSettings.glade:641
+#: ../ui/latexSettings.glade:657
 msgid "Editor settings"
 msgstr "编辑器设置"
+
+#: ../ui/linkDialog.glade:63
+msgid "Text:"
+msgstr "文本："
+
+#: ../ui/linkDialog.glade:181
+msgid "URL:"
+msgstr "URL："
+
+#: ../ui/linkDialog.glade:200
+msgid "http://"
+msgstr "http://"
+
+#: ../ui/linkDialog.glade:201
+msgid "https://"
+msgstr "https://"
+
+#: ../ui/linkDialog.glade:202
+msgid "mailto:"
+msgstr "mailto:"
+
+#: ../ui/linkDialog.glade:203
+msgid "file://"
+msgstr "file://"
+
+#: ../ui/linkDialog.glade:204
+msgid "<custom>"
+msgstr "<自定义>"
 
 #: ../ui/main.glade:31
 msgid " = Floating Toolbox (experimental) ="
@@ -2731,19 +2959,19 @@ msgstr "插件"
 msgid "Plugin changes are only applied after Xournal++ is restarted"
 msgstr "插件改变仅在Xournal++重启后应用"
 
-#: ../ui/pluginEntry.glade:51
+#: ../ui/pluginEntry.glade:59
 msgid "Author: "
 msgstr "作者: "
 
-#: ../ui/pluginEntry.glade:88
+#: ../ui/pluginEntry.glade:97
 msgid "Path: "
 msgstr "路径："
 
-#: ../ui/pluginEntry.glade:124
+#: ../ui/pluginEntry.glade:134
 msgid "Version: "
 msgstr "版本："
 
-#: ../ui/pluginEntry.glade:159
+#: ../ui/pluginEntry.glade:170
 msgid "enabled,"
 msgstr "启用，"
 
@@ -3094,608 +3322,628 @@ msgstr "鼠标中键"
 msgid "Right Mouse Button"
 msgstr "鼠标右键"
 
-#: ../ui/settings.glade:1599
+#: ../ui/settings.glade:1615
+msgid "4th Mouse Button"
+msgstr "第四个鼠标按键"
+
+#: ../ui/settings.glade:1647
+msgid "5th Mouse Button"
+msgstr "第五个鼠标按键"
+
+#: ../ui/settings.glade:1663
 msgid "Mouse Buttons"
 msgstr "鼠标按钮"
 
-#: ../ui/settings.glade:1677
+#: ../ui/settings.glade:1741
 msgid "<i>Pressure Sensitivity allows you to draw lines with different widths, depending on how much pressure you apply to the pen. If your tablet does not support this feature this setting has no effect.</i>"
 msgstr "<i>压感允许您根据笔压力的大小，绘制不同宽度的线条，如果您的平板不支持此功能，这个设置将没有效果。</i>"
 
-#: ../ui/settings.glade:1691
+#: ../ui/settings.glade:1755
 msgid "Enable Pressure Sensitivity"
 msgstr "启用压感"
 
-#: ../ui/settings.glade:1721
+#: ../ui/settings.glade:1785
 msgid "<i>Some devices report unexpectedly small or large pressures. This can be fixed by setting a minimum pressure or scaling the pressure reported by the device.</i>"
 msgstr "<i>某些设备压力过小或过大，可以通过设置更大或更小的压力反馈修复。</i>"
 
-#: ../ui/settings.glade:1743
+#: ../ui/settings.glade:1807
 msgid "Minimum Pressure:"
 msgstr "最小压力："
 
-#: ../ui/settings.glade:1754
+#: ../ui/settings.glade:1818
 msgid "Pressure Multiplier: "
 msgstr "压力增量： "
 
-#: ../ui/settings.glade:1813
+#: ../ui/settings.glade:1877
 msgid "Sensitivity Scale"
 msgstr "压感设置"
 
-#: ../ui/settings.glade:1829
+#: ../ui/settings.glade:1893
 msgid "Pressure Sensitivity"
 msgstr "压感"
 
-#: ../ui/settings.glade:1853
+#: ../ui/settings.glade:1917
 msgid "<i>With some setup, pen strokes have artifacts at their beginning. This can be avoided by ignoring the first few events/stroke-points when the pen touches the screen.</i>"
 msgstr "<i>因为某些设置，笔触在开始时会出现伪影， 通过忽略笔触摸屏幕时的前几个事件/笔触点，可以避免这种情况。</i>"
 
-#: ../ui/settings.glade:1871
+#: ../ui/settings.glade:1935
 msgid "Ignore the first"
 msgstr "忽略第"
 
-#: ../ui/settings.glade:1889
+#: ../ui/settings.glade:1953
 msgid "1"
 msgstr "1"
 
-#: ../ui/settings.glade:1905
+#: ../ui/settings.glade:1969
 msgid "events"
 msgstr "事件"
 
-#: ../ui/settings.glade:1926
+#: ../ui/settings.glade:1990
 msgid "Artifact workaround"
 msgstr "手工痕迹处理"
 
-#: ../ui/settings.glade:1953
+#: ../ui/settings.glade:2017
 msgid "<i>Specify the tools that will be selected if a button of the stylus is pressed or the eraser is used. After releasing the button, the previous tool will be selected.</i>"
 msgstr "<i>指定当笔上的按钮被按下或使用橡皮时被选中的工具。释放按钮后则会选中之前的工具</i>"
 
-#: ../ui/settings.glade:2067
+#: ../ui/settings.glade:2131
 msgid "Stylus Buttons"
 msgstr "触控笔按钮"
 
-#: ../ui/settings.glade:2099
+#: ../ui/settings.glade:2163
 msgid "Stylus-based eraser is visible"
 msgstr "触控笔橡皮擦可见"
 
-#: ../ui/settings.glade:2114
+#: ../ui/settings.glade:2178
 msgctxt "eraser is never visible"
 msgid "Never"
 msgstr "从不"
 
-#: ../ui/settings.glade:2115
+#: ../ui/settings.glade:2179
 msgctxt "eraser is always visible"
 msgid "Always"
 msgstr "总是"
 
-#: ../ui/settings.glade:2116
+#: ../ui/settings.glade:2180
 msgctxt "eraser is only visible when floating"
 msgid "When floating"
 msgstr "当浮云时"
 
-#: ../ui/settings.glade:2117
+#: ../ui/settings.glade:2181
 msgctxt "eraser is only visible when touching the screen"
 msgid "When touching"
 msgstr "当触摸时"
 
-#: ../ui/settings.glade:2139
+#: ../ui/settings.glade:2203
 msgid "Eraser visibility"
 msgstr "橡皮擦可见性"
 
-#: ../ui/settings.glade:2217
+#: ../ui/settings.glade:2281
 msgid "<i>You can configure devices, not identified by GTK as touchscreen, to behave as if they were one.</i>"
 msgstr "<i>您可以手动配置未被GTK识别为触摸屏的设备。</i>"
 
-#: ../ui/settings.glade:2277
+#: ../ui/settings.glade:2341
 msgid "<i>If your hardware does not support hand recognition, Xournal++ can disable your touchscreen when your pen is near the screen.</i>"
 msgstr "<i>如果您的硬件不支持手动识别，Xournal++ 可以在您的笔靠近屏幕时禁用您的触摸屏。</i>"
 
-#: ../ui/settings.glade:2291
+#: ../ui/settings.glade:2355
 msgid "Enable internal Hand Recognition"
 msgstr "启用手势感知"
 
-#: ../ui/settings.glade:2321
+#: ../ui/settings.glade:2385
 msgid "Disabling Method"
 msgstr "禁用方法"
 
-#: ../ui/settings.glade:2332
+#: ../ui/settings.glade:2396
 msgid "Timeout"
 msgstr "超时"
 
-#: ../ui/settings.glade:2346
+#: ../ui/settings.glade:2410
 msgid "Autodetect"
 msgstr "自动检测"
 
-#: ../ui/settings.glade:2375
+#: ../ui/settings.glade:2439
 msgid "s <i>(after which the touchscreen will be reactivated again)</i>"
 msgstr "s <i>(在此之后触摸屏将被重新激活)</i>"
 
-#: ../ui/settings.glade:2420
+#: ../ui/settings.glade:2484
 msgid "<i>Specify commands that are called once Hand Recognition triggers. The commands will be executed in the UI Thread, make sure they are not blocking!</i>"
 msgstr "<i>设定在手势识别模式下触发的指令。这些指令会在UI线程中执行，请确保不会造成阻碍！</i>"
 
-#: ../ui/settings.glade:2443
+#: ../ui/settings.glade:2507
 msgid "Enable"
 msgstr "启用"
 
-#: ../ui/settings.glade:2454
+#: ../ui/settings.glade:2518
 msgid "Disable"
 msgstr "禁用"
 
-#: ../ui/settings.glade:2487 ../ui/settings.glade:2500
+#: ../ui/settings.glade:2551 ../ui/settings.glade:2564
 msgid "Test"
 msgstr "测试"
 
-#: ../ui/settings.glade:2533
+#: ../ui/settings.glade:2597
 msgid "Custom Commands (for Method \"Custom\")"
 msgstr "自定义命令(对于\"自定义\"方法)"
 
-#: ../ui/settings.glade:2556
+#: ../ui/settings.glade:2620
 msgid "Hand Recognition"
 msgstr "手势识别"
 
-#: ../ui/settings.glade:2583
+#: ../ui/settings.glade:2647
 msgid "<i>Use pinch gestures to zoom journal pages.</i>"
 msgstr "<i>使用缩放手势来缩放日记页。</i>"
 
-#: ../ui/settings.glade:2597
+#: ../ui/settings.glade:2661
 msgid "Enable zoom gestures (requires restart)"
 msgstr "启用手势缩放(需要重启)"
 
-#: ../ui/settings.glade:2615
+#: ../ui/settings.glade:2679
 msgid "When drawing with touch, two-finger gestures intended to pan the view can instead cause it to zoom, causing performance issues.\n"
 "This setting can make it easier to draw with touch."
 msgstr "通过触摸绘图时，用于平移视图的两指手势可能会导致视图缩放，从而导致性能问题。\n"
 "此设置可以使触摸绘图更加容易。"
 
-#: ../ui/settings.glade:2621
+#: ../ui/settings.glade:2685
 msgid "Start zooming after a distance "
 msgstr "开始缩放当距离为 "
 
-#: ../ui/settings.glade:2633
+#: ../ui/settings.glade:2697
 msgid "1.0"
 msgstr "1.0"
 
-#: ../ui/settings.glade:2648
+#: ../ui/settings.glade:2712
 msgid "% greater than the initial distance between the two touches."
 msgstr "%大于两次触碰之间的初始距离。"
 
-#: ../ui/settings.glade:2686
+#: ../ui/settings.glade:2750
 msgid "Zoom Gestures"
 msgstr "缩放手势"
 
-#: ../ui/settings.glade:2713
+#: ../ui/settings.glade:2777
 msgid "<i>Use the touchscreen like a multi-touch-aware pen.</i>"
 msgstr "<i>像使用多点触控笔一样使用触摸屏。</i>"
 
-#: ../ui/settings.glade:2727
+#: ../ui/settings.glade:2791
 msgid "Enable touch drawing"
 msgstr "允许触摸板的绘画输入"
 
-#: ../ui/settings.glade:2732
+#: ../ui/settings.glade:2796
 msgid "Use two fingers to pan/zoom and one finger to use the selected tool."
 msgstr "使用双指缩放，单指操作选定工具。"
 
-#: ../ui/settings.glade:2747
+#: ../ui/settings.glade:2811
 msgid "Touch Drawing"
 msgstr "触摸板绘图"
 
-#: ../ui/settings.glade:2774
+#: ../ui/settings.glade:2838
 msgid "<i>Disabling GTK's built-in touchscreen scrolling can work around scrolling bugs on some platforms. Consider changing this setting if you experience jumps/sudden changes in scroll position when attempting to scroll with a touchscreen.</i>"
 msgstr "<i>禁用 GTK 内置触摸屏滚动可以绕过某些平台上的滚动bug。 如果您用触摸屏滚动时页面位置跳动，请考虑更改此设置。</i>"
 
-#: ../ui/settings.glade:2788
+#: ../ui/settings.glade:2852
 msgid "Disable GTK's built-in inertial scroll functionality (requires restart)."
 msgstr "禁用 GTK 内置的惯性滚动功能。（需要重启）"
 
-#: ../ui/settings.glade:2807
+#: ../ui/settings.glade:2871
 msgid "Touch Scrolling"
 msgstr "触摸滚动"
 
-#: ../ui/settings.glade:2894
+#: ../ui/settings.glade:2958
 msgid "Show Menubar on Startup"
 msgstr "启动时显示菜单栏"
 
-#: ../ui/settings.glade:2912
+#: ../ui/settings.glade:2976
 msgid "<i>Toggle visibility of menubar with F10</i>"
 msgstr "<i>F10切换菜单栏可见性</i>"
 
-#: ../ui/settings.glade:2930
+#: ../ui/settings.glade:2994
 msgid "Show filepath in title bar"
 msgstr "标题栏显示完整路径"
 
-#: ../ui/settings.glade:2945
+#: ../ui/settings.glade:3009
 msgid "Show page number in title bar"
 msgstr "在标题栏中显示页码"
 
-#: ../ui/settings.glade:2985
+#: ../ui/settings.glade:3049
 msgid "Border color for current page and other selections"
 msgstr "当前页面和其他选择的边框颜色"
 
-#: ../ui/settings.glade:2999
+#: ../ui/settings.glade:3063
 msgid "Border color"
 msgstr "边界颜色"
 
-#: ../ui/settings.glade:3012
+#: ../ui/settings.glade:3076
 msgid "Background color between pages"
 msgstr "页面背景颜色"
 
-#: ../ui/settings.glade:3038
+#: ../ui/settings.glade:3102
 msgid "Selection Color (Text, Stroke Selection etc.)"
 msgstr "选择颜色（文字，笔划等）"
 
-#: ../ui/settings.glade:3064
+#: ../ui/settings.glade:3128
 msgid "Active Selection Color (Search Results etc.)"
 msgstr "活动选区颜色(搜索结果等)"
 
-#: ../ui/settings.glade:3086
+#: ../ui/settings.glade:3150
 msgid "Use available Stock Icons (requires restart)"
 msgstr "使用可用的原生图标 (需要重启)"
 
-#: ../ui/settings.glade:3107
+#: ../ui/settings.glade:3171
 msgid "Icon Theme"
 msgstr "图标主题"
 
-#: ../ui/settings.glade:3122
+#: ../ui/settings.glade:3186
 msgid "Color"
 msgstr "颜色"
 
-#: ../ui/settings.glade:3136
+#: ../ui/settings.glade:3200
 msgid "(requires restart)"
 msgstr "(需要重启)"
 
-#: ../ui/settings.glade:3159
+#: ../ui/settings.glade:3223
 msgid "Theme Variant:"
 msgstr "主题"
 
-#: ../ui/settings.glade:3179
+#: ../ui/settings.glade:3243
 msgid "Use system default"
 msgstr "使用系统默认"
 
-#: ../ui/settings.glade:3180
+#: ../ui/settings.glade:3244
 msgid "Force light theme"
 msgstr "强制使用浅色主题"
 
-#: ../ui/settings.glade:3181
+#: ../ui/settings.glade:3245
 msgid "Force dark theme"
 msgstr "强制使用暗色主题"
 
-#: ../ui/settings.glade:3194
+#: ../ui/settings.glade:3258
 msgid "(this may not work, depending on your system theme)"
 msgstr "(这可能无法工作，取决于您的系统主题)"
 
-#: ../ui/settings.glade:3215
+#: ../ui/settings.glade:3275
+msgid "Show shadow behind pages"
+msgstr "显示页面背后的阴影"
+
+#: ../ui/settings.glade:3294
 msgid "Colors"
 msgstr "颜色"
 
-#: ../ui/settings.glade:3231
+#: ../ui/settings.glade:3310
 msgid "Global"
 msgstr "全局"
 
-#: ../ui/settings.glade:3259
+#: ../ui/settings.glade:3338
 msgid "Recolor Drawing Area (might introduce lags when moving selections)"
 msgstr "重新着色绘图区域（移动选择时可能会引入滞后）"
 
-#: ../ui/settings.glade:3264
+#: ../ui/settings.glade:3343
 msgid "Recolors the drawing area so that light regions get the \"Light Color\" and dark regions get the \"Dark Color\". Other colors are interpolated accordingly. Can be use to implement a dark-mode."
 msgstr "重新着色绘图区域，使浅色区域呈现“浅色”，深色区域呈现“深色”。其他颜色则根据颜色深浅进行插值。可用于实现深色模式。"
 
-#: ../ui/settings.glade:3274
+#: ../ui/settings.glade:3353
 msgid "Recolor Previews in the Sidebar"
 msgstr "重新着色侧边栏中的预览"
 
-#: ../ui/settings.glade:3279
+#: ../ui/settings.glade:3358
 msgid "Recolors the previews in the sidebar (Page/Layer Preview) the same way as the drawing area."
 msgstr "将侧边栏（页面/图层预览）中的预览颜色与绘图区域的颜色重新着色。"
 
-#: ../ui/settings.glade:3293
+#: ../ui/settings.glade:3372
 msgid "The color light regions are translated to\n"
 "(use a dark color for a dark-mode)"
 msgstr "浅色区域转换为：\n"
 "（深色模式使用深色）"
 
-#: ../ui/settings.glade:3308
+#: ../ui/settings.glade:3387
 msgid "The color dark regions are translated to\n"
 "(use a light color for dark-mode)"
 msgstr "深色区域的颜色被转换成\n"
 "（深色模式使用浅色）"
 
-#: ../ui/settings.glade:3324
+#: ../ui/settings.glade:3403
 msgid "Dark Color"
 msgstr "深色颜色"
 
-#: ../ui/settings.glade:3338
+#: ../ui/settings.glade:3417
 msgid "Light Color"
 msgstr "浅色颜色"
 
-#: ../ui/settings.glade:3351
+#: ../ui/settings.glade:3430
 msgid "Recoloring (allows theming)"
 msgstr "重新着色（允许主题化）"
 
-#: ../ui/settings.glade:3383
+#: ../ui/settings.glade:3462
 msgid "Cursor icon for pen"
 msgstr "笔的光标图标"
 
-#: ../ui/settings.glade:3398
+#: ../ui/settings.glade:3477
 msgctxt "stylus cursor uses no icon"
 msgid "No icon"
 msgstr "无图标"
 
-#: ../ui/settings.glade:3399
+#: ../ui/settings.glade:3478
 msgctxt "stylus cursor uses a small dot"
 msgid "Small dot icon"
 msgstr "小图标"
 
-#: ../ui/settings.glade:3400
+#: ../ui/settings.glade:3479
 msgctxt "stylus cursor uses a big pen icon"
 msgid "Big pen icon"
 msgstr "粗笔图标"
 
-#: ../ui/settings.glade:3401
+#: ../ui/settings.glade:3480
 msgctxt "stylus cursor uses system cursor"
 msgid "System cursor"
 msgstr "系统光标"
 
-#: ../ui/settings.glade:3426
+#: ../ui/settings.glade:3505
 msgid "Highlight cursor position"
 msgstr "高亮光标位置"
 
-#: ../ui/settings.glade:3431
+#: ../ui/settings.glade:3510
 msgid "Draw a transparent circle around the cursor"
 msgstr "在光标周围绘制透明圆圈"
 
-#: ../ui/settings.glade:3449 ../ui/settings.glade:3592
+#: ../ui/settings.glade:3528 ../ui/settings.glade:3671
 msgid "Choose the color to use for \"Highlight cursor position\""
 msgstr "选择 “高亮光标位置” 所使用的颜色"
 
-#: ../ui/settings.glade:3463
+#: ../ui/settings.glade:3542
 msgid "Circle Color"
 msgstr "圆圈颜色"
 
-#: ../ui/settings.glade:3487 ../ui/settings.glade:3538
-#: ../ui/settings.glade:5030
+#: ../ui/settings.glade:3566 ../ui/settings.glade:3617
+#: ../ui/settings.glade:5153
 msgid "pixels"
 msgstr "像素"
 
-#: ../ui/settings.glade:3515
+#: ../ui/settings.glade:3594
 msgid "Radius"
 msgstr "半径"
 
-#: ../ui/settings.glade:3551
+#: ../ui/settings.glade:3630
 msgid "30"
 msgstr "30"
 
-#: ../ui/settings.glade:3567
+#: ../ui/settings.glade:3646
 msgid "Border Width"
 msgstr "边框厚度"
 
-#: ../ui/settings.glade:3606
+#: ../ui/settings.glade:3685
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: ../ui/settings.glade:3638
+#: ../ui/settings.glade:3717
 msgid "Cursor"
 msgstr "光标"
 
-#: ../ui/settings.glade:3663
+#: ../ui/settings.glade:3742
 msgid "Show sidebar on the right side"
 msgstr "侧边栏右置"
 
-#: ../ui/settings.glade:3678
+#: ../ui/settings.glade:3757
 msgid "Show vertical scrollbar on the left side"
 msgstr "垂直滚动条左置"
 
-#: ../ui/settings.glade:3697
+#: ../ui/settings.glade:3776
 msgid "Left / Right-Handed"
 msgstr "左利手/右利手"
 
-#: ../ui/settings.glade:3722
+#: ../ui/settings.glade:3801
 msgid "Page numbering  "
 msgstr "页码  "
 
-#: ../ui/settings.glade:3738
+#: ../ui/settings.glade:3817
 msgid "Below preview"
 msgstr "预览下方"
 
-#: ../ui/settings.glade:3739
+#: ../ui/settings.glade:3818
 msgid "Circle background"
 msgstr "圆形背景"
 
-#: ../ui/settings.glade:3740
+#: ../ui/settings.glade:3819
 msgid "Square background"
 msgstr "方形背景"
 
-#: ../ui/settings.glade:3760
+#: ../ui/settings.glade:3839
 msgid "Sidebar"
 msgstr "侧边栏"
 
-#: ../ui/settings.glade:3786
+#: ../ui/settings.glade:3865
 msgid "Hide the horizontal scrollbar"
 msgstr "隐藏水平滚动条"
 
-#: ../ui/settings.glade:3801
+#: ../ui/settings.glade:3880
 msgid "Hide the vertical scrollbar"
 msgstr "隐藏垂直滚动条"
 
-#: ../ui/settings.glade:3816
+#: ../ui/settings.glade:3895
 msgid "Disable scrollbar fade out"
 msgstr "禁用滚动条淡出"
 
-#: ../ui/settings.glade:3834
+#: ../ui/settings.glade:3913
 msgid "Scrollbars"
 msgstr "滚动条"
 
-#: ../ui/settings.glade:3888
+#: ../ui/settings.glade:3967
 msgid "When an element is selected and moved past the visible portion of the canvas, pan the screen by an amount equal to this percentage of the visible part of the canvas. "
 msgstr "当一个被选中元素被移出画布的可见部分时， 以这个百分比数值滚动画布。 "
 
-#: ../ui/settings.glade:3890
+#: ../ui/settings.glade:3969
 msgid "Base speed"
 msgstr "基本速度"
 
-#: ../ui/settings.glade:3901
+#: ../ui/settings.glade:3980
 msgid "Multiply the panning speed by up to this amount, based on how much of the selected element is out of view."
 msgstr "根据当前视图外被选中的元素数量将滚动速度翻倍，并以此数值为上限。"
 
-#: ../ui/settings.glade:3903
+#: ../ui/settings.glade:3982
 msgid "Max multiplier"
 msgstr "最大倍数"
 
-#: ../ui/settings.glade:3916
+#: ../ui/settings.glade:3995
 msgid "Selection Edge Panning"
 msgstr "选区边缘平移"
 
-#: ../ui/settings.glade:3941 ../ui/settings.glade:4015
+#: ../ui/settings.glade:4020 ../ui/settings.glade:4094
 #: ../ui/mainmenubar.xml:205
 msgid "Show Menubar"
 msgstr "显示菜单"
 
-#: ../ui/settings.glade:3956 ../ui/settings.glade:4030
+#: ../ui/settings.glade:4035 ../ui/settings.glade:4109
 msgid "Show Toolbar"
 msgstr "显示工具栏"
 
-#: ../ui/settings.glade:3971 ../ui/settings.glade:4060
+#: ../ui/settings.glade:4050 ../ui/settings.glade:4139
 #: ../ui/mainmenubar.xml:210
 msgid "Show Sidebar"
 msgstr "显示侧边栏"
 
-#: ../ui/settings.glade:3990 ../ui/mainmenubar.xml:193
+#: ../ui/settings.glade:4069 ../ui/mainmenubar.xml:193
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: ../ui/settings.glade:4045
+#: ../ui/settings.glade:4124
 msgid "Go Fullscreen"
 msgstr "全屏显示"
 
-#: ../ui/settings.glade:4080
+#: ../ui/settings.glade:4159
 msgid "Select toolbar:"
 msgstr "选择工具条："
 
-#: ../ui/settings.glade:4113
+#: ../ui/settings.glade:4192
 msgid "Presentation Mode"
 msgstr "演示模式"
 
-#: ../ui/settings.glade:4142
+#: ../ui/settings.glade:4221
 msgid "Pre-load pages before"
 msgstr "预加载页面前"
 
-#: ../ui/settings.glade:4154
+#: ../ui/settings.glade:4233
 msgid "Pre-load pages after"
 msgstr "预加载页面后"
 
-#: ../ui/settings.glade:4191
+#: ../ui/settings.glade:4270
 msgid "Clear cached paged while scrolling"
 msgstr "滚动时清除缓存的分页"
 
-#: ../ui/settings.glade:4218
+#: ../ui/settings.glade:4297
 msgid "Performance"
 msgstr "性能"
 
-#: ../ui/settings.glade:4249
+#: ../ui/settings.glade:4328
 msgid "View"
 msgstr "视图"
 
-#: ../ui/settings.glade:4298
+#: ../ui/settings.glade:4377
 msgid "Speed for Ctrl + Scroll"
 msgstr "Ctrl+滚动 的速度"
 
-#: ../ui/settings.glade:4325
+#: ../ui/settings.glade:4404
 msgid "Speed for a Zoomstep"
 msgstr "缩放速度"
 
-#: ../ui/settings.glade:4385
+#: ../ui/settings.glade:4464
 msgid "Zoom Speed"
 msgstr "缩放速度"
 
-#: ../ui/settings.glade:4412
+#: ../ui/settings.glade:4489
+msgid "Force zoom to fit on document load"
+msgstr "加载文档时自动缩放以适应页面"
+
+#: ../ui/settings.glade:4508
+msgid "Default Zoom"
+msgstr "默认缩放"
+
+#: ../ui/settings.glade:4535
 msgid "<i>To make sure on 100% zoom the size of elements is natural.</i>"
 msgstr "<i>为了确保100%放大时的大小和现实相同。</i>"
 
-#: ../ui/settings.glade:4432
+#: ../ui/settings.glade:4555
 msgid "<i>Put a ruler on your screen and move the slider until both rulers match.</i>"
 msgstr "<i>在你的屏幕上放置一个尺子并移动滑动条直到刻度对齐</i>"
 
-#: ../ui/settings.glade:4448
+#: ../ui/settings.glade:4571
 msgid "Automatic"
 msgstr "自动"
 
-#: ../ui/settings.glade:4505
+#: ../ui/settings.glade:4628
 msgid "The unit of the ruler is cm"
 msgstr "标尺的单位是厘米"
 
-#: ../ui/settings.glade:4526
+#: ../ui/settings.glade:4649
 msgid "Display DPI Calibration"
 msgstr "屏幕校准"
 
-#: ../ui/settings.glade:4557
+#: ../ui/settings.glade:4680
 msgid "Zoom"
 msgstr "缩放"
 
-#: ../ui/settings.glade:4606
+#: ../ui/settings.glade:4729
 msgid "<i>If you add additional space beside the pages you can choose the area of the screen you would like to work on.</i>"
 msgstr "<i>如果你在页面旁边添加额外空间，你可以选择你想要继续工作的屏幕区域</i>"
 
-#: ../ui/settings.glade:4729
+#: ../ui/settings.glade:4852
 msgid "Add additional horizontal space"
 msgstr "添加其他水平间距"
 
-#: ../ui/settings.glade:4745
+#: ../ui/settings.glade:4868
 msgid "Add additional vertical space"
 msgstr "添加其他垂直间距"
 
-#: ../ui/settings.glade:4763
+#: ../ui/settings.glade:4886
 msgid "<i>or</i>"
 msgstr "<i>或</i>"
 
-#: ../ui/settings.glade:4775
+#: ../ui/settings.glade:4898
 msgid "Unlimited scrolling"
 msgstr "无限制滚动"
 
-#: ../ui/settings.glade:4799
+#: ../ui/settings.glade:4922
 msgid "<i>The amount is specified in pixels.</i>"
 msgstr "<i>以像素为单位指定数量。</i>"
 
-#: ../ui/settings.glade:4831
+#: ../ui/settings.glade:4954
 msgid "Scrolling outside the page"
 msgstr "在页面外滚动"
 
-#: ../ui/settings.glade:4858
+#: ../ui/settings.glade:4981
 msgid "Offset first page this many pages when <b>Pair Pages</b> enabled"
 msgstr "当启用 <b>双页</b> 显示时，偏移多个页面中的第一页"
 
-#: ../ui/settings.glade:4859
+#: ../ui/settings.glade:4982
 msgid "First Page Offset "
 msgstr "第一页偏移 "
 
-#: ../ui/settings.glade:4872
+#: ../ui/settings.glade:4995
 msgid "Usually 0 or 1"
 msgstr "通常为 0 或 1"
 
-#: ../ui/settings.glade:4891
+#: ../ui/settings.glade:5014
 msgid "Paired Pages"
 msgstr "双页模式"
 
-#: ../ui/settings.glade:4917
+#: ../ui/settings.glade:5040
 msgid "when scrolling to end of last page"
 msgstr "当滚动到最后一页尾部"
 
-#: ../ui/settings.glade:4932
+#: ../ui/settings.glade:5055
 msgid "when drawing on last page"
 msgstr "当在最后一个页面绘制时"
 
-#: ../ui/settings.glade:4947
+#: ../ui/settings.glade:5070
 msgid "disabled"
 msgstr "已禁用"
 
-#: ../ui/settings.glade:4965
+#: ../ui/settings.glade:5088
 msgid "Automatically Add Empty Last Page (excluding PDFs)"
 msgstr "自动添加空白尾页 (不包括PDF)"
 
-#: ../ui/settings.glade:4989
+#: ../ui/settings.glade:5112
 msgid "Enable  with determination radius of "
 msgstr "启用 并将临界半径设为 "
 
-#: ../ui/settings.glade:4994
+#: ../ui/settings.glade:5117
 msgid "Drag LEFT from start point acts like shift key is being held.\n"
 "Drag UP acts as if Control key is being held.\n\n"
 "Determination Radius: Radius at which modifiers will lock in until finished drawing.\n\n"
@@ -3705,171 +3953,171 @@ msgstr "从起点向左拖拽，效果如同按住Shift键。\n"
 "临界半径：达到此半径后，设置会锁定，到笔划结束为止。\n\n"
 "<i>有助于无键盘操作。</i>"
 
-#: ../ui/settings.glade:5044
+#: ../ui/settings.glade:5167
 msgid "Drawing Tools - Set Modifiers by Draw Direction (Experimental)"
 msgstr "绘图工具 - 依据笔划方向调整设置【实验性】"
 
-#: ../ui/settings.glade:5061
+#: ../ui/settings.glade:5184
 msgid "Preserve line width"
 msgstr "保留线宽"
 
-#: ../ui/settings.glade:5066
+#: ../ui/settings.glade:5189
 msgid "After resizing a selection, the line width of all strokes will be the same as before the resizing operation. "
 msgstr "调整选区大小后，所有笔画将会保持操作前的相同宽度。 "
 
-#: ../ui/settings.glade:5077
+#: ../ui/settings.glade:5200
 msgid "Resizing"
 msgstr "调整大小"
 
-#: ../ui/settings.glade:5113
+#: ../ui/settings.glade:5236
 msgid "Rotation snapping tolerance"
 msgstr "旋转吸附范围"
 
-#: ../ui/settings.glade:5125
+#: ../ui/settings.glade:5248
 msgid "Grid snapping tolerance"
 msgstr "网格吸附范围"
 
-#: ../ui/settings.glade:5167
+#: ../ui/settings.glade:5290
 msgid "Grid size"
 msgstr "网格大小"
 
-#: ../ui/settings.glade:5198
+#: ../ui/settings.glade:5321
 msgid "Use snapping for recognized shapes"
 msgstr "使用形状识别器识别形状"
 
-#: ../ui/settings.glade:5202
+#: ../ui/settings.glade:5325
 msgid "If activated, shapes that have been recognized by the shape recognizer will be snapped to the grid automatically. This may lead to unexpected results if you have the shape recognizer turned on while writing."
 msgstr "激活时，由形状识别器识别的形状将自动被网格捕捉，如果在书写时打开了形状识别器，则可能导致意外结果。"
 
-#: ../ui/settings.glade:5217
+#: ../ui/settings.glade:5340
 msgid "Snapping"
 msgstr "吸附"
 
-#: ../ui/settings.glade:5245
+#: ../ui/settings.glade:5368
 msgid "Minimum Stroke Size"
 msgstr "最小笔画大小"
 
-#: ../ui/settings.glade:5300
+#: ../ui/settings.glade:5423
 msgctxt "Short taps/clicks will trigger special actions"
 msgid "Enable Tap action"
 msgstr "启用点击操作"
 
-#: ../ui/settings.glade:5305
+#: ../ui/settings.glade:5428
 msgid "Do not draw for inputs of short time and length unless it comes in short succession. Instead, show floating toolbox."
 msgstr "不要绘制短时间和短距离的输入，而是显示浮动工具箱，除非该输入是连续的。"
 
-#: ../ui/settings.glade:5317
+#: ../ui/settings.glade:5440
 msgid "Time limit (ms)"
 msgstr "时间限制（毫秒）"
 
-#: ../ui/settings.glade:5329
+#: ../ui/settings.glade:5452
 msgid "Time limit: taps lasting longer will not trigger a special action\n\n"
 "<i>Recommended: 150ms</i>"
 msgstr "时间限制：点击持续时间过长不会触发特殊操作\n\n"
 "<i>建议：150 毫秒</i>"
 
-#: ../ui/settings.glade:5349
+#: ../ui/settings.glade:5472
 msgid "Length limit: taps moving further away will not trigger a special action\n\n"
 "<i>Recommended: 1 mm</i>"
 msgstr "长度限制：进一步移动的点击不会触发特殊操作\n\n"
 "<i>建议：1 毫米</i>"
 
-#: ../ui/settings.glade:5369
+#: ../ui/settings.glade:5492
 msgid "Length limit (mm)"
 msgstr "长度限制（毫米）"
 
-#: ../ui/settings.glade:5380
+#: ../ui/settings.glade:5503
 msgid "Frequency limit (ms)"
 msgstr "频率限制（毫秒）"
 
-#: ../ui/settings.glade:5392
+#: ../ui/settings.glade:5515
 msgid "Frequency limit: A tap happening within this time period after a stroke will not trigger a special action.\n\n"
 "<i>Recommended: 500ms</i>"
 msgstr "频率限制：点击后在此时间段内发生的点击不会触发特殊操作。\n\n"
 "<i>建议：500 毫秒</i>"
 
-#: ../ui/settings.glade:5409
+#: ../ui/settings.glade:5532
 msgid "Try to select object first."
 msgstr "请先选择对象。"
 
-#: ../ui/settings.glade:5414 ../ui/settings.glade:5444
+#: ../ui/settings.glade:5537 ../ui/settings.glade:5567
 msgid "Try to select object first; if nothing selected then show floating toolbox if enabled."
 msgstr "请先选择对象；如果没有选中，则显示浮动工具箱（需要启用）。"
 
-#: ../ui/settings.glade:5427
+#: ../ui/settings.glade:5550
 msgid "All three conditions must be met before stroke is ignored.\n"
 "It must be short in time and length and we can't have ignored another stroke recently."
 msgstr "在忽略笔划之前，必须满足所有三个条件。\n"
 "它必须是短时间、短距离的，且最近没有可忽略的另一条笔画。"
 
-#: ../ui/settings.glade:5430
+#: ../ui/settings.glade:5553
 msgid "Settings:"
 msgstr "设置："
 
-#: ../ui/settings.glade:5439
+#: ../ui/settings.glade:5562
 msgid "Show Floating Toolbox"
 msgstr "显示浮动工具箱"
 
-#: ../ui/settings.glade:5458
+#: ../ui/settings.glade:5581
 msgid "Action on Tool Tap"
 msgstr "工具点击操作"
 
-#: ../ui/settings.glade:5486
+#: ../ui/settings.glade:5609
 msgid "<i>Re-render PDF backgrounds more often while zooming for better render quality.\n"
 "<b>Note:</b> This should not affect print quality.</i>"
 msgstr "<i>在缩放时更频繁地重新渲染 PDF 背景，以获得更好的渲染质量。\n"
 "<b>注意：</b>这不应影响打印质量。</i>"
 
-#: ../ui/settings.glade:5508
+#: ../ui/settings.glade:5631
 msgid "When zoomed in on a high-resolution PDF, each re-render can take a long time. Setting this to a large value causes these re-renders to happen less often.\n\n"
 "Set this to 0% to always re-render on zoom."
 msgstr "当PDF放大至高分辨率时，每次重新渲染都可能需要很长时间，设置该值可以减少重新渲染的次数，设置为0%时则缩放时总是重新渲染。"
 
-#: ../ui/settings.glade:5511
+#: ../ui/settings.glade:5634
 msgid "Re-render when the page's zoom changes by more than "
 msgstr "重新渲染每当页面缩放变化大于 "
 
-#: ../ui/settings.glade:5524
+#: ../ui/settings.glade:5647
 msgid "0.00"
 msgstr "0.00"
 
-#: ../ui/settings.glade:5541
+#: ../ui/settings.glade:5664
 msgid "%."
 msgstr "%."
 
-#: ../ui/settings.glade:5562
+#: ../ui/settings.glade:5685
 msgid "PDF Cache"
 msgstr "PDF 缓存"
 
-#: ../ui/settings.glade:5593
+#: ../ui/settings.glade:5716
 msgid "Drawing Area"
 msgstr "绘图区域"
 
-#: ../ui/settings.glade:5640
+#: ../ui/settings.glade:5763
 msgid "<i>Select the tool and Settings if you press the Default Button.</i>"
 msgstr "<i>选择按下默认按钮后的工具和设置</i>"
 
-#: ../ui/settings.glade:5692
+#: ../ui/settings.glade:5815
 msgid "<b>Default tool</b>"
 msgstr "<b>默认工具</b>"
 
-#: ../ui/settings.glade:5728
+#: ../ui/settings.glade:5851
 msgid "<i>The laser pointer allows to write strokes that will fade out after a short while.</i>"
 msgstr "<i>激光笔允许您书写不久后就会消失的笔划。</i>"
 
-#: ../ui/settings.glade:5749
+#: ../ui/settings.glade:5872
 msgid "Fade out delay (in ms)"
 msgstr "淡出延迟 (毫秒)"
 
-#: ../ui/settings.glade:5801
+#: ../ui/settings.glade:5924
 msgid "<b>Laser pointer</b>"
 msgstr "<b>激光笔</b>"
 
-#: ../ui/settings.glade:5841
+#: ../ui/settings.glade:5964
 msgid "Tools"
 msgstr "工具"
 
-#: ../ui/settings.glade:5894
+#: ../ui/settings.glade:6017
 msgid "<i>\n"
 "Using the checkbox the audio system can be disabled or enabled for future sessions (restart required).\n"
 "Disabling audio for a single session can be achieved using the <tt>--disable-audio</tt> flag on the command line.\n"
@@ -3879,89 +4127,85 @@ msgstr "<i>\n"
 "可以使用命令行上的 <tt>--disable-audio</tt> 标志来禁用单个会话的音频。\n"
 "</i>"
 
-#: ../ui/settings.glade:5910
+#: ../ui/settings.glade:6033
 msgid "Disable Audio"
 msgstr "禁用音频"
 
-#: ../ui/settings.glade:5932
+#: ../ui/settings.glade:6055
 msgid "Enable or Disable Audio"
 msgstr "启用或禁用音频"
 
-#: ../ui/settings.glade:5959
+#: ../ui/settings.glade:6082
 msgid "<i>Audio recordings are currently stored in a separate folder and referenced from the journal.</i>"
 msgstr "<i>录音存储在另一个单独的文件中, 并可以在你的日志中引用.</i>"
 
-#: ../ui/settings.glade:5978 ../ui/settings.glade:6014
+#: ../ui/settings.glade:6101 ../ui/settings.glade:6135
 msgid "Storage Folder"
 msgstr "保存位置"
 
-#: ../ui/settings.glade:5993
-msgid "Select Folder"
-msgstr "选择文件夹"
-
-#: ../ui/settings.glade:6041
+#: ../ui/settings.glade:6162
 msgid "<i>Specify the audio devices used for recording and playback of audio attachments.\n"
 "If available select <small><tt>pulse</tt></small> as input / output device.</i>"
 msgstr "<i>指定用于录制和播放音频附件的音频设备。\n"
 "如果可用，请选择 <small><tt>脉冲</tt></small> 作为输入/输出设备。</i>"
 
-#: ../ui/settings.glade:6065
+#: ../ui/settings.glade:6186
 msgid "Input Device"
 msgstr "输入设备"
 
-#: ../ui/settings.glade:6087
+#: ../ui/settings.glade:6208
 msgid "Output Device"
 msgstr "输出设备"
 
-#: ../ui/settings.glade:6118
+#: ../ui/settings.glade:6239
 msgid "Audio Devices"
 msgstr "音频设备"
 
-#: ../ui/settings.glade:6147
+#: ../ui/settings.glade:6268
 msgid "Sample Rate"
 msgstr "采样率"
 
-#: ../ui/settings.glade:6158
+#: ../ui/settings.glade:6279
 msgid "Gain"
 msgstr "收益"
 
-#: ../ui/settings.glade:6205
+#: ../ui/settings.glade:6326
 msgid "Recording Quality"
 msgstr "录制质量"
 
-#: ../ui/settings.glade:6231
+#: ../ui/settings.glade:6352
 msgid "Default Seek Time (in seconds)"
 msgstr "默认寻找时间(秒)"
 
-#: ../ui/settings.glade:6244
+#: ../ui/settings.glade:6365
 msgid "1,00"
 msgstr "1,00"
 
-#: ../ui/settings.glade:6263
+#: ../ui/settings.glade:6384
 msgid "Playback Settings"
 msgstr "播放设置"
 
-#: ../ui/settings.glade:6277
+#: ../ui/settings.glade:6398
 msgid "<i>Changes take only effect on new recordings and playbacks.</i>"
 msgstr "<i>更改仅在新录音和播放时生效。</i>"
 
-#: ../ui/settings.glade:6308
+#: ../ui/settings.glade:6429
 msgid "Audio Recording"
 msgstr "音频录音"
 
-#: ../ui/settings.glade:6381
+#: ../ui/settings.glade:6502
 msgid "<i>Select language (requires restart)</i>"
 msgstr "<i>选择语言 (需要重启)</i>"
 
-#: ../ui/settings.glade:6413 ../ui/settings.glade:6459
+#: ../ui/settings.glade:6534 ../ui/settings.glade:6580
 msgid "Language"
 msgstr "语言"
 
-#: ../ui/settings.glade:6429
+#: ../ui/settings.glade:6550
 msgid "Language Settings"
 msgstr "语言设置"
 
-#: ../ui/settings.glade:6483
+#: ../ui/settings.glade:6604
 msgid "Palette"
 msgstr "调色板"
 
@@ -3973,31 +4217,31 @@ msgstr "设备"
 msgid "Disable drawing for this device"
 msgstr "取消此设备绘制"
 
-#: ../ui/settingsButtonConfig.glade:125
+#: ../ui/settingsButtonConfig.glade:138
 msgid "Eraser Type - don't change"
 msgstr "擦除类型 - 不更改"
 
-#: ../ui/settingsButtonConfig.glade:126 ../ui/settingsButtonConfig.glade:144
+#: ../ui/settingsButtonConfig.glade:139 ../ui/settingsButtonConfig.glade:157
 msgid "Standard"
 msgstr "标准"
 
-#: ../ui/settingsButtonConfig.glade:127
+#: ../ui/settingsButtonConfig.glade:140
 msgid "Whiteout"
 msgstr "涂白"
 
-#: ../ui/settingsButtonConfig.glade:128
+#: ../ui/settingsButtonConfig.glade:141
 msgid "Delete stroke"
 msgstr "删除笔划"
 
-#: ../ui/settingsButtonConfig.glade:143
+#: ../ui/settingsButtonConfig.glade:156
 msgid "Stroke Type - don't change"
 msgstr "笔画类型 - 不更改"
 
-#: ../ui/settingsButtonConfig.glade:145
+#: ../ui/settingsButtonConfig.glade:158
 msgid "Dashed"
 msgstr "虚线"
 
-#: ../ui/settingsButtonConfig.glade:146
+#: ../ui/settingsButtonConfig.glade:159
 msgid "Dash-dotted"
 msgstr "点划线"
 
@@ -4255,247 +4499,271 @@ msgid "_Previous Page"
 msgstr "前一页(_P)"
 
 #: ../ui/mainmenubar.xml:388
+msgid "Jump _Back"
+msgstr "向后跳转(_B)"
+
+#: ../ui/mainmenubar.xml:392
 msgid "_Goto Page"
 msgstr "转到页面(_G)"
 
-#: ../ui/mainmenubar.xml:393
+#: ../ui/mainmenubar.xml:397
+msgid "Jump _Forward"
+msgstr "向前跳转(_F)"
+
+#: ../ui/mainmenubar.xml:401
 msgid "_Next Page"
 msgstr "下一页(_N)"
 
-#: ../ui/mainmenubar.xml:398
+#: ../ui/mainmenubar.xml:406
 msgid "_Last Page"
 msgstr "末页(_L)"
 
-#: ../ui/mainmenubar.xml:405
+#: ../ui/mainmenubar.xml:413
 msgid "_Previous Layer"
 msgstr "上一个图层(_P)"
 
-#: ../ui/mainmenubar.xml:410
+#: ../ui/mainmenubar.xml:418
 msgid "_Next Layer"
 msgstr "下一个图层(_N)"
 
-#: ../ui/mainmenubar.xml:415
+#: ../ui/mainmenubar.xml:423
 msgid "_Top Layer"
 msgstr "顶层(_T)"
 
-#: ../ui/mainmenubar.xml:421
+#: ../ui/mainmenubar.xml:429
 msgid "N_ext Annotated Page"
 msgstr "下一个标注页面(_E)"
 
-#: ../ui/mainmenubar.xml:426
+#: ../ui/mainmenubar.xml:434
 msgid "P_revious Annotated Page"
 msgstr "上一个标注页面(_r)"
 
-#: ../ui/mainmenubar.xml:436
+#: ../ui/mainmenubar.xml:444
 msgid "New Page _Before"
 msgstr "新建前页(_B)"
 
-#: ../ui/mainmenubar.xml:440
+#: ../ui/mainmenubar.xml:448
 msgid "New Page _After"
 msgstr "新建后页(_A)"
 
-#: ../ui/mainmenubar.xml:445
+#: ../ui/mainmenubar.xml:453
 msgid "New Page at _End"
 msgstr "新建尾页(_E)"
 
-#: ../ui/mainmenubar.xml:449
+#: ../ui/mainmenubar.xml:457
 msgid "Duplicate Page"
 msgstr "复制页面"
 
-#: ../ui/mainmenubar.xml:453
+#: ../ui/mainmenubar.xml:461
+msgid "Move Page _Up"
+msgstr "向上移动页面(_U)"
+
+#: ../ui/mainmenubar.xml:465
+msgid "Move Page _Down"
+msgstr "向下移动页面(_D)"
+
+#: ../ui/mainmenubar.xml:469
 msgid "Append New PDF Pages"
 msgstr "添加新的 PDF 页面"
 
-#: ../ui/mainmenubar.xml:457
+#: ../ui/mainmenubar.xml:473
 msgid "Configure Page Template"
 msgstr "配置页模板"
 
-#: ../ui/mainmenubar.xml:461
+#: ../ui/mainmenubar.xml:477
 msgid "_Delete Page"
 msgstr "删除页面(_D)"
 
-#: ../ui/mainmenubar.xml:468
+#: ../ui/mainmenubar.xml:484
 msgid "Add a _Layer above the active layer"
 msgstr "在活动图层上方添加一个图层(_L)"
 
-#: ../ui/mainmenubar.xml:477
+#: ../ui/mainmenubar.xml:493
 msgid "Delete Layer"
 msgstr "删除图层"
 
-#: ../ui/mainmenubar.xml:482
+#: ../ui/mainmenubar.xml:498
 msgid "Merge Layer Down"
 msgstr "向下合并图层"
 
-#: ../ui/mainmenubar.xml:487
+#: ../ui/mainmenubar.xml:503
 msgid "Rename Layer"
 msgstr "重命名图层"
 
-#: ../ui/mainmenubar.xml:494
+#: ../ui/mainmenubar.xml:510
 msgid "Paper _Format"
 msgstr "纸张样式(_F)"
 
-#: ../ui/mainmenubar.xml:498
+#: ../ui/mainmenubar.xml:514
 msgid "Paper _Color"
 msgstr "纸张颜色(_C)"
 
-#: ../ui/mainmenubar.xml:507
+#: ../ui/mainmenubar.xml:523
 msgid "_Tools"
 msgstr "工具(_T)"
 
-#: ../ui/mainmenubar.xml:510
+#: ../ui/mainmenubar.xml:526
 msgid "_Pen"
 msgstr "画笔(_P)"
 
-#: ../ui/mainmenubar.xml:516
+#: ../ui/mainmenubar.xml:532
 msgid "_Eraser"
 msgstr "橡皮(_E)"
 
-#: ../ui/mainmenubar.xml:522
+#: ../ui/mainmenubar.xml:538
 msgid "Select Linear Text"
 msgstr "选择连续文本"
 
-#: ../ui/mainmenubar.xml:528
+#: ../ui/mainmenubar.xml:544
 msgid "Select Text In Rectangle"
 msgstr "在矩形中选择文本"
 
-#: ../ui/mainmenubar.xml:534
+#: ../ui/mainmenubar.xml:550
 msgid "_Highlighter"
 msgstr "荧光笔(_H)"
 
-#: ../ui/mainmenubar.xml:540
+#: ../ui/mainmenubar.xml:556
 msgid "_Text"
 msgstr "文本(_T)"
 
-#: ../ui/mainmenubar.xml:546
+#: ../ui/mainmenubar.xml:562
+msgid "_Link"
+msgstr "链接(_L)"
+
+#: ../ui/mainmenubar.xml:568
+msgid "LaTe_X"
+msgstr "LaTe_X"
+
+#: ../ui/mainmenubar.xml:574
 msgid "_Image"
 msgstr "图像(_I)"
 
-#: ../ui/mainmenubar.xml:552
+#: ../ui/mainmenubar.xml:580
 msgid "_Default Tool"
 msgstr "默认工具(_D)"
 
-#: ../ui/mainmenubar.xml:559
+#: ../ui/mainmenubar.xml:587
 msgid "Drawing Type"
 msgstr "绘制类型"
 
-#: ../ui/mainmenubar.xml:561
+#: ../ui/mainmenubar.xml:589
 msgid "_Shape Recognizer"
 msgstr "形状识别(_S)"
 
-#: ../ui/mainmenubar.xml:591
+#: ../ui/mainmenubar.xml:619
 msgid "Draw _Line"
 msgstr "绘制直线(L)"
 
-#: ../ui/mainmenubar.xml:632
+#: ../ui/mainmenubar.xml:660
 msgid "_Vertical Space"
 msgstr "垂直间距(_V)"
 
-#: ../ui/mainmenubar.xml:644
+#: ../ui/mainmenubar.xml:672
 msgid "H_and Tool"
 msgstr "手形工具(_A)"
 
-#: ../ui/mainmenubar.xml:660
+#: ../ui/mainmenubar.xml:688
 msgid "Pen _Options"
 msgstr "画笔选项(_O)"
 
-#: ../ui/mainmenubar.xml:663 ../ui/mainmenubar.xml:725
-#: ../ui/mainmenubar.xml:772
+#: ../ui/mainmenubar.xml:691 ../ui/mainmenubar.xml:753
+#: ../ui/mainmenubar.xml:800
 msgid "_very fine"
 msgstr "极细(_V)"
 
-#: ../ui/mainmenubar.xml:668 ../ui/mainmenubar.xml:730
-#: ../ui/mainmenubar.xml:777
+#: ../ui/mainmenubar.xml:696 ../ui/mainmenubar.xml:758
+#: ../ui/mainmenubar.xml:805
 msgid "_fine"
 msgstr "细(_F)"
 
-#: ../ui/mainmenubar.xml:673 ../ui/mainmenubar.xml:735
-#: ../ui/mainmenubar.xml:782
+#: ../ui/mainmenubar.xml:701 ../ui/mainmenubar.xml:763
+#: ../ui/mainmenubar.xml:810
 msgid "_medium"
 msgstr "中(_M)"
 
-#: ../ui/mainmenubar.xml:678 ../ui/mainmenubar.xml:740
-#: ../ui/mainmenubar.xml:787
+#: ../ui/mainmenubar.xml:706 ../ui/mainmenubar.xml:768
+#: ../ui/mainmenubar.xml:815
 msgid "_thick"
 msgstr "粗(_T)"
 
-#: ../ui/mainmenubar.xml:683 ../ui/mainmenubar.xml:745
-#: ../ui/mainmenubar.xml:792
+#: ../ui/mainmenubar.xml:711 ../ui/mainmenubar.xml:773
+#: ../ui/mainmenubar.xml:820
 msgid "ver_y thick"
 msgstr "极粗(_Y)"
 
-#: ../ui/mainmenubar.xml:712 ../ui/mainmenubar.xml:799
+#: ../ui/mainmenubar.xml:740 ../ui/mainmenubar.xml:827
 msgid "Fi_ll"
 msgstr "填充(_L)"
 
-#: ../ui/mainmenubar.xml:716 ../ui/mainmenubar.xml:803
+#: ../ui/mainmenubar.xml:744 ../ui/mainmenubar.xml:831
 msgid "Fill opacity"
 msgstr "填充不透明度"
 
-#: ../ui/mainmenubar.xml:722
+#: ../ui/mainmenubar.xml:750
 msgid "Eraser Optio_ns"
 msgstr "橡皮选项(_N)"
 
-#: ../ui/mainmenubar.xml:752
+#: ../ui/mainmenubar.xml:780
 msgid "_standard"
 msgstr "标准(_S)"
 
-#: ../ui/mainmenubar.xml:757
+#: ../ui/mainmenubar.xml:785
 msgid "_whiteout"
 msgstr "涂白(_W)"
 
-#: ../ui/mainmenubar.xml:762
+#: ../ui/mainmenubar.xml:790
 msgid "_delete strokes"
 msgstr "删除笔划(_D)"
 
-#: ../ui/mainmenubar.xml:769
+#: ../ui/mainmenubar.xml:797
 msgid "Highlighter Opti_ons"
 msgstr "高亮选项(_O)"
 
-#: ../ui/mainmenubar.xml:809
+#: ../ui/mainmenubar.xml:837
 msgid "Select PDF Text Options"
 msgstr "选择PDF文本选项"
 
-#: ../ui/mainmenubar.xml:812
+#: ../ui/mainmenubar.xml:840
 msgid "Marker Opacity"
 msgstr "标记不透明度"
 
-#: ../ui/mainmenubar.xml:818
+#: ../ui/mainmenubar.xml:846
 msgid "Text Font..."
 msgstr "文本字体..."
 
-#: ../ui/mainmenubar.xml:823
+#: ../ui/mainmenubar.xml:851
 msgid "Record / Stop"
 msgstr "录制/停止"
 
-#: ../ui/mainmenubar.xml:828
+#: ../ui/mainmenubar.xml:856
 msgid "Pause"
 msgstr "暂停"
 
-#: ../ui/mainmenubar.xml:855
+#: ../ui/mainmenubar.xml:878
 msgid "_Help"
 msgstr "帮助(_H)"
 
-#: ../ui/mainmenubar.xml:859
+#: ../ui/mainmenubar.xml:882
 msgid "Help"
 msgstr "帮助"
 
-#: ../ui/mainmenubar.xml:863
+#: ../ui/mainmenubar.xml:886
 msgid "Run Gtk3 demo"
 msgstr "运行 Gtk3 演示"
 
-#: ../ui/mainmenubar.xml:867
+#: ../ui/mainmenubar.xml:890
 msgid "About"
 msgstr "关于"
 
-#: ../resources-templates/pagetemplates.ini.in:17
+#: ../resources-templates/pagetemplates.ini.in:16
 msgid "Ruled with vertical line on the right"
 msgstr "横格纸(带右侧竖线)"
 
-#: ../resources-templates/pagetemplates.ini.in:42
+#: ../resources-templates/pagetemplates.ini.in:41
 msgid "Graph with border"
 msgstr "带边框方格图纸"
 
-#: ../resources-templates/pagetemplates.ini.in:47
+#: ../resources-templates/pagetemplates.ini.in:46
 msgid "Graph with border (bold every 5th)"
 msgstr "带边框的图表（每隔5个边框加粗）"
 
@@ -4520,32 +4788,36 @@ msgid "Xournal++"
 msgstr "Xournal++"
 
 #: ../resources-templates/toolbar.ini.in:77
+msgid "Tablet mode"
+msgstr "平板模式"
+
+#: ../resources-templates/toolbar.ini.in:83
 msgid "Right hand Note Taking"
 msgstr "右手记笔记"
 
-#: ../resources-templates/toolbar.ini.in:80
+#: ../resources-templates/toolbar.ini.in:86
 msgid "Toolbar Left"
 msgstr "左侧工具栏"
 
-#: ../resources-templates/toolbar.ini.in:86
+#: ../resources-templates/toolbar.ini.in:92
 msgid "Toolbar Right"
 msgstr "右侧工具栏"
 
-#: ../resources-templates/toolbar.ini.in:101
+#: ../resources-templates/toolbar.ini.in:107
 msgid "Empty Toolbar"
 msgstr "无工具栏"
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:5
 msgid "Note-taking application"
 msgstr "笔记应用程序"
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:6
 msgid "Take handwritten notes"
 msgstr "手写笔记"
 
-#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:8
-msgid "tablet;Wacom;pen input;PDF Annotation;markup"
-msgstr "使用平板、数位板、笔输入；PDF注释；标记"
+#: ../desktop/com.github.xournalpp.xournalpp.desktop.in:7
+msgid "tablet;Wacom;pen input;PDF Annotation;markup;journal;handwriting;diary;notes;"
+msgstr "tablet;Wacom;pen input;PDF Annotation;markup;journal;handwriting;diary;notes;"
 
 #: ../resources-templates/com.github.xournalpp.xournalpp.appdata.xml.in:8
 msgid "Xournalpp Developers"

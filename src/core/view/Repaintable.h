@@ -10,12 +10,16 @@
  */
 #pragma once
 
+#include <cairo.h>
+
 class Range;
 class ZoomControl;
 
 namespace xoj::util {
 template <typename T>
 class Rectangle;
+template <typename T>
+struct Point;
 };
 
 namespace xoj::view {
@@ -44,8 +48,10 @@ public:
     virtual double getWidth() const = 0;
     virtual double getHeight() const = 0;
 
-    // Convert a rectangle from local coordinates to global coordinates
-    virtual xoj::util::Rectangle<double> toWindowCoordinates(const xoj::util::Rectangle<double>& r) const = 0;
+    // Convert a Point from local coordinates to widget coordinates
+    virtual xoj::util::Point<double> toWidgetCoordinates(const xoj::util::Point<double>& p) const = 0;
+    // Convert a rectangle from local coordinates to widget coordinates
+    virtual xoj::util::Rectangle<double> toWidgetCoordinates(const xoj::util::Rectangle<double>& r) const = 0;
 
     /**
      * @brief Flag a region as dirty. Dirty regions will get redrawn at the next screen refresh.
@@ -64,5 +70,7 @@ public:
      * the display
      */
     virtual void deleteOverlayView(OverlayView* v, const Range& rg) = 0;
+
+    virtual cairo_operator_t getHighlighterOperator() const = 0;
 };
 };  // namespace xoj::view

@@ -16,9 +16,10 @@
 
 #include "SaveHandler.h"  // for SaveHandler
 
-class AudioElement;
+class AudioContent;
+class Image;
 class Stroke;
-class XmlAudioNode;
+class XmlImageNode;
 class XmlNode;
 class XmlPointNode;
 
@@ -29,13 +30,15 @@ public:
     ~XojExportHandler() override;
 
 protected:
+    void visitImage(XmlImageNode* image, const Image* i) override;
+
     /**
      * Export the fill attributes
      */
     void visitStrokeExtended(XmlPointNode* stroke, const Stroke* s) override;
     void writeHeader() override;
     void writeSolidBackground(XmlNode* background, ConstPageRef p) override;
-    void writeTimestamp(XmlAudioNode* xmlAudioNode, const AudioElement* audioElement) override;
+    void writeAudio(XmlNode* node, const AudioContent& audio) override;
     void writeBackgroundName(XmlNode* background, ConstPageRef p) override;
 
 private:

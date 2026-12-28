@@ -34,8 +34,7 @@ public:
     ~PdfFloatingToolbox();
 
 public:
-    /// Show the toolbox at the provided coordinates (relative to the application GTK window).
-    ///
+    /// Show the toolbox at the provided coordinates (in widget-coordinates).
     /// Must have an active selection.
     void show(int x, int y);
 
@@ -65,6 +64,9 @@ public:
 
     /// Copy Selection to the Clipboard.
     void copyTextToClipboard();
+
+    /// Set the color used for highlighting, e.g. when the user picks a new color while the toolbox is shown.
+    void setColor(Color color);
 
 private:
     void show();

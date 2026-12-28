@@ -19,6 +19,7 @@
 
 #include "control/AudioController.h"                // for AudioController
 #include "control/Control.h"                        // for Control
+#include "control/LatexController.h"                // for LatexController
 #include "control/ScrollHandler.h"                  // for ScrollHandler
 #include "control/SearchControl.h"                  // for SearchControl
 #include "control/Tool.h"                           // for Tool
@@ -36,6 +37,7 @@
 #include "control/tools/ImageSizeSelection.h"       // for ImageSizeSelection
 #include "control/tools/InputHandler.h"             // for InputHandler
 #include "control/tools/LaserPointerHandler.h"      // for LaserPointerHandler
+#include "control/tools/LinkHandler.h"              // for LinkHandler
 #include "control/tools/PdfElemSelection.h"         // for PdfElemSelection
 #include "control/tools/RectangleHandler.h"         // for RectangleHandler
 #include "control/tools/RulerHandler.h"             // for RulerHandler
@@ -49,6 +51,7 @@
 #include "gui/PdfFloatingToolbox.h"                 // for PdfFloatingToolbox
 #include "gui/SearchBar.h"                          // for SearchBar
 #include "gui/inputdevices/PositionInputData.h"     // for PositionInputData
+#include "gui/scroll/ScrollHandling.h"              // for ScrollHandling
 #include "model/Document.h"                         // for Document
 #include "model/Element.h"                          // for Element, ELEMENT_...
 #include "model/Layer.h"                            // for Layer, Layer::Index
@@ -129,12 +132,8 @@ void XojPageView::deleteViewBuffer() {
 
 auto XojPageView::containsPoint(int x, int y, bool local) const -> bool {
     if (!local) {
-        bool leftOk = this->getX() <= x;
-        bool rightOk = x <= this->getX() + this->getDisplayWidth();
-        bool topOk = this->getY() <= y;
-        bool bottomOk = y <= this->getY() + this->getDisplayHeight();
-
-        return leftOk && rightOk && topOk && bottomOk;
+        auto p = this->getPixelPosition();
+        return p.x <= x && x <= p.x + this->getDisplayWidth() && p.y <= y && y <= p.y + this->getDisplayHeight();
     }
 
 
@@ -171,23 +170,31 @@ auto XojPageView::searchTextOnPage(const std::string& text, size_t index, size_t
 
 void XojPageView::endText() { this->textEditor.reset(); }
 
+void XojPageView::endLink() { this->linkHandler.reset(); }
+
 void XojPageView::startText(double x, double y) {
     this->xournal->endTextAllPages(this);
     this->xournal->getControl()->getSearchBar()->showSearchBar(false);
 
     if (this->textEditor != nullptr) {
-        const Text* text = this->textEditor->getTextElement();
-        GdkRectangle matchRect = {gint(x), gint(y), 1, 1};
-        if (!text->intersectsArea(&matchRect)) {
+        if (!this->textEditor->isEventInEditor(x, y)) {
             endText();
         } else {
-            this->textEditor->mousePressed(x - text->getX(), y - text->getY());
+            this->textEditor->mousePressed(x, y);
         }
     }
 
     if (this->textEditor == nullptr) {
         this->textEditor = std::make_unique<TextEditor>(xournal->getControl(), page, xournal->getWidget(), x, y);
         this->overlayViews.emplace_back(std::make_unique<xoj::view::TextEditionView>(this->textEditor.get(), this));
+    }
+}
+
+void XojPageView::startLink() {
+    this->xournal->endLinkAllPages(this);
+    if (this->linkHandler == nullptr) {
+        this->linkHandler = std::make_unique<LinkHandler>(xournal);
+        this->overlayViews.emplace_back(this->linkHandler->createView(this));
     }
 }
 
@@ -202,6 +209,11 @@ void XojPageView::startText(double x, double y) {
 static void eraseViewsOf(std::vector<std::unique_ptr<xoj::view::OverlayView>>& views, const OverlayBase* o) {
     views.erase(std::remove_if(views.begin(), views.end(), [o](auto& v) { return v->isViewOf(o); }), views.end());
     xoj_assert(hasNoViewOf(views, o));
+}
+
+auto XojPageView::addsToSelection(const PositionInputData& pos) const -> bool {
+    const EditSelection* selection = xournal->getSelection();
+    return pos.isShiftDown() && selection && selection->getSourcePage() == this->page;
 }
 
 void XojPageView::endSpline() {
@@ -389,7 +401,7 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
             }
         } else if (h->getToolType() == TOOL_SELECT_OBJECT) {
             SelectObject select(this);
-            if (pos.isShiftDown() && xournal->getSelection()) {
+            if (addsToSelection(pos)) {
                 select.atAggregate(x, y);
             } else {
                 select.at(x, y);
@@ -407,6 +419,9 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
         }
     } else if (h->getToolType() == TOOL_TEXT) {
         startText(x, y);
+    } else if (h->getToolType() == TOOL_LATEX) {
+        /* The latex dialog will be opened only at the onButtonReleaseEvent. */
+        this->inLatex = true;
     } else if (h->getToolType() == TOOL_IMAGE) {
         // start selecting the size for the image
         this->imageSizeSelection = std::make_unique<ImageSizeSelection>(x, y);
@@ -461,8 +476,9 @@ auto XojPageView::onButtonDoublePressEvent(const PositionInputData& pos) -> bool
         double origx = x - (selection->getXOnView() - selection->getOriginalXOnView());
         double origy = y - (selection->getYOnView() - selection->getOriginalYOnView());
         auto elems = selection->getElementsView();
-        auto it = std::find_if(elems.begin(), elems.end(),
-                               [&](const Element* elem) { return elem->intersectsArea(origx - 5, origy - 5, 5, 5); });
+        auto it = std::find_if(elems.begin(), elems.end(), [&](const Element* elem) {
+            return elem->intersectsArea(origx - 5, origy - 5, 5, 5) && elem->distanceTo(x, y) < 5;
+        });
         if (it != elems.end()) {
             // Enter editing mode on the selected object
             const Element* object = *it;
@@ -475,14 +491,12 @@ auto XojPageView::onButtonDoublePressEvent(const PositionInputData& pos) -> bool
                 // could forget to do if we manually call startText
                 this->onButtonPressEvent(pos);
             } else if (elemType == ELEMENT_TEXIMAGE) {
-                Control* control = this->xournal->getControl();
-                if (elems.size() > 1) {
-                    // Deselect the other elements
-                    this->xournal->clearSelection();
-                    auto sel = SelectionFactory::createFromElementOnActiveLayer(control, getPage(), this, object);
-                    this->xournal->setSelection(sel.release());
-                }
-                control->runLatex();
+                // Open latex dialog... but only after the buttonReleaseEvent
+                this->inLatexDoubleClick = true;
+                // Make sure the buttonReleaseEvent corresponding to this device gets processed
+                currentSequenceDeviceId = pos.deviceId;
+            } else if (elemType == ELEMENT_LINK) {
+                this->startEditingOnButtonRelease = true;
             }
         }
     } else if (toolType == TOOL_TEXT) {
@@ -500,6 +514,8 @@ auto XojPageView::onButtonDoublePressEvent(const PositionInputData& pos) -> bool
             xoj_assert(hasNoViewOf(overlayViews, inputHandler.get()));
             this->inputHandler.reset();
         }
+    } else if (toolType == TOOL_LINK) {
+        this->startEditingOnButtonRelease = true;
     }
 
     return true;
@@ -558,12 +574,14 @@ auto XojPageView::onMotionNotifyEvent(const PositionInputData& pos) -> bool {
         XournalppCursor* cursor = getXournal()->getCursor();
         cursor->setInvisible(false);
 
-        const Text* text = this->textEditor->getTextElement();
-        this->textEditor->mouseMoved(x - text->getX(), y - text->getY());
+        this->textEditor->mouseMoved(x, y);
     } else if (this->laserPointer && this->laserPointer->onMotionNotifyEvent(pos, zoom)) {
         // used this event
     } else if (h->getToolType() == TOOL_ERASER && h->getEraserType() != ERASER_TYPE_WHITEOUT && this->inEraser) {
         this->eraser->erase(x, y);
+    } else if (h->getActiveTool()->getToolType() == TOOL_LINK) {
+        startLink();
+        this->linkHandler->highlight(this->getPage(), round_cast<int>(x), round_cast<int>(y), this);
     }
 
     return false;
@@ -617,7 +635,7 @@ void XojPageView::onTapEvent(const PositionInputData& pos) {
     if (settings->getTrySelectOnStrokeFiltered()) {
         double zoom = xournal->getZoom();
         SelectObject select(this);
-        if (pos.isShiftDown()) {
+        if (addsToSelection(pos)) {
             if (select.atAggregate(pos.x / zoom, pos.y / zoom)) {
                 doAction = false;  // selection made.. no action.
             }
@@ -635,18 +653,11 @@ void XojPageView::onTapEvent(const PositionInputData& pos) {
 }
 
 auto XojPageView::showPdfToolbox(const PositionInputData& pos) -> void {
-    // Compute coords of the canvas relative to the application window origin.
-    gint wx = 0, wy = 0;
-    GtkWidget* widget = xournal->getWidget();
-    gtk_widget_translate_coordinates(widget, gtk_widget_get_toplevel(widget), 0, 0, &wx, &wy);
+    // Convert to the widget-coordinate system
+    auto p = xoj::util::Point{pos.x, pos.y} - this->xournal->getScrollHandling()->getPosition();
+    auto q = xoj::util::Point{round_cast<int>(p.x), round_cast<int>(p.y)} + this->getPixelPosition();
 
-    // Add the position of the current page view widget (relative to canvas origin)
-    // and add the input position (relative to the current page view widget).
-    wx += this->getX() + round_cast<gint>(pos.x);
-    wy += this->getY() + round_cast<gint>(pos.y);
-
-    auto* pdfToolbox = this->xournal->getControl()->getWindow()->getPdfToolbox();
-    pdfToolbox->show(wx, wy);
+    this->getXournal()->getControl()->getWindow()->getPdfToolbox()->show(q.x, q.y);
 }
 
 void XojPageView::deleteView(xoj::view::OverlayView* view) {
@@ -658,6 +669,22 @@ void XojPageView::deleteView(xoj::view::OverlayView* view) {
 }
 
 auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
+    double zoom = xournal->getZoom();
+    auto x = round_cast<int>(pos.x / zoom);
+    auto y = round_cast<int>(pos.y / zoom);
+
+    if (this->startEditingOnButtonRelease) {
+        this->startEditingOnButtonRelease = false;
+        if (this->xournal->getSelection()) {
+            this->xournal->clearSelection();
+            ToolHandler* h = this->xournal->getControl()->getToolHandler();
+            h->selectTool(TOOL_LINK);
+            h->fireToolChanged();
+        }
+        startLink();
+        this->linkHandler->startEditing(this->getPage(), x, y);
+    }
+
     if (currentSequenceDeviceId != pos.deviceId) {
         // This event is not from the device which started the sequence: reject it
         return false;
@@ -679,6 +706,9 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
     } else if (auto tt = control->getToolHandler()->getToolType();
                this->laserPointer && (tt == TOOL_LASER_POINTER_PEN || tt == TOOL_LASER_POINTER_HIGHLIGHTER)) {
         this->laserPointer->onButtonReleaseEvent(pos, xournal->getZoom());
+    } else if (control->getToolHandler()->getToolType() == TOOL_LINK) {
+        startLink();
+        this->linkHandler->select(this->getPage(), x, y, pos.isControlDown(), this);
     }
 
     if (this->inEraser) {
@@ -687,6 +717,20 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
         doc->lock();
         this->eraser->finalize();
         doc->unlock();
+    }
+    if (this->inLatex) {
+        this->inLatex = false;
+        const double zoom = xournal->getZoom();
+        LatexController::insertLatex(this->page, control, pos.x / zoom, pos.y / zoom);
+    }
+    if (this->inLatexDoubleClick) {
+        this->inLatexDoubleClick = false;
+        this->xournal->clearSelection();
+        const double zoom = xournal->getZoom();
+        ToolHandler* toolHandler = this->xournal->getControl()->getToolHandler();
+        toolHandler->selectTool(TOOL_LATEX);
+        toolHandler->fireToolChanged();
+        LatexController::insertLatex(this->page, this->xournal->getControl(), pos.x / zoom, pos.y / zoom);
     }
 
     if (this->verticalSpace) {
@@ -718,7 +762,7 @@ auto XojPageView::onButtonReleaseEvent(const PositionInputData& pos) -> bool {
     }
 
     if (this->selector) {
-        const bool aggregate = pos.isShiftDown() && xournal->getSelection();
+        const bool aggregate = addsToSelection(pos);
         size_t layerOfFinalizedSel = this->selector->finalize(this->page, aggregate, control->getDocument());
 
         if (layerOfFinalizedSel) {
@@ -866,9 +910,19 @@ double XojPageView::getWidth() const { return page->getWidth(); }
 
 double XojPageView::getHeight() const { return page->getHeight(); }
 
-auto XojPageView::toWindowCoordinates(const xoj::util::Rectangle<double>& r) const -> xoj::util::Rectangle<double> {
+cairo_operator_t XojPageView::getHighlighterOperator() const { return page->getHighlighterOperator(); }
+
+auto XojPageView::toWidgetCoordinates(const xoj::util::Point<double>& q) const -> xoj::util::Point<double> {
     double zoom = this->getZoom();
-    return {r.x * zoom + this->getX(), r.y * zoom + this->getY(), r.width * zoom, r.height * zoom};
+    auto p = this->getPixelPosition();
+    auto scrollDelta = this->getXournal()->getScrollHandling()->getPosition();
+    return {q.x * zoom + p.x - scrollDelta.x, q.y * zoom + p.y - scrollDelta.y};
+}
+auto XojPageView::toWidgetCoordinates(const xoj::util::Rectangle<double>& r) const -> xoj::util::Rectangle<double> {
+    double zoom = this->getZoom();
+    auto p = this->getPixelPosition();
+    auto scrollDelta = this->getXournal()->getScrollHandling()->getPosition();
+    return {r.x * zoom + p.x - scrollDelta.x, r.y * zoom + p.y - scrollDelta.y, r.width * zoom, r.height * zoom};
 }
 
 void XojPageView::rerenderRect(double x, double y, double width, double height) {
@@ -1032,8 +1086,10 @@ GtkWidget* XojPageView::makePopover(const XojPdfRectangle& rect, GtkWidget* chil
     GtkWidget* popover = gtk_popover_new(this->getXournal()->getWidget());
     gtk_popover_set_child(GTK_POPOVER(popover), child);
 
-    auto x = floor_cast<int>(this->getX() + rect.x1 * zoom);
-    auto y = floor_cast<int>(this->getY() + rect.y1 * zoom);
+    auto p = getPixelPosition();
+    auto q = this->getXournal()->getScrollHandling()->getPosition();
+    auto x = floor_cast<int>(p.x - q.x + rect.x1 * zoom);
+    auto y = floor_cast<int>(p.y - q.y + rect.y1 * zoom);
     auto w = ceil_cast<int>((rect.x2 - rect.x1) * zoom);
     auto h = ceil_cast<int>((rect.y2 - rect.y1) * zoom);
 
@@ -1091,25 +1147,9 @@ auto XojPageView::getSelectionColor() -> GdkRGBA { return Util::rgb_to_GdkRGBA(s
 
 auto XojPageView::getTextEditor() -> TextEditor* { return textEditor.get(); }
 
-auto XojPageView::getX() const -> int { return this->dispX; }
-
-void XojPageView::setX(int x) { this->dispX = x; }
-
-auto XojPageView::getY() const -> int { return this->dispY; }
-
-void XojPageView::setY(int y) { this->dispY = y; }
-
-void XojPageView::setMappedRowCol(int row, int col) {
-    this->mappedRow = row;
-    this->mappedCol = col;
+auto XojPageView::getPixelPosition() const -> xoj::util::Point<int> {
+    return this->xournal->getLayout()->getPixelCoordinatesOfEntry(this->gridCoordinates);
 }
-
-
-auto XojPageView::getMappedRow() const -> int { return this->mappedRow; }
-
-
-auto XojPageView::getMappedCol() const -> int { return this->mappedCol; }
-
 
 auto XojPageView::getPage() const -> const PageRef { return page; }
 
@@ -1127,38 +1167,6 @@ auto XojPageView::getDisplayWidthDouble() const -> double { return this->page->g
 
 auto XojPageView::getDisplayHeightDouble() const -> double {
     return this->page->getHeight() * this->xournal->getZoom();
-}
-
-auto XojPageView::getSelectedTex() const -> const TexImage* {
-    EditSelection* theSelection = this->xournal->getSelection();
-    if (!theSelection) {
-        return nullptr;
-    }
-
-    for (const Element* e: theSelection->getElementsView()) {
-        if (e->getType() == ELEMENT_TEXIMAGE) {
-            return dynamic_cast<const TexImage*>(e);
-        }
-    }
-    return nullptr;
-}
-
-auto XojPageView::getSelectedText() const -> const Text* {
-    EditSelection* theSelection = this->xournal->getSelection();
-    if (!theSelection) {
-        return nullptr;
-    }
-
-    for (const Element* e: theSelection->getElementsView()) {
-        if (e->getType() == ELEMENT_TEXT) {
-            return dynamic_cast<const Text*>(e);
-        }
-    }
-    return nullptr;
-}
-
-auto XojPageView::getRect() const -> Rectangle<double> {
-    return Rectangle<double>(getX(), getY(), getDisplayWidth(), getDisplayHeight());
 }
 
 void XojPageView::rectChanged(Rectangle<double>& rect) { rerenderRect(rect.x, rect.y, rect.width, rect.height); }
@@ -1179,7 +1187,7 @@ void XojPageView::elementChanged(const Element* elem) {
      */
     const bool noRerender = inputHandler && elem == inputHandler->getStroke() &&
                             page->getSelectedLayerId() == page->getLayerCount() &&
-                            getVisiblePart().contains(elem->boundingRect());
+                            getVisiblePart().contains(elem->getBoundingBox());
     if (!noRerender) {
         rerenderElement(elem);
     }
@@ -1192,14 +1200,12 @@ void XojPageView::elementsChanged(const std::vector<const Element*>& elements, c
 }
 
 void XojPageView::showFloatingToolbox(const PositionInputData& pos) {
-    Control* control = xournal->getControl();
+    // Convert to the widget-coordinate system
+    auto p = xoj::util::Point{pos.x, pos.y} - this->xournal->getScrollHandling()->getPosition();
+    auto q = xoj::util::Point{round_cast<int>(p.x), round_cast<int>(p.y)} + this->getPixelPosition();
 
-    gint wx = 0, wy = 0;
-    GtkWidget* widget = xournal->getWidget();
-    gtk_widget_translate_coordinates(widget, gtk_widget_get_toplevel(widget), 0, 0, &wx, &wy);
-
-    wx += round_cast<int>(pos.x) + this->getX();
-    wy += round_cast<int>(pos.y) + this->getY();
-
-    control->getWindow()->getFloatingToolbox()->show(wx, wy);
+    this->getXournal()->getControl()->getWindow()->getFloatingToolbox()->show(q.x, q.y);
 }
+
+void XojPageView::setGridCoordinates(xoj::util::Point<int> coords) { this->gridCoordinates = coords; }
+auto XojPageView::getGridCoordinates() const -> xoj::util::Point<int> { return this->gridCoordinates; }

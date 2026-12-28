@@ -91,6 +91,14 @@ TEST(ColorPalette, testEmptyLoad) {
     EXPECT_THROW(palette.load(), std::invalid_argument);
 }
 
+TEST(ColorPalette, testEmptyLinesLoad) {
+    // Blank lines between colors and after the last one are allowed
+    Palette palette = Palette{GET_TESTFILE(u8"palettes/empty_lines.gpl")};
+    EXPECT_NO_THROW(palette.load());
+    EXPECT_EQ((size_t)3, palette.size());
+    EXPECT_EQ(palette.getColorAt(2).getName(), std::string{"White"});
+}
+
 TEST(ColorPalette, testWrongHeader) {
     Palette palette = Palette{GET_TESTFILE(u8"palettes/wrong_header.gpl")};
     EXPECT_THROW(palette.load(), std::invalid_argument);

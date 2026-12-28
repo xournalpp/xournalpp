@@ -42,11 +42,9 @@ auto RecognizerUndoAction::undo(Control* control) -> bool {
 }
 
 auto RecognizerUndoAction::redo(Control* control) -> bool {
-    Element::Index pos = 0;
-
     Document* doc = control->getDocument();
     doc->lock();
-    auto [owned, posi] = this->layer->removeElement(original);
+    auto [owned, pos] = this->layer->removeElement(original);
     this->originalOwned = std::move(owned);
     this->layer->insertElement(std::move(this->recognizedOwned), pos);
     doc->unlock();

@@ -11,8 +11,10 @@
 #pragma once
 
 #include <cstring>
-#include <limits>  // for numeric_limits
+#include <exception>  // for exception
+#include <limits>     // for numeric_limits
 #include <memory>
+#include <shared_mutex>
 #include <sstream>
 #include <unordered_set>
 
@@ -29,6 +31,7 @@
 #include "control/ToolEnums.h"               // for ToolSize, ToolType
 #include "control/actions/ActionDatabase.h"  // for ActionDatabase
 #include "control/actions/ActionProperties.h"
+#include "control/jobs/ExportParameters.h"
 #include "control/layer/LayerController.h"
 #include "control/pagetype/PageTypeHandler.h"
 #include "control/settings/Settings.h"
@@ -38,6 +41,7 @@
 #include "enums/Action.enum.h"
 #include "gui/Layout.h"
 #include "gui/MainWindow.h"
+#include "gui/PageView.h"
 #include "gui/XournalView.h"
 #include "gui/dialog/FileChooserFiltersHelper.h"
 #include "gui/dialog/XojOpenDlg.h"  // for XojO...
@@ -49,11 +53,13 @@
 #include "model/Element.h"
 #include "model/Font.h"
 #include "model/Image.h"
+#include "model/Link.h"
 #include "model/SplineSegment.h"
 #include "model/Stroke.h"
 #include "model/StrokeStyle.h"
 #include "model/Text.h"
 #include "model/XojPage.h"  // IWYU pragma: keep for XojPage
+#include "plugin/LayerElementsWithSelection.h"
 #include "plugin/Plugin.h"
 #include "undo/InsertUndoAction.h"
 #include "util/GVariantTemplate.h"    // for makeGVariant
@@ -75,20 +81,89 @@ extern "C" {
 #include "undo/PageSizeChangeUndoAction.h"
 }
 
+/*
+ * Helper function used in the rest of this code to obtain elements from the document:
+ * - "type" is a string ("layer", "page", "selection" or "all") specifying if we want to retrieve, respectively,
+ * elements from the current layer, page, selection, or from all the document.
+ * - "elType" is the kind of elements we want to extract (ELEMENT_TEXT, ELEMENT_IMAGE, ELEMENT_STROKE...)
+ * It returns a tuple containing:
+ * - an (optional) string to check if an error occurred
+ * - a list of tuples containing for each element the element itself, and optionally (when type == all) its page and
+ * optionally (when type == all or type == page) its layer number, indexed from 1 for interoperability with the lua API.
+ *
+ * The caller must hold a shared lock on the document while using the returned elements.
+ */
+static std::tuple<std::optional<std::string>,       // Error
+                  std::vector<std::tuple<           // For each element
+                          const Element*,           // return the element
+                          std::optional<size_t>,    // its page when type == all
+                          std::optional<size_t>>>>  // its layer when type == all
+        getElementsFromHelper(Control* control, const std::string& type, ElementType elType) {
+    std::vector<std::tuple<const Element*, std::optional<size_t>, std::optional<size_t>>> elements = {};
 
-static std::tuple<std::optional<std::string>, std::vector<const Element*>> getElementsFromHelper(
-        Control* control, const std::string& type) {
-    std::vector<const Element*> elements = {};
-    if (type == "layer") {
-        auto sel = control->getWindow()->getXournal()->getSelection();
-        if (sel) {
-            control->clearSelection();  // otherwise texts in the selection won't be recognized
+    const auto collectLayerElements = [&](const Layer* layer, const InsertionOrder* selectionInsertionOrder,
+                                          std::optional<size_t> pageNumber, std::optional<size_t> layerNumber) {
+        const auto collectElements = [&](const auto& view) {
+            for (const Element* e: view) {
+                if (e->getType() == elType) {
+                    elements.push_back(std::make_tuple(e, pageNumber, layerNumber));
+                }
+            }
+        };
+        if (selectionInsertionOrder != nullptr) {
+            collectElements(xoj::plugin::layerElementsWithSelection(layer, *selectionInsertionOrder));
+        } else {
+            collectElements(layer->getElementsView());
         }
-        elements = control->getCurrentPage()->getSelectedLayer()->getElementsView().clone();
+    };
+
+    const auto selectionInsertionOrderForLayer = [](const EditSelection* selection, const PageRef& page,
+                                                    const Layer* layer) -> const InsertionOrder* {
+        if (selection != nullptr && selection->getView() != nullptr && selection->getView()->getPage() == page &&
+            page->getSelectedLayer() == layer) {
+            return &selection->getInsertionOrder();
+        }
+        return nullptr;
+    };
+
+    if (type == "all") {
+        auto* selection = control->getWindow()->getXournal()->getSelection();
+        auto* doc = control->getDocument();
+        for (size_t i = 0; i < doc->getPageCount(); i++) {
+            PageRef p = doc->getPage(i);
+            size_t layerID = 1;  // Layer 0 is for background and is not listed here
+            for (const Layer* l: p->getLayersView()) {
+                // Non-background layers and pages start at index 1
+                collectLayerElements(l, selectionInsertionOrderForLayer(selection, p, l), std::make_optional(i + 1),
+                                     std::make_optional(layerID));
+                layerID++;
+            }
+        }
+    } else if (type == "page") {
+        auto* selection = control->getWindow()->getXournal()->getSelection();
+        PageRef p = control->getCurrentPage();
+        size_t layerID = 1;  // Layer 0 is for background and is not listed here
+        for (const Layer* l: p->getLayersView()) {
+            // We index pages from 1 since this is what the Lua API assumes,
+            // and non-background layers also start at index 1
+            collectLayerElements(l, selectionInsertionOrderForLayer(selection, p, l), std::nullopt,
+                                 std::make_optional(layerID));
+            layerID++;
+        }
+    } else if (type == "layer") {
+        auto* selection = control->getWindow()->getXournal()->getSelection();
+        PageRef p = control->getCurrentPage();
+        Layer* layer = p->getSelectedLayer();
+        collectLayerElements(layer, selectionInsertionOrderForLayer(selection, p, layer), std::nullopt, std::nullopt);
     } else if (type == "selection") {
         auto sel = control->getWindow()->getXournal()->getSelection();
         if (sel) {
-            elements = sel->getElementsView().clone();
+            auto v = sel->getElementsView();
+            for (auto e = v.begin(); e != v.end(); ++e) {
+                if ((*e)->getType() == elType) {
+                    elements.push_back(std::make_tuple(*e, std::nullopt, std::nullopt));
+                }
+            }
         } else {
             return std::make_tuple(std::make_optional("There is no selection"), elements);
         }
@@ -98,6 +173,15 @@ static std::tuple<std::optional<std::string>, std::vector<const Element*>> getEl
         return std::make_tuple(std::make_optional(err_msg.str()), elements);
     }
     return std::make_tuple(std::nullopt, elements);
+}
+
+static int luaLErrorAfterUnlock(lua_State* L, std::shared_lock<Document>& lock, const std::string& message) {
+    // Lua errors may use longjmp and bypass destructors unless Lua is compiled as C++:
+    // https://www.lua.org/manual/5.4/manual.html#4.4
+    // https://www.lua.org/pil/24.3.2.html
+    // http://lua-users.org/wiki/ErrorHandlingBetweenLuaAndCplusplus
+    lock.unlock();
+    return luaL_error(L, "%s", message.c_str());
 }
 
 
@@ -218,8 +302,6 @@ static int applib_fileDialogSave(lua_State* L) {
         suggestedPath = "." / suggestedPath;
     }
 
-    auto pathValidation = [](fs::path& p, const char* filterName) { return true; };
-
     Plugin* plugin = Plugin::getPluginFromLua(L);
     Control* ctrl = plugin->getControl();
 
@@ -232,13 +314,8 @@ static int applib_fileDialogSave(lua_State* L) {
     };
 
     auto popup = xoj::popup::PopupWindowWrapper<xoj::SaveExportDialog>(ctrl->getSettings(), std::move(suggestedPath),
-                                                                       _("Save File"), _("Save"),
-                                                                       std::move(pathValidation), std::move(callback));
-
-    auto* fc = GTK_FILE_CHOOSER(popup.getPopup()->getWindow());
-    xoj::addFilterAllFiles(fc);
-
-    popup.show(GTK_WINDOW(ctrl->getWindow()->getWindow()));
+                                                                       _("Save File"), _("Save"), std::move(callback));
+    popup.showNative(GTK_WINDOW(ctrl->getWindow()->getWindow()));
 
     return 0;
 }
@@ -436,8 +513,8 @@ static int applib_openDialog(lua_State* L) {
 /**
  * Allow to register menupoints and toolbar buttons. This needs to be called from initUi
  *
- * @param opts {menu: string, callback: string, toolbarID: string, mode:integer, accelerator:string} options (`mode`,
- `toolbarID` and `accelerator` are optional)
+ * @param opts {menu: string, callback: string, toolbarID: string, mode:integer, accelerator:string, parentPath:string}
+ *   options (`mode`, `toolbarID`, `accelerator` and `parentPath` are optional)
  * @return {menuId:integer}
  *
  * Example 1: app.registerUi({["menu"] = "HelloWorld", callback="printMessage", mode=1, accelerator="<Control>a"})
@@ -449,8 +526,16 @@ static int applib_openDialog(lua_State* L) {
  * to a toolbar via toolbar customization or by editing the toolbar.ini file using the name "Plugin::CUSTOM_PEN_1"
  * Note that in toolbar.ini the string "Plugin::" must always be prepended to the toolbarId specified in the plugin
  *
+ * Example 3: app.registerUi({menu="Document", callback="newDoc", parentPath="File/New"})
+ * registers a menu item "Document" under a submenu "File/New" in the Plugins menu.
+ * Use "/" to create nested submenus, e.g., parentPath="File/Export/PDF" creates File > Export > PDF hierarchy.
+ *
  * The mode and accelerator are optional. When specifying the mode, the callback function should have one parameter
    that receives the mode. This is useful for callback functions that are shared among multiple menu entries.
+ *
+ * The parentPath parameter creates submenu hierarchy. Without it, the menu item appears directly in the Plugins menu.
+ * With parentPath, the item is placed under a nested submenu path. For example, parentPath="Tools/Custom"
+ * creates "Plugins > [plugin name] > Tools > Custom > [menu item]".
  */
 static int applib_registerUi(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
@@ -467,6 +552,7 @@ static int applib_registerUi(lua_State* L) {
     // the stack first. Then convert those stack values
     // into an appropriate C type.
     lua_getfield(L, 1, "accelerator");
+    lua_getfield(L, 1, "parentPath");
     lua_getfield(L, 1, "menu");
     lua_getfield(L, 1, "callback");
     lua_getfield(L, 1, "mode");
@@ -474,14 +560,16 @@ static int applib_registerUi(lua_State* L) {
     lua_getfield(L, 1, "iconName");
     // In Example 1 stack now has following:
     //    1 = {"menu"="MenuName", callback="functionName", mode=1, accelerator="<Control>a"}
-    //   -6 = "<Control>a"
+    //   -7 = "<Control>a"
+    //   -6 = "" (parentPath)
     //   -5 = "MenuName"
     //   -4 = "functionName"
     //   -3 = mode
     //   -2 = nil
     //   -1 = nil
 
-    const char* accelerator = luaL_optstring(L, -6, "");
+    const char* accelerator = luaL_optstring(L, -7, "");
+    const char* parentPath = luaL_optstring(L, -6, "");
     const char* menu = luaL_optstring(L, -5, "");
     const char* callback = luaL_optstring(L, -4, nullptr);
     const ptrdiff_t mode = luaL_optinteger(L, -3, std::numeric_limits<ptrdiff_t>::max());
@@ -491,11 +579,11 @@ static int applib_registerUi(lua_State* L) {
         return luaL_error(L, "Missing callback function!");
     }
 
-    size_t menuId = plugin->registerMenu(menu, callback, mode, accelerator);
+    size_t menuId = plugin->registerMenu(menu, callback, mode, accelerator, parentPath);
     plugin->registerToolButton(menu, toolbarId, iconName, callback, mode);
 
     // Make sure to remove all vars which are put to the stack before!
-    lua_pop(L, 6);
+    lua_pop(L, 7);
 
     // Add return value to the Stack
     lua_createtable(L, 0, 2);
@@ -1398,8 +1486,8 @@ static int applib_addStrokes(lua_State* L) {
  *   - allowUndoRedoAction string: Decides how the change gets introduced into the undoRedo action list "individual",
  * "grouped" or "none"
  *
- * @param opts {texts:{text:string, font:{name:string, size:number}, color:integer, x:number, y:number}[],
- * allowUndoRedoAction:string}
+ * @param opts {texts:{text:string, font:{name:string, size:number}, color:integer, x:number, y:number,
+ * wrap:number|nil}[], allowUndoRedoAction:string}
  * @return lightuserdata[] references to the created text elements
  *
  * Parameters per textbox:
@@ -1408,6 +1496,7 @@ static int applib_addStrokes(lua_State* L) {
  *   - color integer: RGB hex code for the text-color (default: color of text tool)
  *   - x number: x-position of the box (upper left corner) (required)
  *   - y number: y-position of the box (upper left corner) (required)
+ *   - wrap number|nil: width of the wrap (default: no wrap)
  *
  * Example:
  *
@@ -1420,11 +1509,12 @@ static int applib_addStrokes(lua_State* L) {
  *     y = 50.0,
  *   },
  *   {
- *     text="Testing",
+ *     text="Testing some long text that may need wrapping",
  *     font={name="Noto Sans Mono Medium", size=8.0},
  *     color=0x0,
  *     x = 150.0,
  *     y = 50.0,
+ *     wrap = 200.0,
  *   },
  * }
  */
@@ -1484,54 +1574,56 @@ static int applib_addTexts(lua_State* L) {
         lua_getfield(L, -5, "color");
         lua_getfield(L, -6, "x");
         lua_getfield(L, -7, "y");
+        lua_getfield(L, -8, "wrap");
 
         // stack now has following:
         //    1 = global params table
-        //   -9 = texts array
-        //   -8 = current text-params table
-        //   -7 = text
-        //   -6 = font-table
-        //   -5 = fontname
-        //   -4 = fontsize
-        //   -3 = color
-        //   -2 = x
-        //   -1 = y
+        //   -10 = texts array
+        //   -9 = current text-params table
+        //   -8 = text
+        //   -7 = font-table
+        //   -6 = fontname
+        //   -5 = fontsize
+        //   -4 = color
+        //   -3 = x
+        //   -2 = y
+        //   -1 = wrap
 
-        if (!lua_isstring(L, -7)) {
+        if (!lua_isstring(L, -8)) {
             return luaL_error(L, "Missing text!/'text' must be a string");
         }
-        text->setText(lua_tostring(L, -7));
+        text->setText(lua_tostring(L, -8));
 
         XojFont font{};
-        font.setName(luaL_optstring(L, -5, default_font.getName().c_str()));
-        font.setSize(luaL_optnumber(L, -4, default_font.getSize()));
+        font.setName(luaL_optstring(L, -6, default_font.getName().c_str()));
+        font.setSize(luaL_optnumber(L, -5, default_font.getSize()));
         text->setFont(font);
 
-        if (lua_isinteger(L, -3)) {  // Check if the color was provided
-            uint32_t color = static_cast<uint32_t>(as_unsigned(lua_tointeger(L, -3)));
+        if (lua_isinteger(L, -4)) {  // Check if the color was provided
+            uint32_t color = static_cast<uint32_t>(as_unsigned(lua_tointeger(L, -4)));
             if (color > 0xffffff) {
                 std::stringstream msg;
                 msg << "Color 0x" << std::hex << color << " is no valid RGB color.";
                 return luaL_error(L, msg.str().c_str());  // luaL_error does not support %x for hex numbers
             }
             text->setColor(Color(color | 0xff000000U));
-        } else if (lua_isnil(L, -3)) {
+        } else if (lua_isnil(L, -4)) {
             text->setColor(default_color);
         } else {
             return luaL_error(L, "'color' must be an integer/hex-code or unset");
         }
 
-        if (!lua_isnumber(L, -2)) {  // Check if x was provided
+        if (!lua_isnumber(L, -3)) {  // Check if x was provided
             return luaL_error(L, "Missing X-Coordinate!/must be a number");
         }
-        text->setX(lua_tonumber(L, -2));
-
-        if (!lua_isnumber(L, -1)) {  // Check if y was provided
+        if (!lua_isnumber(L, -2)) {  // Check if y was provided
             return luaL_error(L, "Missing Y-Coordinate!/must be a number");
         }
-        text->setY(lua_tonumber(L, -1));
+        text->move(lua_tonumber(L, -3), lua_tonumber(L, -2));
 
-        lua_pop(L, 8);  // remove values read out from the text table + text-table itself
+        text->setWrap(luaL_optnumber(L, -1, Text::NO_WRAP));
+
+        lua_pop(L, 9);  // remove values read out from the text table + text-table itself
 
         // Finish building the Text and apply it to the layer.
         texts.push_back(text.get());
@@ -1557,16 +1649,20 @@ static int applib_addTexts(lua_State* L) {
 }
 
 /**
- * Returns a list of lua table of the texts (from current selection / current layer).
- * Is mostly inverse to app.addTexts (except getTexts will also retrieve the width/height of the textbox)
+ * Returns a list of lua table of the texts (from current selection / current layer / current page / all pages).
+ * When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for the
+ * layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+ * index together with its layer (all of them being indexed from 1).
  *
- * @param type string "selection" or "layer"
- * @return {text:string, font:{name:string, size:number}, color:integer, x:number, y:number, width:number,
- * height:number, ref:lightuserdata}[] texts
+ * Is mostly inverse to app.addTexts (except getTexts may also retrieve the width/height/page/layer of the textbox)
  *
- * Required argument: type ("selection" or "layer")
+ * @param type string "selection" or "layer" or "page" or "all"
+ * @return {text:string, font:{name:string, size:number}, color:integer, x:number, y:number, wrap:number|nil,
+ * width:number, height:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] texts
  *
- * Example: local texts = app.getTexts("layer")
+ * Required argument: type ("selection" or "layer" or "page" or "all")
+ *
+ * Example: local texts = app.getTexts("all")
  *
  * possible return value:
  * {
@@ -1582,9 +1678,11 @@ static int applib_addTexts(lua_State* L) {
  *     width = 55.0,
  *     height = 23.0,
  *     ref = userdata: 0x5f644c0700d0
+ *     page = 1, -- Only present when called with the "all" argument
+ *     layer = 1, -- Only present when called with the "all" or "page" argument
  *   },
  *   {
- *     text = "Testing",
+ *     text = "Testing some long text that may need wrapping",
  *     font = {
  *             name = "Noto Sans Mono Medium",
  *             size = 8.0,
@@ -1592,9 +1690,12 @@ static int applib_addTexts(lua_State* L) {
  *     color = 0x0,
  *     x = 150.0,
  *     y = 70.0,
+ *     wrap = 200.0,
  *     width = 55.0,
  *     height = 23.0,
  *     ref = userdata: 0x5f644c0701e8
+ *     page = 2,
+ *     layer = 1,
  *   },
  * }
  *
@@ -1608,9 +1709,10 @@ static int applib_getTexts(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    const auto& [err, elements] = getElementsFromHelper(control, type);
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_TEXT);
     if (err.has_value()) {
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -1620,63 +1722,404 @@ static int applib_getTexts(lua_State* L) {
     //  1 = type (string)
     // -1 = table of texts (to be returned)
 
-    for (const Element* e: elements) {
-        if (e->getType() == ELEMENT_TEXT) {
-            auto* t = static_cast<const Text*>(e);
-            lua_pushinteger(L, ++currTextNo);  // index for later (settable)
-            lua_newtable(L);                   // create text table
+    for (const auto [e, page_nb, layer]: elements) {
+        auto* t = static_cast<const Text*>(e);
+        lua_pushinteger(L, ++currTextNo);  // index for later (settable)
+        lua_newtable(L);                   // create text table
 
-            // stack now has following:
-            //  1 = type (string)
-            // -3 = table of texts (to be returned)
-            // -2 = index of the current text
-            // -1 = current text table
+        // stack now has following:
+        //  1 = type (string)
+        // -3 = table of texts (to be returned)
+        // -2 = index of the current text
+        // -1 = current text table
 
-            lua_pushstring(L, t->getText().c_str());
-            lua_setfield(L, -2, "text");  // add text to text element
+        lua_pushstring(L, t->getText().c_str());
+        lua_setfield(L, -2, "text");  // add text to text element
 
-            lua_newtable(L);  // font table to stack
-            lua_pushstring(L, t->getFontName().c_str());
-            lua_setfield(L, -2, "name");  // add font to text
-            lua_pushnumber(L, t->getFontSize());
-            lua_setfield(L, -2, "size");  // add size to text
-            lua_setfield(L, -2, "font");  // insert font-table to text element
+        lua_newtable(L);  // font table to stack
+        lua_pushstring(L, t->getFontName().c_str());
+        lua_setfield(L, -2, "name");  // add font to text
+        lua_pushnumber(L, t->getFontSize());
+        lua_setfield(L, -2, "size");  // add size to text
+        lua_setfield(L, -2, "font");  // insert font-table to text element
 
-            lua_pushinteger(L, as_signed(uint32_t(t->getColor()) & 0xffffffU));
-            lua_setfield(L, -2, "color");  // add color to text
+        lua_pushinteger(L, as_signed(uint32_t(t->getColor()) & 0xffffffU));
+        lua_setfield(L, -2, "color");  // add color to text
 
-            lua_pushnumber(L, t->getX());
-            lua_setfield(L, -2, "x");  // add x coordindate to text
+        auto [x, y] = t->getOrigin();
+        lua_pushnumber(L, x);
+        lua_setfield(L, -2, "x");  // add x coordindate to text
 
-            lua_pushnumber(L, t->getY());
-            lua_setfield(L, -2, "y");  // add y coordinate to text
+        lua_pushnumber(L, y);
+        lua_setfield(L, -2, "y");  // add y coordinate to text
 
-            lua_pushnumber(L, t->getElementWidth());
-            lua_setfield(L, -2, "width");  // add width to text
-
-            lua_pushnumber(L, t->getElementHeight());
-            lua_setfield(L, -2, "height");  // add height to text
-
-            lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(t)));
-            lua_setfield(L, -2, "ref");
-
-            lua_settable(L, -3);  // add text to elements
+        auto wrap = t->getWrap();
+        if (wrap != Text::NO_WRAP) {
+            lua_pushnumber(L, t->getWrap());
+            lua_setfield(L, -2, "wrap");  // add wrap to text
         }
+
+        const auto& box = t->getBoundingBox();
+        lua_pushnumber(L, box.width);
+        lua_setfield(L, -2, "width");  // add width to text
+
+        lua_pushnumber(L, box.height);
+        lua_setfield(L, -2, "height");  // add height to text
+
+        lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(t)));
+        lua_setfield(L, -2, "ref");
+
+        if (layer.has_value()) {
+            lua_pushinteger(L, as_signed(layer.value()));
+            lua_setfield(L, -2, "layer");  // add layer to text
+        }
+
+        if (page_nb.has_value()) {
+            lua_pushinteger(L, as_signed(page_nb.value()));
+            lua_setfield(L, -2, "page");  // add page to text
+        }
+
+        lua_settable(L, -3);  // add text to elements
     }
     return 1;
 }
 
 /**
- * Puts a Lua Table of the Strokes (from the selection tool / selected layer) onto the stack.
+ * Adds url links as specified to the current layer.
+ *
+ * Global parameters:
+ *   - links table: array of link-parameter-tables
+ *   - allowUndoRedoAction string: Decides how the change gets introduced into the undoRedo action list "individual",
+ * "grouped" or "none"
+ *
+ * @param opts {links:{text:string, url:string, alignment:integer|nil, font:{name:string, size:number}, color:integer,
+ * x:number, y:number}[], allowUndoRedoAction:string}
+ * @return lightuserdata[] references to the created link elements
+ *
+ * Parameters per link:
+ *   - text string: displayed text (required)
+ *   - url string: url this link refers to (required)
+ *   - alignment integer: text alignment, use app.C.Alignment_* (default: app.C.Alignment_left = 0)
+ *   - font table {name string, size number} (default: currently configured font/size from the settings)
+ *   - color integer: RGB hex code for the text-color (default: color of text tool)
+ *   - x number: x-position of the box (upper left corner) (required)
+ *   - y number: y-position of the box (upper left corner) (required)
+ *
+ * Example:
+ *
+ * local refs = app.addLinks{links={
+ *   {
+ *     text="Xournal++ Website",
+ *     url="https://xournalpp.github.io",
+ *     alignment=app.C.Alignment_left,
+ *     font={name="Noto Sans Mono Medium", size=8.0},
+ *     color=0x1259b9,
+ *     x = 50.0,
+ *     y = 50.0,
+ *   },
+ *   {
+ *     text="email address",
+ *     url="mailto:admin@example.com",
+ *     alignment=app.C.Alignment_center,
+ *     font={name="Noto Sans Mono Medium", size=8.0},
+ *     color=0x0,
+ *     x = 150.0,
+ *     y = 50.0,
+ *   },
+ * }
+ */
+static int applib_addLinks(lua_State* L) {
+    Plugin* plugin = Plugin::getPluginFromLua(L);
+    Control* control = plugin->getControl();
+    PageRef const& page = control->getCurrentPage();
+    Settings* settings = control->getSettings();
+
+    std::vector<const Element*> links;
+
+    // Discard any extra arguments passed in
+    lua_settop(L, 1);
+    luaL_checktype(L, 1, LUA_TTABLE);
+
+    lua_getfield(L, 1, "links");
+    if (!lua_istable(L, -1)) {
+        return luaL_error(L, "Missing link table!");
+    }
+
+    // stack now has following:
+    //  1 = table arg
+    // -1 = links array
+
+    // get default color
+    ToolHandler* toolHandler = control->getToolHandler();
+    Tool& tool = toolHandler->getTool(TOOL_LINK);
+    Color default_color = tool.getColor();
+    // default font
+    XojFont& default_font = settings->getFont();
+
+    size_t numLinks = lua_rawlen(L, -1);
+    for (size_t a = 1; a <= numLinks; a++) {
+        auto link = std::make_unique<Link>();
+
+        // Fetch table of X values from the Lua stack
+        lua_pushinteger(L, as_signed(a));
+        lua_gettable(L, -2);  // get current link
+        luaL_checktype(L, -1, LUA_TTABLE);
+
+        lua_getfield(L, -1, "text");
+        lua_getfield(L, -2, "url");
+        lua_getfield(L, -3, "alignment");
+
+        // handle font table
+        lua_getfield(L, -4, "font");  // {name="", size=0}
+        if (lua_istable(L, -1)) {
+            lua_getfield(L, -1, "name");
+            lua_getfield(L, -2, "size");
+        } else if (lua_isnil(L, -1)) {
+            // push two dummy values if font is unset/no table
+            lua_pushnil(L);
+            lua_pushnil(L);
+        } else {
+            return luaL_error(L, "'font' value must be a table!");
+        }
+
+        lua_getfield(L, -7, "color");
+        lua_getfield(L, -8, "x");
+        lua_getfield(L, -9, "y");
+
+        // stack now has following:
+        //    1 = global params table
+        //   -11 = links array
+        //   -10 = current link-params table
+        //   -9 = text
+        //   -8 = url
+        //   -7 = alignment
+        //   -6 = font-table
+        //   -5 = fontname
+        //   -4 = fontsize
+        //   -3 = color
+        //   -2 = x
+        //   -1 = y
+
+        if (!lua_isstring(L, -9)) {
+            return luaL_error(L, "Missing text!/'text' must be a string");
+        }
+        link->setText(lua_tostring(L, -9));
+
+        if (!lua_isstring(L, -8)) {
+            return luaL_error(L, "Missing url!/'url' must be a string");
+        }
+        link->setUrl(lua_tostring(L, -8));
+
+        link->setAlignment(static_cast<TextAlignment::Value>(luaL_optinteger(L, -7, TextAlignment::LEFT)));
+
+        XojFont font{};
+        font.setName(luaL_optstring(L, -5, default_font.getName().c_str()));
+        font.setSize(luaL_optnumber(L, -4, default_font.getSize()));
+        link->setFont(font);
+
+        if (lua_isinteger(L, -3)) {  // Check if the color was provided
+            uint32_t color = static_cast<uint32_t>(as_unsigned(lua_tointeger(L, -3)));
+            if (color > 0xffffff) {
+                std::stringstream msg;
+                msg << "Color 0x" << std::hex << color << " is no valid RGB color.";
+                return luaL_error(L, msg.str().c_str());  // luaL_error does not support %x for hex numbers
+            }
+            link->setColor(Color(color | 0xff000000U));
+        } else if (lua_isnil(L, -3)) {
+            link->setColor(default_color);
+        } else {
+            return luaL_error(L, "'color' must be an integer/hex-code or unset");
+        }
+
+        if (!lua_isnumber(L, -2)) {  // Check if x was provided
+            return luaL_error(L, "Missing X-Coordinate!/must be a number");
+        }
+        if (!lua_isnumber(L, -1)) {  // Check if y was provided
+            return luaL_error(L, "Missing Y-Coordinate!/must be a number");
+        }
+        link->setTransformation(xoj::util::Matrix::TRANSLATION(lua_tonumber(L, -2), lua_tonumber(L, -1)));
+
+        lua_pop(L, 10);  // remove values read out from the link table + link-table itself
+
+        // Finish building the Link and apply it to the layer.
+        links.push_back(link.get());
+        {
+            std::lock_guard lock(*control->getDocument());
+            Layer* layer = page->getSelectedLayer();
+            layer->addElement(std::move(link));
+        }
+        // Onto the next link
+    }
+
+    // stack now has following:
+    //  1 = table arg
+    // -1 = links array
+
+
+    lua_getfield(L, 1, "allowUndoRedoAction");
+    const char* allowUndoRedoAction = luaL_optstring(L, -1, "grouped");
+    lua_pop(L, 1);
+    handleUndoRedoActionHelper(L, control, allowUndoRedoAction, links);
+
+    refsHelper(L, links);
+    return 1;
+}
+
+/**
+ * Returns a list of lua table of the url links (from current selection / current layer / current page / all pages).
+ * When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for the
+ * layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+ * index together with its layer (all of them being indexed from 1).
+ *
+ * Is mostly inverse to app.addLinks (except getLinks may also retrieve the width/height/page/layer of the link box)
+ *
+ * @param type string "selection" or "layer" or "page" or "all"
+ * @return {text:string, url:string, alignment:integer, font:{name:string, size:number}, color:integer, x:number,
+ * y:number, width:number, height:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] links
+ *
+ * Required argument: type ("selection" or "layer" or "page" or "all")
+ *
+ * Example: local links = app.getLinks("all")
+ *
+ * possible return value:
+ * {
+ *   {
+ *     text = "Xournal++ Website",
+ *     url  = "https://xournalpp.github.io",
+ *     alignment = 0,  -- app.C.Alignment_left
+ *     font = {
+ *             name = "Noto Sans Mono Medium",
+ *             size = 8.0,
+ *            },
+ *     color = 0x1259b9,
+ *     x = 50.0,
+ *     y = 50.0,
+ *     width = 89.0,
+ *     height = 16.0,
+ *     ref = userdata: 0x5f644c0700d0
+ *     page = 1, -- Only present when called with the "all" argument
+ *     layer = 1, -- Only present when called with the "all" or "page" argument
+ *   },
+ *   {
+ *     text = "email address",
+ *     url  = "mailto:admin@example.com",
+ *     alignment = 1 -- app.C.Alignment_center
+ *     font = {
+ *             name = "Noto Sans Mono Medium",
+ *             size = 8.0,
+ *            },
+ *     color = 0x0,
+ *     x = 150.0,
+ *     y = 50.0,
+ *     width = 69.0,
+ *     height = 16.0,
+ *     ref = userdata: 0x5f644c0701e8
+ *     page = 2,
+ *     layer = 1,
+ *   },
+ * }
+ *
+ */
+static int applib_getLinks(lua_State* L) {
+    Plugin* plugin = Plugin::getPluginFromLua(L);
+    std::string type = luaL_checkstring(L, 1);
+    Control* control = plugin->getControl();
+
+    // Discard any extra arguments passed in
+    lua_settop(L, 1);
+    luaL_checktype(L, 1, LUA_TSTRING);
+
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_LINK);
+    if (err.has_value()) {
+        return luaLErrorAfterUnlock(L, lock, err.value());
+    }
+
+    lua_newtable(L);  // create table of the elements
+    int currLinkNo = 0;
+
+    // stack now has following:
+    //  1 = type (string)
+    // -1 = table of links (to be returned)
+
+    for (const auto [e, page_nb, layer]: elements) {
+        auto* l = static_cast<const Link*>(e);
+        lua_pushinteger(L, ++currLinkNo);  // index for later (settable)
+        lua_newtable(L);                   // create link table
+
+        // stack now has following:
+        //  1 = type (string)
+        // -3 = table of links (to be returned)
+        // -2 = index of the current link
+        // -1 = current link table
+
+        lua_pushstring(L, l->getText().c_str());
+        lua_setfield(L, -2, "text");  // add text to link element
+
+        lua_pushstring(L, l->getUrl().c_str());
+        lua_setfield(L, -2, "url");  // add url to link element
+
+        lua_pushinteger(L, l->getAlignment());
+        lua_setfield(L, -2, "alignment");  // add alignment to link element
+
+        lua_newtable(L);  // font table to stack
+        auto font = l->getFont();
+        lua_pushstring(L, font.getName().c_str());
+        lua_setfield(L, -2, "name");  // add font to link
+        lua_pushnumber(L, font.getSize());
+        lua_setfield(L, -2, "size");  // add size to link
+        lua_setfield(L, -2, "font");  // insert font-table to link element
+
+        lua_pushinteger(L, as_signed(uint32_t(l->getColor()) & 0xffffffU));
+        lua_setfield(L, -2, "color");  // add color to link
+
+        auto [x, y] = l->getOrigin();
+        lua_pushnumber(L, x);
+        lua_setfield(L, -2, "x");  // add x coordindate to link
+
+        lua_pushnumber(L, y);
+        lua_setfield(L, -2, "y");  // add y coordinate to link
+
+        const auto& box = l->getBoundingBox();
+        lua_pushnumber(L, box.width);
+        lua_setfield(L, -2, "width");  // add width to link
+
+        lua_pushnumber(L, box.height);
+        lua_setfield(L, -2, "height");  // add height to link
+
+        lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(l)));
+        lua_setfield(L, -2, "ref");
+
+        if (layer.has_value()) {
+            lua_pushinteger(L, as_signed(layer.value()));
+            lua_setfield(L, -2, "layer");  // add layer to link
+        }
+
+        if (page_nb.has_value()) {
+            lua_pushinteger(L, as_signed(page_nb.value()));
+            lua_setfield(L, -2, "page");  // add page to link
+        }
+
+        lua_settable(L, -3);  // add link to elements
+    }
+    return 1;
+}
+
+/**
+ * Puts a Lua Table of the Strokes (from the selection tool / selected layer / selected page / all document) onto the
+ * stack. When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for
+ * the layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+ * index together with its layer (all of them being indexed from 1).
+ *
  * Is inverse to app.addStrokes
  *
- * @param type string "selection" or "layer"
+ * @param type string "selection" or "layer" or "page" or "all"
  * @return {x:number[], y:number[], pressure:number[], tool:string, width:number, color:integer, fill:number,
- * linestyle:string, ref:lightuserdata}[] strokes
+ * linestyle:string, ref:lightuserdata, page:number|nil, layer:number|nil}[] strokes
  *
- * Required argument: type ("selection" or "layer")
+ * Required argument: type ("selection" or "layer" or "page" or "all")
  *
- * Example: local strokes = app.getStrokes("selection")
+ * Example: local strokes = app.getStrokes("all")
  *
  * possible return value:
  * {
@@ -1691,7 +2134,9 @@ static int applib_getTexts(lua_State* L) {
  *             ["color"] = 0xa000f0,
  *             ["fill"] = 0,
  *             ["lineStyle"] = "plain",
- *             ["ref"] = userdata: 0x5f644c02c538
+ *             ["ref"] = userdata: 0x5f644c02c538,
+ *             ["page"] = 1, -- Only present when called with "all"
+ *             ["layer"] = 1, -- Only present when called with "all" or "page"
  *         },
  *         {
  *             ["x"]         = {207, 207.5, 315.2, 315.29, 207.5844},
@@ -1702,6 +2147,8 @@ static int applib_getTexts(lua_State* L) {
  *             ["fill"]      = -1,
  *             ["lineStyle"] = "plain",
  *             ["ref"] = userdata: 0x5f644c02d440
+ *             ["page"] = 2,
+ *             ["layer"] = 1,
  *         },
  *         {
  *             ["x"]         = {387.60, 387.6042, 500.879, 500.87, 387.604},
@@ -1712,6 +2159,8 @@ static int applib_getTexts(lua_State* L) {
  *             ["fill"]      = -1,
  *             ["lineStyle"] = "plain",
  *             ["ref"] = userdata: 0x5f644c0700d0
+ *             ["page"] = 2,
+ *             ["layer"] = 2,
  *         },
  * }
  */
@@ -1724,9 +2173,10 @@ static int applib_getStrokes(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TSTRING);
 
-    const auto& [err, elements] = getElementsFromHelper(control, type);
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_STROKE);
     if (err.has_value()) {
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of the elements
@@ -1737,82 +2187,90 @@ static int applib_getStrokes(lua_State* L) {
     //  1 = type (string)
     // -1 = table of strokes (to be returned)
 
-    for (const Element* e: elements) {
-        if (e->getType() == ELEMENT_STROKE) {
-            auto* s = static_cast<const Stroke*>(e);
-            lua_pushinteger(L, ++currStrokeNo);  // index for later (settable)
-            lua_newtable(L);                     // create stroke table
+    for (const auto [e, page_nb, layer]: elements) {
+        auto* s = static_cast<const Stroke*>(e);
+        lua_pushinteger(L, ++currStrokeNo);  // index for later (settable)
+        lua_newtable(L);                     // create stroke table
 
-            // stack now has following:
-            //  1 = type (string)
-            // -3 = table of strokes (to be returned)
-            // -2 = index of the current stroke
-            // -1 = current stroke
+        // stack now has following:
+        //  1 = type (string)
+        // -3 = table of strokes (to be returned)
+        // -2 = index of the current stroke
+        // -1 = current stroke
 
-            lua_newtable(L);  // create table of x-coordinates
-            for (auto p: s->getPointVector()) {
-                lua_pushinteger(L, ++currPointNo);  // key
-                lua_pushnumber(L, p.x);             // value
-                lua_settable(L, -3);                // insert
-            }
-            lua_setfield(L, -2, "x");  // add x-coordinates to stroke
-            currPointNo = 0;
-
-            lua_newtable(L);  // create table for y-coordinates
-            for (auto p: s->getPointVector()) {
-                lua_pushinteger(L, ++currPointNo);  // key
-                lua_pushnumber(L, p.y);             // value
-                lua_settable(L, -3);                // insert
-            }
-            lua_setfield(L, -2, "y");  // add y-coordinates to stroke
-            currPointNo = 0;
-
-            if (s->hasPressure()) {
-                lua_newtable(L);  // create table for pressures
-                for (auto p: s->getPointVector()) {
-                    lua_pushinteger(L, ++currPointNo);  // key
-                    lua_pushnumber(L, p.z);             // value
-                    lua_settable(L, -3);                // insert
-                }
-                lua_setfield(L, -2, "pressure");  // add pressures to stroke
-                currPointNo = 0;
-            }
-
-            // stack now has following:
-            //  1 = type (string)
-            // -3 = table of strokes (to be returned)
-            // -2 = index of the current stroke
-            // -1 = current stroke
-
-            StrokeTool tool = s->getToolType();
-            if (tool == StrokeTool::PEN) {
-                lua_pushstring(L, "pen");
-            } else if (tool == StrokeTool::ERASER) {
-                lua_pushstring(L, "eraser");
-            } else if (tool == StrokeTool::HIGHLIGHTER) {
-                lua_pushstring(L, "highlighter");
-            } else {
-                return luaL_error(L, "Unknown StrokeTool::Value.");
-            }
-            lua_setfield(L, -2, "tool");  // add tool to stroke
-
-            lua_pushnumber(L, s->getWidth());
-            lua_setfield(L, -2, "width");  // add width to stroke
-
-            lua_pushinteger(L, as_signed(uint32_t(s->getColor()) & 0xffffffU));
-            lua_setfield(L, -2, "color");  // add color to stroke
-
-            lua_pushinteger(L, s->getFill());
-            lua_setfield(L, -2, "fill");  // add fill to stroke
-
-            lua_pushstring(L, StrokeStyle::formatStyle(s->getLineStyle()).c_str());
-            lua_setfield(L, -2, "lineStyle");  // add linestyle to stroke
-
-            lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(s)));
-            lua_setfield(L, -2, "ref");
-
-            lua_settable(L, -3);  // add stroke to returned table
+        lua_newtable(L);  // create table of x-coordinates
+        for (auto p: s->getPointVector()) {
+            lua_pushinteger(L, ++currPointNo);  // key
+            lua_pushnumber(L, p.x);             // value
+            lua_settable(L, -3);                // insert
         }
+        lua_setfield(L, -2, "x");  // add x-coordinates to stroke
+        currPointNo = 0;
+
+        lua_newtable(L);  // create table for y-coordinates
+        for (auto p: s->getPointVector()) {
+            lua_pushinteger(L, ++currPointNo);  // key
+            lua_pushnumber(L, p.y);             // value
+            lua_settable(L, -3);                // insert
+        }
+        lua_setfield(L, -2, "y");  // add y-coordinates to stroke
+        currPointNo = 0;
+
+        if (s->hasPressure()) {
+            lua_newtable(L);  // create table for pressures
+            for (auto p: s->getPointVector()) {
+                lua_pushinteger(L, ++currPointNo);  // key
+                lua_pushnumber(L, p.z);             // value
+                lua_settable(L, -3);                // insert
+            }
+            lua_setfield(L, -2, "pressure");  // add pressures to stroke
+            currPointNo = 0;
+        }
+
+        // stack now has following:
+        //  1 = type (string)
+        // -3 = table of strokes (to be returned)
+        // -2 = index of the current stroke
+        // -1 = current stroke
+
+        StrokeTool tool = s->getToolType();
+        if (tool == StrokeTool::PEN) {
+            lua_pushstring(L, "pen");
+        } else if (tool == StrokeTool::ERASER) {
+            lua_pushstring(L, "eraser");
+        } else if (tool == StrokeTool::HIGHLIGHTER) {
+            lua_pushstring(L, "highlighter");
+        } else {
+            return luaLErrorAfterUnlock(L, lock, "Unknown StrokeTool::Value.");
+        }
+        lua_setfield(L, -2, "tool");  // add tool to stroke
+
+        lua_pushnumber(L, s->getWidth());
+        lua_setfield(L, -2, "width");  // add width to stroke
+
+        lua_pushinteger(L, as_signed(uint32_t(s->getColor()) & 0xffffffU));
+        lua_setfield(L, -2, "color");  // add color to stroke
+
+        lua_pushinteger(L, s->getFill());
+        lua_setfield(L, -2, "fill");  // add fill to stroke
+
+        lua_pushstring(L, StrokeStyle::formatStyle(s->getLineStyle()).c_str());
+        lua_setfield(L, -2, "lineStyle");  // add linestyle to stroke
+
+        lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(s)));
+        lua_setfield(L, -2, "ref");
+
+        if (layer.has_value()) {
+            lua_pushinteger(L, as_signed(layer.value()));
+            lua_setfield(L, -2, "layer");  // add layer to text
+        }
+
+        if (page_nb.has_value()) {
+            lua_pushinteger(L, as_signed(page_nb.value()));
+            lua_setfield(L, -2, "page");  // add page to text
+        }
+
+        lua_settable(L, -3);  // add stroke to returned table
     }
     return 1;
 }
@@ -2146,7 +2604,6 @@ static void pushRectangleHelper(lua_State* L, xoj::util::Rectangle<double> rect)
  *      "y"      = number
  *   }
  *   "rotation" = number
- *   "isRotationSupported" = bool
  * }
  *
  * Example 1: local penInfo = app.getToolInfo("pen")
@@ -2209,13 +2666,13 @@ static int applib_getToolInfo(lua_State* L) {
         auto lineStyle = StrokeStyle::formatStyle(toolHandler->getLineStyle());
 
 
-        lua_pushstring(L, toolType.data());   // value
-        lua_setfield(L, -2, "type");          // insert
+        lua_pushstring(L, toolType.data());  // value
+        lua_setfield(L, -2, "type");         // insert
 
         lua_newtable(L);  // beginning of "size" table
 
-        lua_pushstring(L, toolSize.data());   // value
-        lua_setfield(L, -2, "name");          // insert
+        lua_pushstring(L, toolSize.data());  // value
+        lua_setfield(L, -2, "name");         // insert
 
         lua_pushnumber(L, thickness);  // value
         lua_setfield(L, -2, "value");  // insert
@@ -2228,11 +2685,11 @@ static int applib_getToolInfo(lua_State* L) {
         lua_pushinteger(L, fillOpacity);     // value
         lua_setfield(L, -2, "fillOpacity");  // insert
 
-        lua_pushstring(L, drawingType.data());   // value
-        lua_setfield(L, -2, "drawingType");      // insert
+        lua_pushstring(L, drawingType.data());  // value
+        lua_setfield(L, -2, "drawingType");     // insert
 
-        lua_pushstring(L, lineStyle.data());   // value
-        lua_setfield(L, -2, "lineStyle");      // insert
+        lua_pushstring(L, lineStyle.data());  // value
+        lua_setfield(L, -2, "lineStyle");     // insert
     } else if (strcmp(mode, "pen") == 0) {
         auto size = toolSizeToString(toolHandler->getPenSize());
         double thickness = toolHandler->getToolThickness(TOOL_PEN)[toolSizeFromString(size.data())];
@@ -2247,8 +2704,8 @@ static int applib_getToolInfo(lua_State* L) {
 
         lua_newtable(L);  // beginning of "size" table
 
-        lua_pushstring(L, size.data());   // value
-        lua_setfield(L, -2, "name");      // insert
+        lua_pushstring(L, size.data());  // value
+        lua_setfield(L, -2, "name");     // insert
 
         lua_pushnumber(L, thickness);  // value
         lua_setfield(L, -2, "value");  // insert
@@ -2258,8 +2715,8 @@ static int applib_getToolInfo(lua_State* L) {
         lua_pushinteger(L, as_signed(uint32_t(color) & 0xffffffU));  // value
         lua_setfield(L, -2, "color");                                // insert
 
-        lua_pushstring(L, drawingType.data());   // value
-        lua_setfield(L, -2, "drawingType");      // insert
+        lua_pushstring(L, drawingType.data());  // value
+        lua_setfield(L, -2, "drawingType");     // insert
 
         lua_pushstring(L, lineStyle.c_str());  // value
         lua_setfield(L, -2, "lineStyle");      // insert
@@ -2282,8 +2739,8 @@ static int applib_getToolInfo(lua_State* L) {
 
         lua_newtable(L);  // beginning of "size" table
 
-        lua_pushstring(L, size.data());   // value
-        lua_setfield(L, -2, "name");      // insert
+        lua_pushstring(L, size.data());  // value
+        lua_setfield(L, -2, "name");     // insert
 
         lua_pushnumber(L, thickness);  // value
         lua_setfield(L, -2, "value");  // insert
@@ -2293,8 +2750,8 @@ static int applib_getToolInfo(lua_State* L) {
         lua_pushinteger(L, as_signed(uint32_t(color) & 0xffffffU));  // value
         lua_setfield(L, -2, "color");                                // insert
 
-        lua_pushstring(L, drawingType.data());   // value
-        lua_setfield(L, -2, "drawingType");      // insert
+        lua_pushstring(L, drawingType.data());  // value
+        lua_setfield(L, -2, "drawingType");     // insert
 
         lua_pushboolean(L, filled);     // value
         lua_setfield(L, -2, "filled");  // insert
@@ -2307,13 +2764,13 @@ static int applib_getToolInfo(lua_State* L) {
         auto size = toolSizeToString(toolHandler->getEraserSize());
         double thickness = toolHandler->getToolThickness(ToolType::TOOL_ERASER)[toolSizeFromString(size.data())];
 
-        lua_pushstring(L, type.data());   // value
-        lua_setfield(L, -2, "type");      // insert
+        lua_pushstring(L, type.data());  // value
+        lua_setfield(L, -2, "type");     // insert
 
         lua_newtable(L);  // beginning of "size" table
 
-        lua_pushstring(L, size.data());   // value
-        lua_setfield(L, -2, "name");      // insert
+        lua_pushstring(L, size.data());  // value
+        lua_setfield(L, -2, "name");     // insert
 
         lua_pushnumber(L, thickness);  // value
         lua_setfield(L, -2, "value");  // insert
@@ -2350,9 +2807,6 @@ static int applib_getToolInfo(lua_State* L) {
 
         lua_pushnumber(L, sel->getRotation());
         lua_setfield(L, -2, "rotation");
-
-        lua_pushboolean(L, sel->isRotationSupported());
-        lua_setfield(L, -2, "isRotationSupported");
 
         lua_newtable(L);  // create originalBounds table
         pushRectangleHelper(L, sel->getOriginalBounds());
@@ -2537,17 +2991,17 @@ static int applib_scrollToPage(lua_State* L) {
 }
 
 /**
- * Scrolls to the position on the selected page specified relatively (by default) or absolutely
+ * Scrolls to the position relatively (by default) or absolutely (whole layout)
  *
  * @param x number
  * @param y number
  * @param relative boolean
  *
  * Example 1: app.scrollToPos(20,10)
- * scrolls 20pt right and 10pt down (relative mode)
+ * scrolls 20 pixel right and 10 pixel down from current position (relative mode)
  *
  * Example 2: app.scrollToPos(200, 50, false)
- * scrolls to page position 200pt right and 50pt down from the left page corner  (absolute mode)
+ * scrolls to absolute pixel coordinates (200, 50) from top left corner of the layout (absolute mode)
  **/
 static int applib_scrollToPos(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
@@ -2568,6 +3022,48 @@ static int applib_scrollToPos(lua_State* L) {
     }
 
     return 0;
+}
+
+/**
+ * Obtains the current absolute scroll position (position on the whole layout) and width and height of the currently
+ * visible window, measured in pixels.
+ *
+ * @return {x:number, y:number, width:number, height:number}
+ *
+ * Example: local scrollPos = app.getScrollPos()
+ *
+ * return value:
+ * {
+ *     ["x"] = number,
+ *     ["y"] = number,
+ *     ["width"] = number,
+ *     ["height"] = number,
+ * }
+ **/
+static int applib_getScrollPos(lua_State* L) {
+    Plugin* plugin = Plugin::getPluginFromLua(L);
+    Control* control = plugin->getControl();
+    auto rect = control->getWindow()->getLayout()->getVisibleRect();
+
+    // create table for current image
+    lua_newtable(L);
+
+    // "x": number
+    lua_pushnumber(L, rect.x);
+    lua_setfield(L, -2, "x");
+
+    // "y": number
+    lua_pushnumber(L, rect.y);
+    lua_setfield(L, -2, "y");
+
+    // "width": number
+    lua_pushnumber(L, rect.width);
+    lua_setfield(L, -2, "width");
+
+    // "height": number
+    lua_pushnumber(L, rect.height);
+    lua_setfield(L, -2, "height");
+    return 1;
 }
 
 /**
@@ -2840,7 +3336,7 @@ static int applib_setZoom(lua_State* L) {
 /**
  * Exports the current document as a pdf or as a svg or png image
  *
- * @param opts {outputFile:string, range:string, background:string, progressiveMode: boolean}
+ * @param opts {outputFile:string, range:string, background:string, progressiveMode: boolean, backend: string}
  *
  * Example 1:
  * app.export({["outputFile"] = "Test.pdf", ["range"] = "2-5; 7", ["background"] = "none", ["progressiveMode"] = true})
@@ -2852,6 +3348,10 @@ static int applib_setZoom(lua_State* L) {
  *
  * Example 3:
  * app.export({["outputFile"] = "Test.png", ["layerRange"] = "1-2", ["background"] = "all", ["pngWidth"] = 800})
+ *
+ * Example 4:
+ * app.export({["outputFile"] = "Test.pdf", ["backend"] = "cairo"})
+ * uses the cairo backend for the PDF export, which has a proper support for cropped pages.
  **/
 static int applib_export(lua_State* L) {
     Plugin* plugin = Plugin::getPluginFromLua(L);
@@ -2862,6 +3362,7 @@ static int applib_export(lua_State* L) {
     lua_settop(L, 1);
     luaL_checktype(L, 1, LUA_TTABLE);
 
+    lua_getfield(L, 1, "backend");
     lua_getfield(L, 1, "outputFile");
     lua_getfield(L, 1, "range");
     lua_getfield(L, 1, "layerRange");
@@ -2873,6 +3374,7 @@ static int applib_export(lua_State* L) {
 
     // stack now has following:
     //    1 = param table
+    //   -9 = backend
     //   -8 = outputFile
     //   -7 = range
     //   -6 = layerRange
@@ -2886,6 +3388,7 @@ static int applib_export(lua_State* L) {
     const char* range = luaL_optstring(L, -7, nullptr);
     const char* layerRange = luaL_optstring(L, -6, nullptr);
     const char* background = luaL_optstring(L, -5, "all");
+    const char* backend = luaL_optstring(L, -9, "default");
     bool progressiveMode = lua_toboolean(L, -4);  // true unless nil or false
     int pngDpi = static_cast<int>(luaL_optinteger(L, -3, -1));
     int pngWidth = static_cast<int>(luaL_optinteger(L, -2, -1));
@@ -2898,6 +3401,15 @@ static int applib_export(lua_State* L) {
         bgType = EXPORT_BACKGROUND_NONE;
     }
 
+
+    /* "backend" selects the PDF export backend ("qpdf" or "cairo").
+         The Cairo backend correctly handles cropped PDF pages where the crop box
+         origin differs from the media box, avoiding text shifting on export (#7316).
+         Defaults to "qpdf" for backwards compatibility. */
+
+    PdfExportBackend backendType = PdfExportBackend::DEFAULT;
+    backendType = PdfExportBackend::fromString(backend);
+
     if (outputFile == nullptr) {
         return luaL_error(L, "Missing output file!");
     }
@@ -2905,14 +3417,19 @@ static int applib_export(lua_State* L) {
     fs::path file = fs::path(outputFile);
     auto extension = file.extension();
 
-    if (extension == ".pdf") {
-        ExportHelper::exportPdf(doc, outputFile, range, layerRange, bgType, progressiveMode);
-    } else if (extension == ".svg" || extension == ".png") {
-        ExportHelper::exportImg(doc, outputFile, range, layerRange, pngDpi, pngWidth, pngHeight, bgType);
+    try {
+        if (extension == ".pdf") {
+            ExportHelper::exportPdf(doc, outputFile, range, layerRange, bgType, progressiveMode, backendType);
+        } else if (extension == ".svg" || extension == ".png") {
+            ExportHelper::exportImg(doc, outputFile, range, layerRange, pngDpi, pngWidth, pngHeight, bgType);
+        }
+    } catch (const std::exception& e) {
+        return luaL_error(L, "Error exporting document: %s", e.what());
     }
 
     return 0;
 }
+
 
 /**
  * Opens a file and by default asks the user what to do with the old document.
@@ -3108,23 +3625,20 @@ static int applib_addImages(lua_State* L) {
         } else {  // data was provided instead
             img = std::make_unique<Image>();
             img->setImage(std::string(data, dataLen));
-            img->getImage();  // render image first to get the proper width and height
         }
 
-        auto [width, height] = img->getImageSize();
-        img->setX(x);
-        img->setY(y);
+        auto [width, height] = img->getNaturalSize();
 
         // apply width/height parameter
         if (maxWidthParam != -1 && maxHeightParam != -1) {
             // both width and height are set
             if (aspectRatio) {
-                double scale_y{static_cast<double>(maxHeightParam) / static_cast<double>(height)};
-                double scale_x{static_cast<double>(maxWidthParam) / static_cast<double>(width)};
+                double scale_y{static_cast<double>(maxHeightParam) / height};
+                double scale_x{static_cast<double>(maxWidthParam) / width};
                 double scale{std::min(scale_y, scale_x)};
 
-                height = round_cast<int>(height * scale);
-                width = round_cast<int>(width * scale);
+                height *= scale;
+                width *= scale;
             } else {
                 width = maxWidthParam;
                 height = maxHeightParam;
@@ -3132,27 +3646,27 @@ static int applib_addImages(lua_State* L) {
         } else if (maxWidthParam != -1 && maxHeightParam == -1) {
             // maxHeight is set
             if (aspectRatio) {
-                height = round_cast<int>(static_cast<double>(height) / static_cast<double>(width) * maxWidthParam);
+                height = height / width * maxWidthParam;
             }
             width = maxWidthParam;
         } else if (maxHeightParam != -1 && maxWidthParam == -1) {
             // maxWidth is set
             if (aspectRatio) {
-                width = round_cast<int>(static_cast<double>(width) / static_cast<double>(height) * maxHeightParam);
+                width = width / height * maxHeightParam;
             }
             height = maxHeightParam;
         }
 
         // apply scale option
-        width = round_cast<int>(width * scale);
-        height = round_cast<int>(height * scale);
+        width *= scale;
+        height *= scale;
 
         PageRef page = control->getCurrentPage();
 
         // scale down keeping the current aspect ratio after the manual scaling to fit the image on the page
         // if the image already fits on the screen, no other scaling is applied here
         // already sets width/height in the image
-        ImageHandler::automaticScaling(*img, page, width, height);
+        ImageHandler::automaticScaling(*img, {x, y, width, height}, page);
 
         // store the image to later build the undo/redo action chain
         images.push_back(img.get());
@@ -3176,14 +3690,18 @@ static int applib_addImages(lua_State* L) {
 }
 
 /**
- * Puts a Lua Table of the Images (from the selection tool / selected layer) onto the stack.
+ * Puts a Lua Table of the Images (from the selection tool / selected layer / selected page / all document) onto the
+ * stack. When called with "page" to retrieve all elements on the current page, it also adds a field "layer" for
+ * the layer containing the element, and when called with "all" it additionally adds a field "page" containing its page
+ * index together with its layer (all of them being indexed from 1).
+ *
  * Is inverse to app.addImages
  *
- * @param type string "selection" or "layer"
+ * @param type string "selection" or "layer" or "page" or "all"
  * @return {x:number, y:number, width:number, height:number, data:string, format:string, imageWidth:number,
- * imageHeight:number, ref:lightuserdata}[] images
+ * imageHeight:number, ref:lightuserdata, page:number|nil, layer:number|nil}[] images
  *
- * Required argument: type ("selection" or "layer")
+ * Required argument: type ("selection" or "layer" or "page" or "all")
  *
  * Example: local images = app.getImages("selection")
  *
@@ -3199,6 +3717,8 @@ static int applib_addImages(lua_State* L) {
  *         ["imageWidth"] = integer,
  *         ["imageHeight"] = integer,
  *         ["ref"] = userdata: 0x5f644c0700d0
+ *         ["page"] = 1, -- Only present when called with "all"
+ *         ["layer"] = 1, -- Only present when called with "all" or "page"
  *     },
  *     {
  *         ...
@@ -3214,57 +3734,69 @@ static int applib_getImages(lua_State* L) {
     // Discard any extra arguments passed in
     lua_settop(L, 1);
 
-    const auto& [err, elements] = getElementsFromHelper(control, type);
+    auto lock = std::shared_lock(*control->getDocument());
+    const auto& [err, elements] = getElementsFromHelper(control, type, ELEMENT_IMAGE);
     if (err.has_value()) {
-        return luaL_error(L, err.value().c_str());
+        return luaLErrorAfterUnlock(L, lock, err.value());
     }
 
     lua_newtable(L);  // create table of all images
     int currImageNo = 0;
 
-    for (const Element* e: elements) {
-        if (e->getType() == ELEMENT_IMAGE) {
-            auto* im = static_cast<const Image*>(e);
-            lua_pushinteger(L, ++currImageNo);  // index for later (settable)
-            lua_newtable(L);                    // create table for current image
+    for (const auto [e, page_nb, layer]: elements) {
+        auto* im = static_cast<const Image*>(e);
+        lua_pushinteger(L, ++currImageNo);  // index for later (settable)
+        lua_newtable(L);                    // create table for current image
 
-            // "x": number
-            lua_pushnumber(L, im->getX());
-            lua_setfield(L, -2, "x");
 
-            // "y": number
-            lua_pushnumber(L, im->getY());
-            lua_setfield(L, -2, "y");
+        auto [x, y] = im->getOrigin();
+        // "x": number
+        lua_pushnumber(L, x);
+        lua_setfield(L, -2, "x");
 
-            // "width": number
-            lua_pushnumber(L, im->getElementWidth());
-            lua_setfield(L, -2, "width");
+        // "y": number
+        lua_pushnumber(L, y);
+        lua_setfield(L, -2, "y");
 
-            // "height": number
-            lua_pushnumber(L, im->getElementHeight());
-            lua_setfield(L, -2, "height");
+        const auto& box = im->getBoundingBox();
+        // "width": number
+        lua_pushnumber(L, box.width);
+        lua_setfield(L, -2, "width");
 
-            // data: string (can be optimized via lual_Buffer)
-            lua_pushlstring(L, reinterpret_cast<const char*>(im->getRawData()), im->getRawDataLength());
-            lua_setfield(L, -2, "data");
+        // "height": number
+        lua_pushnumber(L, box.height);
+        lua_setfield(L, -2, "height");
 
-            // format: string
-            lua_pushstring(L, gdk_pixbuf_format_get_name(im->getImageFormat()));
-            lua_setfield(L, -2, "format");
+        // data: string (can be optimized via lual_Buffer)
+        lua_pushlstring(L, reinterpret_cast<const char*>(im->getRawData()), im->getRawDataLength());
+        lua_setfield(L, -2, "data");
 
-            std::pair<int, int> imageSize = im->getImageSize();
-            // image width: integer
-            lua_pushinteger(L, imageSize.first);
-            lua_setfield(L, -2, "imageWidth");
-            // image height: integer
-            lua_pushinteger(L, imageSize.second);
-            lua_setfield(L, -2, "imageHeight");
+        // format: string
+        lua_pushstring(L, gdk_pixbuf_format_get_name(im->getImageFormat()));
+        lua_setfield(L, -2, "format");
 
-            lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(im)));
-            lua_setfield(L, -2, "ref");
+        auto imageSize = im->getNaturalSize();
+        // image width: integer
+        lua_pushinteger(L, round_cast<int>(imageSize.width));
+        lua_setfield(L, -2, "imageWidth");
+        // image height: integer
+        lua_pushinteger(L, round_cast<int>(imageSize.height));
+        lua_setfield(L, -2, "imageHeight");
 
-            lua_settable(L, -3);  // add image to table
+        lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(im)));
+        lua_setfield(L, -2, "ref");
+
+        if (layer.has_value()) {
+            lua_pushinteger(L, as_signed(layer.value()));
+            lua_setfield(L, -2, "layer");  // add layer to text
         }
+
+        if (page_nb.has_value()) {
+            lua_pushinteger(L, as_signed(page_nb.value()));
+            lua_setfield(L, -2, "page");  // add page to text
+        }
+
+        lua_settable(L, -3);  // add image to table
     }
     return 1;
 }
@@ -3728,6 +4260,7 @@ static const luaL_Reg applib[] = {
         {"getDocumentStructure", applib_getDocumentStructure},
         {"scrollToPage", applib_scrollToPage},
         {"scrollToPos", applib_scrollToPos},
+        {"getScrollPos", applib_getScrollPos},
         {"setCurrentPage", applib_setCurrentPage},
         {"setPageSize", applib_setPageSize},
         {"setCurrentLayer", applib_setCurrentLayer},
@@ -3742,6 +4275,7 @@ static const luaL_Reg applib[] = {
         {"addSplines", applib_addSplines},
         {"addImages", applib_addImages},
         {"addTexts", applib_addTexts},
+        {"addLinks", applib_addLinks},
         {"addToSelection", applib_addToSelection},
         {"clearSelection", applib_clearSelection},
         {"getFilePath", applib_getFilePath},  // Todo(gtk4) remove this deprecated function
@@ -3750,6 +4284,7 @@ static const luaL_Reg applib[] = {
         {"getStrokes", applib_getStrokes},
         {"getImages", applib_getImages},
         {"getTexts", applib_getTexts},
+        {"getLinks", applib_getLinks},
         {"openFile", applib_openFile},
         {"registerPlaceholder", applib_registerPlaceholder},
         {"setPlaceholderValue", applib_setPlaceholderValue},
@@ -3798,6 +4333,16 @@ inline int luaopen_app(lua_State* L) {
         lua_pushinteger(L, static_cast<int>(change));  // value
         lua_setfield(L, -2, key.c_str());
     }
+
+
+    // TextAlignment enum
+    for (auto align: TextAlignment::allAlignments) {
+        std::string s = TextAlignment::alignmentToString(align).data();
+        std::string key = "Alignment_" + s;
+        lua_pushinteger(L, static_cast<int>(align));  // value
+        lua_setfield(L, -2, key.c_str());
+    }
+
 
     lua_setfield(L, -2, "C");
 

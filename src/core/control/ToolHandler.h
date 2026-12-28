@@ -24,7 +24,7 @@
 
 class LineStyle;
 class Settings;
-class ActionDatabase;
+class TextAlignment;
 
 
 // enum for ptrs that are dynamically pointing to different tools
@@ -54,6 +54,7 @@ public:
     virtual void toolSizeChanged() = 0;
     virtual void toolFillChanged() = 0;
     virtual void toolLineStyleChanged() = 0;
+    virtual void eraserTypeChanged() = 0;
     virtual void toolChanged() = 0;
 
     virtual ~ToolListener();
@@ -62,7 +63,7 @@ public:
 class ToolHandler {
 public:
     using ToolChangedCallback = std::function<void(ToolType)>;
-    ToolHandler(ToolListener* stateChangedListener, ActionDatabase* actionDB, Settings* settings);
+    ToolHandler(ToolListener* stateChangedListener, Settings* settings);
     virtual ~ToolHandler();
 
     /**
@@ -220,6 +221,11 @@ public:
     void setSelectPDFTextMarkerOpacity(int alpha);
     int getSelectPDFTextMarkerOpacity() const;
 
+    TextAlignment getTextAlignment() const;
+    void setTextAlignment(TextAlignment a);
+    bool getTextJustify() const;
+    void setTextJustify(bool j);
+
     /**
      * @brief Set the toolbar selected tool to the type
      * This will also point the active tool to the same tool as the toolbar selected tool.
@@ -297,12 +303,6 @@ public:
     EraserType getEraserType() const;
 
     /**
-     * @brief Update the toolbar based on the Eraser type of the active tool
-     *
-     */
-    void eraserTypeChanged();
-
-    /**
      * @brief Check whether the selectedTool has a certain capability
      *
      * @param cap
@@ -325,8 +325,10 @@ public:
      */
     bool isDrawingTool() const;
 
-    void saveSettings() const;
-    void loadSettings();
+    void saveState() const;
+    void loadState();
+
+    void loadButtonSettings();
 
     /**
      * @brief Point the active tool to the corresponding button tool if it is not already pointing to it
@@ -336,6 +338,14 @@ public:
      * @return false if the active toolpointer was not changed (it was already pointing to the right button)
      */
     bool pointActiveToolToButtonTool(Button button);
+    /**
+     * @brief Point the active tool to the tool of the given type
+     *
+     * @param type ToolType the tool type to switch to
+     * @return true if the active toolpointer was changed
+     * @return false if the active toolpointer was not changed (it was already pointing to the given tool type)
+     */
+    bool pointActiveToolToToolType(ToolType type);
     /**
      * @brief Point the active tool to tool selected in the toolbar
      *
@@ -407,11 +417,12 @@ private:
     std::unique_ptr<Tool> mouseLeftButtonTool;
     std::unique_ptr<Tool> mouseMiddleButtonTool;
     std::unique_ptr<Tool> mouseRightButtonTool;
+    std::unique_ptr<Tool> mouseButton4Tool;
+    std::unique_ptr<Tool> mouseButton5Tool;
     std::unique_ptr<Tool> touchDrawingButtonTool;
 
     std::vector<ToolChangedCallback> toolChangeListeners;
 
     ToolListener* stateChangeListener = nullptr;
-    ActionDatabase* actionDB = nullptr;
     Settings* settings = nullptr;
 };

@@ -2,13 +2,12 @@
 
 #include <utility>  // for move
 
-#include "control/xml/XmlAudioNode.h"  // for XmlAudioNode
 #include "util/OutputStream.h"         // for OutputStream
-#include "util/StringUtils.h"          // for replace_pair, StringUtils
+#include "util/StringUtils.h"          // for StaticStringView, replaceAllChars, replace_pair
 
-XmlTextNode::XmlTextNode(const char* tag, std::string text): XmlAudioNode(tag), text(std::move(text)) {}
+XmlTextNode::XmlTextNode(StringUtils::StaticStringView tag, std::string text): XmlNode(tag), text(std::move(text)) {}
 
-XmlTextNode::XmlTextNode(const char* tag): XmlAudioNode(tag) {}
+XmlTextNode::XmlTextNode(StringUtils::StaticStringView tag): XmlNode(tag) {}
 
 void XmlTextNode::setText(std::string text) { this->text = std::move(text); }
 

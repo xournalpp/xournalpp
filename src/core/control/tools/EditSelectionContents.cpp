@@ -108,8 +108,8 @@ auto EditSelectionContents::getInsertionOrder() const -> const InsertionOrder& {
  * Sets the tool size for pen or eraser, returs an undo action
  * (or nullptr if nothing is done)
  */
-auto EditSelectionContents::setSize(ToolSize size, const double* thicknessPen, const double* thicknessHighlighter,
-                                    const double* thicknessEraser) -> UndoActionPtr {
+auto EditSelectionContents::setSize(double thicknessPen, double thicknessHighlighter, double thicknessEraser)
+        -> UndoActionPtr {
     auto undo = std::make_unique<SizeUndoAction>(this->sourcePage, this->sourceLayer);
 
     bool found = false;
@@ -125,11 +125,11 @@ auto EditSelectionContents::setSize(ToolSize size, const double* thicknessPen, c
             vector<double> originalPressure = SizeUndoAction::getPressure(s);
 
             if (tool == StrokeTool::PEN) {
-                s->setWidth(thicknessPen[size]);
+                s->setWidth(thicknessPen);
             } else if (tool == StrokeTool::HIGHLIGHTER) {
-                s->setWidth(thicknessHighlighter[size]);
+                s->setWidth(thicknessHighlighter);
             } else if (tool == StrokeTool::ERASER) {
-                s->setWidth(thicknessEraser[size]);
+                s->setWidth(thicknessEraser);
             }
 
             // scale the stroke
@@ -204,44 +204,19 @@ auto EditSelectionContents::setFill(int alphaPen, int alphaHighligther) -> UndoA
  * (or nullptr if there are no Text elements)
  */
 auto EditSelectionContents::setFont(const XojFont& font) -> UndoActionPtr {
-    double x1 = std::numeric_limits<double>::quiet_NaN();
-    double x2 = std::numeric_limits<double>::quiet_NaN();
-    double y1 = std::numeric_limits<double>::quiet_NaN();
-    double y2 = std::numeric_limits<double>::quiet_NaN();
-
     auto undo = std::make_unique<FontUndoAction>(this->sourcePage, this->sourceLayer);
+    bool foundOne = false;
 
     for (Element* e: this->selected) {
         if (e->getType() == ELEMENT_TEXT) {
             Text* t = dynamic_cast<Text*>(e);
             undo->addStroke(t, t->getFont(), font);
-
-            if (std::isnan(x1)) {
-                x1 = t->getX();
-                y1 = t->getY();
-                x2 = t->getX() + t->getElementWidth();
-                y2 = t->getY() + t->getElementHeight();
-            } else {
-                // size with old font
-                x1 = std::min(x1, t->getX());
-                y1 = std::min(y1, t->getY());
-
-                x2 = std::max(x2, t->getX() + t->getElementWidth());
-                y2 = std::max(y2, t->getY() + t->getElementHeight());
-            }
-
             t->setFont(font);
-
-            // size with new font
-            x1 = std::min(x1, t->getX());
-            y1 = std::min(y1, t->getY());
-
-            x2 = std::max(x2, t->getX() + t->getElementWidth());
-            y2 = std::max(y2, t->getY() + t->getElementHeight());
+            foundOne = true;
         }
     }
 
-    if (!std::isnan(x1)) {
+    if (foundOne) {
         this->deleteViewBuffer();
         this->sourceView->getXournal()->repaintSelection();
         return undo;
@@ -348,16 +323,10 @@ void EditSelectionContents::deleteViewBuffer() {
 }
 
 InsertionOrder EditSelectionContents::makeMoveEffective(const xoj::util::Rectangle<double>& bounds,
-                                                        const xoj::util::Rectangle<double>& snappedBounds,
-                                                        bool preserveAspectRatio) {
+                                                        const xoj::util::Rectangle<double>& snappedBounds) {
     double fx = bounds.width / this->originalBounds.width;
     double fy = bounds.height / this->originalBounds.height;
 
-    if (preserveAspectRatio) {
-        double f = (fx + fy) / 2;
-        fx = f;
-        fy = f;
-    }
     bool scale = (bounds.width != this->originalBounds.width || bounds.height != this->originalBounds.height);
     bool rotate = (std::abs(this->rotation) > std::numeric_limits<double>::epsilon());
 
@@ -394,8 +363,8 @@ auto EditSelectionContents::getSourceView() -> XojPageView* { return this->sourc
 
 
 void EditSelectionContents::updateContent(Rectangle<double> bounds, Rectangle<double> snappedBounds, double rotation,
-                                          bool aspectRatio, Layer* layer, const PageRef& targetPage,
-                                          UndoRedoHandler* undo, CursorSelectionType type) {
+                                          Layer* layer, const PageRef& targetPage, UndoRedoHandler* undo,
+                                          CursorSelectionType type) {
     double mx = snappedBounds.x - this->lastSnappedBounds.x;
     double my = snappedBounds.y - this->lastSnappedBounds.y;
     bool move = mx != 0 || my != 0;
@@ -404,12 +373,6 @@ void EditSelectionContents::updateContent(Rectangle<double> bounds, Rectangle<do
 
     double fx = snappedBounds.width / this->lastSnappedBounds.width;
     double fy = snappedBounds.height / this->lastSnappedBounds.height;
-
-    if (aspectRatio) {
-        double f = (fx + fy) / 2;
-        fx = f;
-        fy = f;
-    }
 
     bool rotate = (std::abs(this->rotation - this->lastRotation) > std::numeric_limits<double>::epsilon());
     bool scale = (snappedBounds.width != this->lastSnappedBounds.width ||

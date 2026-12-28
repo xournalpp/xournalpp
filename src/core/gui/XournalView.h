@@ -28,6 +28,8 @@
 #include "model/DocumentListener.h"        // for DocumentListener
 #include "pdf/base/XojPdfPage.h"           // for XojPdfRectangle
 #include "util/Util.h"                     // for npos
+#include "util/raii/GObjectSPtr.h"
+#include "util/raii/GSourceURef.h"
 
 class Control;
 class XournalppCursor;
@@ -48,7 +50,7 @@ class Rectangle;
 
 class XournalView: public DocumentListener, public ZoomListener {
 public:
-    XournalView(GtkWidget* parent, Control* control, ScrollHandling* scrollHandling);
+    XournalView(GtkScrolledWindow* parent, Control* control, ScrollHandling* scrollHandling);
     ~XournalView() override;
 
 public:
@@ -85,6 +87,8 @@ public:
 
     void endTextAllPages(XojPageView* except = nullptr) const;
 
+    void endLinkAllPages(XojPageView* except = nullptr) const;
+
     void endSplineAllPages() const;
 
     int getDisplayWidth() const;
@@ -112,7 +116,10 @@ public:
     XournalppCursor* getCursor() const;
     Layout* getLayout() const;
 
+
+    /// Return the rectangle (if any) which is visible on screen in page cooordinates
     xoj::util::Rectangle<double>* getVisibleRect(size_t page) const;
+    /// Return the rectangle (if any) which is visible on screen in page cooordinates
     xoj::util::Rectangle<double>* getVisibleRect(const XojPageView* redrawable) const;
 
     /**
@@ -170,7 +177,7 @@ private:
      */
     ScrollHandling* scrollHandling = nullptr;
 
-    GtkWidget* widget = nullptr;
+    xoj::util::WidgetSPtr widget;
 
     std::vector<std::unique_ptr<XojPageView>> viewPages;
 
@@ -189,7 +196,7 @@ private:
     /**
      * Memory cleanup timeout
      */
-    guint cleanupTimeout = std::numeric_limits<guint>::max();
+    xoj::util::GSourceURef cleanupTimeout;
 
     friend class Layout;
 };

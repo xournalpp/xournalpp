@@ -21,13 +21,13 @@ endif()
 ## Project related Variables
 ## Also update changelog in debian folder!
 project(xournalpp
-        VERSION 1.3.9
+        VERSION 1.3.8
         DESCRIPTION "Xournal++ - Open source hand note-taking program"
         HOMEPAGE_URL "https://xournalpp.github.io/"
         LANGUAGES CXX C)
 # according to https://cmake.org/cmake/help/latest/command/project.html we must fix the suffix:
 # And https://gitlab.kitware.com/cmake/cmake/-/issues/16716 is still open:
-set(VERSION_SUFFIX "~dev")
+set(VERSION_SUFFIX "+dev")
 set(PROJECT_VERSION "${PROJECT_VERSION}${VERSION_SUFFIX}")
 set(xournalpp_VERSION ${PROJECT_VERSION})
 set(CMAKE_PROJECT_VERSION ${PROJECT_VERSION})
@@ -85,8 +85,6 @@ configure_file(
 )
 
 find_package(PkgConfig REQUIRED)
-
-set(PROJECT_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}")
 
 # Git repo info
 include(GitRepo)
@@ -206,6 +204,36 @@ else ()
     message(STATUS "Disable GtkSourceView TeX syntax highlighting")
 endif ()
 
+option(ENABLE_FLOAT_FROM_CHARS "Use floating point std::from_chars for parsing doubles" ON)
+include(CheckCXXSourceCompiles)
+check_cxx_source_compiles([[
+    #include <charconv>
+    #include <string_view>
+    #include <system_error>
+    int main() {
+        const std::string_view sv = "7.381450";
+        double val{};
+        auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), val);
+        return ptr != (sv.data() + sv.size()) || ec != std::errc{};
+    }
+]] HAVE_FLOAT_FROM_CHARS)
+if (HAVE_FLOAT_FROM_CHARS)
+    if (ENABLE_FLOAT_FROM_CHARS)
+        message(STATUS "Enable floating point std::from_chars")
+    else()
+        message(WARNING "Floating point std::from_chars is disabled, but available. "
+                        "To avoid performance penalty, set ENABLE_FLOAT_FROM_CHARS to ON.")
+    endif()
+else()
+    if (ENABLE_FLOAT_FROM_CHARS)
+        message(SEND_ERROR "Floating point std::from_chars is not supported. Use a newer standard library, "
+                           "or set ENABLE_FLOAT_FROM_CHARS to OFF to fall back to g_ascii_strtod. "
+                           "std::from_chars offers higher performance and should be used whenever possible.")
+    else()
+        message(STATUS "Disable floating point std::from_chars")
+    endif()
+endif()
+
 # X11 link settings
 
 # Note: CMAKE_REQUIRED_FIND_PACKAGE is only supported by CMake >= 3.22
@@ -230,6 +258,10 @@ else()
     find_package(X11 COMPONENTS Xi Xext)
 endif ()
 
+if (TARGET X11::X11)
+    set(ENABLE_X11 ON)
+endif ()
+
 add_library(external_modules INTERFACE)
 target_link_libraries(external_modules INTERFACE
         PkgConfig::ExternalModules
@@ -247,7 +279,6 @@ target_link_libraries(external_modules INTERFACE
 target_compile_definitions(external_modules INTERFACE
         GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_40
         GDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_18
-        $<$<TARGET_EXISTS:X11::X11>:X11_ENABLED>
         )
 target_link_options(external_modules INTERFACE
         $<$<AND:$<NOT:$<PLATFORM_ID:Windows>>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-rdynamic>
@@ -277,8 +308,9 @@ option(DEBUG_SCHEDULER "Scheduler debug: show jobs etc" OFF)
 option(DEBUG_SHOW_ELEMENT_BOUNDS "Draw a surrounding border to all elements" OFF)
 option(DEBUG_SHOW_REPAINT_BOUNDS "Draw a border around all repaint rects" OFF)
 option(DEBUG_SHOW_PAINT_BOUNDS "Draw a border around all painted rects" OFF)
+option(DEBUG_UNDO_TRACE "Enable printing the content of the undo stack" OFF)
 mark_as_advanced(FORCE
-        DEBUG_INPUT DEBUG_RECOGNIZER DEBUG_SHEDULER DEBUG_SHOW_ELEMENT_BOUNDS DEBUG_SHOW_REPAINT_BOUNDS DEBUG_SHOW_PAINT_BOUNDS
+        DEBUG_INPUT DEBUG_RECOGNIZER DEBUG_SHEDULER DEBUG_SHOW_ELEMENT_BOUNDS DEBUG_SHOW_REPAINT_BOUNDS DEBUG_SHOW_PAINT_BOUNDS DEBUG_UNDO_TRACE
         )
 
 # Advanced development config
@@ -288,7 +320,7 @@ set(DEV_DEFAULT_PALETTE_FILE "xournal.gpl" CACHE STRING "Default Color Palette")
 set(DEV_PRINT_CONFIG_FILE "print-config.ini" CACHE STRING "Print config file name")
 set(DEV_METADATA_FILE "metadata.ini" CACHE STRING "Metadata file name")
 set(DEV_ERRORLOG_DIR "errorlogs" CACHE STRING "Directory where errorlogfiles will be placed")
-set(DEV_FILE_FORMAT_VERSION 4 CACHE STRING "File format version" FORCE)
+set(DEV_FILE_FORMAT_VERSION 5 CACHE STRING "File format version" FORCE)
 
 option(DEV_ENABLE_GCOV "Build with gcov support" OFF) # Enabel gcov support – expanded in src/
 
@@ -318,12 +350,6 @@ configure_file(
 configure_file(
         src/config-git.h.in
         src/config-git.h
-        ESCAPE_QUOTES @ONLY
-)
-
-configure_file(
-        src/config-paths.h.in
-        src/config-paths.h
         ESCAPE_QUOTES @ONLY
 )
 
@@ -448,7 +474,7 @@ if (CPACK_GENERATOR MATCHES "DEB")
     endif ()
 endif ()
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-        "libglib2.0-0 (>= 2.32), libgtk-3-0 (>= 3.18), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-4-0")
+        "libglib2.0-0 (>= 2.32), libgtk-3-0 (>= 3.18), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-4-0")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "texlive-base, texlive-latex-extra")  # Latex tool
 # Use debian's arch scheme; we only care about x86/amd64 for now but feel free to add more
 if (${PACKAGE_ARCH} STREQUAL "x86_64")

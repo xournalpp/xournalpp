@@ -24,13 +24,14 @@
 #include "filesystem.h"  // for path
 
 class XmlPointNode;
+class XmlImageNode;
 class ProgressListener;
-class AudioElement;
+class AudioContent;
 class Document;
+class Image;
 class Layer;
 class OutputStream;
 class Stroke;
-class XmlAudioNode;
 
 class SaveHandler {
 public:
@@ -58,6 +59,7 @@ protected:
 
     virtual void visitPage(XmlNode* root, ConstPageRef p, const Document* doc, int id, const fs::path& target);
     virtual void visitLayer(XmlNode* page, const Layer* l);
+    virtual void visitImage(XmlImageNode* image, const Image* i);
     virtual void visitStroke(XmlPointNode* stroke, const Stroke* s);
 
     /**
@@ -67,7 +69,7 @@ protected:
 
     virtual void writeHeader();
     virtual void writeSolidBackground(XmlNode* background, ConstPageRef p);
-    virtual void writeTimestamp(XmlAudioNode* xmlAudioNode, const AudioElement* audioElement);
+    virtual void writeAudio(XmlNode* node, const AudioContent& audio);
     virtual void writeBackgroundName(XmlNode* background, ConstPageRef p);
 
 protected:

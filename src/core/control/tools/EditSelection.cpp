@@ -62,7 +62,7 @@ static auto computeBoxes(const InsertionOrder& elts) -> std::pair<Range, Range> 
             [](auto&& p, auto&& q) {
                 return std::pair<Range, Range>(p.first.unite(q.first), p.second.unite(q.second));
             },
-            [](auto&& e) { return std::make_pair(Range(e.e->boundingRect()), Range(e.e->getSnappedBounds())); });
+            [](auto&& e) { return std::make_pair(Range(e.e->getBoundingBox()), Range(e.e->getSnappedBounds())); });
 }
 
 auto createFromFloatingElement(Control* ctrl, const PageRef& page, Layer* layer, XojPageView* view, ElementPtr eOwn)
@@ -70,7 +70,7 @@ auto createFromFloatingElement(Control* ctrl, const PageRef& page, Layer* layer,
     auto* e = eOwn.get();  // Order of parameter evaluation is unspecified, eOwn.get() must be evaluated before moving
     InsertionOrder i{1};
     i[0] = InsertionPosition{std::move(eOwn)};
-    return std::make_unique<EditSelection>(ctrl, std::move(i), page, layer, view, Range(e->boundingRect()),
+    return std::make_unique<EditSelection>(ctrl, std::move(i), page, layer, view, Range(e->getBoundingBox()),
                                            Range(e->getSnappedBounds()));
 }
 
@@ -94,7 +94,7 @@ auto createFromElementOnActiveLayer(Control* ctrl, const PageRef& page, XojPageV
         return layer->removeElementAt(e, pos);
     }();
     page->fireElementChanged(e);
-    return std::make_unique<EditSelection>(ctrl, std::move(i), page, layer, view, Range(e->boundingRect()),
+    return std::make_unique<EditSelection>(ctrl, std::move(i), page, layer, view, Range(e->getBoundingBox()),
                                            Range(e->getSnappedBounds()));
 }
 
@@ -235,12 +235,6 @@ EditSelection::EditSelection(Control* ctrl, InsertionOrder elts, const PageRef& 
     cairo_matrix_init_identity(&this->cmatrix);
     this->view->getXournal()->getCursor()->setRotationAngle(0);
     this->view->getXournal()->getCursor()->setMirror(false);
-
-    for (const auto& e: contents->getElementsView()) {
-        this->preserveAspectRatio = this->preserveAspectRatio || e->rescaleOnlyAspectRatio();
-        this->supportMirroring = this->supportMirroring && e->rescaleWithMirror();
-        this->supportRotation = this->supportRotation && e->getType() == ELEMENT_STROKE;
-    }
 }
 
 
@@ -278,15 +272,14 @@ void EditSelection::finalizeSelection() {
         PageRef page = v->getPage();
         Layer* layer = page->getSelectedLayer();
         // Create an Undo action to compensate - avoids Segfault/Freeze if the user presses undo after this happened
-        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, this->preserveAspectRatio,
-                                      layer, page, this->undo, CURSOR_SELECTION_MOVE);
+        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, layer, page, this->undo,
+                                      CURSOR_SELECTION_MOVE);
     }
 
 
     this->view = v;
 
-    auto insertOrder =
-            this->contents->makeMoveEffective(this->getRect(), this->snappedBounds, this->preserveAspectRatio);
+    auto insertOrder = this->contents->makeMoveEffective(this->getRect(), this->snappedBounds);
 
 
     auto* doc = view->getXournal()->getControl()->getDocument();
@@ -318,7 +311,7 @@ void EditSelection::finalizeSelection() {
 }
 
 auto EditSelection::makeMoveEffective() -> InsertionOrder {
-    return contents->makeMoveEffective(this->getRect(), this->snappedBounds, this->preserveAspectRatio);
+    return contents->makeMoveEffective(this->getRect(), this->snappedBounds);
 }
 
 
@@ -373,11 +366,6 @@ auto EditSelection::getOriginalBounds() const -> Rectangle<double> {
 auto EditSelection::getRotation() const -> double { return this->rotation; }
 
 /**
- * Get if the selection supports being rotated
- */
-auto EditSelection::isRotationSupported() const -> bool { return this->supportRotation; }
-
-/**
  * Get the source page (where the selection was done)
  */
 auto EditSelection::getSourcePage() const -> PageRef { return this->sourcePage; }
@@ -388,28 +376,11 @@ auto EditSelection::getSourcePage() const -> PageRef { return this->sourcePage; 
 auto EditSelection::getSourceLayer() const -> Layer* { return this->sourceLayer; }
 
 /**
- * Get the X coordinate in View coordinates (absolute)
- */
-auto EditSelection::getXOnViewAbsolute() const -> int {
-    double zoom = view->getXournal()->getZoom();
-    return this->view->getX() + static_cast<int>(this->getXOnView() * zoom);
-}
-
-/**
- * Get the Y coordinate in View coordinates (absolute)
- */
-auto EditSelection::getYOnViewAbsolute() const -> int {
-    double zoom = view->getXournal()->getZoom();
-    return this->view->getY() + static_cast<int>(this->getYOnView() * zoom);
-}
-
-/**
  * Sets the tool size for pen or eraser, returs an undo action
  * (or nullptr if nothing is done)
  */
-auto EditSelection::setSize(ToolSize size, const double* thicknessPen, const double* thicknessHighlighter,
-                            const double* thicknessEraser) -> UndoActionPtr {
-    return this->contents->setSize(size, thicknessPen, thicknessHighlighter, thicknessEraser);
+auto EditSelection::setSize(double thicknessPen, double thicknessHighlighter, double thicknessEraser) -> UndoActionPtr {
+    return this->contents->setSize(thicknessPen, thicknessHighlighter, thicknessEraser);
 }
 
 /**
@@ -449,11 +420,7 @@ void EditSelection::fillUndoItem(DeleteUndoAction* undo) { this->contents->fillU
  *
  */
 void EditSelection::addElement(ElementPtr eOwned, Element::Index order) {
-    auto e = eOwned.get();
     this->contents->addElement(std::move(eOwned), order);
-    this->preserveAspectRatio = this->preserveAspectRatio || e->rescaleOnlyAspectRatio();
-    this->supportMirroring = this->supportMirroring && e->rescaleWithMirror();
-    this->supportRotation = this->supportRotation && e->getType() == ELEMENT_STROKE;
 }
 
 /**
@@ -539,8 +506,8 @@ void EditSelection::mouseUp() {
     this->sourcePage = page;
     this->sourceLayer = layer;
 
-    this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, this->preserveAspectRatio,
-                                  layer, page, this->undo, this->mouseDownType);
+    this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, layer, page, this->undo,
+                                  this->mouseDownType);
 
     this->mouseDownType = CURSOR_SELECTION_NONE;
 
@@ -552,9 +519,6 @@ void EditSelection::mouseUp() {
     }
 }
 
-/**
- * Handles mouse input for moving and resizing, coordinates are relative to "view"
- */
 void EditSelection::mouseDown(CursorSelectionType type, double x, double y) {
     double zoom = this->view->getXournal()->getZoom();
 
@@ -571,9 +535,6 @@ void EditSelection::mouseDown(CursorSelectionType type, double x, double y) {
     this->relMousePosRotY = y / zoom - this->snappedBounds.y;
 }
 
-/**
- * Handles mouse input for moving and resizing, coordinates are relative to "view"
- */
 void EditSelection::mouseMove(double mouseX, double mouseY, bool alt) {
     double zoom = this->view->getXournal()->getZoom();
 
@@ -616,7 +577,7 @@ void EditSelection::mouseMove(double mouseX, double mouseY, bool alt) {
         } else {
             this->edgePanInhibitNext = false;
         }
-    } else if (this->mouseDownType == CURSOR_SELECTION_ROTATE && supportRotation) {  // catch rotation here
+    } else if (this->mouseDownType == CURSOR_SELECTION_ROTATE) {  // catch rotation here
         double rdx = mouseX / zoom - this->snappedBounds.x - this->snappedBounds.width / 2;
         double rdy = mouseY / zoom - this->snappedBounds.y - this->snappedBounds.height / 2;
 
@@ -671,35 +632,33 @@ void EditSelection::mouseMove(double mouseX, double mouseY, bool alt) {
             double yOffset =
                     (ry - this->y) - this->height * yMul;  // y-offset from corner/side that is used for resizing
 
-            // calculate scale factor using dot product
+            // calculate scale factor using dot product. Could be negative if mirroring
             double f = (xOffset * nx + yOffset * ny + diag) / diag;
             f = std::copysign(std::max(std::abs(f), minSize / std::min(std::abs(this->width), std::abs(this->height))),
                               f);
-            if (supportMirroring || f > 0) {
-                scaleShift(xSide ? f : 1, ySide ? f : 1, xSide == -1, ySide == -1);
 
-                // in each case first scale without snapping consideration then snap
-                // take care that wSnap and hSnap are not too small
-                double snappedX =
-                        snappingHandler.snapHorizontally(this->snappedBounds.x + this->snappedBounds.width * xMul, alt);
-                double snappedY =
-                        snappingHandler.snapVertically(this->snappedBounds.y + this->snappedBounds.height * yMul, alt);
-                double dx = snappedX - this->snappedBounds.x - this->snappedBounds.width * xMul;
-                double dy = snappedY - this->snappedBounds.y - this->snappedBounds.height * yMul;
-                double fx = (std::abs(this->snappedBounds.width) > minSize) ?
-                                    (this->snappedBounds.width + dx * xSide) / this->snappedBounds.width :
-                                    1;
-                double fy = (std::abs(this->snappedBounds.height) > minSize) ?
-                                    (this->snappedBounds.height + dy * ySide) / this->snappedBounds.height :
-                                    1;
-                f = (((std::abs(dx) < std::abs(dy)) && (fx != 1)) || fy == 1) ? fx : fy;
-                f = (std::abs(this->width) * std::abs(f) < minSize || std::abs(this->height) * std::abs(f) < minSize) ?
-                            1 :
-                            f;
-                scaleShift(xSide ? f : 1, ySide ? f : 1, xSide == -1, ySide == -1);
+            scaleShift(xSide ? f : 1, ySide ? f : 1, xSide == -1, ySide == -1);
 
-                this->view->getXournal()->getCursor()->setMirror(this->width * this->height < 0);
-            }
+            // in each case first scale without snapping consideration then snap
+            // take care that wSnap and hSnap are not too small
+            double snappedX =
+                    snappingHandler.snapHorizontally(this->snappedBounds.x + this->snappedBounds.width * xMul, alt);
+            double snappedY =
+                    snappingHandler.snapVertically(this->snappedBounds.y + this->snappedBounds.height * yMul, alt);
+            double dx = snappedX - this->snappedBounds.x - this->snappedBounds.width * xMul;
+            double dy = snappedY - this->snappedBounds.y - this->snappedBounds.height * yMul;
+            double fx = (std::abs(this->snappedBounds.width) > minSize) ?
+                                (this->snappedBounds.width + dx * xSide) / this->snappedBounds.width :
+                                1;
+            double fy = (std::abs(this->snappedBounds.height) > minSize) ?
+                                (this->snappedBounds.height + dy * ySide) / this->snappedBounds.height :
+                                1;
+            f = (((std::abs(dx) < std::abs(dy)) && (fx != 1)) || fy == 1) ? fx : fy;
+            f = (std::abs(this->width) * std::abs(f) < minSize || std::abs(this->height) * std::abs(f) < minSize) ? 1 :
+                                                                                                                    f;
+            scaleShift(xSide ? f : 1, ySide ? f : 1, xSide == -1, ySide == -1);
+
+            this->view->getXournal()->getCursor()->setMirror(this->width * this->height < 0);
         }
     }
 
@@ -754,8 +713,9 @@ auto EditSelection::getPageViewUnderCursor() -> XojPageView* {
     double zoom = view->getXournal()->getZoom();
 
     // get grabbing hand position
-    double hx = this->view->getX() + (this->snappedBounds.x + this->relMousePosX) * zoom;
-    double hy = this->view->getY() + (this->snappedBounds.y + this->relMousePosY) * zoom;
+    auto p = this->view->getPixelPosition();
+    double hx = p.x + (this->snappedBounds.x + this->relMousePosX) * zoom;
+    double hy = p.y + (this->snappedBounds.y + this->relMousePosY) * zoom;
 
 
     Layout* layout = this->view->getXournal()->getLayout();
@@ -773,27 +733,15 @@ void EditSelection::translateToView(XojPageView* v) {
 
     double ox = this->snappedBounds.x - this->x;
     double oy = this->snappedBounds.y - this->y;
-    int aX1 = getXOnViewAbsolute();
-    int aY1 = getYOnViewAbsolute();
 
-    this->x = (aX1 - v->getX()) / zoom;
-    this->y = (aY1 - v->getY()) / zoom;
+    auto diff = this->view->getPixelPosition() - v->getPixelPosition();
+
+    this->x += diff.x / zoom;
+    this->y += diff.y / zoom;
     this->snappedBounds.x = this->x + ox;
     this->snappedBounds.y = this->y + oy;
 
     this->view = v;
-
-    //	int aX2 = getXOnViewAbsolute();
-    //	int aY2 = getYOnViewAbsolute();
-    //
-    //	if (aX1 != aX2)
-    //	{
-    //		g_message("aX1 != aX2!! %i / %i", aX1, aX2);
-    //	}
-    //	if (aY1 != aY2)
-    //	{
-    //		g_message("aY1 != aY2!! %i / %i", aY1, aY2);
-    //	}
 }
 
 void EditSelection::copySelection() {
@@ -860,7 +808,7 @@ void EditSelection::moveSelection(double dx, double dy, bool addMoveUndo) {
 
             translateToView(v);
         }
-        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, this->preserveAspectRatio,
+        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation,
                                       this->view->getPage()->getSelectedLayer(), this->view->getPage(), this->undo,
                                       CURSOR_SELECTION_MOVE);
     }
@@ -946,8 +894,8 @@ bool EditSelection::handleEdgePan(EditSelection* self) {
         return layoutScroll;
     };
     // Compute scroll (for layout) and translation (for selection) for x and y
-    const int layoutWidth = layout->getMinimalWidth();
-    const int layoutHeight = layout->getMinimalHeight();
+    const int layoutWidth = layout->getTotalPixelWidth();
+    const int layoutHeight = layout->getTotalPixelHeight();
     const auto visRect = layout->getVisibleRect();
     const auto bbox = self->getBoundingBoxInView();
     const auto layoutScrollX =
@@ -984,8 +932,7 @@ bool EditSelection::handleEdgePan(EditSelection* self) {
 }
 
 auto EditSelection::getBoundingBoxInView() const -> Rectangle<double> {
-    int viewx = this->view->getX();
-    int viewy = this->view->getY();
+    auto viewpos = this->view->getPixelPosition();
     double zoom = this->view->getXournal()->getZoom();
 
     double sin = std::sin(this->rotation);
@@ -997,7 +944,7 @@ auto EditSelection::getBoundingBoxInView() const -> Rectangle<double> {
     double minx = cx - w / 2.0;
     double miny = cy - h / 2.0;
 
-    return {viewx + minx * zoom, viewy + miny * zoom, w * zoom, h * zoom};
+    return {viewpos.x + minx * zoom, viewpos.y + miny * zoom, w * zoom, h * zoom};
 }
 
 void EditSelection::ensureWithinVisibleArea() {
@@ -1016,10 +963,8 @@ auto EditSelection::getSelectionTypeForPos(double x, double y, double zoom) -> C
     double x2 = x1 + this->width * zoom;
     double y1 = getYOnView() * zoom;
     double y2 = y1 + this->height * zoom;
-    double xmin = std::min(x1, x2);
-    double xmax = std::max(x1, x2);
-    double ymin = std::min(y1, y2);
-    double ymax = std::max(y1, y2);
+    auto [xmin, xmax] = std::minmax(x1, x2);
+    auto [ymin, ymax] = std::minmax(y1, y2);
 
     cairo_matrix_transform_point(&this->cmatrix, &x, &y);
 
@@ -1050,31 +995,29 @@ auto EditSelection::getSelectionTypeForPos(double x, double y, double zoom) -> C
     }
 
 
-    if (supportRotation && xmax - BORDER_PADDING + ROTATE_PADDING + this->btnWidth <= x &&
+    if (xmax - BORDER_PADDING + ROTATE_PADDING + this->btnWidth <= x &&
         x <= xmax + BORDER_PADDING + ROTATE_PADDING + this->btnWidth && (y2 + y1) / 2 - 4 - BORDER_PADDING <= y &&
         (y2 + y1) / 2 + 4 + BORDER_PADDING >= y) {
         return CURSOR_SELECTION_ROTATE;
     }
 
-    if (!this->preserveAspectRatio) {
-        if (xmin <= x && x <= xmax) {
-            if (y1 - BORDER_PADDING <= y && y <= y1 + BORDER_PADDING) {
-                return CURSOR_SELECTION_TOP;
-            }
-
-            if (y2 - BORDER_PADDING <= y && y <= y2 + BORDER_PADDING) {
-                return CURSOR_SELECTION_BOTTOM;
-            }
+    if (xmin <= x && x <= xmax) {
+        if (y1 - BORDER_PADDING <= y && y <= y1 + BORDER_PADDING) {
+            return CURSOR_SELECTION_TOP;
         }
 
-        if (ymin <= y && y <= ymax) {
-            if (x1 - BORDER_PADDING <= x && x <= x1 + BORDER_PADDING) {
-                return CURSOR_SELECTION_LEFT;
-            }
+        if (y2 - BORDER_PADDING <= y && y <= y2 + BORDER_PADDING) {
+            return CURSOR_SELECTION_BOTTOM;
+        }
+    }
 
-            if (x2 - BORDER_PADDING <= x && x <= x2 + BORDER_PADDING) {
-                return CURSOR_SELECTION_RIGHT;
-            }
+    if (ymin <= y && y <= ymax) {
+        if (x1 - BORDER_PADDING <= x && x <= x1 + BORDER_PADDING) {
+            return CURSOR_SELECTION_LEFT;
+        }
+
+        if (x2 - BORDER_PADDING <= x && x <= x2 + BORDER_PADDING) {
+            return CURSOR_SELECTION_RIGHT;
         }
     }
 
@@ -1139,24 +1082,14 @@ void EditSelection::paint(cairo_t* cr, double zoom) {
     ToolHandler* toolHandler = view->getXournal()->getControl()->getToolHandler();
     if (toolHandler->getToolType() != TOOL_HAND) {
         cairo_set_dash(cr, nullptr, 0, 0);
-        if (!this->preserveAspectRatio) {
-            // top
-            drawAnchorRect(cr, x + width / 2, y, zoom);
-            // bottom
-            drawAnchorRect(cr, x + width / 2, y + height, zoom);
-            // left
-            drawAnchorRect(cr, x, y + height / 2, zoom);
-            // right
-            drawAnchorRect(cr, x + width, y + height / 2, zoom);
-
-            if (supportRotation) {
-                // rotation handle
-                drawAnchorRotation(cr,
-                                   std::min(x, x + width) + std::abs(width) + (ROTATE_PADDING + this->btnWidth) / zoom,
-                                   y + height / 2, zoom);
-            }
-        }
-
+        // top
+        drawAnchorRect(cr, x + width / 2, y, zoom);
+        // bottom
+        drawAnchorRect(cr, x + width / 2, y + height, zoom);
+        // left
+        drawAnchorRect(cr, x, y + height / 2, zoom);
+        // right
+        drawAnchorRect(cr, x + width, y + height / 2, zoom);
         // top left
         drawAnchorRect(cr, x, y, zoom);
         // top right
@@ -1167,6 +1100,10 @@ void EditSelection::paint(cairo_t* cr, double zoom) {
         drawAnchorRect(cr, x + width, y + height, zoom);
 
         drawDeleteRect(cr, std::min(x, x + width) - (DELETE_PADDING + this->btnWidth) / zoom, y, zoom);
+
+        // rotation handle
+        drawAnchorRotation(cr, std::min(x, x + width) + std::abs(width) + (ROTATE_PADDING + this->btnWidth) / zoom,
+                           y + height / 2, zoom);
     }
 }
 

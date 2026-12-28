@@ -18,6 +18,13 @@
       "container_image": "ghcr.io/xournalpp/debian-latest-sudo:master",
       "run_ci": "false"
     },
+    "debian-arm64": {
+      "displayed_name": "Debian ARM64",
+      "runner": "ubuntu-24.04-arm",
+      "extra_packages": "build-essential lsb-release git",
+      "container_image": "ghcr.io/xournalpp/debian-latest-sudo:master",
+      "run_ci": "false"
+    },
     "ubuntu-22-arm": {
       "displayed_name": "Ubuntu 22.04 ARM",
       "runner": "ubuntu-22.04-arm",
@@ -44,11 +51,13 @@
     "mac-x64": {
       "displayed_name": "MacOS x64",
       "runner": "macos-15-intel",
+      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
       "run_ci": "true"
     },
     "mac-arm": {
       "displayed_name": "MacOS ARM",
-      "runner": "macos-14",
+      "runner": "macos-15",
+      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
       "run_ci": "true"
     }
   },
@@ -56,8 +65,8 @@
     "windows": {
       "displayed_name": "Windows x86_64",
       "runner": "windows-2022",
-      "msystem": "mingw64",
-      "msys_package_env": "x86_64",
+      "msystem": "ucrt64",
+      "msys_package_env": "ucrt-x86_64",
       "build_portable": "true",
       "run_ci": "true"
     },
