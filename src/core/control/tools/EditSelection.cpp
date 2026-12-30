@@ -221,20 +221,7 @@ EditSelection::EditSelection(Control* ctrl, InsertionOrder elts, const PageRef& 
         undo(ctrl->getUndoRedoHandler()),
         snappingHandler(ctrl->getSettings()) {
     snappingHandler.setPageRef(page);
-    // make the visible bounding box large enough so that anchors do not collapse even for horizontal/vertical strokes
-    const double PADDING = 12.;
-    x = bounds.minX - PADDING;
-    y = bounds.minY - PADDING;
-    width = bounds.getWidth() + 2 * PADDING;
-    height = bounds.getHeight() + 2 * PADDING;
-
-    this->contents = std::make_unique<EditSelectionContents>(this->getRect(), this->snappedBounds, this->sourcePage,
-                                                             this->sourceLayer, this->view);
-    this->contents->replaceInsertionOrder(std::move(elts));
-
-    cairo_matrix_init_identity(&this->cmatrix);
-    this->view->getXournal()->getCursor()->setRotationAngle(0);
-    this->view->getXournal()->getCursor()->setMirror(false);
+    this->setElements(std::move(elts), bounds, snappingBounds);
 }
 
 
@@ -259,25 +246,7 @@ EditSelection::~EditSelection() {
  * them to new layer if any or to the old if no new layer
  */
 void EditSelection::finalizeSelection() {
-    XojPageView* v = getPageViewUnderCursor();
-    if (v == nullptr) {  // Not on any page - move back to original page and position
-        double ox = this->snappedBounds.x - this->x;
-        double oy = this->snappedBounds.y - this->y;
-        this->x = this->contents->getOriginalX();
-        this->y = this->contents->getOriginalY();
-        this->snappedBounds.x = this->x + ox;
-        this->snappedBounds.y = this->y + oy;
-        v = this->contents->getSourceView();
-
-        PageRef page = v->getPage();
-        Layer* layer = page->getSelectedLayer();
-        // Create an Undo action to compensate - avoids Segfault/Freeze if the user presses undo after this happened
-        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, layer, page, this->undo,
-                                      CURSOR_SELECTION_MOVE);
-    }
-
-
-    this->view = v;
+    this->moveBackIfOutsidePages();
 
     auto insertOrder = this->contents->makeMoveEffective(this->getRect(), this->snappedBounds);
 
@@ -308,6 +277,63 @@ void EditSelection::finalizeSelection() {
 
     // This is needed if the selection not was 100% on a page
     this->view->getXournal()->repaintSelection(true);
+}
+
+void EditSelection::moveBackIfOutsidePages() {
+    XojPageView* v = getPageViewUnderCursor();
+    if (v == nullptr) {  // Not on any page - move back to original page and position
+        double ox = this->snappedBounds.x - this->x;
+        double oy = this->snappedBounds.y - this->y;
+        this->x = this->contents->getOriginalX();
+        this->y = this->contents->getOriginalY();
+        this->snappedBounds.x = this->x + ox;
+        this->snappedBounds.y = this->y + oy;
+        v = this->contents->getSourceView();
+
+        PageRef page = v->getPage();
+        Layer* layer = page->getSelectedLayer();
+        // Create an Undo action to compensate - avoids Segfault/Freeze if the user presses undo after this happened
+        this->contents->updateContent(this->getRect(), this->snappedBounds, this->rotation, layer, page, this->undo,
+                                      CURSOR_SELECTION_MOVE);
+        this->sourcePage = page;
+        this->sourceLayer = layer;
+    }
+
+    this->view = v;
+}
+
+void EditSelection::setElements(InsertionOrder elts, const Range& bounds, const Range& snappingBounds) {
+    // make the visible bounding box large enough so that anchors do not collapse even for horizontal/vertical strokes
+    const double PADDING = 12.;
+    this->x = bounds.minX - PADDING;
+    this->y = bounds.minY - PADDING;
+    this->width = bounds.getWidth() + 2 * PADDING;
+    this->height = bounds.getHeight() + 2 * PADDING;
+    this->rotation = 0;
+    this->snappedBounds = Rectangle<double>(snappingBounds);
+
+    this->contents = std::make_unique<EditSelectionContents>(this->getRect(), this->snappedBounds, this->sourcePage,
+                                                             this->sourceLayer, this->view);
+    this->contents->replaceInsertionOrder(std::move(elts));
+
+    cairo_matrix_init_identity(&this->cmatrix);
+    this->view->getXournal()->getCursor()->setRotationAngle(0);
+    this->view->getXournal()->getCursor()->setMirror(false);
+}
+
+void EditSelection::refreshBounds() {
+    // Once the pending transformation is applied, there is no original position to go back to: do it now if needed
+    this->moveBackIfOutsidePages();
+
+    const auto oldSnappedBounds = this->snappedBounds;
+
+    auto elts = this->makeMoveEffective();
+    const auto [bounds, snappingBounds] = SelectionFactory::computeBoxes(elts);
+    this->setElements(std::move(elts), bounds, snappingBounds);
+
+    // Keep the grabbing position at the same place on the page: it determines which page the selection belongs to
+    this->relMousePosX += oldSnappedBounds.x - this->snappedBounds.x;
+    this->relMousePosY += oldSnappedBounds.y - this->snappedBounds.y;
 }
 
 auto EditSelection::makeMoveEffective() -> InsertionOrder {
@@ -407,7 +433,14 @@ auto EditSelection::setColor(Color color) -> UndoActionPtr { return this->conten
  * Sets the font of all containing text elements, return an undo action
  * (or nullptr if there are no Text elements)
  */
-auto EditSelection::setFont(const XojFont& font) -> UndoActionPtr { return this->contents->setFont(font); }
+auto EditSelection::setFont(const XojFont& font) -> UndoActionPtr {
+    auto undoAction = this->contents->setFont(font);
+    if (undoAction) {
+        // The size of the text elements has changed
+        this->refreshBounds();
+    }
+    return undoAction;
+}
 
 /**
  * Fills de undo item if the selection is deleted
