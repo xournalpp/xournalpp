@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xournalpp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 17:25+0000\n"
-"PO-Revision-Date: 2026-11-29 04:22\n"
+"POT-Creation-Date: 2026-12-24 10:39+0000\n"
+"PO-Revision-Date: 2026-12-27 04:21\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Language: sv_SE\n"
@@ -23,64 +23,64 @@ msgid "Audio folder not set or invalid! Recording won't work!\n"
 msgstr "Ljudmapp är ogiltig eller inte angiven! Inspelning kommer inte fungera!\n"
 "Ange inspelningsmapp i \"Inställningar\" > \"Ljudinspelning\""
 
-#: ../src/core/control/Control.cpp:235
+#: ../src/core/control/Control.cpp:236
 #, c++-format
 msgid "Filesystem error: {1}"
 msgstr "Filsystemfel: {1}"
 
-#: ../src/core/control/Control.cpp:247
+#: ../src/core/control/Control.cpp:248
 #, c++-format
 msgid "Could not remove old autosave file \"{1}\": {2}"
 msgstr "Kunde inte ta bort autosparad fil \"{1}\": {2}"
 
-#: ../src/core/control/Control.cpp:299
+#: ../src/core/control/Control.cpp:300
 msgid "Initialization of audio devices failed. You can disable audio support in Settings->Audio"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:592
+#: ../src/core/control/Control.cpp:594
 msgid "You deleted the active toolbar. Falling back to the default toolbar."
 msgstr "Du raderade det aktiva verktygsfältet. Återgår till standardverktygsfältet."
 
-#: ../src/core/control/Control.cpp:612
+#: ../src/core/control/Control.cpp:614
 #, c++-format
 msgid "The Toolbarconfiguration \"{1}\" is predefined, would you create a copy to edit?"
 msgstr "Verktygsfältkonfigurationen \"{1}\" är fördefinierad, vill du skapa en kopia att redigera?"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:617 ../src/core/control/Control.cpp:1688
 msgid "Yes"
 msgstr "Ja"
 
-#: ../src/core/control/Control.cpp:615 ../src/core/control/Control.cpp:1677
+#: ../src/core/control/Control.cpp:617 ../src/core/control/Control.cpp:1688
 msgid "No"
 msgstr "Nej"
 
-#: ../src/core/control/Control.cpp:851 ../src/core/control/Control.cpp:1911
-#: ../src/core/control/Control.cpp:2281
+#: ../src/core/control/Control.cpp:856 ../src/core/control/Control.cpp:1922
+#: ../src/core/control/Control.cpp:2280
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: ../src/core/control/Control.cpp:852
+#: ../src/core/control/Control.cpp:857
 msgid "Insert after current page"
 msgstr "Infoga efter aktuell sida"
 
-#: ../src/core/control/Control.cpp:853
+#: ../src/core/control/Control.cpp:858
 msgid "Insert at end"
 msgstr "Infoga i slutet"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:861
 msgid "_Journal"
 msgstr "_Journal"
 
-#: ../src/core/control/Control.cpp:856
+#: ../src/core/control/Control.cpp:861
 msgid "Paper B_ackground"
 msgstr "P_appersbakgrund"
 
-#: ../src/core/control/Control.cpp:857
+#: ../src/core/control/Control.cpp:862
 #: ../src/core/control/pagetype/PageTypeHandler.cpp:43
 msgid "With PDF background"
 msgstr "Med PDF-bakgrund"
 
-#: ../src/core/control/Control.cpp:860
+#: ../src/core/control/Control.cpp:865
 #, c++-format
 msgid "Your current document does not contain PDF Page no {1}\n"
 "Would you like to insert this page?\n\n"
@@ -89,15 +89,15 @@ msgstr "Ditt nuvarande dokument innehåller inte PDF-sida nr {1}\n"
 "Vill du infoga den här sidan?\n\n"
 "Tips: Du kan välja {2} för att infoga en PDF-sida."
 
-#: ../src/core/control/Control.cpp:903
+#: ../src/core/control/Control.cpp:908
 msgid "No pdf pages available to append. You may need to reopen the document first."
 msgstr "Inga tillgängliga PDF-sidor att lägga till. Du kan behöva öppna dokumentet på nytt först."
 
-#: ../src/core/control/Control.cpp:917
+#: ../src/core/control/Control.cpp:922
 msgid "Unable to retrieve pdf page."
 msgstr "Det gick inte att hämta PDF-sidan."
 
-#: ../src/core/control/Control.cpp:1533
+#: ../src/core/control/Control.cpp:1544
 #, c++-format
 msgid "Do not open Autosave files. They may will be overwritten!\n"
 "Copy the files to another folder.\n"
@@ -106,143 +106,143 @@ msgstr "Öppna inte autosparade filer. De kan skrivas över!\n"
 "Kopiera filerna till en annan mapp.\n"
 "Filer från mappen {1} kan inte öppnas."
 
-#: ../src/core/control/Control.cpp:1553
+#: ../src/core/control/Control.cpp:1564
 #, c++-format
 msgid "file: {1}"
 msgstr "fil: {1}"
 
-#: ../src/core/control/Control.cpp:1596
+#: ../src/core/control/Control.cpp:1607
 #, c++-format
 msgid "<i>Above error repeated {1} times</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1608
+#: ../src/core/control/Control.cpp:1619
 #, c++-format
 msgid "<i>&lt;{1} more lines of error messages&gt;</i>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1647
+#: ../src/core/control/Control.cpp:1658
 #, c++-format
 msgid "Error opening file \"{1}\".\n\n"
 "<tt>{2}</tt>\n"
 "<b>{3}</b>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1661
+#: ../src/core/control/Control.cpp:1672
 #, c++-format
 msgid "There were some errors while loading the file. Some information might have been lost. Do not overwrite your old file unless you are sure everything you need was loaded correctly.\n\n"
 "Error messages:\n"
 "<tt>{1}</tt>"
 msgstr ""
 
-#: ../src/core/control/Control.cpp:1679
+#: ../src/core/control/Control.cpp:1690
 msgid "File version mismatch"
 msgstr "Filversionen matchar inte"
 
-#: ../src/core/control/Control.cpp:1680
+#: ../src/core/control/Control.cpp:1691
 msgid "The file being loaded has a file format version newer than the one currently supported by this version of Xournal++, so it may not load properly. Open anyways?"
 msgstr "Filen som läses in har en nyare filformatversion än den som stöds av denna version av Xournal++, så filen kanske inte läses in korrekt. Öppna ändå?"
 
-#: ../src/core/control/Control.cpp:1703
+#: ../src/core/control/Control.cpp:1714
 #, c++-format
 msgid "Error reading PDF file \"{1}\"\n"
 "{2}"
 msgstr "Fel vid läsning av PDF-fil \"{1}\"\n"
 "{2}"
 
-#: ../src/core/control/Control.cpp:1724
+#: ../src/core/control/Control.cpp:1735
 #, c++-format
 msgid "Error reading PNG file \"{1}\""
 msgstr "Fel vid läsning av PNG-fil \"{1}\""
 
-#: ../src/core/control/Control.cpp:1759
+#: ../src/core/control/Control.cpp:1770
 #, c++-format
 msgid "Error reading template file \"{1}\""
 msgstr "Fel vid läsning av mallfilen \"{1}\""
 
-#: ../src/core/control/Control.cpp:1778
+#: ../src/core/control/Control.cpp:1789
 #, c++-format
 msgid "Failed to determine if path exists \"{1}\": {2}"
 msgstr "Kunde inte avgöra om filsökväg existerar \"{1}\": {2}"
 
-#: ../src/core/control/Control.cpp:1779
+#: ../src/core/control/Control.cpp:1790
 #, c++-format
 msgid "That file does not exist:\n"
 "\"{1}\""
 msgstr "Den filen existerar inte:\n"
 "\"{1}\""
 
-#: ../src/core/control/Control.cpp:1891
+#: ../src/core/control/Control.cpp:1902
 msgid "The attached background file could not be found. It might have been moved, renamed or deleted."
 msgstr "Den bifogade bakgrundsfilen hittades inte. Den kan ha flyttats, tilldelats ett nytt namn eller raderats."
 
-#: ../src/core/control/Control.cpp:1894
+#: ../src/core/control/Control.cpp:1905
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted.\n"
 "It was last seen at: \"{2}\""
 msgstr "Bakgrundsfilen \"{1}\" hittades inte. Den kan ha flyttats, tilldelats ett nytt namn eller raderats.\n"
 "Den sågs senast i: \"{2}\""
 
-#: ../src/core/control/Control.cpp:1904
+#: ../src/core/control/Control.cpp:1915
 #, c++-format
 msgid "\n"
 "Proposed replacement file: \"{1}\""
 msgstr "\n"
 "Föreslagen ersättningsfil: \"{1}\""
 
-#: ../src/core/control/Control.cpp:1909
+#: ../src/core/control/Control.cpp:1920
 msgid "Select another PDF"
 msgstr "Välj en annan PDF"
 
-#: ../src/core/control/Control.cpp:1910
+#: ../src/core/control/Control.cpp:1921
 msgid "Remove PDF Background"
 msgstr "Ta bort PDF-bakgrund"
 
-#: ../src/core/control/Control.cpp:1914
+#: ../src/core/control/Control.cpp:1925
 msgid "Use proposed PDF"
 msgstr "Använd föreslagen PDF"
 
-#: ../src/core/control/Control.cpp:1917
+#: ../src/core/control/Control.cpp:1928
 msgid "Missing PDF background file"
 msgstr "saknad PDF-bakgrundsfil"
 
-#: ../src/core/control/Control.cpp:2046
+#: ../src/core/control/Control.cpp:2048
 msgid "Select font"
 msgstr "Välj typsnitt"
 
-#: ../src/core/control/Control.cpp:2065
+#: ../src/core/control/Control.cpp:2067
 #: ../src/core/gui/toolbarMenubar/ColorSelectorToolItem.cpp:57
 msgid "Select color"
 msgstr "Välj färg"
 
-#: ../src/core/control/Control.cpp:2090
+#: ../src/core/control/Control.cpp:2092
 msgid "Unsaved Document"
 msgstr "Osparat dokument"
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2273
 msgid "Document file was removed."
 msgstr "Dokumentfilen har tagits bort."
 
-#: ../src/core/control/Control.cpp:2274
+#: ../src/core/control/Control.cpp:2273
 msgid "This document is not saved yet."
 msgstr "Detta dokument har inte sparats ännu."
 
-#: ../src/core/control/Control.cpp:2276
+#: ../src/core/control/Control.cpp:2275
 msgid "Save As..."
 msgstr "Spara som..."
 
-#: ../src/core/control/Control.cpp:2276 ../src/core/control/jobs/SaveJob.cpp:25
+#: ../src/core/control/Control.cpp:2275 ../src/core/control/jobs/SaveJob.cpp:25
 #: ../src/core/gui/dialog/PageTemplateDialog.cpp:136
 #: ../src/core/gui/dialog/XojSaveDlg.cpp:73
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:282
 msgid "Save"
 msgstr "Spara"
 
-#: ../src/core/control/Control.cpp:2279
+#: ../src/core/control/Control.cpp:2278
 msgid "Discard"
 msgstr "Släng"
 
-#: ../src/core/control/Control.cpp:2357
+#: ../src/core/control/Control.cpp:2358
 #, c++-format
 msgid "Creating Gtk demo subprocess failed: {1} (exit code: {2})"
 msgstr "Kunde inte skapa underprocess för GTK-demo: {1} (slutkod: {2})"
@@ -283,21 +283,21 @@ msgstr "trackpoint"
 msgid "tablet pad"
 msgstr ""
 
-#: ../src/core/control/ExportHelper.cpp:64
+#: ../src/core/control/ExportHelper.cpp:62
 msgid "Image file successfully created"
 msgstr "Bildfilen har skapats"
 
-#: ../src/core/control/ExportHelper.cpp:77
+#: ../src/core/control/ExportHelper.cpp:75
 #: ../src/core/control/jobs/BaseExportJob.cpp:25
 msgid "Do not overwrite the background PDF! This will cause errors!"
 msgstr "Skriv inte över PDF:en i bakgrunden! Detta kommer att orsaka fel!"
 
-#: ../src/core/control/ExportHelper.cpp:81
+#: ../src/core/control/ExportHelper.cpp:79
 #, c++-format
 msgid "The check for overwriting the background failed with: {1}"
 msgstr "Kontrollen för överskrivning i bakgrunden misslyckades med: {1}"
 
-#: ../src/core/control/ExportHelper.cpp:101
+#: ../src/core/control/ExportHelper.cpp:99
 msgid "PDF file successfully created"
 msgstr "PDF-filen har skapats"
 
@@ -328,7 +328,7 @@ msgid "Could not load LaTeX PDF file"
 msgstr "Kunde inte ladda LaTeX PDF-fil"
 
 #: ../src/core/control/PageBackgroundChangeController.cpp:111
-#: ../src/core/control/XournalMain.cpp:231
+#: ../src/core/control/XournalMain.cpp:214
 #: ../src/core/control/xojfile/LoadHandler.cpp:262
 #: ../src/core/control/xojfile/LoadHandler.cpp:281
 #, c++-format
@@ -350,57 +350,57 @@ msgstr "PDF-bakgrund saknas"
 msgid "Running print operation failed with {1}"
 msgstr "Utskriftåtgärden misslyckades vid körning med {1}"
 
-#: ../src/core/control/XournalMain.cpp:124
+#: ../src/core/control/XournalMain.cpp:110
 #, c++-format
 msgid "Failed to delete file: {1}"
 msgstr "Kunde inte radera filen: {1}"
 
-#: ../src/core/control/XournalMain.cpp:126
+#: ../src/core/control/XournalMain.cpp:112
 msgid "Please delete the file manually"
 msgstr "Vänligen radera filen manuellt"
 
-#: ../src/core/control/XournalMain.cpp:138
+#: ../src/core/control/XournalMain.cpp:124
 msgid "Xournal++ crashed last time. Would you like to restore the last edited file?"
 msgstr "Xournal++ kraschade förra gången. Vill du återställa den senast redigerade filen?"
 
-#: ../src/core/control/XournalMain.cpp:141
+#: ../src/core/control/XournalMain.cpp:127
 msgid "Recovery file detected"
 msgstr "Återställningsfil upptäckt"
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:128
 msgid "Delete file"
 msgstr "Ta bort fil"
 
-#: ../src/core/control/XournalMain.cpp:142
+#: ../src/core/control/XournalMain.cpp:128
 msgid "Restore file"
 msgstr "Återställ fil"
 
-#: ../src/core/control/XournalMain.cpp:162
+#: ../src/core/control/XournalMain.cpp:147
 #, c++-format
 msgid "The background file \"{1}\" could not be found. It might have been moved, renamed or deleted."
 msgstr "Bakgrundsfilen \"{1}\" kunde inte hittas. Den kan ha flyttats, bytts namn på eller raderats."
 
-#: ../src/core/control/XournalMain.cpp:177
+#: ../src/core/control/XournalMain.cpp:162
 #, c++-format
 msgid "Error loading document: {1}"
 msgstr "Fel vid inläsning av dokument: {1}"
 
-#: ../src/core/control/XournalMain.cpp:210
+#: ../src/core/control/XournalMain.cpp:193
 #, c++-format
 msgid "Error exporting image: {1}"
 msgstr "Fel vid bildexport: {1}"
 
-#: ../src/core/control/XournalMain.cpp:239
+#: ../src/core/control/XournalMain.cpp:222
 #, c++-format
 msgid "Error saving document: {1}"
 msgstr "Fel när dokumentet sparades: {1}"
 
-#: ../src/core/control/XournalMain.cpp:269
+#: ../src/core/control/XournalMain.cpp:252
 #, c++-format
 msgid "Error exporting PDF: {1}"
 msgstr "Fel vid PDF-export: {1}"
 
-#: ../src/core/control/XournalMain.cpp:375
+#: ../src/core/control/XournalMain.cpp:358
 #, c++-format
 msgid "<span foreground='red' size='x-large'>Missing the needed UI file:\n"
 "<b>{1}</b></span>\n"
@@ -415,25 +415,18 @@ msgstr "<span foreground='red' size='x-large'>Saknar den nödvändiga användarg
 "  Inte i arbetssökvägen\n"
 "  Inte i {2}"
 
-#: ../src/core/control/XournalMain.cpp:380
+#: ../src/core/control/XournalMain.cpp:363
 msgid "\n\n"
 "Will now attempt to run without this file."
 msgstr "\n\n"
 "Kommer nu att försöka köra utan denna fil."
 
-#: ../src/core/control/XournalMain.cpp:402
-#: ../src/core/control/XournalMain.cpp:463
-msgid "Sorry, Xournal++ can only open one file at once.\n"
-"Others are ignored."
-msgstr "Tyvärr kan Xournal++ bara öppna en fil åt gången.\n"
-"De andra ignoreras."
-
-#: ../src/core/control/XournalMain.cpp:413
+#: ../src/core/control/XournalMain.cpp:421
 #, c++-format
 msgid "File {1} does not exist."
 msgstr "Filen {1} existerar inte."
 
-#: ../src/core/control/XournalMain.cpp:417
+#: ../src/core/control/XournalMain.cpp:425
 #, c++-format
 msgid "Filesystem error: {1}\n"
 "Sorry, Xournal++ cannot open the file: {2}\n"
@@ -442,28 +435,34 @@ msgstr "Filsystemfel: {1}\n"
 "Tyvärr, Xournal++ kan inte öppna filen: {2}\n"
 "Överväg att kopiera filen till en lokal katalog."
 
-#: ../src/core/control/XournalMain.cpp:619
+#: ../src/core/control/XournalMain.cpp:496
+msgid "Sorry, Xournal++ can only open one file at once.\n"
+"Others are ignored."
+msgstr "Tyvärr kan Xournal++ bara öppna en fil åt gången.\n"
+"De andra ignoreras."
+
+#: ../src/core/control/XournalMain.cpp:667
 msgid "Jump to Page (first Page: 1)"
 msgstr "Hoppa till sida (första sidan: 1)"
 
-#: ../src/core/control/XournalMain.cpp:623
+#: ../src/core/control/XournalMain.cpp:671
 msgid "Get version of xournalpp"
 msgstr "Hämta version av xournalpp"
 
-#: ../src/core/control/XournalMain.cpp:625
+#: ../src/core/control/XournalMain.cpp:673
 msgid "Disable audio for this session"
 msgstr "Inaktivera ljud för den här sessionen"
 
-#: ../src/core/control/XournalMain.cpp:627
+#: ../src/core/control/XournalMain.cpp:675
 msgid "Open PDF in attach mode\n"
 "                                       Ignored if no PDF file is specified."
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:631
+#: ../src/core/control/XournalMain.cpp:679
 msgid "Save xopp-file with the background PDF specified as FILE"
 msgstr "Spara xopp-fil med bakgrunds-PDF specificerad som FIL"
 
-#: ../src/core/control/XournalMain.cpp:636
+#: ../src/core/control/XournalMain.cpp:684
 #, c++-format
 msgid "Use the provided backend for PDF exports.\n"
 "                                       Available backends: {1}\n"
@@ -472,11 +471,11 @@ msgstr "Använd det tillhandahållna bakgrundssystemet för PDF-exporter.\n"
 "                                       Tillgängliga bakgrundssystem: {1}\n"
 "                                       Ingen effekt utan -p/--create-pdf=foo.pdf"
 
-#: ../src/core/control/XournalMain.cpp:645
+#: ../src/core/control/XournalMain.cpp:693
 msgid "Export FILE as PDF"
 msgstr "Exportera FIL som PDF"
 
-#: ../src/core/control/XournalMain.cpp:648
+#: ../src/core/control/XournalMain.cpp:696
 msgid "Export FILE as image files (one per page)\n"
 "                                       Guess the output format from the extension of IMGFILE\n"
 "                                       Supported formats: .png, .svg"
@@ -484,7 +483,7 @@ msgstr "Exportera FIL som bildfiler (en per sida)\n"
 "                                       Gissa utmatningsformatet utifrån IMGFILE:s tillägg\n"
 "                                       Stödda format: .png, .svg"
 
-#: ../src/core/control/XournalMain.cpp:654
+#: ../src/core/control/XournalMain.cpp:702
 msgid "Export without background\n"
 "                                       The exported file has transparent or white background,\n"
 "                                       depending on what its format supports\n"
@@ -492,12 +491,12 @@ msgstr "Exportera utan bakgrund\n"
 "                                       Den exporterade filen har genomskinlig eller vit bakgrund\n"
 "                                       beroende på vad dess format stödjer\n"
 
-#: ../src/core/control/XournalMain.cpp:659
+#: ../src/core/control/XournalMain.cpp:707
 msgid "Export without ruling\n"
 "                                       The exported file has no paper ruling\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:664
+#: ../src/core/control/XournalMain.cpp:712
 msgid "Export layers progressively\n"
 "                                       In PDF export, Render layers progressively one by one.\n"
 "                                       This results in N export pages per page with N layers,\n"
@@ -505,25 +504,25 @@ msgid "Export layers progressively\n"
 "                                       The resulting PDF file can be used for a presentation.\n"
 msgstr ""
 
-#: ../src/core/control/XournalMain.cpp:673
+#: ../src/core/control/XournalMain.cpp:721
 msgid "Only export the pages specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr "Exportera enbart sidor specificerade i OMFÅNG (t.ex. \"2-3,5,7-\")\n"
 "                                       Ingen effekt utan -p/--create-pdf or -i/--create-img"
 
-#: ../src/core/control/XournalMain.cpp:678
+#: ../src/core/control/XournalMain.cpp:726
 msgid "Only export the layers specified by RANGE (e.g. \"2-3,5,7-\")\n"
 "                                       No effect without -p/--create-pdf or -i/--create-img"
 msgstr "Exportera enbart lager specificerade i OMFÅNG (t.ex. \"2-3,5,7-\")\n"
 "                                       Ingen effekt utan -p/--create-pdf or -i/--create-img"
 
-#: ../src/core/control/XournalMain.cpp:682
+#: ../src/core/control/XournalMain.cpp:730
 msgid "Set DPI for PNG exports. Default is 300\n"
 "                                       No effect without -i/--create-img=foo.png"
 msgstr "Ställ in DPI för PNG-exporter. Standard är 300\n"
 "                                       Ingen effekt utan -i/--create-img=foo.png"
 
-#: ../src/core/control/XournalMain.cpp:686
+#: ../src/core/control/XournalMain.cpp:734
 msgid "Set page width for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi is used"
@@ -531,7 +530,7 @@ msgstr "Ställ in sidbredd för PNG-exporter\n"
 "                                       Ingen effekt utan -i/--create-img=foo.png\n"
 "                                       Ignorerad om --export-png-dpi används"
 
-#: ../src/core/control/XournalMain.cpp:691
+#: ../src/core/control/XournalMain.cpp:739
 msgid "Set page height for PNG exports\n"
 "                                       No effect without -i/--create-img=foo.png\n"
 "                                       Ignored if --export-png-dpi or --export-png-width is used"
@@ -539,11 +538,11 @@ msgstr "Ställ in sidhöjd för PNG-exporter.\n"
 "                                       Ingen effekt utan -i/--create-img=foo.png\n"
 "                                       Ignorerad om --export-png-dpi eller --export-png-width används"
 
-#: ../src/core/control/XournalMain.cpp:699
+#: ../src/core/control/XournalMain.cpp:747
 msgid "Advanced export options"
 msgstr "Avancerade exportalternativ"
 
-#: ../src/core/control/XournalMain.cpp:700
+#: ../src/core/control/XournalMain.cpp:748
 msgid "Display advanced export options"
 msgstr "Visa avancerade exportalternativ"
 
@@ -576,7 +575,7 @@ msgstr "Kunde inte lösa filsökväg med följande fel: {1}"
 msgid "Custom Export"
 msgstr "Anpassad export"
 
-#: ../src/core/control/jobs/CustomExportJob.cpp:52
+#: ../src/core/control/jobs/CustomExportJob.cpp:53
 #: ../src/core/control/jobs/SaveJob.cpp:138
 #, c++-format
 msgid "Save file error: {1}"
@@ -811,12 +810,12 @@ msgstr "Dokumentet är skadat (inga sidor finns i filen)"
 msgid "Requested temporary file was not found for attachment {1}"
 msgstr ""
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:327
+#: ../src/core/control/xojfile/SaveHandler.cpp:340
 #, c++-format
 msgid "Could not write background \"{1}\", {2}"
 msgstr "Kunde inte skriva bakgrund \"{1}\", {2}"
 
-#: ../src/core/control/xojfile/SaveHandler.cpp:434
+#: ../src/core/control/xojfile/SaveHandler.cpp:447
 #, c++-format
 msgid "Could not write background \"{1}\". Continuing anyway."
 msgstr "Kunde inte skriva bakgrund \"{1}\". Fortsätter ändå."
@@ -881,23 +880,23 @@ msgstr ""
 msgid "Double click to edit. CTRL + click to open."
 msgstr ""
 
-#: ../src/core/gui/PageView.cpp:410
+#: ../src/core/gui/PageView.cpp:415
 #, c++-format
 msgid "Unable to play audio recording {1}"
 msgstr "Det gick inte att spela upp ljudinspelningen {1}"
 
-#: ../src/core/gui/PageView.cpp:993
+#: ../src/core/gui/PageView.cpp:998
 #: ../src/core/gui/sidebar/previews/base/SidebarPreviewBaseEntry.cpp:83
 #: ../src/core/gui/toolbarMenubar/ToolPageLayer.cpp:145
 msgid "Loading..."
 msgstr "Läser in..."
 
-#: ../src/core/gui/PageView.cpp:1050
+#: ../src/core/gui/PageView.cpp:1055
 #, c++-format
 msgid "Scroll to page {1}"
 msgstr "Scrolla till sida {1}"
 
-#: ../src/core/gui/PageView.cpp:1052
+#: ../src/core/gui/PageView.cpp:1057
 msgid "Add missing page"
 msgstr "Lägg till saknad sida"
 
@@ -1111,7 +1110,7 @@ msgstr "Rita koordinatsystem"
 
 #: ../src/core/gui/dialog/ButtonConfigGui.cpp:143
 #: ../src/core/gui/toolbarMenubar/ToolMenuHandler.cpp:416
-#: ../src/core/undo/RecognizerUndoAction.cpp:61
+#: ../src/core/undo/RecognizerUndoAction.cpp:59
 msgid "Shape Recognizer"
 msgstr "Identifiera former"
 
@@ -1189,21 +1188,21 @@ msgstr "Tema för LaTeX-redigerare:"
 msgid "GtkSourceView was disabled when building Xournal++! Some options will not be available."
 msgstr ""
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:164
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:166
 #, c++-format
 msgid "Unable to open global template file at {1}. Does it exist?"
 msgstr "Det går inte att öppna den globala mallfilen på {1}. Finns den?"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:175
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
 msgid "Sample LaTeX file generated successfully."
 msgstr ""
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:177
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:179
 #, c++-format
 msgid "Error: {1}. Please check the contents of {2}"
 msgstr "Fel: {1}. Kontrollera innehållet i {2}"
 
-#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:188
+#: ../src/core/gui/dialog/LatexSettingsPanel.cpp:190
 #, c++-format
 msgid "Error: {1} is not a regular file. Please check your LaTeX template file settings. "
 msgstr ""
@@ -1992,8 +1991,8 @@ msgctxt "as a noun: a copy of"
 msgid "Copy"
 msgstr "Kopiera"
 
-#: ../src/core/model/Document.cpp:331 ../src/core/model/Document.cpp:340
-#: ../src/core/model/Document.cpp:343
+#: ../src/core/model/Document.cpp:344 ../src/core/model/Document.cpp:353
+#: ../src/core/model/Document.cpp:356
 #, c++-format
 msgid "Document not loaded! ({1}), {2}"
 msgstr "Dokumentet är inte laddat! ({1}), {2}"
@@ -2261,24 +2260,24 @@ msgstr "Fel uppstod vid stängning av fil: \"{1}\""
 msgid "Error code {1}"
 msgstr "Felkod {1}"
 
-#: ../src/util/PathUtil.cpp:124
+#: ../src/util/PathUtil.cpp:141
 #, c++-format
 msgid "Could not open file: {1}"
 msgstr "Kunde inte öppna fil: {1}"
 
-#: ../src/util/PathUtil.cpp:131
+#: ../src/util/PathUtil.cpp:148
 #, c++-format
 msgid "Error reading \"{1}\":\n"
 "{2}"
 msgstr "Fel vid läsning \"{1}\":\n"
 "{2}"
 
-#: ../src/util/PathUtil.cpp:449
+#: ../src/util/PathUtil.cpp:466
 #, c++-format
 msgid "xournalpp-{1}"
 msgstr "xournalpp-{1}"
 
-#: ../src/util/PathUtil.cpp:458
+#: ../src/util/PathUtil.cpp:475
 #, c++-format
 msgid "Could not create folder: {1}\n"
 "Failed with error: {2}"
