@@ -27,6 +27,7 @@
 class Range;
 class Control;
 class ToolHandler;
+class PageControl;
 
 namespace xoj::view {
 class PdfElementSelectionView;
@@ -35,7 +36,7 @@ class PdfElementSelectionView;
 /// Represents elements selected from a PDF page, such as text.
 class PdfElemSelection: public OverlayBase {
 public:
-    PdfElemSelection(double x, double y, ToolHandler& th, PageRef page, Control* control);
+    PdfElemSelection(double x, double y, ToolHandler& th, PageRef page, Control& control, PageControl& pageCtrl);
     PdfElemSelection& operator=(const PdfElemSelection&) = delete;
     PdfElemSelection(const PdfElemSelection&) = delete;
     PdfElemSelection& operator=(PdfElemSelection&&) = default;
@@ -98,7 +99,8 @@ private:
 
     XojPdfPageSPtr pdf;
     PageRef xoppPage;
-    Control* control;
+    Control& control;
+    PageControl& pageCtrl;
 
     /// The rectangles corresponding to the lines of selected text.
     std::vector<XojPdfRectangle> selectedTextRects;

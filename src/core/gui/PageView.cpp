@@ -224,6 +224,12 @@ void XojPageView::endSpline() {
     }
 }
 
+void XojPageView::resetPdfSelection() {
+    xoj_assert(pdfSelector);
+    pdfSelector.reset();  // Also deletes the PdfElementSelectionView
+    hidePdfToolbox();
+}
+
 void XojPageView::deleteLaserPointerHandler() {
     xoj_assert(hasNoViewOf(overlayViews, laserPointer.get()));
     laserPointer.reset();
@@ -391,8 +397,8 @@ auto XojPageView::onButtonPressEvent(const PositionInputData& pos) -> bool {
             }
 
             if (this->page->getPdfPageNr() != npos && !this->pdfSelector) {
-                this->pdfSelector =
-                        std::make_unique<PdfElemSelection>(x, y, *h, this->page, this->getXournal()->getControl());
+                this->pdfSelector = std::make_unique<PdfElemSelection>(x, y, *h, this->page,
+                                                                       *this->getXournal()->getControl(), *this);
                 this->overlayViews.emplace_back(std::make_unique<xoj::view::PdfElementSelectionView>(
                         this->pdfSelector.get(), this, settings->getSelectionColor()));
             }

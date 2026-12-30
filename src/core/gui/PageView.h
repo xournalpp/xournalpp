@@ -58,7 +58,15 @@ class OverlayView;
 class ToolView;
 }  // namespace xoj::view
 
-class XojPageView: public LegacyRedrawable, public PageListener, public xoj::view::Repaintable {
+/// Will, in time, contain the control part of the XojPageView
+class PageControl {
+public:
+    PageControl() = default;
+    virtual ~PageControl() = default;
+    virtual void resetPdfSelection() = 0;
+};
+
+class XojPageView: public LegacyRedrawable, public PageListener, public xoj::view::Repaintable, public PageControl {
 public:
     XojPageView(XournalView* xournal, const PageRef& page);
     ~XojPageView() override;
@@ -106,10 +114,9 @@ public:
     inline bool isVisible() const { return visible; }
 
     void endText();
-
     void endLink();
-
     void endSpline();
+    void resetPdfSelection() override;  ///< Clears the current PdfElemSelection
 
     bool searchTextOnPage(const std::string& text, size_t index, size_t* occurrences, XojPdfRectangle* matchRect);
 
