@@ -37,7 +37,7 @@ using std::string;
 
 constexpr auto const* DEFAULT_FONT = "Sans";
 constexpr auto DEFAULT_FONT_SIZE = 12;
-constexpr auto DEFAULT_TOOLBAR = "Portrait";
+constexpr auto DEFAULT_TOOLBAR = "Teaching";
 
 /// Zoomstep value for Ctrl - and Zoom In and Out Button. Effect depends on dpi (REAL_PERCENTAGE_VALUE * zoom100Value)
 constexpr auto DEFAULT_ZOOM_STEP{10.};

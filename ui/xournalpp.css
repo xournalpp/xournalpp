@@ -124,6 +124,13 @@ popover.toolbar button {
   padding:3px;
 }
 
+/* Larger stylus targets only in the Teaching toolbar preset. */
+toolbar.teaching button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+}
+
 .orientationFormatBox > button > widget > box > image {
 	margin-left: 3px;
 	margin-right: 3px;
