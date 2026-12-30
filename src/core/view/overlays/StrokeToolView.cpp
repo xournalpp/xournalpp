@@ -114,6 +114,11 @@ void StrokeToolView::on(StrokeToolView::StrokeReplacementRequest, const Stroke& 
     xoj_assert(this->lineStyle == newStroke.getLineStyle());
 }
 
+void StrokeToolView::on(StrokeToolView::LivePreviewRequest, const Stroke& newStroke, const Range& dirtyRange) {
+    this->on(STROKE_REPLACEMENT_REQUEST, newStroke);
+    this->parent->flagDirtyRegion(dirtyRange);
+}
+
 void StrokeToolView::deleteOn(StrokeToolView::FinalizationRequest, const Range& rg) {
     this->parent->drawAndDeleteToolView(this, rg);
 }
