@@ -1,6 +1,6 @@
 #include "SidebarPreviewPageEntry.h"
 
-#include "control/Control.h"                                // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"                          // for ScrollHan...
 #include "control/settings/Settings.h"                      // for Settings
 #include "gui/PagePreviewDecoration.h"                      // for Drawing  ...

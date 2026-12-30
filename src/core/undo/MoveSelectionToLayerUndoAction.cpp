@@ -4,7 +4,7 @@
 
 #include <glib.h>  // for g_warning
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"           // for Element, ELEMENT_IMAGE, ELEMENT_...
 #include "model/Layer.h"             // for Layer
@@ -27,7 +27,7 @@ auto MoveSelectionToLayerUndoAction::getText() -> std::string {
     return "Move selection to layer";
 }
 
-auto MoveSelectionToLayerUndoAction::undo(Control* control) -> bool {
+auto MoveSelectionToLayerUndoAction::undo(DocumentControl* control) -> bool {
     if (elements.empty()) {
         this->undone = false;
         return false;
@@ -45,7 +45,7 @@ auto MoveSelectionToLayerUndoAction::undo(Control* control) -> bool {
     return true;
 }
 
-auto MoveSelectionToLayerUndoAction::redo(Control* control) -> bool {
+auto MoveSelectionToLayerUndoAction::redo(DocumentControl* control) -> bool {
     if (elements.empty()) {
         this->undone = true;
         return false;

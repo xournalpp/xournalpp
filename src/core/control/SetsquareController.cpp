@@ -1,6 +1,6 @@
 #include "SetsquareController.h"
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "control/layer/LayerController.h"
 #include "gui/XournalView.h"
 #include "model/GeometryTool.h"

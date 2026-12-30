@@ -7,7 +7,7 @@
 #include <glib-object.h>  // for g_o...
 #include <gtk/gtk.h>      // for Gtk...
 
-#include "control/Control.h"                                      // for Con...
+#include "control/DocumentControl.h"
 #include "control/jobs/Job.h"                                     // for JOB...
 #include "gui/Shadow.h"                                           // for Shadow
 #include "gui/sidebar/previews/base/SidebarPreviewBase.h"         // for Sid...
@@ -23,7 +23,8 @@
 #include "view/View.h"                                            // for Con...
 #include "view/background/BackgroundFlags.h"                      // for BAC...
 
-PreviewJob::PreviewJob(SidebarPreviewBaseEntry* sidebar): sidebarPreview(sidebar) {}
+PreviewJob::PreviewJob(DocumentControl* caller, SidebarPreviewBaseEntry* sidebar):
+        Job(caller), sidebarPreview(sidebar) {}
 
 PreviewJob::~PreviewJob() { this->sidebarPreview = nullptr; }
 
@@ -53,7 +54,7 @@ void PreviewJob::finishPaint() {
 
 void PreviewJob::drawPage() {
     ConstPageRef page = this->sidebarPreview->page;
-    Document* doc = this->sidebarPreview->sidebar->getControl()->getDocument();
+    Document* doc = this->caller->getDocument();
     DocumentView view;
     view.setPdfCache(this->sidebarPreview->sidebar->getCache());
     PreviewRenderType type = this->sidebarPreview->getRenderType();

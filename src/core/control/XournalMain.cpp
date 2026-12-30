@@ -42,8 +42,8 @@
 #include "util/XojMsgBox.h"                  // for XojMsgBox
 #include "util/i18n.h"                       // for _, FS, _F
 
-#include "Control.h"       // for Control
 #include "ExportHelper.h"  // for exportImg, exportPdf
+#include "MainControl.h"   // for MainControl
 #include "config-dev.h"    // for ERRORLOG_DIR
 #include "config-git.h"    // for GIT_BRANCH, GIT_ORIGIN_O...
 #include "config.h"        // for GETTEXT_PACKAGE, ENABLE_NLS
@@ -114,33 +114,6 @@ void deleteFile(const fs::path& file, GtkWindow* win) {
     }
 }
 
-void checkForEmergencySave(Control* control) {
-    auto file = Util::getConfigFile("emergencysave.xopp");
-
-    if (!fs::exists(file)) {
-        return;
-    }
-
-    const std::string msg = _("Xournal++ crashed last time. Would you like to restore the last edited file?");
-    enum { DELETE_FILE = 1, RESTORE_FILE };
-    XojMsgBox::askQuestion(
-            control->getGtkWindow(), _("Recovery file detected"), msg,
-            {{_("Delete file"), DELETE_FILE}, {_("Restore file"), RESTORE_FILE}},
-            [file = std::move(file), ctrl = control](int response) mutable {
-                if (response == DELETE_FILE) {
-                    deleteFile(file, ctrl->getGtkWindow());
-                } else if (response == RESTORE_FILE) {
-                    ctrl->openFileWithoutSavingTheCurrentDocument(file, false, -1, [ctrl, file](bool) {
-                        ctrl->getDocument()->setFilepath("");
-
-                        // Todo Make sure the document is changed + ask for saving
-                        ctrl->getUndoRedoHandler()->addUndoAction(std::make_unique<EmergencySaveRestore>());
-                        deleteFile(file, ctrl->getGtkWindow());
-                    });
-                }
-            });
-}
-
 void throwIfMissingPdfFileName(const LoadHandler& loader) {
     if (!loader.getMissingPdfFilename().empty()) {
         throw std::runtime_error{
@@ -207,8 +180,7 @@ auto exportImg(fs::path infile, fs::path outfile, const char* range, const char*
  */
 auto saveDoc(fs::path infile, fs::path outfile) -> int {
     SaveHandler saver;
-    auto handler = std::make_unique<DocumentHandler>();
-    auto newDoc = std::make_unique<Document>(handler.get());
+    auto newDoc = std::make_unique<Document>();
     const bool res = newDoc->readPdf(infile, /*initPages=*/true, false);
     if (!res) {
         std::cerr << FS(_F("Error reading PDF: {1}") % newDoc->getLastErrorMsg()) << std::endl;
@@ -287,7 +259,7 @@ struct XournalMainPrivate {
     gboolean attachMode = false;
     gchar* exportPdfBackend{};
     std::unique_ptr<GladeSearchpath> gladePath;
-    std::unique_ptr<Control> control;
+    std::unique_ptr<MainControl> control;
     std::unique_ptr<MainWindow> win;
 };
 using XMPtr = XournalMainPrivate*;
@@ -367,6 +339,28 @@ void initResourcePath(GladeSearchpath* gladePath, const gchar* relativePathAndFi
     }
 }
 
+void checkForEmergencyFile(XMPtr app_data) {
+    // First check for emergency save
+    auto file = Util::getConfigFile("emergencysave.xopp");
+
+    if (std::error_code ec; !fs::exists(file, ec)) {
+        return;
+    }
+
+    auto* control = app_data->control.get();
+    const std::string msg = _("Xournal++ crashed last time. Would you like to restore the last edited file?");
+    enum { DELETE_FILE = 1, RESTORE_FILE };
+    XojMsgBox::askQuestion(control->getGtkWindow(), _("Recovery file detected"), msg,
+                           {{_("Delete file"), DELETE_FILE}, {_("Restore file"), RESTORE_FILE}},
+                           [emergencyfile = std::move(file), ctrl = control](int response) mutable {
+                               if (response == DELETE_FILE) {
+                                   deleteFile(emergencyfile, ctrl->getGtkWindow());
+                               } else if (response == RESTORE_FILE) {
+                                   ctrl->openEmergencyFile(emergencyfile);
+                               }
+                           });
+}
+
 /// Returns true if there was no window (and thus a window was just created)
 bool ensureWindow(GApplication* application, XMPtr app_data) {
     if (!app_data->win) {
@@ -378,7 +372,7 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
         initResourcePath(app_data->gladePath.get(), "ui/xournalpp.css", false);
         initResourcePath(app_data->gladePath.get(), "ui/toolbar.ini", false);
 
-        app_data->control = std::make_unique<Control>(application, app_data->gladePath.get());
+        app_data->control = std::make_unique<MainControl>(application, app_data->gladePath.get());
 
         auto& globalLatexTemplatePath = app_data->control->getSettings()->latexSettings.globalTemplatePath;
         if (globalLatexTemplatePath.empty()) {
@@ -405,6 +399,8 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
 
         app_data->control->getScheduler()->start();
 
+        checkForEmergencyFile(app_data);
+
         return true;
     } else {
         app_data->win->show(nullptr);  // Bring the window forward
@@ -412,11 +408,10 @@ bool ensureWindow(GApplication* application, XMPtr app_data) {
     }
 }
 
-///  Tries to open a file, asking to save any pre-existing opened file first
 void tryOpeningFile(XMPtr app_data, fs::path p) {
     try {
         if (fs::exists(p)) {
-            app_data->control->openFile(p);
+            app_data->control->openFile(p, app_data->attachMode, app_data->openAtPageNumber - 1);
         } else {
             const std::string msg = FS(_F("File {1} does not exist.") % p.u8string());
             XojMsgBox::showErrorToUser(GTK_WINDOW(app_data->win->getWindow()), msg);
@@ -430,23 +425,15 @@ void tryOpeningFile(XMPtr app_data, fs::path p) {
     }
 }
 
-/// The first time we open a file
-void openFirstFile(XMPtr app_data, fs::path p) {
-    app_data->control->openFileWithoutSavingTheCurrentDocument(
-            std::move(p), app_data->attachMode, app_data->openAtPageNumber - 1,
-            [ctrl = app_data->control.get()](bool) { checkForEmergencySave(ctrl); });
-}
-
 void on_activate(GApplication* application, XMPtr app_data) {
     g_debug("XournalMain::on_activate");
     if (ensureWindow(application, app_data)) {
-        // The app was just opened: open the most recent file or an empty file
-        fs::path p;
+        // The app was just opened: open the most recent file
         if (app_data->control->getSettings()->isAutoloadMostRecent()) {
             if (auto most_recent = RecentManager::getMostRecent(); most_recent) {
                 if (auto opt = Util::fromUri(gtk_recent_info_get_uri(most_recent.get()))) {
                     if (std::error_code err; fs::exists(opt.value(), err)) {
-                        p = std::move(opt.value());
+                        tryOpeningFile(app_data, std::move(opt.value()));
                     } else {
                         if (err) {
                             g_warning("Failed to determine if recent path exists \"%s\": %s",
@@ -459,7 +446,6 @@ void on_activate(GApplication* application, XMPtr app_data) {
                 }
             }
         }
-        openFirstFile(app_data, std::move(p));
     }
 }
 
@@ -484,10 +470,9 @@ void on_open_files(GApplication* application, gpointer f, gint numFiles, gchar* 
         }
     }
 
-    if (ensureWindow(application, app_data)) {
-        // The app was just opened
-        openFirstFile(app_data, std::move(p));
-    } else {
+    ensureWindow(application, app_data);
+
+    if (!p.empty()) {
         tryOpeningFile(app_data, std::move(p));
     }
 
@@ -600,8 +585,7 @@ auto on_handle_local_options(GApplication* app, GVariantDict*, XMPtr app_data) -
 void on_shutdown(GApplication*, XMPtr app_data) {
     if (app_data->win) {
         xoj_assert(app_data->control);
-        app_data->control->saveSettings();
-        app_data->win->getXournal()->clearSelection();
+        app_data->control->saveState();
         app_data->control->getScheduler()->stop();
     }
 }

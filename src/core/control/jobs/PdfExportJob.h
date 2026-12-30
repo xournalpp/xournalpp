@@ -14,11 +14,11 @@
 #include "BaseExportJob.h"  // for BaseExportJob
 #include "filesystem.h"     // for path
 
-class Control;
+class DocumentControl;
 
 class PdfExportJob: public BaseExportJob {
 public:
-    PdfExportJob(Control* control, fs::path filepath);
+    PdfExportJob(DocumentControl* caller, fs::path filepath);
 
 protected:
     ~PdfExportJob() override;

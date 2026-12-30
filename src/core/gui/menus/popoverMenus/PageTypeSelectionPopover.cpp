@@ -6,6 +6,8 @@
 #include <glib.h>
 #include <gtk/gtkactionable.h>
 
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/PageBackgroundChangeController.h"
 #include "control/pagetype/PageTypeHandler.h"  // for PageTypeInfo
 #include "control/settings/Settings.h"
@@ -148,10 +150,9 @@ GtkWidget* createSeparator() {
 
 };  // namespace
 
-PageTypeSelectionPopover::PageTypeSelectionPopover(Control* control, Settings* settings, GtkApplicationWindow* win):
+PageTypeSelectionPopover::PageTypeSelectionPopover(MainControl* control, Settings* settings, GtkApplicationWindow* win):
         PageTypeSelectionMenuBase(control->getPageTypes(), settings, PAGETYPE_SELECTION_ACTION_NAME),
         control(control),
-        controller(control->getPageBackgroundChangeController()),
         settings(settings),
         selectedPageSize(getInitiallySelectedPaperSize(settings)),
         selectedOrientation(selectedPageSize ? selectedPageSize->orientation() : PaperOrientation::VERTICAL) {
@@ -164,7 +165,7 @@ PageTypeSelectionPopover::PageTypeSelectionPopover(Control* control, Settings* s
     copyCurrentPaperSizeIndex = static_cast<uint32_t>(paperSizeMenuOptions.size());
     paperSizeMenuOptions.emplace_back(_("Copy current page"));
 
-    this->controller->setPaperSizeForNewPages(this->selectedPageSize);
+    this->types->setPaperSizeForNewPages(this->selectedPageSize);
 
     orientationAction.reset(createOrientationGAction(selectedOrientation), xoj::util::adopt);
     g_action_map_add_action(G_ACTION_MAP(win), G_ACTION(orientationAction.get()));
@@ -200,7 +201,7 @@ void PageTypeSelectionPopover::setSelectedPaperSize(const std::optional<PaperSiz
         // Updates sensitivity of 'apply to current'-button
         g_action_activate(G_ACTION(this->pageSizeChangedAction.get()), nullptr);
 
-        controller->setPaperSizeForNewPages(selectedPageSize);
+        this->types->setPaperSizeForNewPages(selectedPageSize);
     }
 }
 // Explicit instantiation of the two possible bool values to avoid having to put the function template into header
@@ -330,19 +331,20 @@ GtkWidget* PageTypeSelectionPopover::createPopover() const {
     gtk_box_append(box, GTK_WIDGET(pageFormatBox));
 
     GtkWidget* applyToCurrentPageButton = gtk_button_new_with_label(_("Apply to current page"));
-    g_signal_connect_data(
-            applyToCurrentPageButton, "clicked", G_CALLBACK((+[](GtkButton*, gpointer pointerTuple) {
-                auto [self, popover] =
-                        *static_cast<std::tuple<const PageTypeSelectionPopover*, GtkPopover*>*>(pointerTuple);
-                if (self->selectedPT) {
-                    self->controller->changeCurrentPageBackground(self->selectedPT.value());
-                }
-                if (self->selectedPageSize && (!self->selectedPT.has_value() || !self->selectedPT->isSpecial())) {
-                    self->controller->changeCurrentPageSize(self->selectedPageSize.value());
+    g_signal_connect(
+            applyToCurrentPageButton, "clicked", G_CALLBACK((+[](GtkButton*, gpointer p) {
+                auto* self = static_cast<const PageTypeSelectionPopover*>(p);
+                if (auto* docctrl = self->control->getDocumentControl(); docctrl) {
+                    auto* bgCtrl = docctrl->getPageBackgroundChangeController();
+                    if (self->selectedPT) {
+                        bgCtrl->changeCurrentPageBackground(self->selectedPT.value());
+                    }
+                    if (self->selectedPageSize && (!self->selectedPT.has_value() || !self->selectedPT->isSpecial())) {
+                        bgCtrl->changeCurrentPageSize(self->selectedPageSize.value());
+                    }
                 }
             })),
-            new std::tuple<const PageTypeSelectionPopover*, GtkPopover*>(this, GTK_POPOVER(popover)),
-            xoj::util::closure_notify_cb<std::tuple<const PageTypeSelectionPopover*, GtkPopover*>>, GConnectFlags(0));
+            const_cast<PageTypeSelectionPopover*>(this));
     gtk_widget_set_margin_start(applyToCurrentPageButton, 10);
     gtk_widget_set_margin_end(applyToCurrentPageButton, 10);
     gtk_widget_set_margin_bottom(applyToCurrentPageButton, 3);
@@ -380,21 +382,27 @@ GtkWidget* PageTypeSelectionPopover::createPopover() const {
                             pageFormatComboBox, GConnectFlags(0));
 
     GtkWidget* applyToAllPagesButton = gtk_button_new_with_label(_("Apply to all pages"));
-    g_signal_connect_data(
-            applyToAllPagesButton, "clicked", G_CALLBACK((+[](GtkWidget*, gpointer pointerTuple) {
-                auto [self, popover] =
-                        *static_cast<std::tuple<const PageTypeSelectionPopover*, GtkPopover*>*>(pointerTuple);
-                const PageRef currentPage = self->control->getCurrentPage();
-                PageType pt = self->selectedPT.value_or(currentPage->getBackgroundType());
-                self->controller->applyBackgroundToAllPages(pt);
-
-                if (!pt.isSpecial()) {  // Special backgrounds come with their size
-                    self->controller->applyPageSizeToAllPages(self->selectedPageSize.value_or(
-                            PaperSize(currentPage->getWidth(), currentPage->getHeight())));
-                }
-            })),
-            new std::tuple<const PageTypeSelectionPopover*, GtkPopover*>(this, GTK_POPOVER(popover)),
-            xoj::util::closure_notify_cb<std::tuple<const PageTypeSelectionPopover*, GtkPopover*>>, GConnectFlags(0));
+    g_signal_connect_data(applyToAllPagesButton, "clicked", G_CALLBACK((+[](GtkWidget*, gpointer p) {
+                              auto* self = static_cast<const PageTypeSelectionPopover*>(p);
+                              if (auto* docctrl = self->control->getDocumentControl(); docctrl) {
+                                  auto* bgCtrl = docctrl->getPageBackgroundChangeController();
+                                  if (self->selectedPT) {
+                                      bgCtrl->applyBackgroundToAllPages(self->selectedPT.value());
+                                      if (!self->selectedPT->isSpecial()) {
+                                          if (self->selectedPageSize) {
+                                              bgCtrl->applyPageSizeToAllPages(self->selectedPageSize.value());
+                                          } else {
+                                              bgCtrl->applyCurrentPageSizeToAll();
+                                          }
+                                      }
+                                  } else {
+                                      bgCtrl->applyCurrentPageSizeAndBackgroundToAll();
+                                  }
+                              }
+                          })),
+                          new std::tuple<const PageTypeSelectionPopover*, GtkPopover*>(this, GTK_POPOVER(popover)),
+                          xoj::util::closure_notify_cb<std::tuple<const PageTypeSelectionPopover*, GtkPopover*>>,
+                          GConnectFlags(0));
     gtk_widget_set_margin_start(applyToAllPagesButton, 10);
     gtk_widget_set_margin_end(applyToAllPagesButton, 10);
     gtk_widget_set_margin_top(applyToAllPagesButton, 3);
@@ -448,10 +456,10 @@ void PageTypeSelectionPopover::changedOrientationSelectionCallback(GSimpleAction
     self->selectedOrientation = static_cast<PaperOrientation>(getGVariantValue<bool>(parameter));
     if (self->selectedPageSize && (self->selectedPageSize->orientation() != self->selectedOrientation)) {
         self->selectedPageSize->swapWidthHeight();
-        self->controller->setPaperSizeForNewPages(self->selectedPageSize);
+        self->types->setPaperSizeForNewPages(self->selectedPageSize);
     }
 }
 
 void PageTypeSelectionPopover::entrySelected(const PageTypeInfo*) {
-    this->controller->setPageTypeForNewPages(this->selectedPT);
+    this->types->setPageTypeForNewPages(this->selectedPT);
 }

@@ -18,13 +18,14 @@
 #include "Job.h"  // for Job, JobType
 
 class SidebarPreviewBaseEntry;
+class DocumentControl;
 
 /**
  * @brief A Job which renders a SidebarPreviewPage
  */
 class PreviewJob: public Job {
 public:
-    PreviewJob(SidebarPreviewBaseEntry* sidebar);
+    PreviewJob(DocumentControl* caller, SidebarPreviewBaseEntry* sidebar);
 
 protected:
     void onDelete() override;

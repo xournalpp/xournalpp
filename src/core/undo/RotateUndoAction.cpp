@@ -2,7 +2,7 @@
 
 #include <memory>  // for allocator, __shared_ptr_access, __share...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Element.h"    // for Element
 #include "model/PageRef.h"    // for PageRef
@@ -23,13 +23,13 @@ RotateUndoAction::RotateUndoAction(const PageRef& page, std::vector<Element*>* e
 
 RotateUndoAction::~RotateUndoAction() { this->page = nullptr; }
 
-auto RotateUndoAction::undo(Control* control) -> bool {
+auto RotateUndoAction::undo(DocumentControl* control) -> bool {
     applyRotation(-this->rotation, control->getDocument());
     this->undone = true;
     return true;
 }
 
-auto RotateUndoAction::redo(Control* control) -> bool {
+auto RotateUndoAction::redo(DocumentControl* control) -> bool {
     applyRotation(this->rotation, control->getDocument());
     this->undone = false;
     return true;

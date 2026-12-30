@@ -2,7 +2,7 @@
 
 #include <memory>  // for __shared_ptr_access, shar...
 
-#include "control/Control.h"               // for Control
+#include "control/DocumentControl.h"
 #include "control/SetsquareController.h"   // for SetsquareController, HYPOTENUSE
 #include "control/ToolEnums.h"             // for TOOL_HAND, TOOL_HIGHLIGHTER
 #include "control/ToolHandler.h"           // for ToolHandler

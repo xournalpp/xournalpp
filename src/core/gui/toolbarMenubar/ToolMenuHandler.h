@@ -37,9 +37,7 @@ class ToolPageLayer;
 class ToolPageSpinner;
 class PageTypeMenu;
 class SpinPageAdapter;
-class ZoomControl;
-class Control;
-class PageBackgroundChangeController;
+class MainControl;
 class ColorToolItem;
 struct ToolbarButtonEntry;
 struct ToolbarPlaceholderEntry;
@@ -49,10 +47,10 @@ struct Palette;
 class StylePopoverFactory;
 class Recolor;
 
-class ToolMenuHandler {
+class ToolMenuHandler final {
 public:
-    ToolMenuHandler(Control* control, GladeGui* gui);
-    virtual ~ToolMenuHandler();
+    ToolMenuHandler(MainControl* control, GladeGui* gui);
+    ~ToolMenuHandler();
 
     void populate(const GladeSearchpath* gladeSearchPath);
 
@@ -89,8 +87,6 @@ public:
     void addPluginItem(ToolbarButtonEntry* t);
     void addPluginPlaceholderItem(ToolbarPlaceholderEntry* entry);
 
-    void setPageInfo(size_t currentPage, size_t pageCount, size_t pdfpage);
-
     [[maybe_unused]] void removeColorToolItem(AbstractToolItem* it);
     void addColorToolItem(std::unique_ptr<ColorToolItem> it);
 
@@ -99,7 +95,7 @@ public:
     const std::vector<std::unique_ptr<AbstractToolItem>>& getToolItems() const;
     const std::vector<std::unique_ptr<ColorToolItem>>& getColorToolItems() const;
 
-    Control* getControl();
+    MainControl* getControl();
 
     void hideAudioMenuItems();
 
@@ -107,6 +103,10 @@ public:
 
     void setDefaultNewPageType(const std::optional<PageType>& pt);
     void setDefaultNewPaperSize(const std::optional<PaperSize>& paperSize);
+
+    void setPageInfo(size_t currentPage, size_t pageCount, size_t pdfpage);
+
+    void setCurrentLayerName(std::string_view name);  ///< Set the displayed name in the layer toolitems
 
 private:
     template <class tool_item, class... Args>
@@ -122,16 +122,15 @@ private:
     std::vector<std::unique_ptr<AbstractToolItem>> toolItems;
 
     ToolPageSpinner* toolPageSpinner = nullptr;
+    ToolPageLayer* toolPageLayer = nullptr;
 
-    Control* control = nullptr;
-    ZoomControl* zoom = nullptr;
+    MainControl* control = nullptr;
     GladeGui* gui = nullptr;
     ToolHandler* toolHandler = nullptr;
 
     std::unique_ptr<ToolbarModel> tbModel;
 
     PageTypeMenu* newPageType = nullptr;
-    PageBackgroundChangeController* pageBackgroundChangeController = nullptr;
     IconNameHelper iconNameHelper;
 
     std::unique_ptr<PageTypeSelectionPopover> pageTypeSelectionPopup;

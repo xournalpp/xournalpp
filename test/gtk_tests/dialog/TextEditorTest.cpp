@@ -1,10 +1,13 @@
 #include <memory>
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/tools/TextEditor.h"
+#include "gui/DocumentTab.h"
 #include "gui/GladeSearchpath.h"
 #include "gui/MainWindow.h"
 #include "gui/XournalView.h"
+#include "model/Document.h"
 #include "model/Layer.h"
 #include "model/Text.h"
 #include "model/XojPage.h"
@@ -19,10 +22,12 @@ class OverlappingTextEditorTest: public GtkTest {
         GladeSearchpath gladeSearchPath;
         gladeSearchPath.addSearchDirectory(GET_UI_FOLDER);
         gladeSearchPath.addSearchDirectory(Util::getExePath().parent_path() / "resources-templates");
-        Control control(G_APPLICATION(app), &gladeSearchPath);
+        MainControl control(G_APPLICATION(app), &gladeSearchPath);
         MainWindow window(&gladeSearchPath, &control, app);
         control.initWindow(&window, true);
         window.populate(&gladeSearchPath);
+        control.newFile();
+        DocumentControl* docctrl = control.getDocumentControl();
 
         auto page = std::make_shared<XojPage>(612, 792);
         auto* layer = page->getSelectedLayer();
@@ -36,7 +41,7 @@ class OverlappingTextEditorTest: public GtkTest {
         addText(20, "Front");
         addText(200, "Unrelated");
 
-        TextEditor editor(&control, page, window.getXournal()->getWidget(), 22, 22);
+        TextEditor editor(docctrl, page, docctrl->getDocumentTab()->getXournal()->getWidget(), 22, 22);
         EXPECT_EQ(editor.getTextElement()->getText(), "Front");
     }
 };

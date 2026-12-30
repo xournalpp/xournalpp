@@ -4,7 +4,7 @@
 
 #include <glib.h>  // for gint
 
-#include "control/Control.h"        // for Control
+#include "control/DocumentControl.h"
 #include "control/ScrollHandler.h"  // for ScrollHandler
 #include "model/Document.h"         // for Document
 #include "undo/UndoAction.h"        // for UndoAction
@@ -20,21 +20,21 @@ SwapUndoAction::SwapUndoAction(size_t pageNr, bool moveUp, const PageRef& swappe
 
 SwapUndoAction::~SwapUndoAction() = default;
 
-auto SwapUndoAction::undo(Control* control) -> bool {
+auto SwapUndoAction::undo(DocumentControl* control) -> bool {
     swap(control);
     this->undone = true;
 
     return true;
 }
 
-auto SwapUndoAction::redo(Control* control) -> bool {
+auto SwapUndoAction::redo(DocumentControl* control) -> bool {
     swap(control);
     this->undone = false;
 
     return true;
 }
 
-void SwapUndoAction::swap(Control* control) {
+void SwapUndoAction::swap(DocumentControl* control) {
     Document* doc = control->getDocument();
 
     doc->lock();

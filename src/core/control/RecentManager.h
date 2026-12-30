@@ -19,8 +19,6 @@
 
 #include "filesystem.h"  // for path
 
-class Control;
-
 /**
  * @brief Handles the GtkMenu displaying the recent files
  */

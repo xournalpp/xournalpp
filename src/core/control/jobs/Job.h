@@ -13,6 +13,8 @@
 
 #include <atomic>
 
+class DocumentControl;
+
 enum JobType { JOB_TYPE_BLOCKING, JOB_TYPE_PREVIEW, JOB_TYPE_RENDER, JOB_TYPE_AUTOSAVE };
 
 /**
@@ -24,7 +26,7 @@ enum JobType { JOB_TYPE_BLOCKING, JOB_TYPE_PREVIEW, JOB_TYPE_RENDER, JOB_TYPE_AU
  */
 class Job {
 public:
-    Job();
+    Job(DocumentControl* caller);
     Job(const Job&) = delete;
     Job& operator=(const Job&) = delete;
     Job(Job&&) = delete;
@@ -59,6 +61,8 @@ public:
     virtual void execute();
 
     virtual void* getSource();
+
+    DocumentControl* getCaller() const;
 
 protected:
     /**
@@ -96,4 +100,8 @@ private:
     unsigned int afterRunId = 0;
 
     std::atomic<unsigned int> refCount;
+
+protected:
+    /// The document this job is about
+    DocumentControl* caller;
 };

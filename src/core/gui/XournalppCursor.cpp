@@ -9,7 +9,8 @@
 #include <glib-object.h>            // for g_object_unref
 #include <gtk/gtk.h>                // for gtk_widget_get_window
 
-#include "control/Control.h"                 // for Control
+#include "control/DocumentControl.h"
+#include "control/MainControl.h"
 #include "control/ToolEnums.h"               // for TOOL_HAND, TOOL_PEN, TOO...
 #include "control/ToolHandler.h"             // for ToolHandler
 #include "control/settings/Settings.h"       // for Settings
@@ -19,6 +20,7 @@
 #include "util/Color.h"                      // for argb_to_GdkRGBA, rgb_to_...
 #include "util/safe_casts.h"                 // for ceil_cast
 
+#include "DocumentTab.h"
 #include "XournalView.h"  // for XournalView
 
 
@@ -74,7 +76,7 @@ struct cursorStruct {
 cursorStruct cssCursors[CRSR_END_OF_CURSORS];
 
 
-XournalppCursor::XournalppCursor(Control* control): control(control) {
+XournalppCursor::XournalppCursor(MainControl* control): control(control) {
     // clang-format off
 	// NOTE: Go ahead and use a fancy css cursor... but specify a common backup cursor.
 	cssCursors[CRSR_nullptr                ] = 	{"",""};
@@ -217,12 +219,7 @@ void XournalppCursor::setInvisible(bool invisible) {
 
 
 void XournalppCursor::updateCursor() {
-    MainWindow* win = control->getWindow();
-    if (!win) {
-        return;
-    }
-
-    XournalView* xournal = win->getXournal();
+    XournalView* xournal = control->activeDocDoes<&DocumentControl::getXournalView>();
     if (!xournal) {
         return;
     }
@@ -389,17 +386,20 @@ auto XournalppCursor::getResizeCursor(double deltaAngle) -> GdkCursor* {
     cairo_destroy(cr);
     GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(crCursor, 0, 0, RESIZE_CURSOR_SIZE, RESIZE_CURSOR_SIZE);
     cairo_surface_destroy(crCursor);
-    GdkCursor* cursor =
-            gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getXournal()->getWidget()), pixbuf,
-                                       RESIZE_CURSOR_SIZE / 2, RESIZE_CURSOR_SIZE / 2);
+    GdkCursor* cursor = gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getWindow()), pixbuf,
+                                                   RESIZE_CURSOR_SIZE / 2, RESIZE_CURSOR_SIZE / 2);
     g_object_unref(pixbuf);
     return cursor;
 }
 
 auto XournalppCursor::getEraserCursor() -> GdkCursor* {
+    auto* zoom = control->activeDocDoes<&DocumentControl::getZoomControl>();
+    if (!zoom) {
+        return nullptr;
+    }
 
     // Eraser's size follow a quadratic increment, so the cursor will do the same
-    double cursorSize = control->getToolHandler()->getThickness() * 2.0 * control->getZoomControl()->getZoom();
+    double cursorSize = control->getToolHandler()->getThickness() * 2.0 * zoom->getZoom();
     gulong flavour = static_cast<gulong>(64 * cursorSize);
 
     if (CRSR_ERASER == this->currentCursor && flavour == this->currentCursorFlavour) {
@@ -452,6 +452,11 @@ auto XournalppCursor::getPenCursor() -> GdkCursor* {
 }
 
 auto XournalppCursor::createHighlighterOrPenCursor(double alpha) -> GdkCursor* {
+    auto* zoom = control->activeDocDoes<&DocumentControl::getZoomControl>();
+    if (!zoom) {
+        return nullptr;
+    }
+
     auto irgb = control->getToolHandler()->getColor();
     if (const auto& params = control->getSettings()->getRecolorParameters(); params.recolorizeMainView) {
         irgb = params.recolor.convertColor(irgb);
@@ -460,7 +465,7 @@ auto XournalppCursor::createHighlighterOrPenCursor(double alpha) -> GdkCursor* {
     auto cursorType = control->getSettings()->getStylusCursorType();
     auto cursor = (cursorType == STYLUS_CURSOR_NONE) ? CRSR_BLANK_CURSOR : CRSR_PENORHIGHLIGHTER;
     bool bright = control->getSettings()->isHighlightPosition();
-    double cursorSize = std::min(90., control->getToolHandler()->getThickness() * control->getZoomControl()->getZoom());
+    double cursorSize = std::min(90., control->getToolHandler()->getThickness() * zoom->getZoom());
     int height = ceil_cast<int>(cursorSize);
     int width = height;
 
@@ -535,8 +540,8 @@ auto XournalppCursor::createHighlighterOrPenCursor(double alpha) -> GdkCursor* {
     cairo_destroy(cr);
     GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(crCursor, 0, 0, width, height);
     cairo_surface_destroy(crCursor);
-    GdkCursor* gdkCursor = gdk_cursor_new_from_pixbuf(
-            gtk_widget_get_display(control->getWindow()->getXournal()->getWidget()), pixbuf, centerX, centerY);
+    GdkCursor* gdkCursor = gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getWindow()), pixbuf,
+                                                      centerX, centerY);
     g_object_unref(pixbuf);
     return gdkCursor;
 }
@@ -547,12 +552,7 @@ void XournalppCursor::setCursor(guint cursorID) {
         return;
     }
 
-    MainWindow* win = control->getWindow();
-    if (!win) {
-        return;
-    }
-
-    XournalView* xournal = win->getXournal();
+    XournalView* xournal = control->activeDocDoes<&DocumentControl::getXournalView>();
     if (!xournal) {
         return;
     }
@@ -581,7 +581,6 @@ void XournalppCursor::setCursor(guint cursorID) {
     }
 
     this->currentCursor = cursorID;
-    gdk_window_set_cursor(gtk_widget_get_window(xournal->getWidget()), cursor);
     gdk_window_set_cursor(window, cursor);
     if (cursor) {
         g_object_unref(cursor);
@@ -656,8 +655,8 @@ auto XournalppCursor::createCustomDrawDirCursor(int size, bool shift, bool ctrl)
     cairo_destroy(cr);
     GdkPixbuf* pixbuf = gdk_pixbuf_get_from_surface(crCursor, 0, 0, width, height);
     cairo_surface_destroy(crCursor);
-    GdkCursor* cursor = gdk_cursor_new_from_pixbuf(
-            gtk_widget_get_display(control->getWindow()->getXournal()->getWidget()), pixbuf, centerX, centerY);
+    GdkCursor* cursor = gdk_cursor_new_from_pixbuf(gtk_widget_get_display(control->getWindow()->getWindow()), pixbuf,
+                                                   centerX, centerY);
     g_object_unref(pixbuf);
 
     return cursor;

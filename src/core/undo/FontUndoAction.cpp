@@ -3,7 +3,7 @@
 #include <algorithm>  // for max, min
 #include <memory>     // for __shared_ptr_access, __shared_ptr_acces...
 
-#include "control/Control.h"
+#include "control/DocumentControl.h"
 #include "model/Document.h"
 #include "model/Font.h"       // for XojFont
 #include "model/Text.h"       // for Text
@@ -41,7 +41,7 @@ void FontUndoAction::addStroke(Text* e, const XojFont& oldFont, const XojFont& n
     this->data.push_back(new FontUndoActionEntry(e, oldFont, newFont));
 }
 
-auto FontUndoAction::undo(Control* control) -> bool {
+auto FontUndoAction::undo(DocumentControl* control) -> bool {
     if (this->data.empty()) {
         return true;
     }
@@ -64,7 +64,7 @@ auto FontUndoAction::undo(Control* control) -> bool {
     return true;
 }
 
-auto FontUndoAction::redo(Control* control) -> bool {
+auto FontUndoAction::redo(DocumentControl* control) -> bool {
     if (this->data.empty()) {
         return true;
     }
