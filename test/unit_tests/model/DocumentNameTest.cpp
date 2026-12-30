@@ -45,3 +45,26 @@ TEST(DocumentName, testUTF8) {
         FAIL();
     }
 }
+
+TEST(DocumentName, remembersPdfExportForCurrentDocument) {
+    DocumentHandler handler;
+    Document doc(&handler);
+    doc.setFilepath("notes/lecture.xopp");
+    doc.setPdfAttributes("slides/source.pdf", false);
+    const auto suggest = [&](bool pdf) { return doc.suggestExportPath("default", u8"Untitled", u8"Lecture", pdf); };
+
+    EXPECT_EQ(suggest(true), fs::path("notes/Lecture"));
+    doc.setLastPdfExportPath(doc.getPdfFilepath());
+    EXPECT_EQ(suggest(true), fs::path("notes/Lecture"));
+
+    doc.setLastPdfExportPath("submissions/Week 1.pdf");
+    EXPECT_EQ(suggest(true), fs::path("submissions/Week 1.pdf"));
+    EXPECT_EQ(suggest(false), fs::path("notes/Lecture"));
+    EXPECT_EQ(doc.getFilepath(), fs::path("notes/lecture.xopp"));
+    EXPECT_EQ(doc.getPdfFilepath(), fs::path("slides/source.pdf"));
+
+    doc.setLastPdfExportPath("revised/Final.pdf");
+    EXPECT_EQ(suggest(true), fs::path("revised/Final.pdf"));
+    doc.clearDocument();
+    EXPECT_EQ(suggest(true), fs::path("default/Untitled"));
+}

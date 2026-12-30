@@ -8,6 +8,7 @@
 #include <memory>      // for make...
 #include <optional>    // for opti...
 #include <regex>       // for regex
+#include <shared_mutex>  // for shared_lock
 #include <string>      // for string
 #include <utility>     // for move
 
@@ -2110,19 +2111,16 @@ void Control::updateWindowTitle() {
     gtk_window_set_title(getGtkWindow(), title.c_str());
 }
 
-static fs::path createExportFilePath(Document* doc, const Settings* settings) {
-    doc->lock_shared();
-    fs::path suggestedPath = doc->createSaveFoldername(settings->getLastSavePath());
-    suggestedPath /=
-            doc->createSaveFilename(Document::PDF, settings->getDefaultSaveName(), settings->getDefaultPdfExportName());
-    doc->unlock_shared();
-    return suggestedPath;
+static fs::path createExportFilePath(Document* doc, const Settings* settings, ExportFormat format) {
+    auto lock = std::shared_lock(*doc);
+    return doc->suggestExportPath(settings->getLastSavePath(), settings->getDefaultSaveName(),
+                                  settings->getDefaultPdfExportName(), format == EXPORT_GRAPHICS_PDF);
 }
 
 void Control::exportAsPdf() {
     this->clearSelectionEndText();
 
-    auto suggestedPath = createExportFilePath(this->doc, this->settings);
+    auto suggestedPath = createExportFilePath(this->doc, this->settings, EXPORT_GRAPHICS_PDF);
 
     auto callback = [ctrl = this](std::optional<fs::path> out) {
         if (out) {
@@ -2157,7 +2155,7 @@ void Control::exportAs() {
     xoj::popup::PopupWindowWrapper<xoj::popup::ExportDialog> popup(
             this->getGladeSearchPath(), this->getCurrentPageNo() + 1, this->getDocument()->getPageCount(),
             !this->getDocument()->getPdfFilepath().empty(), [ctrl = this](std::unique_ptr<ExportParameters> params) {
-                auto suggestedPath = createExportFilePath(ctrl->doc, ctrl->settings);
+                auto suggestedPath = createExportFilePath(ctrl->doc, ctrl->settings, params->format);
                 const auto& filetype = getFileType(params->format);
 
                 // Then open a file chooser dialog to pick where to export
