@@ -1,0 +1,12 @@
+@startuml
+title Pen Thickness - Sequence Diagram
+actor User
+User -> ToolButton : click "Thick"
+ToolButton -> Control : setToolSize(THICK)
+Control -> ToolHandler : setSize(THICK)
+ToolHandler -> Tool : setSize(THICK)
+User -> StrokeHandler : draws
+StrokeHandler -> ToolHandler : getThickness()
+ToolHandler --> StrokeHandler : 2.26
+StrokeHandler -> Stroke : setWidth(2.26)
+@enduml

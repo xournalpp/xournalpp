@@ -1,0 +1,29 @@
+@startuml
+title Pen Thickness - Class Diagram
+hide empty members
+
+class ToolButton <<gui>>
+class ActionDatabase <<actions>>
+class Control <<control>> {
+  setToolSize()
+}
+class ToolHandler <<control>> {
+  setSize()
+  getThickness()
+}
+class Tool <<control>> {
+  size
+  thickness[5]
+}
+class StrokeHandler <<tools>>
+class Stroke <<model>> {
+  width
+}
+
+ToolButton --> ActionDatabase : click
+ActionDatabase --> Control : callback
+Control --> ToolHandler : setSize()
+ToolHandler *-- Tool
+StrokeHandler --> ToolHandler : getThickness()
+StrokeHandler --> Stroke : setWidth()
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+title Pen Thickness - Context Diagram
+skinparam shadowing false
+skinparam rectangle {
+  RoundCorner 15
+}
+
+actor "User" as U
+rectangle "Digitizer Table\n(input device)" as M
+rectangle "GTK3\n(graphical toolkit)" as G
+rectangle "File system\n(settings.xml and document .xopp)" as F
+
+usecase "Xournal++\nchange pen thickness" as S #LightYellow
+
+U -down-> S : chooses thickness \nlevel
+S -up-> U : button selected,cursor \nupdated, stroke on page
+
+M -left-> S : pen events\n(position, pressure)
+G -right-> S : "tool-size" action\n(thickness chosen)
+S -right-> G : updates state of\nbuttons, menus and cursor
+
+S -down-> F : saved tool level,\nstroke width
+F -up-> S : saved level from\n last session
+@enduml
