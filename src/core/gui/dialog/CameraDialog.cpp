@@ -1,8 +1,6 @@
 #include "config-features.h"
 
 #ifdef ENABLE_CAMERA
-#include "CameraDialog.h"
-
 #include <algorithm>
 #include <cstdlib>
 #include <utility>
@@ -12,6 +10,8 @@
 
 #include "util/i18n.h"
 #include "util/raii/GObjectSPtr.h"
+
+#include "CameraDialog.h"
 
 namespace {
 using xoj::util::adopt;
@@ -82,8 +82,8 @@ private:
 
 CameraDialog::CameraDialog(GtkWindow* parent, std::function<void(GdkPixbuf*)> insert): insert(std::move(insert)) {
     dialog = gtk_dialog_new_with_buttons(_("Camera"), parent,
-                                         GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
-                                         _("Cancel"), GTK_RESPONSE_CANCEL, _("Take Photo"), GTK_RESPONSE_ACCEPT, nullptr);
+                                         GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT), _("Cancel"),
+                                         GTK_RESPONSE_CANCEL, _("Take Photo"), GTK_RESPONSE_ACCEPT, nullptr);
     gtk_dialog_set_response_sensitive(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT, false);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
     gtk_window_set_default_size(GTK_WINDOW(dialog), 640, 520);
@@ -113,18 +113,21 @@ CameraDialog::CameraDialog(GtkWindow* parent, std::function<void(GdkPixbuf*)> in
                              return;
                          }
                          gtk_widget_destroy(GTK_WIDGET(dialog));
-                     }), this);
+                     }),
+                     this);
     g_signal_connect(preview, "draw", G_CALLBACK(+[](GtkWidget*, cairo_t* cr, CameraDialog* self) -> gboolean {
                          self->draw(cr);
                          return true;
-                     }), this);
+                     }),
+                     this);
     g_signal_connect_swapped(zoom, "value-changed", G_CALLBACK(gtk_widget_queue_draw), preview);
     g_signal_connect(cameras, "changed", G_CALLBACK(+[](GtkComboBox* combo, CameraDialog* self) {
                          int index = gtk_combo_box_get_active(combo);
                          if (index >= 0) {
                              self->start(self->devices.at(static_cast<size_t>(index)).get());
                          }
-                     }), this);
+                     }),
+                     this);
     gtk_widget_show_all(dialog);
 
 #if defined(_WIN32) || defined(__APPLE__)
@@ -310,10 +313,13 @@ void CameraDialog::start(GstDevice* device) {
 
     // Poll only the newest frame so a slow UI never queues up video buffers.
     deadline = g_get_monotonic_time() + FRAME_TIMEOUT;
-    timer = g_timeout_add(50, +[](gpointer data) -> gboolean {
-        static_cast<CameraDialog*>(data)->update();
-        return G_SOURCE_CONTINUE;
-    }, this);
+    timer = g_timeout_add(
+            50,
+            +[](gpointer data) -> gboolean {
+                static_cast<CameraDialog*>(data)->update();
+                return G_SOURCE_CONTINUE;
+            },
+            this);
 }
 
 void CameraDialog::update() {
