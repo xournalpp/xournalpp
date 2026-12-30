@@ -285,6 +285,7 @@ struct XournalMainPrivate {
     gboolean progressiveMode = false;
     gboolean disableAudio = false;
     gboolean attachMode = false;
+    gboolean createIfMissing = false;
     gchar* exportPdfBackend{};
     std::unique_ptr<GladeSearchpath> gladePath;
     std::unique_ptr<Control> control;
@@ -432,6 +433,18 @@ void tryOpeningFile(XMPtr app_data, fs::path p) {
 
 /// The first time we open a file
 void openFirstFile(XMPtr app_data, fs::path p) {
+    // With --create-if-missing, start a new document which keeps the requested file name.
+    // Nothing is written to disk until the user saves.
+    if (app_data->createIfMissing && p.extension() == ".xopp") {
+        std::error_code err;
+        if (!fs::exists(p, err) && !err && fs::is_directory(p.parent_path(), err)) {
+            // The current document is still untouched, so newFile() replaces it synchronously
+            app_data->control->newFile(std::move(p));
+            checkForEmergencySave(app_data->control.get());
+            return;
+        }
+    }
+
     app_data->control->openFileWithoutSavingTheCurrentDocument(
             std::move(p), app_data->attachMode, app_data->openAtPageNumber - 1,
             [ctrl = app_data->control.get()](bool) { checkForEmergencySave(ctrl); });
@@ -674,6 +687,10 @@ auto XournalMain::run(int argc, char** argv) -> int {
                           GOptionEntry{"attach-mode", 0, 0, G_OPTION_ARG_NONE, &app_data.attachMode,
                                        _("Open PDF in attach mode\n"
                                          "                                       Ignored if no PDF file is specified."),
+                                       nullptr},
+                          GOptionEntry{"create-if-missing", 0, 0, G_OPTION_ARG_NONE, &app_data.createIfMissing,
+                                       _("If FILE.xopp does not exist, start a new document\n"
+                                         "                                       that will be saved under that name"),
                                        nullptr},
                           GOptionEntry{"save", 's', 0, G_OPTION_ARG_FILENAME, &app_data.docFilename,
                                        _("Save xopp-file with the background PDF specified as FILE"), "XOPPFILE"},

@@ -1846,7 +1846,9 @@ void Control::fileLoaded(int scrollToPage) {
     auto filepath = this->doc->getEvMetadataFilename();
     this->doc->unlock_shared();
 
-    if (!filepath.empty()) {
+    // The file does not exist yet for a new document which already has a name
+    std::error_code err;
+    if (!filepath.empty() && fs::exists(filepath, err)) {
         auto md = MetadataManager::getForFile(filepath);
         if (md) {
             if (scrollToPage >= 0) {
