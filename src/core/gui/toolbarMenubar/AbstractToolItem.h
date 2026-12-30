@@ -20,6 +20,9 @@
 #include "util/raii/GObjectSPtr.h"
 #include "util/raii/GVariantSPtr.h"
 
+/// Size in pixels of the icons shown on toolbar buttons
+inline constexpr int TOOLBAR_ICON_SIZE = 22;
+
 class AbstractToolItem {
 public:
     // If you add a category, don't forget to give it a label in ToolbarCustomizeDialog.cpp.

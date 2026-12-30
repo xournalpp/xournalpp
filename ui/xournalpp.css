@@ -225,3 +225,26 @@ image.flying-icon.TL {
 image.flying-icon.TR {
     border-radius: 50% 50% 50% 0%;
 }
+
+/* Soft look for the Soft icon set and toolbar layout (light mode only) */
+window:not(.darkMode) menubar,
+window:not(.darkMode) toolbar {
+    background-color: #fbf8f1;
+    background-image: none;
+    color: #3d4a42;
+}
+
+window:not(.darkMode) toolbar button {
+    border-radius: 12px;
+}
+
+window:not(.darkMode) toolbar button:hover {
+    background-color: #eef4ef;
+    background-image: none;
+}
+
+window:not(.darkMode) toolbar button:checked {
+    background-color: #dbeade;
+    background-image: none;
+    border-color: #a9ccb5;
+}

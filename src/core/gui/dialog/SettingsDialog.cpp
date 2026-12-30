@@ -31,12 +31,12 @@
 #include "util/safe_casts.h"                        // for round_cast
 #include "util/utf8_view.h"                         // for utf8
 
-#include "ButtonConfigGui.h"       // for ButtonConfigGui
-#include "DeviceTestingArea.h"     // for DeviceTestingArea
-#include "LanguageConfigGui.h"     // for LanguageConfigGui
-#include "LatexSettingsPanel.h"    // for LatexSettingsPanel
-#include "XojOpenDlg.h"            // for showSelectFolderDialog
-#include "filesystem.h"            // for is_directory
+#include "ButtonConfigGui.h"     // for ButtonConfigGui
+#include "DeviceTestingArea.h"   // for DeviceTestingArea
+#include "LanguageConfigGui.h"   // for LanguageConfigGui
+#include "LatexSettingsPanel.h"  // for LatexSettingsPanel
+#include "XojOpenDlg.h"          // for showSelectFolderDialog
+#include "filesystem.h"          // for is_directory
 
 class GladeSearchpath;
 
@@ -592,6 +592,9 @@ void SettingsDialog::load() {
     }
 
     switch (settings->getIconTheme()) {
+        case ICON_THEME_SOFT:
+            gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbIconTheme")), 2);
+            break;
         case ICON_THEME_LUCIDE:
             gtk_combo_box_set_active(GTK_COMBO_BOX(builder.get("cbIconTheme")), 1);
             break;
@@ -884,6 +887,9 @@ void SettingsDialog::save() {
     switch (gtk_combo_box_get_active(GTK_COMBO_BOX(builder.get("cbIconTheme")))) {
         case 1:
             settings->setIconTheme(ICON_THEME_LUCIDE);
+            break;
+        case 2:
+            settings->setIconTheme(ICON_THEME_SOFT);
             break;
         case 0:
         default:

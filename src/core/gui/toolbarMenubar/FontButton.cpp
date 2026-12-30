@@ -59,6 +59,7 @@ auto FontButton::createItem(bool horizontal) -> xoj::util::WidgetSPtr {
     } else {
         // In a vertical toolbar, we do not have the space to describe the font in the button
         gtk_button_set_icon_name(GTK_BUTTON(btn), ICON_NAME);
+        gtk_image_set_pixel_size(GTK_IMAGE(gtk_button_get_image(GTK_BUTTON(btn))), TOOLBAR_ICON_SIZE);
     }
 
     GtkToolItem* it = gtk_tool_item_new();
