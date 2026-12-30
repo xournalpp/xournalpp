@@ -4,46 +4,47 @@
 #include <iterator>   // for begin
 #include <memory>     // for unique_ptr, make_unique
 #include <optional>   // for optional
+#include <type_traits>
 #include <unordered_set>
 
 #include <gdk/gdk.h>         // for GdkEventKey, GDK_SHIF...
 #include <gdk/gdkkeysyms.h>  // for GDK_KEY_Page_Down
 #include <glib-object.h>     // for g_object_ref_sink
 
-#include "control/Control.h"                     // for Control
-#include "control/PdfCache.h"                    // for PdfCache
-#include "control/ScrollHandler.h"               // for ScrollHandler
-#include "control/ToolHandler.h"                 // for ToolHandler
-#include "control/actions/ActionDatabase.h"      // for ActionDatabase
-#include "control/jobs/XournalScheduler.h"       // for XournalScheduler
-#include "control/settings/MetadataManager.h"    // for MetadataManager
-#include "control/settings/Settings.h"           // for Settings
-#include "control/tools/CursorSelectionType.h"   // for CURSOR_SELECTION_NONE
-#include "control/tools/EditSelection.h"         // for EditSelection
-#include "control/zoom/ZoomControl.h"            // for ZoomControl
-#include "gui/MainWindow.h"                      // for MainWindow
-#include "gui/PdfFloatingToolbox.h"              // for PdfFloatingToolbox
+#include "control/Control.h"                            // for Control
+#include "control/PdfCache.h"                           // for PdfCache
+#include "control/ScrollHandler.h"                      // for ScrollHandler
+#include "control/ToolHandler.h"                        // for ToolHandler
+#include "control/actions/ActionDatabase.h"             // for ActionDatabase
+#include "control/jobs/XournalScheduler.h"              // for XournalScheduler
+#include "control/settings/MetadataManager.h"           // for MetadataManager
+#include "control/settings/Settings.h"                  // for Settings
+#include "control/tools/CursorSelectionType.h"          // for CURSOR_SELECTION_NONE
+#include "control/tools/EditSelection.h"                // for EditSelection
+#include "control/zoom/ZoomControl.h"                   // for ZoomControl
+#include "gui/MainWindow.h"                             // for MainWindow
+#include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/inputdevices/GeometryToolInputHandler.h"  // for GeometryToolInputHandler
-#include "gui/inputdevices/HandRecognition.h"    // for HandRecognition
-#include "gui/inputdevices/InputContext.h"       // for InputContext
-#include "gui/scroll/ScrollHandling.h"           // for ScrollHandling
-#include "gui/toolbarMenubar/ColorToolItem.h"    // for ColorToolItem
-#include "gui/toolbarMenubar/ToolMenuHandler.h"  // for ToolMenuHandler
-#include "gui/widgets/XournalWidget.h"           // for gtk_xournal_get_layout
-#include "model/Document.h"                      // for Document
-#include "model/Element.h"                       // for Element, ELEMENT_STROKE
-#include "model/PageRef.h"                       // for PageRef
-#include "model/Stroke.h"                        // for Stroke, StrokeTool::E...
-#include "model/XojPage.h"                       // for XojPage
-#include "undo/DeleteUndoAction.h"               // for DeleteUndoAction
-#include "undo/UndoRedoHandler.h"                // for UndoRedoHandler
-#include "util/Assert.h"                         // for xoj_assert
-#include "util/Point.h"                          // for Point
-#include "util/Rectangle.h"                      // for Rectangle
-#include "util/Util.h"                           // for npos
-#include "util/glib_casts.h"                     // for wrap_v
-#include "util/gtk4_helper.h"                    // for gtk_scrolled_window_set_child
-#include "util/safe_casts.h"                     // for round_cast
+#include "gui/inputdevices/HandRecognition.h"           // for HandRecognition
+#include "gui/inputdevices/InputContext.h"              // for InputContext
+#include "gui/scroll/ScrollHandling.h"                  // for ScrollHandling
+#include "gui/toolbarMenubar/ColorToolItem.h"           // for ColorToolItem
+#include "gui/toolbarMenubar/ToolMenuHandler.h"         // for ToolMenuHandler
+#include "gui/widgets/XournalWidget.h"                  // for gtk_xournal_get_layout
+#include "model/Document.h"                             // for Document
+#include "model/Element.h"                              // for Element, ELEMENT_STROKE
+#include "model/PageRef.h"                              // for PageRef
+#include "model/Stroke.h"                               // for Stroke, StrokeTool::E...
+#include "model/XojPage.h"                              // for XojPage
+#include "undo/DeleteUndoAction.h"                      // for DeleteUndoAction
+#include "undo/UndoRedoHandler.h"                       // for UndoRedoHandler
+#include "util/Assert.h"                                // for xoj_assert
+#include "util/Point.h"                                 // for Point
+#include "util/Rectangle.h"                             // for Rectangle
+#include "util/Util.h"                                  // for npos
+#include "util/glib_casts.h"                            // for wrap_v
+#include "util/gtk4_helper.h"                           // for gtk_scrolled_window_set_child
+#include "util/safe_casts.h"                            // for round_cast
 
 #include "Layout.h"           // for Layout
 #include "PageView.h"         // for XojPageView
@@ -151,13 +152,6 @@ auto XournalView::onKeyPressEvent(const KeyEvent& event) -> bool {
 
     auto keyval = event.keyval;
     auto state = event.state;
-    if (auto* tool = getControl()->getWindow()->getPdfToolbox(); tool->hasSelection()) {
-        if ((keyval == GDK_KEY_c && state == GDK_CONTROL_MASK) || keyval == GDK_KEY_Copy) {
-            // Shortcut to get selected PDF text.
-            tool->copyTextToClipboard();
-            return true;
-        }
-    }
 
     if (auto* selection = getSelection(); selection) {
         if (keyval == GDK_KEY_Escape) {
@@ -382,13 +376,11 @@ void XournalView::pageSelected(size_t page) {
         return;
     }
 
-    control->getWindow()->getPdfToolbox()->userCancelSelection();
+    control->getWindow()->getPdfToolbox()->hide();
 
     if (this->lastSelectedPage != npos && this->lastSelectedPage < this->viewPages.size()) {
         this->viewPages[this->lastSelectedPage]->setSelected(false);
     }
-
-    endTextAllPages();
 
     this->currentPage = page;
 
@@ -403,7 +395,7 @@ void XournalView::pageSelected(size_t page) {
 
     control->updatePageNumbers(currentPage, pdfPage);
 
-    control->updateBackgroundSizeButton();
+    control->updateBackgroundActions();
 
     if (control->getSettings()->isEagerPageCleanup()) {
         this->cleanupBufferCache();
@@ -597,14 +589,28 @@ void XournalView::pageDeleted(size_t page) {
     }
 }
 
-auto XournalView::getTextEditor() const -> TextEditor* {
-    for (auto&& page: viewPages) {
-        if (page->getTextEditor()) {
-            return page->getTextEditor();
+template <auto getter>
+static std::invoke_result_t<decltype(getter), XojPageView*> getInPages(
+        const std::vector<std::unique_ptr<XojPageView>>& ps, size_t current) {
+    if (current < ps.size()) {
+        return (ps[current].get()->*getter)();
+    }
+    // Fallback. Possibly never useful.
+    g_warning("XournalView::getInPages() with page number out of bounds!");
+    for (auto&& page: ps) {
+        if (auto* x = (page.get()->*getter)(); x != nullptr) {
+            return x;
         }
     }
-
     return nullptr;
+}
+
+auto XournalView::getTextEditor() const -> TextEditor* {
+    return getInPages<&XojPageView::getTextEditor>(viewPages, control->getCurrentPageNo());
+}
+
+auto XournalView::getPdfElemSelection() const -> PdfElemSelection* {
+    return getInPages<&XojPageView::getPdfElemSelection>(viewPages, control->getCurrentPageNo());
 }
 
 auto XournalView::getCache() const -> PdfCache* { return this->cache.get(); }

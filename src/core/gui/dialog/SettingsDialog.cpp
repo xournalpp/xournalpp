@@ -202,7 +202,11 @@ SettingsDialog::SettingsDialog(GladeSearchpath* gladeSearchPath, Settings* setti
                          xoj::OpenDlg::showSelectFolderDialog(
                                  GTK_WINDOW(gtk_widget_get_ancestor(GTK_WIDGET(btn), GTK_TYPE_WINDOW)),
                                  _("Select folder for audio recordings"), self->audioRecordingsFolder,
-                                 [self](fs::path p) { self->setAudioRecordingFolder(std::move(p)); });
+                                 [self](fs::path p) {
+                                     if (!p.empty()) {
+                                         self->setAudioRecordingFolder(std::move(p));
+                                     }
+                                 });
                      }),
                      this);
 #endif

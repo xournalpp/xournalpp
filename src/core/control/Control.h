@@ -71,6 +71,7 @@ class XojPdfRectangle;
 class ActionDatabase;
 class NavigationHistory;
 class ProgressListener;
+class FileOpener;
 
 class Control:
         public ToolListener,
@@ -86,8 +87,6 @@ public:
     auto operator=(Control&&) -> Control& = delete;
     ~Control() override;
 
-    void initWindow(MainWindow* win, bool disableAudio);
-
 public:
     /// Asymchronously closes the current document and replaces it by a new file
     void newFile(fs::path filepath = {});
@@ -99,9 +98,7 @@ public:
      * newly parsed file. Calls callback afterwards, with boolean parameter true on success. Does nothing to this->doc
      * in case of failure at any point.
      */
-    void openFile(
-            fs::path filepath, std::function<void(bool)> callback = [](bool) {}, int scrollToPage = -1,
-            bool forceOpen = false);
+    void openFile(fs::path filepath, int scrollToPage = -1, bool forceOpen = false);
     /// Shows an open file dialog and opens the selected file
     void askToAnnotatePdf();
 
@@ -110,23 +107,24 @@ public:
      * afterwards, with boolean parameter true if success. WARNING: may lead to data loss if the current Document has
      * not been saved yet.
      */
-    void openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage,
-                                                 std::function<void(bool)> callback);
+    void openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage);
+
+    /**
+     * (Potentially asynchronously) Opens the given file without saving any previously opened Document. Treat the file
+     * as the result of an emergency save: the file is then deleted and the document marked as unsaved.
+     */
+    void openEmergencyFile(fs::path filepath);
+
+    /// A document has finished opening. Takes over `doc` and clears `this->fileOpener`
+    void finishedOpeningFileCallback(std::unique_ptr<Document> doc, int scrollToPage, UndoActionPtr recoveryAction);
 
     void print();
     void exportAsPdf();
     void exportAs();
-    void quit(bool allowCancel = true);
-
-    /**
-     * @brief Asynchronously saves the document and calls callback afterwards with boolean parameter true on success.
-     * May ask the user for a place to save if necessary.
-     */
-    void save(std::function<void(bool)> callback = [](bool) {});
-    /**
-     * @brief Asks the user for a new location, asynchronously saves the document there and calls callback afterwards.
-     */
-    void saveAs(std::function<void(bool)> callback = [](bool) {});
+    /// @brief Asynchronously saves the document. May ask the user for a place to save if necessary.
+    void save();
+    /// @brief Asks the user for a new location, asynchronously saves the document there.
+    void saveAs();
 
     /**
      * Marks the current document as saved if it is currently marked as unsaved.
@@ -145,28 +143,15 @@ public:
     void close(std::function<void(bool)> callback, bool allowDestroy = false, bool allowCancel = true,
                bool forceClose = false);
 
-    // Menu edit
-    void showSettings();
-
-    // Menu Help
-    void showAbout();
-    void showGtkDemo();
-
-    /**
-     * @brief Update the Cursor and the Toolbar based on the active color
-     *
-     */
-    void toolColorChanged() override;
-    /**
-     * @brief Change the color of the current selection based on the active Tool
-     *
-     */
-    void changeColorOfSelection() override;
+    // ToolListener interface
+    void toolColorChanged() override;        ///< Update the Cursor and the Toolbar based on the active color
+    void changeColorOfSelection() override;  ///< Change the color of the current selection based on the active Tool
     void toolChanged() override;
     void toolSizeChanged() override;
     void toolFillChanged() override;
     void toolLineStyleChanged() override;
     void eraserTypeChanged() override;
+
 
     void selectTool(ToolType type);
     void selectDefaultTool();
@@ -175,10 +160,7 @@ public:
 
     void updatePageNumbers(size_t page, size_t pdfPage);
 
-    /**
-     * Save current state (selected tool etc.)
-     */
-    void saveSettings();
+    void saveState();  ///< Save current state (selected tool etc.)
 
     void updateWindowTitle();
     void setViewPairedPages(bool enabled);
@@ -194,23 +176,37 @@ public:
     void manageToolbars();
     void customizeToolbars();
     void setFullscreen(bool enabled);
-    void setShowSidebar(bool enabled);
     void setShowToolbar(bool enabled);
     void setShowMenubar(bool enabled);
+    void setShowSidebar(bool enabled);
 
-    void gotoPage();
+    /// Loads the view mode (hide/show menu-,tool-&sidebar)
+    bool loadViewMode(ViewModeId mode);
 
-    void setToolDrawingType(DrawingType type);
+    void initWindow(MainWindow* win, bool disableAudio);
+    void quit(bool allowCancel = true);
 
-    void paperTemplate();
-    void paperFormat();
-    void changePageBackgroundColor();
-    void updateBackgroundSizeButton();
+    // Show dialogs
+    void showSettings();
+    void showAbout();
+    void showGtkDemo();
+    void showPaperTemplateDialog();
+    void showPaperFormatDialog();
+    void showChangePageBackgroundColorDialog();
+    void showAlphaSelectionDialog(OpacityFeature feature);
+    void showFontDialog();
+    void showColorChooserDialog();
 
     /**
-     * Loads the view mode (hide/show menu-,tool-&sidebar)
+     * Show floating toolbox at specified coordinates
+     * @param x x coordinate relative to main window
+     * @param y y coordinate relative to main window
      */
-    bool loadViewMode(ViewModeId mode);
+    void showFloatingToolbox(int x, int y);
+
+    void showGotoPageDialog();
+
+    void setToolDrawingType(DrawingType type);
 
     /**
      * @brief Search text on the given page. The matches (if any) are stored in the XojPageView::SearchControl instance.
@@ -239,36 +235,15 @@ public:
     void movePageTowardsBeginning();
     void movePageTowardsEnd();
 
-    /**
-     * Ask the user whether a page with the given id
-     * should be added to the document.
-     */
+    /// Ask the user whether a page with the given id should be added to the document.
     void askInsertPdfPage(size_t pdfPage);
 
-    /**
-     * Disable / enable page action buttons
-     */
-    void updatePageActions();
+    void updatePageActions();        ///< Enable/Disable page action buttons
+    void updateBackgroundActions();  ///< Enable/Disable background size/color action buttons
 
-    /**
-     * Get the navigation history handler.
-     */
-    NavigationHistory* getNavigationHistory() const;
-
-    // selection handling
-    void clearSelection();
-
-    void moveSelectionToLayer(size_t layerNo);
-
-    void setCopyCutEnabled(bool enabled);
 
     void enableAutosave(bool enable);
 
-    void clearSelectionEndText();
-
-    void selectAllOnPage();
-
-    void reorderSelection(EditSelection::OrderChange change);
 
     void setToolSize(ToolSize size);
 
@@ -285,13 +260,6 @@ public:
 
     void setFill(bool fill);
 
-    TextEditor* getTextEditor();
-
-    GladeSearchpath* getGladeSearchPath() const;
-
-    void disableSidebarTmp(bool disabled);
-
-    XournalScheduler* getScheduler() const;
 
     void block(const std::string& name);
     void unblock();
@@ -304,40 +272,31 @@ public:
 
     Settings* getSettings() const;
     ToolHandler* getToolHandler() const;
-    ZoomControl* getZoomControl() const;
-    Document* getDocument() const;
-    UndoRedoHandler* getUndoRedoHandler() const;
     MainWindow* getWindow() const;
     ProgressListener* getProgressListener() const;
     GtkWindow* getGtkWindow() const;
+    XournalppCursor* getCursor() const;
+    AudioController* getAudioController() const;
+    PageTypeHandler* getPageTypes() const;
+    PluginController* getPluginController() const;
+    const Palette& getPalette() const;
+    GladeSearchpath* getGladeSearchPath() const;
+    XournalScheduler* getScheduler() const;
+    inline ActionDatabase* getActionDatabase() const { return actionDB.get(); }
+    ClipboardHandler& getClipboardHandler() const;
+
+    ZoomControl* getZoomControl() const;
+    Document* getDocument() const;
+    UndoRedoHandler* getUndoRedoHandler() const;
     ScrollHandler* getScrollHandler() const;
     PageRef getCurrentPage();
     size_t getCurrentPageNo() const;
-    XournalppCursor* getCursor() const;
     Sidebar* getSidebar() const;
     SearchBar* getSearchBar() const;
-    AudioController* getAudioController() const;
-    PageTypeHandler* getPageTypes() const;
     PageBackgroundChangeController* getPageBackgroundChangeController() const;
     LayerController* getLayerController() const;
-    PluginController* getPluginController() const;
-    const Palette& getPalette() const;
-
-    /**
-     * Show floating toolbox at specified coordinates
-     * @param x x coordinate relative to main window
-     * @param y y coordinate relative to main window
-     */
-    void showFloatingToolbox(int x, int y);
-
-    bool copy();
-    bool cut();
-    bool paste();
-
-    void help();
-
-    void selectAlpha(OpacityFeature feature);
-
+    NavigationHistory* getNavigationHistory() const;
+    TextEditor* getTextEditor();
 
 public:
     // UndoRedoListener interface
@@ -357,17 +316,26 @@ public:
 
     void clipboardPaste(ElementPtr e);
 
+    // Other selection handling
+    void clearSelection();
+    void clearSelectionEndText();
+    void selectAllOnPage();
+    void moveSelectionToLayer(size_t layerNo);
+    void reorderSelection(EditSelection::OrderChange change);
+
+    bool copy();
+    bool cut();
+    bool paste();
+
+    void setCopyCutEnabled(bool enabled);
+
 public:
     void registerPluginToolButtons(ToolMenuHandler* toolMenuHandler);
-    inline ActionDatabase* getActionDatabase() const { return actionDB.get(); }
     void loadPaletteFromSettings();
 
 protected:
     void setRotationSnapping(bool enable);
     void setGridSnapping(bool enable);
-
-    void showFontDialog();
-    void showColorChooserDialog();
 
     void fileLoaded(int scrollToPage = -1);
 
@@ -408,17 +376,6 @@ private:
      */
     bool toggleSetsquare();
 
-    struct MissingPdfData;
-    /**
-     * Prompt the user that the PDF background is missing and offer solution options
-     */
-    void promptMissingPdf(MissingPdfData& missingPdf, const fs::path& filepath);
-
-    /**
-     * Handle the response from the missing PDF dialog
-     */
-    void missingPdfDialogResponseHandler(fs::path proposedPdfFilepath, int responseId);
-
     /**
      * "Closes" the document, preparing the editor for a new document.
      */
@@ -431,41 +388,6 @@ private:
     void replaceDocument(std::unique_ptr<Document> doc, int scrollToPage);
 
     /**
-     * Asynchronously opens the provided path and parse it as a .xopp or .xoj file. Then forcibly replaces the currently
-     * opened document with the new one. Asks the user in case of doubts (e.g. wrong file version) and aborts if the
-     * document was not correctly and entirely parsed. Calls callback afterwards, with boolean parameter true on
-     * success. WARNING: Be sure the active document has been saved (or discarded) before calling openXoppFile()
-     */
-    void openXoppFile(fs::path filepath, int scrollToPage, std::function<void(bool)> callback);
-
-    /**
-     * Opens the provided path and parse it as a PDF file. Then forcibly replaces the currently opened document with a
-     * new one based on the PDF. WARNING: Be sure the active document has been saved (or discarded) before calling
-     * openPdfFile()
-     *
-     * @return true on success
-     */
-    bool openPdfFile(fs::path filepath, bool attachToDocument, int scrollToPage);
-
-    /**
-     * Opens the provided path and parse it as a PNG file. Then forcibly replaces the currently opened document with a
-     * new one based on the PNG. WARNING: Be sure the active document has been saved (or discarded) before calling
-     * openPngFile()
-     *
-     * @return true on success
-     */
-    bool openPngFile(fs::path filepath, bool attachToDocument, int scrollToPage);
-
-    /**
-     * Opens the provided path and parse it as a .xopt template  file. Then forcibly replaces the currently opened
-     * document with a new one based on the template. WARNING: Be sure the active document has been saved (or discarded)
-     * before calling openXoptFile()
-     *
-     * @return true on success
-     */
-    bool openXoptFile(fs::path filepath);
-
-    /**
      * @brief Get the pen line style to select in the toolbar
      *
      * @return style to select, empty if no style should be selected (active
@@ -473,80 +395,8 @@ private:
      */
     auto getLineStyleToSelect() -> std::optional<std::string> const;
 
-    UndoRedoHandler* undoRedo = nullptr;
-    ZoomControl* zoom = nullptr;
-
-    Settings* settings = nullptr;
-    std::unique_ptr<Palette> palette;
-    MainWindow* win = nullptr;
-
-    Document* doc = nullptr;
-
-    Sidebar* sidebar = nullptr;
-    SearchBar* searchBar = nullptr;
-
-    ToolHandler* toolHandler;
-
-    ScrollHandler* scrollHandler;
-
-    ToolbarDragDropHandler* dragDropHandler = nullptr;
-
-    GApplication* gtkApp = nullptr;
-
-    /**
-     * The cursor handler
-     */
-    XournalppCursor* cursor;
-
-    /**
-     * Timeout id: the timeout watches the changes and actualizes the previews from time to time
-     */
-    guint changeTimout;
-
-    /**
-     * The pages wihch has changed since the last update (for preview update)
-     */
-    std::vector<PageRef> changedPages;
-
-    /**
-     * DocumentListener instances that are to be updated by checkChangedDocument.
-     */
-    std::list<DocumentListener*> changedDocumentListeners;
-
-    /**
-     * Our clipboard abstraction
-     */
-    ClipboardHandler* clipboardHandler = nullptr;
-
-    /**
-     * The autosave handler ID
-     */
-    guint autosaveTimeout = 0;
-    fs::path lastAutosaveFilename;
-
-    XournalScheduler* scheduler;
-
-    bool isBlocking;
-
-    GladeSearchpath* gladeSearchPath;
-
-    MetadataManager* metadata;
-
-    PageTypeHandler* pageTypes;
-
-    std::unique_ptr<PageBackgroundChangeController> pageBackgroundChangeController;
-
-    LayerController* layerController;
-
-    std::unique_ptr<GeometryTool> geometryTool;
-    std::unique_ptr<GeometryToolController> geometryToolController;
-
-    std::unique_ptr<NavigationHistory> navHistory;
-
-    /**
-     * Manage all Xournal++ plugins
-     */
-    PluginController* pluginController;
+private:
+    /////////// Parts unique to the app, not depending on the doc ///////////
 
     std::unique_ptr<ActionDatabase> actionDB;
     template <Action a>
@@ -554,4 +404,51 @@ private:
 
     // Keep after the ActionDatabase so it is destroyed first: ~AudioController refers to the ActionDatabase
     std::unique_ptr<AudioController> audioController;
+    std::unique_ptr<Settings> settings;
+    std::unique_ptr<Palette> palette;                    ///< Colors
+    std::unique_ptr<ToolHandler> toolHandler;            ///< Handles tool seleciton and configuration
+    std::unique_ptr<XournalppCursor> cursor;             ///< Cursor abstraction layer
+    std::unique_ptr<ClipboardHandler> clipboardHandler;  ///< Clipboard abstraction layer
+    std::unique_ptr<XournalScheduler> scheduler;         ///< Job scheduler
+    std::unique_ptr<PageTypeHandler> pageTypes;          ///< Preconfigured page types
+    std::unique_ptr<PluginController> pluginController;
+    std::unique_ptr<ToolbarDragDropHandler> dragDropHandler;  ///< Used during toolbar customization only
+
+    MainWindow* win = nullptr;
+    GApplication* gtkApp = nullptr;
+    GladeSearchpath* gladeSearchPath = nullptr;
+
+    bool isBlocking;  ///< true when a blocking job is running, freezing the UI
+
+    std::unique_ptr<FileOpener> fileOpener;
+
+    /////////// Parts intrinsically depending on the doc ///////////
+
+    guint changeTimout = 0;             ///< Timer watching the changes and actualizes the previews from time to time
+    std::vector<PageRef> changedPages;  ///< pages modified since the last update (for preview update)
+    std::list<DocumentListener*> changedDocumentListeners;  ///< Listeners to be updated by checkChangedDocument.
+
+    std::unique_ptr<Document> doc;
+    std::unique_ptr<UndoRedoHandler> undoRedo;  ///< Document's undo-redo stack
+    std::unique_ptr<MetadataManager> metadata;  ///< Document's metadata
+
+    std::unique_ptr<SearchBar> searchBar;
+
+    std::unique_ptr<ZoomControl> zoom;
+    std::unique_ptr<ScrollHandler> scrollHandler;
+
+    std::unique_ptr<PageBackgroundChangeController> pageBackgroundChangeController;
+    std::unique_ptr<LayerController> layerController;
+
+    //  Must be destroyed before layerController and changedDocumentListeners
+    std::unique_ptr<Sidebar> sidebar;
+
+    std::unique_ptr<GeometryTool> geometryTool;
+    std::unique_ptr<GeometryToolController> geometryToolController;
+
+    std::unique_ptr<NavigationHistory> navHistory;
+
+    /// autosave timer
+    guint autosaveTimeout = 0;
+    fs::path lastAutosaveFilename;
 };
