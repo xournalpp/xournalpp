@@ -34,6 +34,9 @@ ImageHandler::~ImageHandler() = default;
 void ImageHandler::chooseAndCreateImage(std::function<void(std::unique_ptr<Image>)> callback) {
     xoj::OpenDlg::showOpenImageDialog(control->getGtkWindow(), control->getSettings(), false,
                                       [cb = std::move(callback), ctrl = control](fs::path p, bool) {
+                                          if (p.empty()) {
+                                              return;
+                                          }
                                           auto img = ImageHandler::createImageFromFile(p);
 
                                           if (!img) {
