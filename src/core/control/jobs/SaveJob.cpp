@@ -142,7 +142,7 @@ auto SaveJob::save() -> bool {
         return false;
     } else if (createBackup) {
         try {
-            // If a backup was created it can be removed now since no error occured during the save
+            // If a backup was created it can be removed now since no error occurred during the save
             fs::remove(fs::path{target} += "~");
         } catch (const fs::filesystem_error& fe) {
             g_warning("Could not delete backup! Failed with %s", fe.what());

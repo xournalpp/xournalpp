@@ -22,7 +22,7 @@ Stroke recognizer and other parts are based on Xournal Code, which you can find 
 
 Xournal++ features:
 
-- Supports pressure-sensitive styluses and digital pen tables (e.g. Wacom, Huion, XP Pen, etc. tablets)
+- Supports pressure-sensitive styluses and digital pen tablets (e.g. Wacom, Huion, XP Pen, etc.)
 - Paper backgrounds for note-taking, scratch paper, or whiteboarding
 - Annotate on top of PDFs
 - Select text from the background PDF, copy, highlight or underline it or strike it through
@@ -45,7 +45,7 @@ Xournal++ features:
 - Custom color palette support using the .gpl format
 - Page template definitions
 - Bug reporting, auto-save, and auto backup tools
-- Audio recording and playback alongside with handwritten notes
+- Audio recording and playback alongside handwritten notes
 - Multi language support (over 20 languages supported)
 - Plugins using Lua scripting
 

@@ -28,7 +28,7 @@ static StreamType& operator<<(StreamType& str, TimeToReadable t) {
         str << h << ":" << std::setw(2) << m << ":" << std::setw(2) << s << "." << std::setw(3) << ms;
         str.fill(fill);
     } else {
-        str << "Erronous value";
+        str << "Erroneous value";
     }
     str << "  (" << t.ts << ")";
     return str;
