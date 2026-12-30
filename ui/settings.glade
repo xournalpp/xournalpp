@@ -3324,7 +3324,7 @@ This setting can make it easier to draw with touch.</property>
                                 <property name="can-focus">False</property>
                                 <property name="label-xalign">0.009999999776482582</property>
                                 <child>
-                                  <!-- n-columns=3 n-rows=2 -->
+                                  <!-- n-columns=3 n-rows=3 -->
                                   <object class="GtkGrid">
                                     <property name="visible">True</property>
                                     <property name="can-focus">False</property>
@@ -3361,6 +3361,21 @@ This setting can make it easier to draw with touch.</property>
                                       <packing>
                                         <property name="left-attach">0</property>
                                         <property name="top-attach">1</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkCheckButton" id="cbRecolorKeepHue">
+                                        <property name="label" translatable="yes">Keep Hue (adjust lightness only)</property>
+                                        <property name="name">cbRecolorKeepHue</property>
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="receives-default">False</property>
+                                        <property name="tooltip-text" translatable="yes">When recoloring keep original hue and adjust lightness only.</property>
+                                        <property name="draw-indicator">True</property>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">0</property>
+                                        <property name="top-attach">2</property>
                                       </packing>
                                     </child>
                                     <child>

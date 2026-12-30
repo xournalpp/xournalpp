@@ -16,12 +16,13 @@
 class Recolor {
 
 public:
-    Recolor(const ColorU8& light, const ColorU8& dark);
+    Recolor(const ColorU8& light, const ColorU8& dark, bool keepHue = false);
     Recolor() = default;
 
 public:
     const ColorU8& getDark() const;
     const ColorU8& getLight() const;
+    bool isKeepHue() const;
 
     ColorU8 convertColor(const ColorU8& other) const;
 
@@ -38,7 +39,8 @@ public:
 
 private:
     constexpr friend bool operator==(Recolor const& lhs, Recolor const& rhs) {
-        return lhs.difference == rhs.difference && lhs.offset == rhs.offset && lhs.ref == rhs.ref;
+        return lhs.difference == rhs.difference && lhs.offset == rhs.offset && lhs.ref == rhs.ref &&
+               lhs.keepHue == rhs.keepHue;
     }
 
     void recalcDiffAndOff();
@@ -52,4 +54,5 @@ private:
     ColorU8 difference = {};  // abs(dark - light)
     ColorU8 offset = {};      // min(dark, light)
     ColorU8 ref = {};         // for recoloring light
+    bool keepHue = false;     // preserve original hue, only adjust lightness
 };
