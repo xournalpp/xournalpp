@@ -91,6 +91,9 @@ public:
 
     void endSplineAllPages() const;
 
+    /// Finalize the undo action of a running eraser drag on any page (see XojPageView::finalizeErasing())
+    void finalizeErasingAllPages() const;
+
     int getDisplayWidth() const;
     int getDisplayHeight() const;
 

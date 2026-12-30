@@ -482,6 +482,12 @@ void XournalView::endSplineAllPages() const {
     }
 }
 
+void XournalView::finalizeErasingAllPages() const {
+    for (auto& v: this->viewPages) {
+        v->finalizeErasing();
+    }
+}
+
 void XournalView::layerChanged(size_t page) {
     if (page != npos && page < this->viewPages.size()) {
         this->viewPages[page]->rerenderPage();
