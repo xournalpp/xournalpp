@@ -17,16 +17,25 @@ namespace {
 using xoj::util::adopt;
 using xoj::util::GObjectSPtr;
 
+#ifdef __APPLE__
+// Includes the time to answer the camera permission prompt, shown on first use.
+constexpr auto FRAME_TIMEOUT = 60 * G_TIME_SPAN_SECOND;
+#else
 constexpr auto FRAME_TIMEOUT = 10 * G_TIME_SPAN_SECOND;
+#endif
 
-// Keep one started monitor for the lifetime of the application. Without it, every
-// dialog probes the devices anew, and the PipeWire plugin (seen with 1.4.2) returns
-// already freed devices from the second probe on. GStreamer must be initialized.
+// On Linux, keep one started monitor for the lifetime of the application. Without it,
+// every dialog probes the devices anew, and the PipeWire plugin (seen with 1.4.2) returns
+// already freed devices from the second probe on. Elsewhere, probing works and is needed
+// to find new cameras: the macOS plugin does not report them to a started monitor.
+// GStreamer must be initialized.
 GstDeviceMonitor* cameraMonitor() {
     static GstDeviceMonitor* const monitor = [] {
         auto* m = gst_device_monitor_new();
         gst_device_monitor_add_filter(m, "Video/Source", nullptr);
+#if !defined(_WIN32) && !defined(__APPLE__)
         gst_device_monitor_start(m);
+#endif
         return m;
     }();
     return monitor;
@@ -118,6 +127,10 @@ CameraDialog::CameraDialog(GtkWindow* parent, std::function<void(GdkPixbuf*)> in
                      }), this);
     gtk_widget_show_all(dialog);
 
+#if defined(_WIN32) || defined(__APPLE__)
+    // Our packages ship a few plugins only and no gst-plugin-scanner to inspect them.
+    gst_registry_fork_set_enabled(false);
+#endif
     if (!gst_init_check(nullptr, nullptr, nullptr)) {
         fail(_("Could not initialize GStreamer."));
         return;
@@ -189,12 +202,13 @@ GstCaps* cameraFormats(GstDevice* device) {
         }
         return gst_caps_from_string("video/x-raw; image/jpeg");
     }
-    // decodebin accepts DMA-BUF frames and passes them through unchanged.
-    // The CPU converter feeding GdkPixbuf cannot read DMA_DRM video.
+    // decodebin accepts frames in GPU memory (DMABuf on Linux, GLMemory on macOS) and
+    // passes them through unchanged. The CPU converter feeding GdkPixbuf cannot read them.
     caps = gst_caps_make_writable(caps);
     for (guint i = gst_caps_get_size(caps); i > 0; --i) {
         const auto* features = gst_caps_get_features(caps, i - 1);
-        if (!gst_caps_features_is_any(features) && gst_caps_features_contains(features, "memory:DMABuf")) {
+        if (!gst_caps_features_is_any(features) &&
+            !gst_caps_features_is_equal(features, GST_CAPS_FEATURES_MEMORY_SYSTEM_MEMORY)) {
             gst_caps_remove_structure(caps, i - 1);
         }
     }

@@ -23,7 +23,8 @@ runs:
     if: steps.restore-blob.outputs.cache-hit != 'true'
     shell: bash
     run: |
-      brew install cargo-c
+      brew install cargo-c bison
+      export PATH="$(brew --prefix bison)/bin:$PATH"  # GStreamer needs bison >= 2.4, Apple ships 2.3
       mkdir "${{github.workspace}}/blob"
       bash "${{github.workspace}}/mac-setup/CI_jhbuild.sh"
       mv xournalpp-binary-blob.tar.gz "${{github.workspace}}/blob/"

@@ -62,6 +62,17 @@ echo "copy pixbuf lib dependencies"
 # needs librsvg, which in turn needs libunwind on ARM64).
 declare -A copied_pixbuf_dependencies
 mapfile -d '' pixbuf_libraries < <(find "$prefix/lib/gdk-pixbuf-2.0" -type f -name "*.dll" -print0)
+# The GStreamer plugins for the camera dialog are loaded dynamically as well, so
+# handle their dependencies in the same loop. Skipped if built without camera support.
+if ldd "$build_dir/xournalpp.exe" | grep -qi "libgstreamer"; then
+    echo "copy GStreamer plugins"
+    mkdir -p "$setup_dir"/lib/gstreamer-1.0
+    # Do not add winks: it would list every camera twice, next to mediafoundation.
+    for plugin in coreelements playback typefindfunctions videoconvertscale jpeg gdkpixbuf mediafoundation; do
+        cp "$prefix/lib/gstreamer-1.0/libgst$plugin.dll" "$setup_dir"/lib/gstreamer-1.0/ || exit 1
+        pixbuf_libraries+=("$prefix/lib/gstreamer-1.0/libgst$plugin.dll")
+    done
+fi
 for ((i = 0; i < ${#pixbuf_libraries[@]}; ++i)); do
     while IFS= read -r dependency; do
         if [[ -n ${copied_pixbuf_dependencies[$dependency]+copied} ]]; then

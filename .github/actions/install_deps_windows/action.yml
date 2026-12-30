@@ -29,6 +29,10 @@ runs:
           mingw-w64-${{inputs.msys_package_env}}-portaudio
           mingw-w64-${{inputs.msys_package_env}}-lua
           mingw-w64-${{inputs.msys_package_env}}-gtksourceview4
+          mingw-w64-${{inputs.msys_package_env}}-gstreamer
+          mingw-w64-${{inputs.msys_package_env}}-gst-plugins-base
+          mingw-w64-${{inputs.msys_package_env}}-gst-plugins-good
+          mingw-w64-${{inputs.msys_package_env}}-gst-plugins-bad
           mingw-w64-${{inputs.msys_package_env}}-imagemagick
           make
           mingw-w64-${{inputs.msys_package_env}}-gobject-introspection-runtime

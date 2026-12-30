@@ -33,6 +33,9 @@ https://brew.sh/
 brew install cmake ninja pkg-config gtk+3 poppler librsvg adwaita-icon-theme libzip portaudio libsndfile gdk-pixbuf qpdf lua gtksourceview4
 ````
 
+To take photos with a webcam, also run `brew install gstreamer`. CMake enables the
+feature when it finds GStreamer.
+
 ### Build Xournal++:
 ````sh
 git clone http://github.com/xournalpp/xournalpp.git
@@ -227,6 +230,9 @@ git clone http://github.com/xournalpp/xournalpp.git
 Some other dependencies are not provided by gtk-osx.
 We provide a jhbuild moduleset that defines how these dependencies will be
 downloaded and built.
+
+GStreamer, used to take photos with a webcam, needs `bison` 2.4 or newer to
+build. macOS ships version 2.3, so make sure a newer one comes first in `PATH`.
 
 To build them, run the following command in the `mac-setup` folder of the
 `xournalpp` repository you just cloned:
