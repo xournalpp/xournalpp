@@ -99,6 +99,17 @@ TEST(ColorPalette, testEmptyLinesLoad) {
     EXPECT_EQ(palette.getColorAt(2).getName(), std::string{"White"});
 }
 
+TEST(ColorPalette, testColonInColorName) {
+    // A colon in a color name does not turn the color into a header attribute
+    Palette palette = Palette{GET_TESTFILE(u8"palettes/colon_name.gpl")};
+    EXPECT_NO_THROW(palette.load());
+    EXPECT_EQ((size_t)2, palette.size());
+    EXPECT_EQ(palette.getColorAt(0).getName(), std::string{"Black: 000000"});
+    EXPECT_EQ(palette.getColorAt(0).getColor(), Colors::black);
+    EXPECT_EQ(palette.getHeader("Name"), std::string{"Colon names"});
+    EXPECT_EQ(palette.getHeader("Columns"), std::string{"2"});
+}
+
 TEST(ColorPalette, testWrongHeader) {
     Palette palette = Palette{GET_TESTFILE(u8"palettes/wrong_header.gpl")};
     EXPECT_THROW(palette.load(), std::invalid_argument);
