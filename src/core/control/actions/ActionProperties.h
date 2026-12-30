@@ -21,6 +21,7 @@
 #include "gui/MainWindow.h"
 #include "gui/SearchBar.h"
 #include "gui/XournalView.h"
+#include "gui/dialog/CameraDialog.h"
 #include "gui/dialog/RenameLayerDialog.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
 #include "model/Document.h"
@@ -825,6 +826,18 @@ struct ActionProperties<Action::TEXT_JUSTIFY> {
             te->setJustify(justify);
         }
     }
+};
+
+template <>
+struct ActionProperties<Action::TAKE_PHOTO> {
+#ifdef ENABLE_CAMERA
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) {
+        showCameraDialog(ctrl->getGtkWindow(), [ctrl](GdkPixbuf* image) { ctrl->clipboardPasteImage(image); });
+    }
+#else
+    static bool initiallyEnabled(Control*) { return false; }
+    static void callback(GSimpleAction*, GVariant*, Control*) {}
+#endif
 };
 
 template <>

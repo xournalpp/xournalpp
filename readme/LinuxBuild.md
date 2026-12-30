@@ -57,6 +57,33 @@ sudo eopkg it cmake ninja libgtk-3-devel libxml2-devel poppler-devel libzip-deve
   librsvg-devel gettext libgtksourceview-devel qpdf-devel
 ```
 
+### Optional webcam support
+
+CMake enables **Tools → Take Photo** when it finds the GStreamer 1.10 or newer
+development files. On Debian and Ubuntu, install the build dependency and the
+runtime plugins before configuring the build.
+
+```sh
+sudo apt-get install libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+```
+
+Pass `-DENABLE_CAMERA=ON` to require camera support or `-DENABLE_CAMERA=OFF`
+to disable it. The dialog lists video sources available to GStreamer.
+
+For PipeWire cameras on Debian, install the PipeWire plugin and check which
+video sources are visible in your desktop session.
+
+```sh
+sudo apt-get install gstreamer1.0-pipewire gstreamer1.0-plugins-base-apps
+gst-device-monitor-1.0 Video/Source
+```
+
+Look for a camera with a `pipewiresrc` entry. If the built-in camera uses
+libcamera, PipeWire may also need `libspa-0.2-libcamera`. Restart the desktop
+session after installing that plugin. Xournal++ uses GStreamer's direct
+device access. Sandboxed builds that require the XDG Camera portal to grant
+access are not covered by this integration.
+
 ## Building and Testing
 
 See [Compile.md](./Compile.md)

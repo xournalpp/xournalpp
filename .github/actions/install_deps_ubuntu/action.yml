@@ -29,6 +29,7 @@ runs:
           g++${{ steps.gcc.outputs.gcc_postfix }}
           cmake ninja-build
           libgtk-3-dev
+          libgstreamer1.0-dev
           libpoppler-glib-dev
           portaudio19-dev
           libsndfile1-dev

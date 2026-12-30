@@ -78,6 +78,9 @@ void Menubar::populate(const GladeSearchpath* gladeSearchPath, MainWindow* win) 
 
     forEachSubmenu([&](auto& subm) { subm.addToMenubar(*this); });
 
+#ifndef ENABLE_CAMERA
+    removeItemsWithClass(G_MENU(menu), "camera");
+#endif
     if (!ctrl->getAudioController()) {
         removeItemsWithClass(G_MENU(menu), "audio");
     }

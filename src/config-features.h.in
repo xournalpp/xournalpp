@@ -21,6 +21,8 @@
 
 #cmakedefine ENABLE_AUDIO
 
+#cmakedefine ENABLE_CAMERA
+
 #cmakedefine01 ENABLE_FLOAT_FROM_CHARS
 
 /* --- Testing features --- */
