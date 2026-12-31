@@ -8,6 +8,7 @@
 #include <memory>      // for make...
 #include <optional>    // for opti...
 #include <regex>       // for regex
+#include <shared_mutex>  // for shared_lock
 #include <string>      // for string
 #include <utility>     // for move
 
@@ -1568,8 +1569,22 @@ void Control::askToOpenFile() {
     });
 }
 
-void Control::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage) {
+void Control::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage, bool openedPdf) {
     this->closeDocument();
+    originalPdf.clear();
+#ifndef _WIN32
+    // On Windows, Poppler keeps the displayed PDF open without FILE_SHARE_DELETE.
+    if (openedPdf) {
+        std::error_code ec;
+        auto path = fs::canonical(doc->getPdfFilepath(), ec);
+        if (!ec) {
+            originalPdfModified = fs::last_write_time(path, ec);
+            if (!ec) {
+                originalPdf = std::move(path);
+            }
+        }
+    }
+#endif
 
     fs::path filepath = doc->getFilepath();
 
@@ -1587,6 +1602,7 @@ void Control::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage) {
     }
 
     fileLoaded(scrollToPage);
+    actionDB->enableAction(Action::SAVE_TO_ORIGINAL_PDF, canSaveToOriginalPdf());
 }
 
 static auto formatErrorMessages(const std::vector<std::string>& errorMessages) -> std::string {
@@ -1709,7 +1725,7 @@ bool Control::openPdfFile(fs::path filepath, bool attachToDocument, int scrollTo
     auto doc = std::make_unique<Document>(this);
     bool success = doc->readPdf(filepath, /*initPages=*/true, attachToDocument);
     if (success) {
-        this->replaceDocument(std::move(doc), scrollToPage);
+        this->replaceDocument(std::move(doc), scrollToPage, /*openedPdf=*/true);
     } else {
         std::string msg = FS(_F("Error reading PDF file \"{1}\"\n{2}") % filepath.u8string() % doc->getLastErrorMsg());
         XojMsgBox::showErrorToUser(this->getGtkWindow(), msg);
@@ -1776,6 +1792,23 @@ bool Control::openXoptFile(fs::path filepath) {
     return true;
 }
 
+static auto findProjectForPdf(fs::path pdf, std::error_code& ec) -> fs::path {
+    Util::clearExtensions(pdf, ".pdf");
+    for (const auto* ext: {".xopp", ".xoj", ".pdf.xopp", ".pdf.xoj"}) {
+        auto project = pdf;
+        project += ext;
+        if (fs::exists(project, ec)) {
+            return project;
+        }
+        if (ec == std::errc::filename_too_long) {
+            ec.clear();  // The PDF name may fit while a companion name does not.
+        } else if (ec) {
+            break;
+        }
+    }
+    return {};
+}
+
 void Control::openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool attachToDocument, int scrollToPage,
                                                       std::function<void(bool)> callback) {
     if (filepath.empty()) {
@@ -1807,16 +1840,10 @@ void Control::openFileWithoutSavingTheCurrentDocument(fs::path filepath, bool at
 
     if (Util::hasPdfFileExt(filepath)) {
         if (!attachToDocument && this->settings->isAutoloadPdfXoj()) {
-            const std::vector<std::string> exts = {".xopp", ".xoj", ".pdf.xopp", ".pdf.xoj"};
-            fs::path root = filepath;
-            Util::clearExtensions(root, ".pdf");
-            for (const std::string& ext: exts) {
-                fs::path f = root;
-                f += ext;
-                if (fs::exists(f)) {
-                    this->openXoppFile(std::move(f), scrollToPage, std::move(callback));
-                    return;
-                }
+            std::error_code ec;
+            if (auto project = findProjectForPdf(filepath, ec); !project.empty()) {
+                this->openXoppFile(std::move(project), scrollToPage, std::move(callback));
+                return;
             }
         }
         callback(this->openPdfFile(std::move(filepath), attachToDocument, scrollToPage));
@@ -2172,6 +2199,111 @@ void Control::exportAs() {
                         });
             });
     popup.show(this->getGtkWindow());
+}
+
+bool Control::canSaveToOriginalPdf() const {
+    std::shared_lock lock(*doc);
+    return !originalPdf.empty() && doc->getFilepath().empty();
+}
+
+// Check again after the dialog and export. A sync client or Save As may have changed the destination.
+bool Control::checkOriginalPdf(const fs::path& pdf) const {
+    const auto hasProject = [](const fs::path& path) {
+        std::error_code ec;
+        return !findProjectForPdf(path, ec).empty() || ec;
+    };
+    const auto path = doc->getPdfFilepath();
+    std::error_code ec;
+    if (pdf == originalPdf && canSaveToOriginalPdf() && fs::canonical(path, ec) == pdf &&
+        fs::last_write_time(pdf, ec) == originalPdfModified && !ec && !hasProject(path) &&
+        (path == pdf || !hasProject(pdf))) {
+        return true;
+    }
+    XojMsgBox::showErrorToUser(getGtkWindow(), _("Cannot safely overwrite this PDF. It may have changed or have an "
+                                                 "associated Xournal++ document. Use \"Export as PDF\" instead."));
+    return false;
+}
+
+struct Control::SaveToOriginalPdfJob: PdfExportJob {
+    SaveToOriginalPdfJob(Control* ctrl, const fs::path& directory):
+            PdfExportJob(ctrl, directory / "export.pdf"), pdf(ctrl->originalPdf) {}
+
+    ~SaveToOriginalPdfJob() override {
+        std::error_code ignored;
+        fs::remove(filepath, ignored);
+        fs::remove(filepath.parent_path(), ignored);
+    }
+
+    void afterRun() override {
+        if (!errorMsg.empty()) {
+            BaseExportJob::afterRun();
+            return;
+        }
+        if (!control->checkOriginalPdf(pdf)) {
+            return;
+        }
+
+        // Open the export before replacing the original. Reuse the loaded document after the rename.
+        auto next = std::make_unique<Document>(control);
+        if (!next->readPdf(filepath, /*initPages=*/true, control->doc->isAttachPdf())) {
+            XojMsgBox::showErrorToUser(control->getGtkWindow(), next->getLastErrorMsg());
+            return;
+        }
+        if (next->getPageCount() != control->doc->getPageCount()) {
+            XojMsgBox::showErrorToUser(control->getGtkWindow(), _("The exported PDF has an unexpected page count."));
+            return;
+        }
+        next->setPdfAttributes(control->doc->getPdfFilepath(), next->isAttachPdf());
+
+        try {
+            fs::permissions(filepath, fs::status(pdf).permissions());
+            auto backup = fs::path(pdf) += "~";
+            for (int i = 1; fs::exists(fs::symlink_status(backup)); ++i) {
+                backup = fs::path(pdf) += "~" + std::to_string(i);
+            }
+            fs::copy_file(pdf, backup);
+            if (!control->checkOriginalPdf(pdf)) {
+                return;
+            }
+            fs::rename(filepath, pdf);
+        } catch (const fs::filesystem_error& e) {
+            XojMsgBox::showErrorToUser(control->getGtkWindow(),
+                                       FS(_F("Could not overwrite the original PDF: {1}") % e.what()));
+            return;
+        }
+
+        control->close([](bool) {}, /*allowDestroy=*/false, /*allowCancel=*/false, /*forceClose=*/true);
+        control->replaceDocument(std::move(next), -1, /*openedPdf=*/true);
+    }
+
+    const fs::path pdf;
+};
+
+void Control::saveToOriginalPdf() {
+    if (!checkOriginalPdf(originalPdf)) {
+        return;
+    }
+    clearSelectionEndText();
+    XojMsgBox::askQuestion(
+            getGtkWindow(), FS(_F("Overwrite \"{1}\"?") % originalPdf.filename().u8string()),
+            _("Annotations will become part of the PDF and can no longer be edited or undone. Hidden layers will be "
+              "lost. A backup will be saved next to the PDF."),
+            {{_("Cancel"), GTK_RESPONSE_CANCEL}, {_("Overwrite"), GTK_RESPONSE_ACCEPT}},
+            [this, pdf = originalPdf](int response) {
+                if (response != GTK_RESPONSE_ACCEPT || !checkOriginalPdf(pdf)) {
+                    return;
+                }
+                // A private directory on the same filesystem allows atomic replacement without clobbering other files.
+                std::string directory = Util::toGFilename(pdf.parent_path() / ".xournalpp-XXXXXX").c_str();
+                if (!g_mkdtemp(directory.data())) {
+                    XojMsgBox::showErrorToUser(getGtkWindow(),
+                                               _("Could not create a temporary folder next to the PDF."));
+                    return;
+                }
+                auto* job = new SaveToOriginalPdfJob(this, Util::fromGFilename(directory.c_str()));
+                scheduler->addJob(job, JOB_PRIORITY_NONE);
+                job->unref();
+            });
 }
 
 void Control::save(std::function<void(bool)> callback) { saveImpl(false, std::move(callback)); }

@@ -428,7 +428,12 @@ private:
      * Forcibly replaces the opened document.
      * WARNING: Be sure the active document has been saved (or discarded) before calling replaceDocument()
      */
-    void replaceDocument(std::unique_ptr<Document> doc, int scrollToPage);
+    void replaceDocument(std::unique_ptr<Document> doc, int scrollToPage, bool openedPdf = false);
+
+    struct SaveToOriginalPdfJob;
+    bool canSaveToOriginalPdf() const;
+    bool checkOriginalPdf(const fs::path& pdf) const;
+    void saveToOriginalPdf();
 
     /**
      * Asynchronously opens the provided path and parse it as a .xopp or .xoj file. Then forcibly replaces the currently
@@ -542,6 +547,10 @@ private:
     std::unique_ptr<GeometryToolController> geometryToolController;
 
     std::unique_ptr<NavigationHistory> navHistory;
+
+    // Only set for directly opened PDFs. Imported .xoj files can also have an empty document path.
+    fs::path originalPdf;
+    fs::file_time_type originalPdfModified{};
 
     /**
      * Manage all Xournal++ plugins

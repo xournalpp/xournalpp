@@ -108,6 +108,12 @@ struct ActionProperties<Action::SAVE_AS> {
 };
 
 template <>
+struct ActionProperties<Action::SAVE_TO_ORIGINAL_PDF> {
+    static bool initiallyEnabled(Control* ctrl) { return ctrl->canSaveToOriginalPdf(); }
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->saveToOriginalPdf(); }
+};
+
+template <>
 struct ActionProperties<Action::EXPORT_AS_PDF> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->exportAsPdf(); }
 };
