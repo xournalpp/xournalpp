@@ -23,7 +23,8 @@ runs:
     if: steps.restore-blob.outputs.cache-hit != 'true'
     shell: bash
     run: |
-      brew install cargo-c
+      # Homebrew has no Intel bottles anymore and would build LLVM and Rust from source
+      cargo install cargo-c --locked --features=vendored-openssl
       mkdir "${{github.workspace}}/blob"
       bash "${{github.workspace}}/mac-setup/CI_jhbuild.sh"
       mv xournalpp-binary-blob.tar.gz "${{github.workspace}}/blob/"
