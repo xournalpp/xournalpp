@@ -51,13 +51,13 @@
     "mac-x64": {
       "displayed_name": "MacOS x64",
       "runner": "macos-15-intel",
-      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
+      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off -DENABLE_CAMERA=ON",
       "run_ci": "true"
     },
     "mac-arm": {
       "displayed_name": "MacOS ARM",
       "runner": "macos-15",
-      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off",
+      "extra_cmake_flags": "-DENABLE_FLOAT_FROM_CHARS=off -DENABLE_CAMERA=ON",
       "run_ci": "true"
     }
   },
@@ -67,6 +67,7 @@
       "runner": "windows-2022",
       "msystem": "ucrt64",
       "msys_package_env": "ucrt-x86_64",
+      "extra_cmake_flags": "-DENABLE_CAMERA=ON",
       "build_portable": "true",
       "run_ci": "true"
     },
@@ -75,6 +76,7 @@
       "runner": "windows-11-arm",
       "msystem": "clangarm64",
       "msys_package_env": "clang-aarch64",
+      "extra_cmake_flags": "-DENABLE_CAMERA=ON",
       "build_portable": "true",
       "run_ci": "true"
     }

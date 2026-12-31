@@ -110,6 +110,11 @@ void ToolMenuHandler::load(const ToolbarData* d, GtkWidget* toolbar, const char*
             for (const ToolbarItem& dataItem: e.getItems()) {
                 std::string name = dataItem.getName();
 
+#ifndef ENABLE_CAMERA
+                if (name == "CAMERA") {
+                    continue;
+                }
+#endif
                 if (!this->control->getAudioController() &&
                     (name == "AUDIO_RECORDING" || name == "AUDIO_SEEK_BACKWARDS" || name == "AUDIO_PAUSE_PLAYBACK" ||
                      name == "AUDIO_STOP_PLAYBACK" || name == "AUDIO_SEEK_FORWARDS" || name == "PLAY_OBJECT")) {
@@ -451,6 +456,9 @@ void ToolMenuHandler::initToolItems() {
     emplaceStockItemWithTarget("FORMAT_ALIGN_RIGHT", Cat::TOOLS, Action::TEXT_ALIGNMENT, TextAlignment::RIGHT,
                                "format-justify-right", _("Align text to the right"));
 
+#ifdef ENABLE_CAMERA
+    emplaceStockItem("CAMERA", Cat::TOOLS, Action::TAKE_PHOTO, "camera-photo", _("Take Photo"));
+#endif
     emplaceCustomItemTgl("AUDIO_RECORDING", Cat::AUDIO, Action::AUDIO_RECORD, "audio-record",
                          _("Record Audio / Stop Recording"));
     emplaceCustomItemTgl("AUDIO_PAUSE_PLAYBACK", Cat::AUDIO, Action::AUDIO_PAUSE_PLAYBACK, "audio-playback-pause",

@@ -53,6 +53,18 @@ pacman -S \
 
 If prompted, confirm or use all default values.
 
+To take photos with a webcam, also install GStreamer. CMake enables the feature
+when it finds it, and `package.sh` then adds the required plugins to the
+installer. The camera plugin (Media Foundation) is part of `gst-plugins-bad`.
+
+```sh
+pacman -S \
+  mingw-w64-ucrt-x86_64-gstreamer \
+  mingw-w64-ucrt-x86_64-gst-plugins-base \
+  mingw-w64-ucrt-x86_64-gst-plugins-good \
+  mingw-w64-ucrt-x86_64-gst-plugins-bad
+```
+
 ## Building and Testing
 
 See [Compile.md](./Compile.md)

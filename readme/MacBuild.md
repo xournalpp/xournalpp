@@ -33,6 +33,9 @@ https://brew.sh/
 brew install cmake ninja pkg-config gtk+3 poppler librsvg adwaita-icon-theme libzip portaudio libsndfile gdk-pixbuf qpdf lua gtksourceview4
 ````
 
+To take photos with a webcam, also run `brew install gstreamer`. CMake enables the
+feature when it finds GStreamer.
+
 ### Build Xournal++:
 ````sh
 git clone http://github.com/xournalpp/xournalpp.git

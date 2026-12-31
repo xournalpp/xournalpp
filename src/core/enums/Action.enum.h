@@ -132,6 +132,7 @@ enum class Action : size_t {
 
     TOGGLE_TOUCH_DRAWING,
 
+    TAKE_PHOTO,
     AUDIO_RECORD,
     AUDIO_PAUSE_PLAYBACK,
     AUDIO_STOP_PLAYBACK,

@@ -161,6 +161,12 @@ pkg_check_modules(ExternalModules REQUIRED IMPORTED_TARGET ${pkg-module-spec})
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
 
+pkg_check_modules(GStreamer QUIET IMPORTED_TARGET gstreamer-1.0>=1.10)
+option(ENABLE_CAMERA "Compile with GStreamer webcam capture support" ${GStreamer_FOUND})
+if (ENABLE_CAMERA AND NOT GStreamer_FOUND)
+    message(FATAL_ERROR "Camera support requires GStreamer 1.10 or newer")
+endif ()
+
 option(ENABLE_AUDIO "Compile with Audio recording/playing support" ON)
 if (ENABLE_AUDIO)
     message(STATUS "Enable Audio support")
@@ -436,6 +442,7 @@ message("
 Configuration:
     Compiler:                   ${CMAKE_CXX_COMPILER}
     X11 support enabled:        ${X11_FOUND}
+    Camera support enabled:     ${ENABLE_CAMERA}
     GTEST enabled:              ${ENABLE_GTEST}
     GCOV enabled:               ${DEV_ENABLE_GCOV}
     Profiling enabled:          ${ENABLE_PROFILING}
@@ -475,6 +482,10 @@ if (CPACK_GENERATOR MATCHES "DEB")
 endif ()
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
         "libglib2.0-0 (>= 2.32), libgtk-3-0 (>= 3.18), libpoppler-glib8 (>= 0.41.0), ${_LIBXML2_DEP}, libportaudiocpp0 (>= 12), libsndfile1 (>= 1.0.25), liblua5.3-0 | liblua5.4-0, libzip4 (>= 1.0.1) | libzip5, zlib1g, libc6, qpdf (>= 10.6.0), libgtksourceview-4-0")
+if (ENABLE_CAMERA)
+    string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libgstreamer1.0-0 (>= 1.10)")
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-pipewire")
+endif ()
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "texlive-base, texlive-latex-extra")  # Latex tool
 # Use debian's arch scheme; we only care about x86/amd64 for now but feel free to add more
 if (${PACKAGE_ARCH} STREQUAL "x86_64")

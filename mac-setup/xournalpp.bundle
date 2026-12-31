@@ -71,6 +71,26 @@
     ${prefix}/lib/girepository-1.0/*.typelib
   </data>
 
+  <!-- GStreamer plugins used by the camera dialog -->
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgstcoreelements.dylib
+  </binary>
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgstplayback.dylib
+  </binary>
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgsttypefindfunctions.dylib
+  </binary>
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgstvideoconvertscale.dylib
+  </binary>
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgstgdkpixbuf.dylib
+  </binary>
+  <binary>
+    ${prefix}/lib/gstreamer-1.0/libgstapplemedia.dylib
+  </binary>
+
   <!-- QPDF -->
   <binary>
     ${prefix}/lib/libqpdf*.dylib

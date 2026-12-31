@@ -22,6 +22,8 @@ runs:
       shell: bash
       env:
         # Those packages are required for building. To add extra packages (e.g. for packaging purposes), use inputs.extra_packages
+        # libunwind-dev is needed by libgstreamer1.0-dev. Github's Ubuntu 22.04 images come with LLVM's conflicting version,
+        # which apt only replaces if libunwind-dev is requested explicitly.
         packages: >-
           ${{inputs.extra_packages}}
           librsvg2-dev
@@ -29,6 +31,8 @@ runs:
           g++${{ steps.gcc.outputs.gcc_postfix }}
           cmake ninja-build
           libgtk-3-dev
+          libgstreamer1.0-dev
+          libunwind-dev
           libpoppler-glib-dev
           portaudio19-dev
           libsndfile1-dev

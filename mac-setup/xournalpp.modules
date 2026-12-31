@@ -12,6 +12,7 @@
   <repository type="tarball" name="libzip" href="https://libzip.org/download/"/>
   <repository type="tarball" name="portaudio" href="http://files.portaudio.com/archives/"/>
   <repository type="tarball" name="lua" href="http://www.lua.org/ftp/"/>
+  <repository type="tarball" name="gstreamer-tarball" href="https://gstreamer.freedesktop.org/src/"/>
 
   <cmake id="openjpeg">
     <branch repo="github-tarball"
@@ -149,6 +150,46 @@
     </dependencies>
   </autotools>
 
+  <!-- GStreamer, for the camera dialog. gtk-osx has modules for it too, but they build
+       all plugins and need FFmpeg and more. Only build what xournalpp.bundle ships.
+       applemedia, which captures from the camera, requires the OpenGL library. -->
+  <meson id="xournalpp-gstreamer" mesonargs="-Dauto_features=disabled">
+    <branch repo="gstreamer-tarball"
+            version="1.28.2"
+            module="gstreamer/gstreamer-1.28.2.tar.xz"
+            hash="sha256:ce5cd44d4ffeafdcc3dddaa072b2179c0b7cb1abf4e6c5d18d4375f8a39fe491"/>
+  </meson>
+
+  <meson id="xournalpp-gst-plugins-base" mesonargs="-Dauto_features=disabled -Dplayback=enabled -Dtypefind=enabled -Dvideoconvertscale=enabled -Dgl=enabled -Dgl_api=opengl -Dgl_platform=cgl -Dgl_winsys=cocoa">
+    <branch repo="gstreamer-tarball"
+            version="1.28.2"
+            module="gst-plugins-base/gst-plugins-base-1.28.2.tar.xz"
+            hash="sha256:4db76b3619280037a4047de7d9dbb38613a4272dcc40efb333257124635a888d"/>
+    <dependencies>
+      <dep package="xournalpp-gstreamer"/>
+    </dependencies>
+  </meson>
+
+  <meson id="xournalpp-gst-plugins-good" mesonargs="-Dauto_features=disabled -Dgdk-pixbuf=enabled">
+    <branch repo="gstreamer-tarball"
+            version="1.28.2"
+            module="gst-plugins-good/gst-plugins-good-1.28.2.tar.xz"
+            hash="sha256:1ace2d8ec74f632d82eab5006753a27fe0c2402db4ca94d63271e494b62f50bf"/>
+    <dependencies>
+      <dep package="xournalpp-gst-plugins-base"/>
+    </dependencies>
+  </meson>
+
+  <meson id="xournalpp-gst-plugins-bad" mesonargs="-Dauto_features=disabled -Dapplemedia=enabled -Dgl=enabled">
+    <branch repo="gstreamer-tarball"
+            version="1.28.2"
+            module="gst-plugins-bad/gst-plugins-bad-1.28.2.tar.xz"
+            hash="sha256:6467e3964828f4d7d08bfe1fbb4d76287a1c8fa76674e59e101a149c020fefd7"/>
+    <dependencies>
+      <dep package="xournalpp-gst-plugins-base"/>
+    </dependencies>
+  </meson>
+
   <metamodule id="meta-xournalpp-deps">
     <dependencies>
       <dep package="libqpdf"/>
@@ -157,6 +198,8 @@
       <dep package="portaudio"/>
       <dep package="libsndfile"/>
       <dep package="lua-gobject"/>
+      <dep package="xournalpp-gst-plugins-good"/>
+      <dep package="xournalpp-gst-plugins-bad"/>
     </dependencies>
   </metamodule>
 

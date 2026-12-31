@@ -2,6 +2,8 @@
 
 ## 1.3.8+dev (Unreleased)
 
+* Take photos from a webcam and insert them directly into notes (#8045)
+
 ## 1.3.8
 
 * Fix QPDF export when background PDF has a CropBox (#7701)

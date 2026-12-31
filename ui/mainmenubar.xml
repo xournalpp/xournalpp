@@ -848,6 +848,11 @@
      <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;f</attribute>
     </item>
     <item>
+     <attribute name="label" translatable="yes">Take Photo...</attribute>
+     <attribute name="action">win.take-photo</attribute>
+     <attribute name="class">camera</attribute>
+    </item>
+    <item>
      <attribute name="label" translatable="yes">Record / Stop</attribute>
      <attribute name="action">win.audio-record</attribute>
      <attribute name="class">audio</attribute> <!-- Gets removed when audio is disabled -->
