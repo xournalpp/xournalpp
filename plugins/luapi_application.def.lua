@@ -1162,6 +1162,7 @@ function app.setFont(font) end
 ---| "annotate-pdf"
 ---| "save"
 ---| "save-as"
+---| "save-to-original-pdf"
 ---| "export-as-pdf"
 ---| "export-as"
 ---| "print"

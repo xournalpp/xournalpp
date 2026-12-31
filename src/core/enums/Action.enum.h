@@ -37,6 +37,7 @@ enum class Action : size_t {
     ANNOTATE_PDF,
     SAVE,
     SAVE_AS,
+    SAVE_TO_ORIGINAL_PDF,
     EXPORT_AS_PDF,
     EXPORT_AS,
     PRINT,
