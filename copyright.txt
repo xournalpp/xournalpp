@@ -162,6 +162,10 @@ Files: plugins/ToolShortcuts/plugin.ini
 Copyright: 2027, AhmedEl-Nagar201
 License: GPL-2+
 
+Files: plugins/GridOverlay/plugin.ini
+Copyright: 2027, AhmedEl-Nagar201
+License: GPL-2+
+
 Files: plugins/SpaceForNotes/plugin.ini
 Copyright: 2024, Lukas Heindl
 License: GPL-2+
