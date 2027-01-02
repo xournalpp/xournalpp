@@ -131,7 +131,7 @@ private:
 
 public:
     // View Mode
-    bool loadViewMode(ViewModeId mode);
+    std::optional<ViewMode> loadViewMode(ViewModeId mode, bool currentMenubarVisible);
 
     // Getter- / Setter
     const std::vector<ViewMode>& getViewModes() const;
@@ -221,8 +221,6 @@ public:
     int getMainWndWidth() const;
     int getMainWndHeight() const;
     bool isMainWndMaximized() const;
-
-    bool isFullscreen() const;
 
     bool isSidebarVisible() const;
     void setSidebarVisible(bool visible);
@@ -660,11 +658,6 @@ private:
     bool zoomGesturesEnabled{};
 
     /**
-     *  If fullscreen is active
-     */
-    bool fullscreenActive{};
-
-    /**
      *  If the sidebar is visible
      */
     bool showSidebar{};
@@ -995,6 +988,7 @@ private:
      */
     ViewModeId activeViewMode;
     std::vector<ViewMode> viewModes;
+    std::optional<ViewMode> viewModeBeforeFullscreen;
 
     /**
      *  The count of pages which will be cached

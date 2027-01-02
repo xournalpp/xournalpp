@@ -101,8 +101,6 @@ void Settings::loadDefault() {
     this->mainWndWidth = 800;
     this->mainWndHeight = 600;
 
-    this->fullscreenActive = false;
-
     this->showSidebar = true;
     this->sidebarWidth = 150;
     this->sidebarNumberingStyle = SidebarNumberingStyle::DEFAULT;
@@ -198,6 +196,7 @@ void Settings::loadDefault() {
 
     // default view modes
     this->activeViewMode = PresetViewModeIds::VIEW_MODE_DEFAULT;
+    this->viewModeBeforeFullscreen.reset();
     this->viewModes =
             std::vector<ViewMode>{VIEW_MODE_STRUCT_DEFAULT, VIEW_MODE_STRUCT_FULLSCREEN, VIEW_MODE_STRUCT_PRESENTATION};
 
@@ -278,17 +277,28 @@ void Settings::loadDefault() {
     this->colorPaletteSetting = Util::getBuiltInPaletteDirectoryPath() / DEFAULT_PALETTE_FILE;
 }
 
-auto Settings::loadViewMode(ViewModeId mode) -> bool {
-    if (mode < 0 || mode >= viewModes.size()) {
-        return false;
+auto Settings::loadViewMode(ViewModeId mode, bool currentMenubarVisible) -> std::optional<ViewMode> {
+    if (mode >= viewModes.size()) {
+        return std::nullopt;
     }
     auto viewMode = viewModes.at(mode);
-    fullscreenActive = viewMode.goFullscreen;
-    menubarVisible = viewMode.showMenubar;
+    if (mode == VIEW_MODE_FULLSCREEN) {
+        if (!viewModeBeforeFullscreen) {
+            viewModeBeforeFullscreen = ViewMode{false, currentMenubarVisible, showToolbar, showSidebar};
+        }
+        viewMode.showMenubar &= viewModeBeforeFullscreen->showMenubar;
+        viewMode.showToolbar &= viewModeBeforeFullscreen->showToolbar;
+        viewMode.showSidebar &= viewModeBeforeFullscreen->showSidebar;
+    } else if (auto previous = std::exchange(viewModeBeforeFullscreen, std::nullopt);
+               mode == VIEW_MODE_DEFAULT && previous) {
+        viewMode.showMenubar = previous->showMenubar;
+        viewMode.showToolbar = previous->showToolbar;
+        viewMode.showSidebar = previous->showSidebar;
+    }
     showToolbar = viewMode.showToolbar;
     showSidebar = viewMode.showSidebar;
     this->activeViewMode = mode;
-    return true;
+    return viewMode;
 }
 
 auto Settings::getViewModes() const -> const std::vector<ViewMode>& { return this->viewModes; }
@@ -2053,8 +2063,6 @@ void Settings::setAreStockIconsUsed(bool use) {
 }
 
 auto Settings::areStockIconsUsed() const -> bool { return this->useStockIcons; }
-
-auto Settings::isFullscreen() const -> bool { return this->fullscreenActive; }
 
 auto Settings::isSidebarVisible() const -> bool { return this->showSidebar; }
 
